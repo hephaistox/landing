@@ -92,6 +92,7 @@
           "Github" "https://github.com/hephaistox/landing"
           "Local acceptance"
           "https://app-xxxxxxxx.cleverapps.io/all-kind-of-checks"
+          "404" "/non-existing-page"
           "Production"
           "https://app-xxxxxxxx.cleverapps.io/all-kind-of-checks"
           "Local env" "http://localhost:8080"}
