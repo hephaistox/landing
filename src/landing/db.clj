@@ -9,7 +9,14 @@
 (def db-port (System/getenv "MYSQL_ADDON_PORT"))
 (def db-user (System/getenv "MYSQL_ADDON_USER"))
 
-(def url (format "jdbc:mysql://%s-mysql.services.clever-cloud.com:%s/%s" db-name db-port db-name))
+(def url
+  "`sslMode=REQUIRED`: the connection is encrypted or not made at all. Connector/J's default,
+  `PREFERRED`, falls back to clear text when TLS fails, and the contact data would then cross the
+  network in clear."
+  (format "jdbc:mysql://%s-mysql.services.clever-cloud.com:%s/%s?sslMode=REQUIRED"
+          db-name
+          db-port
+          db-name))
 
 (def ds
   (jdbc/get-datasource {:jdbcUrl url
