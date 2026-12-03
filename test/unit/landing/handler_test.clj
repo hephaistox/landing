@@ -3,6 +3,7 @@
    [clojure.string    :as str]
    [clojure.test      :refer [deftest is testing]]
    [env]
+   [landing.copyright]
    [landing.handler   :as sut]
    [ring.mock.request :as mock]))
 
@@ -378,3 +379,27 @@
         (is (= "/fr/index.html?a=1" (get-in resp [:headers "Location"])))))
     (testing "the Swagger UI directory keeps its slash"
       (is (not= 301 (:status (h (mock/request :get "/api/api-docs/"))))))))
+
+(deftest copyright-year-computed-at-delivery-test
+  (let [h (sut/handler)]
+    (with-redefs [landing.copyright/current-year (constantly 2031)]
+      (testing "a page carries the current year, not the one written in the file"
+        (let [resp (h (mock/request :get "/fr/articles/rivalis.html"))]
+          (is (str/includes? (body-string (:body resp))
+                             "<span class=\"copyright-year\">2031</span>"))
+          (testing "and is not older than the start of that year, so last year's copy is not reused"
+            (is (str/includes? (get-in resp [:headers "Last-Modified"]) "2030 23:00:00 GMT")))))
+      (testing "a 404 page carries the current year too"
+        (is (str/includes? (body-string (:body (h (mock/request :get "/fr/articles/missing.html"))))
+                           "<span class=\"copyright-year\">2031</span>"))))))
+
+(deftest legal-information-reachable-test
+  (let [h (sut/handler)]
+    (testing "the contact confirmation page links to the legal notice and the privacy policy"
+      (doseq [lang ["fr" "en"]]
+        (let [body (body-string (:body (h (mock/request
+                                           :get
+                                           (str "/" lang "/articles/contact-validated.html")))))]
+          (is (str/includes? body "articles/legal-notice.html") lang)
+          (is (str/includes? body "articles/privacy.html") lang)
+          (is (str/includes? body "copyright-year") lang))))))

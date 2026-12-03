@@ -5,6 +5,7 @@
   (:require
    [clojure.string                    :as str]
    [env]
+   [landing.copyright                 :as copyright]
    [landing.endpoints.cached-response :as cr]
    [reitit.ring                       :as rring]
    [ring.middleware.not-modified      :refer [wrap-not-modified]]
@@ -35,9 +36,27 @@
 
 (def ^:private base-handler (rring/create-resource-handler {:path "/"}))
 
+(defn- with-copyright-year
+  "An HTML page with its copyright year set to `year`, and a `Last-Modified` no older than the
+  start of that year; any other response unchanged."
+  [response uri year]
+  (if (and response (str/ends-with? (or uri "") ".html"))
+    (-> response
+        (update :body #(copyright/stamp (slurp %) year))
+        (update :headers
+                (fn [headers]
+                  (let [k (or (some (fn [k] (when (= "last-modified" (str/lower-case k)) k))
+                                    (keys headers))
+                              "Last-Modified")]
+                    (assoc headers k (copyright/last-modified (get headers k) year))))))
+    response))
+
 (def ^:private prepared-for-uri
-  "URI → prepared response (with :body and optional :gzipped bytes)."
-  (cr/cache-fn (fn [request] (cr/prepare (base-handler request))) (fn [request] (:uri request))))
+  "[URI, year] → prepared response (with :body and optional :gzipped bytes). The year is part of
+  the key: on the 1st of January, pages are prepared again with the new year."
+  (cr/cache-fn (fn [request year]
+                 (cr/prepare (with-copyright-year (base-handler request) (:uri request) year)))
+               (fn [request year] [(:uri request) year])))
 
 (def ^:private not-static
   "Files that live under `resources/public` but must never be served as static assets. The admin
@@ -53,7 +72,7 @@
   serve — so the surrounding route chain falls through."
   [request]
   (when-not (contains? not-static (:uri request))
-    (when-let [prepared (prepared-for-uri request)]
+    (when-let [prepared (prepared-for-uri request (copyright/current-year))]
       (-> prepared
           (cr/serve request)
           (rr/header "Access-Control-Allow-Origin" "*")
