@@ -10,6 +10,7 @@
   (:require
    [auto-core.log                     :as core-log]
    [clojure.java.io                   :as io]
+   [landing.copyright                 :as copyright]
    [landing.endpoints.cached-response :as cr]
    [landing.language                  :as lang]
    [reitit.ring                       :as rring]))
@@ -19,21 +20,27 @@
 ;; ---------------------------------------------------------------------------
 
 (defn- build-error-response
-  "Construct a *prepared* error response for the given status and language."
-  [status lang filename fallback-html]
+  "Construct a *prepared* error response for the given status and language, its copyright mention
+  set to `year`."
+  [status lang filename fallback-html year]
   (cr/prepare {:status status
                :headers {"Content-Type" "text/html; charset=utf-8"}
                :body (or (some-> (io/resource (str "public/" lang "/" filename))
-                                 slurp)
+                                 slurp
+                                 (copyright/stamp year))
                          fallback-html)}))
 
 (def ^:private prepared-error-page
-  "[status lang filename fallback] → prepared response."
-  (cr/cache-fn build-error-response (fn [status lang filename _] [status lang filename])))
+  "[status lang filename fallback year] → prepared response."
+  (cr/cache-fn build-error-response (fn [status lang filename _ year] [status lang filename year])))
 
 (defn- static-error-response
   [req status filename fallback-html]
-  (-> (prepared-error-page status (lang/pick-lang req) filename fallback-html)
+  (-> (prepared-error-page status
+                           (lang/pick-lang req)
+                           filename
+                           fallback-html
+                           (copyright/current-year))
       (cr/serve req)))
 
 (defn- static-404-response
@@ -45,8 +52,11 @@
   given language. Useful when the URL path itself signals language intent
   (e.g. an unknown resource under `/en/...`)."
   [req lang]
-  (-> (prepared-error-page 404 lang
-                           "404.html" "<!doctype html><title>404</title><h1>Not found</h1>")
+  (-> (prepared-error-page 404
+                           lang
+                           "404.html"
+                           "<!doctype html><title>404</title><h1>Not found</h1>"
+                           (copyright/current-year))
       (cr/serve req)))
 
 (defn exception-response
