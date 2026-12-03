@@ -318,3 +318,18 @@
             body (body-string (:body resp))]
         (is (= 405 (:status resp)))
         (is (str/includes? body "Method not allowed"))))))
+
+(deftest plain-http-writes-refused-test
+  (let [h (sut/handler)]
+    (testing "a write the proxy marks as plain HTTP is refused before reaching the route"
+      (let [resp (h (-> (mock/request :post "/contact")
+                        (mock/header "x-forwarded-proto" "http")))]
+        (is (= 403 (:status resp)))))
+    (testing "a read over plain HTTP is still served (the proxy redirects it)"
+      (is (not= 403
+                (:status (h (-> (mock/request :get "/ping")
+                                (mock/header "x-forwarded-proto" "http")))))))
+    (testing "a write over HTTPS goes through to the route"
+      (is (not= 403
+                (:status (h (-> (mock/request :post "/contact")
+                                (mock/header "x-forwarded-proto" "https")))))))))
