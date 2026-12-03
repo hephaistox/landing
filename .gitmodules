@@ -1,0 +1,3 @@
+[submodule "socle"]
+	path = socle
+	url = git@github.com:hephaistox/socle.git
