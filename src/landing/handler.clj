@@ -140,6 +140,26 @@
                         (= :prod env/env) (assoc "Strict-Transport-Security"
                                                  "max-age=31536000")))))))
 
+(def ^:private safe-methods
+  "Methods that read only: they may arrive over plain HTTP and be redirected by the proxy."
+  #{:get :head :options})
+
+(defn wrap-refuse-plain-http-writes
+  "Refuse a request that writes when the proxy says it came over plain HTTP.
+
+  Clever Cloud ends TLS and redirects HTTP to HTTPS (its « Force HTTPS » option), then forwards
+  `X-Forwarded-Proto`. A write that still arrives marked `http` crossed the network in clear: it is
+  refused rather than processed, whatever the proxy did. Without the header (local development,
+  tests) nothing is refused."
+  [handler]
+  (fn [req]
+    (if (and (= "http" (get-in req [:headers "x-forwarded-proto"]))
+             (not (safe-methods (:request-method req))))
+      {:status 403
+       :headers {"Content-Type" "text/plain; charset=utf-8"}
+       :body "HTTPS required"}
+      (handler req))))
+
 (defn wrap-strip-trailing-slash
   "Normalize the request URI by dropping any trailing slash (except the root `/`) before
   routing, so `/fr/articles/` resolves the same route as `/fr/articles`
@@ -164,5 +184,7 @@
       ;; above the router so every response carries them — a static asset, a redirect and a 404
       ;; included
       wrap-security-headers
+      ;; before any route: a write sent in clear is refused, never processed
+      wrap-refuse-plain-http-writes
       ;; outermost: normalize the URI (drop trailing slash) before routing sees it
       wrap-strip-trailing-slash))
