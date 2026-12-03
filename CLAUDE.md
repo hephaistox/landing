@@ -148,8 +148,14 @@ bb cljs-node-test all -v   # Verbose ClojureScript tests
 
 GitHub Actions runs on every push: lint, format check, and `bb gha` (clj + cljs tests).
 
+`commit_validation.yml` is copied from auto-web by `bb copy` (`ext_src.edn`): change it in auto-web,
+not here. Landing's own workflow is `deploy.yml`.
+
 Deployment is Clever Cloud's own build. The Clever app ("Java + JAR") is linked to the GitHub repo and
-redeploys on each push of the tracked branch. `CC_PRE_BUILD_HOOK=bash clevercloud/build.sh` installs
+redeploys on each push of the tracked branch, **`production`**. Nobody pushes `production` by hand:
+`deploy.yml` moves it to a commit of `main` once "Commit validation" has succeeded on that commit, after
+checking that the live site still redirects HTTP to HTTPS (Clever's « Force HTTPS » option, set in its
+console). A failed validation leaves production on the last validated commit. `CC_PRE_BUILD_HOOK=bash clevercloud/build.sh` installs
 the Clojure CLI (and Node.js when missing) in `target-tools/`, releases `app-admin` with shadow-cljs,
 then runs `clojure -T:build uber`. `clevercloud/jar.json` names the jar to start
 (`target/landing.jar`).
