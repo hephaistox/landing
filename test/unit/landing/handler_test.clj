@@ -142,7 +142,8 @@
    "about-site"
    "legal-notice"
    "privacy"
-   "disclaimer"])
+   "disclaimer"
+   "accessibility"])
 
 (deftest all-static-pages-served-test
   (let [h (sut/handler)]

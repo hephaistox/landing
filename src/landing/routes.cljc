@@ -68,6 +68,13 @@
      {:url "/fr/articles/disclaimer.html"
       :text :disclaimer
       :link-id :disclaimer}
+     {:url "/fr/articles/accessibility.html"
+      :text :accessibility
+      :link-id :accessibility}
+     {:url "https://www.w3.org/TR/WCAG22/"
+      :link-id :wcag}
+     {:url "https://www.defenseurdesdroits.fr/"
+      :link-id :defenseur-des-droits}
      {:url "/fr/articles/contact-validated.html"
       :text :contact-validated
       :link-id :contact-validated}
