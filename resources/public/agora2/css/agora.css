@@ -421,3 +421,26 @@ h2 {
 .icon--github::before {
   content: "\f09b";
 }
+
+/* --- legal pages -------------------------------------------------------- */
+
+.legal {
+  max-width: 44em;
+  margin: 1.5em auto;
+  line-height: 1.6;
+}
+
+.legal h1 {
+  color: var(--ink);
+  font-size: clamp(1.7em, 4.4vw, 2.4em);
+}
+
+.legal h2 {
+  margin: 1.6em 0 0.5em;
+  font-size: 1.3em;
+}
+
+.legal a {
+  color: var(--bubble-ink);
+  text-decoration: underline;
+}
