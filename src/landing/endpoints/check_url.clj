@@ -18,8 +18,8 @@
 (defstate
  rate-limiter
  "Per-IP throttle. The admin page fires one request per manifest link on load (44 today), so a
-          few hundred a minute covers a reload or two; the previous 40 000 was no limit at all, and
-          each request makes the server open an outbound connection."
+          few hundred a minute covers a reload or two. Each request makes the server open an outbound
+          connection, so the limit stays this low."
  :start (make-rate-limiter {:limit 300
                             :window-ms 60000
                             :name "landing.endpoints.check-url"
