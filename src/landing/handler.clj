@@ -1,6 +1,7 @@
 (ns landing.handler
   "Handler turns an http http-request into a response"
   (:require
+   [auto-core.log                     :as core-log]
    [clojure.string                    :as str]
    [env]
    [landing.endpoints.check-url       :refer [check-url-route]]
@@ -160,6 +161,40 @@
        :body "HTTPS required"}
       (handler req))))
 
+(defn cross-site?
+  "Whether a request was sent by another site's page, read from what the browser declares.
+
+  `Sec-Fetch-Site`, sent by every current browser, decides when present: only `cross-site` is
+  another site. Without it, an `Origin` whose host is not the one the request was sent to says the
+  same — `null` included (a sandboxed frame, a privacy redirect). A request with neither header did
+  not come from a browser page: it is not a forgery of a visitor's browser, and the rate limits deal
+  with it."
+  [{:keys [headers]}]
+  (let [fetch-site (get headers "sec-fetch-site")
+        origin (get headers "origin")]
+    (cond
+      fetch-site (= "cross-site" fetch-site)
+      origin (not= (str/replace origin #"^[a-z]+://" "") (get headers "host"))
+      :else false)))
+
+(defn wrap-refuse-cross-site-writes
+  "Refuse a write that another site made a visitor's browser send (CSRF).
+
+  The site has no session, so there is no anti-forgery token to tie to one; a token would need a
+  cookie for every visitor, which the socle forbids for a visitor who is not signed in. What the
+  forgery would buy is the visitor's IP: a form posted from many browsers escapes the per-IP limit.
+  The browser's own `Sec-Fetch-Site` and `Origin` headers tell such a request apart, without any
+  cookie and without JavaScript."
+  [handler]
+  (fn [req]
+    (if (and (not (safe-methods (:request-method req))) (cross-site? req))
+      (do (core-log/warn (str "Cross-site write refused on " (:uri req)
+                              " - origin: " (get-in req [:headers "origin"])))
+          {:status 403
+           :headers {"Content-Type" "text/plain; charset=utf-8"}
+           :body "Cross-site request refused"})
+      (handler req))))
+
 (defn wrap-strip-trailing-slash
   "Normalize the request URI by dropping any trailing slash (except the root `/`) before
   routing, so `/fr/articles/` resolves the same route as `/fr/articles`
@@ -186,5 +221,7 @@
       wrap-security-headers
       ;; before any route: a write sent in clear is refused, never processed
       wrap-refuse-plain-http-writes
+      ;; a write another site's page made the browser send is refused, never processed
+      wrap-refuse-cross-site-writes
       ;; outermost: normalize the URI (drop trailing slash) before routing sees it
       wrap-strip-trailing-slash))
