@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <link href="../../css/w3_schools.css" rel="stylesheet" type="text/css">
+  <link href="../../css/w3_colors_flat.css" rel="stylesheet" type="text/css">
+  <link href="../../css/components.css" rel="stylesheet" type="text/css">
+  <link href="../../fontawesome/css/fontawesome.css" rel="stylesheet" type="text/css">
+  <link href="../../fontawesome/css/brands.css" rel="stylesheet" type="text/css">
+  <link href="../../fontawesome/css/solid.css" rel="stylesheet" type="text/css">
+  <meta content="width=device-width,initial-scale=1" name="viewport">
+  <meta name="description" content="Le niveau d'accessibilité visé par le site hephaistox.fr, les défauts connus et comment nous signaler un problème.">
+  <meta property="og:title" content="Déclaration d'accessibilité">
+  <meta property="og:description" content="Le niveau d'accessibilité visé par le site hephaistox.fr, les défauts connus et comment nous signaler un problème.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hephaistox.fr/fr/articles/accessibility.html">
+  <link rel="canonical" href="https://hephaistox.fr/fr/articles/accessibility.html">
+  <meta property="og:image" content="https://hephaistox.fr/images/preview/fr.png">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Hephaistox">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Déclaration d'accessibilité">
+  <meta name="twitter:description" content="Le niveau d'accessibilité visé par le site hephaistox.fr, les défauts connus et comment nous signaler un problème.">
+  <meta name="twitter:image" content="https://hephaistox.fr/images/preview/fr.png">
+  <title>Déclaration d'accessibilité</title>
+  <link href="../../favicon.ico" rel="icon">
+  <meta content="Hephaistox" name="author">
+  <link href="../../css/custom.css" rel="stylesheet" type="text/css">
+  <link href="../../css/print.css" media="print" rel="stylesheet" type="text/css">
+  <link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/accessibility.html"/>
+  <link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/accessibility.html"/>
+  <link rel="alternate" hreflang="x-default" href="https://hephaistox.fr/fr/articles/accessibility.html"/>
+</head>
+<body class="w3-large w3-row">
+  <div class="w3-col m3 l2" id="left-menu-placeholder">
+    <!-- BEGIN:LEFT-MENU -->
+    <p class="w3-hide-small w3-hide-medium" style="height:1px;margin-bottom:1px;margin-top:1px;"></p>
+    <nav class="w3-sidebar w3-bar-block w3-collapse w3-animate-left w3-small l2" id="menu-sidebar" style="z-index:0;">
+      <a class="w3-bar-item w3-button" data-link-name="home" href="../index.html"><i class="fa fas fa-house fa-fw"></i> Accueil</a>
+      <p class="menu-section">Services</p>
+      <a class="w3-bar-item w3-button" data-link-name="rivalis" href="../articles/rivalis.html"><i class="fa fas fa-handshake fa-fw"></i> Conseil aux TPEs</a>
+      <a class="w3-bar-item w3-button" data-link-name="projets" href="../articles/projets.html"><i class="fa fas fa-diagram-project fa-fw"></i> Projets informatique</a>
+      <a class="w3-bar-item w3-button" data-link-name="realisations" href="../articles/realisations.html"><i class="fa fas fa-star fa-fw"></i> Réalisations</a>
+      <p class="menu-section">À propos</p>
+      <a class="w3-bar-item w3-button" data-link-name="hephaistox" href="../articles/hephaistox.html"><i class="fa fas fa-hammer fa-fw"></i> Hephaistox</a>
+      <a class="w3-bar-item w3-button" data-link-name="publications" href="../articles/publications.html"><i class="fa fas fa-graduation-cap fa-fw"></i> Publications</a>
+      <a class="w3-bar-item w3-button" data-link-name="contacts" href="../articles/contacts.html"><i class="fa fas fa-envelope fa-fw"></i> Contact</a>
+      <a class="w3-bar-item w3-button" data-link-name="about-this-website" href="../articles/about-site.html"><i class="fa fas fa-circle-info fa-fw"></i> A propos de ce site</a>
+      <button class="w3-button w3-large w3-display-topright w3-cell w3-hide-large" onclick="document.getElementById(&quot;menu-sidebar&quot;).style.display = &quot;none&quot;;"><i class="fa fa-times"></i></button>
+    </nav>
+    <script src="/js/menu.js"></script>
+<!-- END:LEFT-MENU -->
+  </div>
+  <div class="w3-col s12 m12 l10" id="article-content">    <header class="w3-panel w3-display-container w3-margin" id="header">
+      <div class="w3-display-left">
+        <div class="w3-bar">
+          <i class="fa w3-xlarge w3-hide-large w3-margin fa-bars" onclick="document.getElementById(&quot;menu-sidebar&quot;).style.display = &quot;block&quot;;" style="cursor:pointer;"></i>
+        </div>
+      </div>
+      <div class="w3-right">
+        <div class="w3-bar">
+          <button class="w3-button w3-right" onclick="switchLang(&apos;en&apos;)">en</button><button class="w3-button w3-right" onclick="switchLang(&apos;fr&apos;)"><u>fr</u></button>
+        </div>
+      </div>
+    </header>
+    <div>
+      <article class="text w3-main w3-row" style="min-height:100vh;">
+        <article class="text">
+          <h1>Déclaration d'accessibilité</h1>
+          <p>Hephaistox veut que son site soit utilisable par tous : au clavier, avec un liseur d'écran, avec une vue, une audition, une motricité ou une attention réduites, sur tous les écrans.</p>
+          <h2>Niveau visé</h2>
+          <p>Le site vise le niveau AA des <a data-link-name="wcag" href="https://www.w3.org/TR/WCAG22/">règles pour l'accessibilité des contenus web (WCAG) 2.2</a>.</p>
+          <h2>État de conformité</h2>
+          <p>Le site est <b>partiellement conforme</b> au niveau visé. Il n'a pas fait l'objet d'un audit d'accessibilité indépendant ; cet état repose sur notre propre revue du site, datée du 3 décembre 2026.</p>
+          <h2>Défauts connus</h2>
+          <ul>
+            <li>Sur un petit écran, le bouton qui ouvre le menu ne s'atteint pas au clavier, et l'indicateur de focus est masqué dans les menus.</li>
+            <li>Les icônes des réseaux sociaux, en pied de page, n'ont pas de nom lisible par un liseur d'écran ; leur nom ne s'affiche qu'au survol.</li>
+            <li>Il n'y a pas de lien pour aller directement au contenu, et certaines pages ont plusieurs titres de premier niveau.</li>
+            <li>Les liens vers d'autres sites ne signalent pas qu'ils quittent le site.</li>
+            <li>Certaines tailles de texte sont fixes : la taille de police réglée dans le navigateur ne s'y applique pas (le zoom, lui, fonctionne).</li>
+            <li>Certaines animations continuent quand l'appareil demande de réduire les mouvements.</li>
+            <li>Les sous-titres de la vidéo de témoignage, hébergée par YouTube, n'ont pas été vérifiés.</li>
+          </ul>
+          <p>Ces défauts sont en cours de correction. Cette déclaration est mise à jour à chaque correction.</p>
+          <h2>Nous signaler un problème</h2>
+          <p>Si vous ne parvenez pas à utiliser une partie du site, écrivez-nous à <a data-link-name="info-mail" href="mailto:info@hephaistox.fr">info@hephaistox.fr</a> ou par le <a data-link-name="contacts" href="contacts.html">formulaire de contact</a>, en décrivant la page et la difficulté. Nous vous répondrons, et nous vous ferons parvenir l'information sous une autre forme si nécessaire.</p>
+          <p>Si notre réponse ne vous satisfait pas, vous pouvez saisir le <a data-link-name="defenseur-des-droits" href="https://www.defenseurdesdroits.fr/">Défenseur des droits</a>.</p>
+          <p class="w3-small">Déclaration établie le 3 décembre 2026.</p>
+        </article>
+      </article>
+    </div>
+  </div>
+  <footer class="w3-flat-midnight-blue w3-row w3-display-container w3-padding w3-small w3-col" id="footer-section" style="height:10em;">
+    <!-- BEGIN:FOOTER -->
+    <div class="w3-center w3-padding-small">
+      <div class="w3-flex" style="justify-content:center;flex-wrap:wrap;">
+        <a class="w3-bar-item w3-button w3-mobile" data-link-name="home" href="../index.html">Accueil</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="legal-notice" href="../articles/legal-notice.html">Mentions légales</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="privacy" href="../articles/privacy.html">Politique de confidentialité</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="disclaimer" href="../articles/disclaimer.html">Clause de non responsabilité</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="accessibility" href="../articles/accessibility.html">Accessibilité</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="who-are-we" href="../articles/who-are-we.html">Qui nous sommes?</a>
+      </div>
+    </div>
+    <div class="w3-center w3-padding-small">
+      <div class="w3-container w3-content w3-flex" style="justify-content:center;">
+        <a data-link-name="linkedin" href="https://www.linkedin.com/company/hephaistox">
+        <div class="w3-tooltip w3-button" style="overflow:visible;">
+          <div class="w3-hover-opacity">
+            <i class="fa fa-linkedin fa-brands"></i>
+          </div>
+          <div class="w3-text w3-tag" style="bottom:-2em;left:0em;position:absolute;">
+            Linkedin
+          </div>
+        </div></a><a data-link-name="fb" href="https://www.facebook.com/profile.php?id=61586135248424">
+        <div class="w3-tooltip w3-button" style="overflow:visible;">
+          <div class="w3-hover-opacity">
+            <i class="fa fa-brands fa-facebook-f"></i>
+          </div>
+          <div class="w3-text w3-tag" style="bottom:-2em;left:0em;position:absolute;">
+            Facebook
+          </div>
+        </div></a><a data-link-name="youtube" href="https://www.youtube.com/@HephaistoxSC">
+        <div class="w3-tooltip w3-button" style="overflow:visible;">
+          <div class="w3-hover-opacity">
+            <i class="fa fa-youtube fa-brands"></i>
+          </div>
+          <div class="w3-text w3-tag" style="bottom:-2em;left:0em;position:absolute;">
+            Youtube
+          </div>
+        </div></a><a data-link-name="github" href="https://github.com/hephaistox">
+        <div class="w3-tooltip w3-button" style="overflow:visible;">
+          <div class="w3-hover-opacity">
+            <i class="fa fa-github fa-brands"></i>
+          </div>
+          <div class="w3-text w3-tag" style="bottom:-2em;left:0em;position:absolute;">
+            Github
+          </div>
+        </div></a>
+      </div>
+    </div>
+    <div class="w3-center w3-padding-small">
+      Hephaistox © <span class="copyright-year">2026</span>
+    </div>
+<!-- END:FOOTER -->
+  </footer>
+<script src="/js/lang.js"></script>
+</body>
+</html>
