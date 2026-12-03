@@ -333,3 +333,26 @@
       (is (not= 403
                 (:status (h (-> (mock/request :post "/contact")
                                 (mock/header "x-forwarded-proto" "https")))))))))
+
+(deftest cross-site-writes-refused-test
+  (let [h (sut/handler)
+        post (fn [headers]
+               (h (reduce-kv (fn [r k v] (mock/header r k v))
+                             (-> (mock/request :post "/contact")
+                                 (mock/header "host" "hephaistox.fr"))
+                             headers)))]
+    (testing "a write the browser marks as cross-site is refused"
+      (is (= 403 (:status (post {"sec-fetch-site" "cross-site"})))))
+    (testing "a write whose Origin is another site is refused"
+      (is (= 403 (:status (post {"origin" "https://evil.example"}))))
+      (is (= 403 (:status (post {"origin" "null"})))))
+    (testing "a write from the site's own page goes through to the route"
+      (is (not= 403
+                (:status (post {"origin" "https://hephaistox.fr"
+                                "sec-fetch-site" "same-origin"})))))
+    (testing "a write without those headers (no browser page) goes through to the route"
+      (is (not= 403 (:status (post {})))))
+    (testing "a cross-site read is served"
+      (is (not= 403
+                (:status (h (-> (mock/request :get "/ping")
+                                (mock/header "sec-fetch-site" "cross-site")))))))))
