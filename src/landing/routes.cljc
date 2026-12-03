@@ -37,14 +37,16 @@
       :link-id :himalaya}
      {:url "https://www.youtube.com/watch?v=2pdArs1er14"
       :link-id :youtube-rivalis}
+     {:url "https://www.youtube.com/t/terms"
+      :link-id :youtube-terms}
+     {:url "https://policies.google.com/privacy?hl=fr"
+      :link-id :google-privacy}
      ;; Trustpilot answers 403 to bots.
      {:url "https://fr.trustpilot.com/review/rivalis.fr"
       :skip-test? true
       :link-id :trustpilot}
      {:url "https://escalierblues.anthony-hephaistox.workers.dev/#concerts"
       :link-id :escaliers-blues}
-     {:url "https://mont-bogdo.anthony-hephaistox.workers.dev/"
-      :link-id :mont-bogdo}
      {:link-id :hephaistox
       :text :hephaistox
       :url "/fr/articles/hephaistox.html"}
