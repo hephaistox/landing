@@ -77,15 +77,21 @@
           <h2>Écrivez-nous</h2>
           <form id="contact-form" action="/contact" method="post" class="w3-container w3-card w3-padding" style="max-width:32rem;margin-left:auto;margin-right:auto;text-align:left;">
             <p><label class="w3-text-grey" for="cf-company">Entreprise</label>
-              <input class="w3-input w3-border" id="cf-company" name="company" type="text" required></p>
+              <input class="w3-input w3-border" id="cf-company" name="company" type="text" autocomplete="organization" aria-describedby="cf-company-error" required>
+              <span class="cf-error w3-small w3-text-red" id="cf-company-error" style="display:block;"></span></p>
             <p><label class="w3-text-grey" for="cf-firstname">Prénom</label>
-              <input class="w3-input w3-border" id="cf-firstname" name="firstname" type="text" required></p>
+              <input class="w3-input w3-border" id="cf-firstname" name="firstname" type="text" autocomplete="given-name" aria-describedby="cf-firstname-error" required>
+              <span class="cf-error w3-small w3-text-red" id="cf-firstname-error" style="display:block;"></span></p>
             <p><label class="w3-text-grey" for="cf-name">Nom</label>
-              <input class="w3-input w3-border" id="cf-name" name="name" type="text" required></p>
+              <input class="w3-input w3-border" id="cf-name" name="name" type="text" autocomplete="family-name" aria-describedby="cf-name-error" required>
+              <span class="cf-error w3-small w3-text-red" id="cf-name-error" style="display:block;"></span></p>
             <p><label class="w3-text-grey" for="cf-mail">Email</label>
-              <input class="w3-input w3-border" id="cf-mail" name="mail" type="email" required></p>
+              <input class="w3-input w3-border" id="cf-mail" name="mail" type="email" autocomplete="email" aria-describedby="cf-mail-error" required>
+              <span class="cf-error w3-small w3-text-red" id="cf-mail-error" style="display:block;"></span></p>
             <p><label class="w3-text-grey" for="cf-phone">Téléphone</label>
-              <input class="w3-input w3-border" id="cf-phone" name="phone" type="tel" pattern="(?:0|\+33)[0-9]{9}" placeholder="0601020304" required></p>
+              <input class="w3-input w3-border" id="cf-phone" name="phone" type="tel" autocomplete="tel" aria-describedby="cf-phone-hint cf-phone-error" pattern="(?:0|\+33)[0-9]{9}" placeholder="0601020304" required>
+              <span class="w3-small" id="cf-phone-hint" style="display:block;">10 chiffres sans espace, par exemple 0601020304 ou +33601020304.</span>
+              <span class="cf-error w3-small w3-text-red" id="cf-phone-error" style="display:block;"></span></p>
             <p style="position:absolute;left:-9999px;" aria-hidden="true">
               <label for="cf-adress">Adresse</label>
               <input id="cf-adress" name="adress" type="text" tabindex="-1" autocomplete="off" value=""></p>

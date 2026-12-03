@@ -4,13 +4,56 @@
   var status = document.getElementById("contact-status");
   var submit = form.querySelector("button[type=submit]");
 
-  var STRINGS = (document.documentElement.lang === "en")
+  var EN = document.documentElement.lang === "en";
+  var STRINGS = EN
     ? {sending: "Sending…",
        success: "Thanks — we'll get back to you shortly.",
-       error: "Something went wrong. Please try again or email us directly."}
+       error: "Something went wrong. Please try again or email us directly.",
+       invalid: "Please correct the fields marked below.",
+       stale: "This page seems out of date: reload it, then send your message again.",
+       tooMany: "Too many messages in a short time. Please wait a few seconds and try again."}
     : {sending: "Envoi…",
        success: "Merci — nous vous recontacterons rapidement.",
-       error: "Une erreur est survenue. Réessayez ou écrivez-nous par email."};
+       error: "Une erreur est survenue. Réessayez ou écrivez-nous par email.",
+       invalid: "Corrigez les champs signalés ci-dessous.",
+       stale: "Cette page semble périmée : rechargez-la, puis renvoyez votre message.",
+       tooMany: "Trop d'envois en peu de temps. Attendez quelques secondes et réessayez."};
+
+  // One message per field, shown under it and read with it (aria-describedby), until corrected.
+  var FIELD_ERRORS = EN
+    ? {company: "Enter the name of your company.",
+       firstname: "Enter your first name.",
+       name: "Enter your last name.",
+       mail: "Enter a valid email address, for example name@example.com.",
+       phone: "Enter 0 and 9 digits, or +33 and 9 digits, without spaces."}
+    : {company: "Indiquez le nom de votre entreprise.",
+       firstname: "Indiquez votre prénom.",
+       name: "Indiquez votre nom.",
+       mail: "Indiquez une adresse e-mail valide, par exemple nom@exemple.fr.",
+       phone: "Indiquez 0 et 9 chiffres, ou +33 et 9 chiffres, sans espace."};
+
+  function fieldError(name, message) {
+    var input = form.elements[name];
+    var slot = document.getElementById("cf-" + name + "-error");
+    if (!input || !slot) return false;
+    slot.textContent = message || "";
+    if (message) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+    return true;
+  }
+
+  function clearErrors() {
+    Object.keys(FIELD_ERRORS).forEach(function (name) { fieldError(name, ""); });
+  }
+
+  // With JS, this script shows its own lasting messages instead of the browser's passing bubbles.
+  form.noValidate = true;
+  Object.keys(FIELD_ERRORS).forEach(function (name) {
+    var input = form.elements[name];
+    if (input) input.addEventListener("input", function () {
+      if (input.validity.valid) fieldError(name, "");
+    });
+  });
 
   function showStatus(text, cls) {
     if (!status) return;
@@ -36,7 +79,7 @@
         // 302 (opaqueredirect after backend success) or 2xx counts as success.
         if (res.type === "opaqueredirect" || res.ok) return res;
         // 4xx: do not retry, surface the error.
-        if (res.status < 500) throw new Error("HTTP " + res.status);
+        if (res.status < 500) throw Object.assign(new Error("HTTP " + res.status), {response: res});
         if (attempt === retries) throw new Error("HTTP " + res.status);
       } catch (e) {
         clearTimeout(t);
@@ -52,13 +95,41 @@
   }
 
   function validate() {
-    var invalid = form.querySelector(":invalid");
-    if (invalid) {
-      if (typeof invalid.reportValidity === "function") invalid.reportValidity();
-      else invalid.focus();
+    clearErrors();
+    var first = null;
+    Object.keys(FIELD_ERRORS).forEach(function (name) {
+      var input = form.elements[name];
+      if (input && !input.validity.valid) {
+        fieldError(name, FIELD_ERRORS[name]);
+        if (!first) first = input;
+      }
+    });
+    if (first) {
+      showStatus(STRINGS.invalid, "w3-text-red");
+      first.focus();
       return false;
     }
     return true;
+  }
+
+  // A refusal names what went wrong: the fields the server rejected (shown under each), a page
+  // older than the server's form (fields it does not know), or too many messages.
+  async function showRefusal(err) {
+    var res = err && err.response;
+    if (res && res.status === 429) return showStatus(STRINGS.tooMany, "w3-text-red");
+    if (res && res.status === 400) {
+      var fields = [];
+      try { fields = (await res.json()).fields || []; } catch (e) { fields = []; }
+      var shown = fields.filter(function (name) {
+        return FIELD_ERRORS[name] && fieldError(name, FIELD_ERRORS[name]);
+      });
+      if (shown.length > 0 && shown.length === fields.length) {
+        form.elements[shown[0]].focus();
+        return showStatus(STRINGS.invalid, "w3-text-red");
+      }
+      return showStatus(STRINGS.stale, "w3-text-red");
+    }
+    showStatus(STRINGS.error, "w3-text-red");
   }
 
   form.addEventListener("submit", async function (e) {
@@ -75,7 +146,7 @@
       form.reset();
       showStatus(STRINGS.success, "w3-text-green");
     } catch (err) {
-      showStatus(STRINGS.error, "w3-text-red");
+      await showRefusal(err);
     } finally {
       setBusy(false);
     }

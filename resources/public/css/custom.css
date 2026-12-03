@@ -149,7 +149,8 @@ html { scroll-behavior: smooth;}
 @media (prefers-color-scheme: light) {
   .w3-text-orange {color: #b35900 !important;}
   .w3-text-red {color: #c62828 !important;}
-  .w3-text-grey {color: #616161 !important;}}
+  .w3-text-grey {color: #616161 !important;}
+  .w3-text-green {color: #2e7d32 !important;}}
 .w3-flat-midnight-blue .w3-text-orange {color: #ff9800 !important;}
 .w3-flat-midnight-blue .w3-text-red {color: #ff8a80 !important;}
 .w3-red {background-color: #c62828 !important;}
