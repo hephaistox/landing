@@ -6,13 +6,13 @@
    [clojure.edn                       :as edn]
    [clojure.java.io                   :as io]
    [clojure.string]
+   [landing.endpoints.api-error       :as api-error]
    [landing.endpoints.check-url       :refer [our-domain?]]
    [landing.pages.admin               :refer [w3c-validate-css w3c-validate-htmls]]
    [mount.core                        :refer [defstate]]
    [muuntaja.core                     :as m]
    [reitit.coercion.malli             :refer [coercion]]
    [reitit.ring.coercion              :as rcoercion]
-   [reitit.ring.middleware.exception  :as exception]
    [reitit.ring.middleware.muuntaja   :as muuntaja]
    [reitit.ring.middleware.parameters :as parameters]
    [ring.middleware.keyword-params    :refer [wrap-keyword-params]]
@@ -106,7 +106,7 @@
                        ;; encoding response body
                        muuntaja/format-response-middleware
                        ;; exception handling
-                       exception/exception-middleware
+                       api-error/exception-middleware
                        ;; decoding request body
                        muuntaja/format-request-middleware
                        ;; coercing response bodys
