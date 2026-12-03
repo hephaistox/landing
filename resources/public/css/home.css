@@ -13,10 +13,23 @@
   --home-line: #e3e6ea;
   --home-muted: #5b6470;
   --home-text: #111111;
+  --home-on-orange: #ffffff;
+  --home-label: #c62828;
+}
+
+/* Light mode: the brand orange and red are too light for text, icons and white labels on a light
+   background (2.2:1 and 3.7:1), so this mode uses darker shades that reach 4.5:1. */
+@media (prefers-color-scheme: light) {
+  :root {
+    --home-red: #c62828;
+    --home-orange: #b35900;
+    --home-orange-deep: #8f4700;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --home-on-orange: #111111;
     --home-surface: #111111;
     --home-soft: #1b1d22;
     --home-card: #1b1d22;
@@ -143,6 +156,11 @@
 }
 
 .home-band--dark {
+  /* On navy, the brand orange keeps 5:1; the red needs a lighter shade. */
+  --home-orange: #ff9800;
+  --home-red: #ff8a80;
+  --home-orange-deep: #e68900;
+  --home-on-orange: #111111;
   background: linear-gradient(160deg, var(--home-navy), var(--home-navy-2));
   color: #ffffff;
 }
@@ -159,7 +177,7 @@
   display: inline-block;
   padding: 0.2em 0.8em;
   border-radius: 999px;
-  background: var(--home-red);
+  background: var(--home-label);
   color: #ffffff;
   font-size: 0.85em;
   font-weight: 700;
@@ -357,7 +375,7 @@
   padding: 0.7em 1.6em;
   border-radius: 999px;
   background: var(--home-orange);
-  color: #ffffff;
+  color: var(--home-on-orange);
   font-weight: 700;
   text-decoration: none;
   box-shadow: 0 8px 20px rgba(255, 152, 0, 0.35);
