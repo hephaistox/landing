@@ -1,0 +1,42 @@
+name: Deploy
+# Clever Cloud deploys the `production` branch. Only this workflow moves it, and only to a commit of
+# `main` whose « Commit validation » run (lint, format, clj and cljs tests) succeeded. A failed run
+# leaves production on the last validated commit.
+on:
+  workflow_run:
+    workflows: ["Commit validation"]
+    types: [completed]
+    branches: [main]
+jobs:
+  promote:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: The site still forces HTTPS
+        # Clever Cloud redirects plain HTTP to HTTPS (« Force HTTPS », set in its console). Checked
+        # here because that setting lives outside the repository.
+        run: |
+          location=$(curl -s -o /dev/null -w '%{redirect_url}' http://hephaistox.fr/)
+          echo "http://hephaistox.fr/ redirects to: $location"
+          case "$location" in
+            https://*) ;;
+            *) echo "::error::http://hephaistox.fr/ is not redirected to HTTPS"; exit 1 ;;
+          esac
+      - name: Promote the validated commit to production
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$SHA" origin/main; then
+            echo "::error::$SHA is not on main"; exit 1
+          fi
+          git push origin "$SHA:refs/heads/production"
