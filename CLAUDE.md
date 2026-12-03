@@ -151,13 +151,13 @@ GitHub Actions runs on every push: lint, format check, and `bb gha` (clj + cljs 
 `commit_validation.yml` is copied from auto-web by `bb copy` (`ext_src.edn`): change it in auto-web,
 not here. Landing's own workflow is `deploy.yml`.
 
-Deployment is Clever Cloud's own build. The Clever app ("Java + JAR") is linked to the GitHub repo and
-redeploys on each push of **`main`: main is production**. Every change goes through **`staging`** first:
-merge or push work there, let "Commit validation" pass, test it, then run the **Deploy**
-workflow (`deploy.yml`, « Run workflow » in GitHub Actions). It fast-forwards `main` to the head of `staging`, only if
-validation succeeded on that commit and the live site still redirects HTTP to HTTPS (Clever's « Force
-HTTPS » option, set in its console). Nobody pushes `main` by hand; a hand push that is not on `staging`
-turns `deploy.yml` red. `CC_PRE_BUILD_HOOK=bash clevercloud/build.sh` installs
+Deployment is Clever Cloud's own build, one Clever app ("Java + JAR") per branch, each redeploying on
+every push of its branch: **`main` → production**, **`la` → la** (local acceptance, the test
+environment). Every change goes through `la` first: merge or push work there, let "Commit validation"
+pass, test it on the la app, then run the **Deploy** workflow (`deploy.yml`, « Run workflow » in GitHub
+Actions). It fast-forwards `main` to the head of `la`, only if validation succeeded on that commit and the
+live site still redirects HTTP to HTTPS (Clever's « Force HTTPS » option, set in its console). Nobody
+pushes `main` by hand; a hand push that is not on `la` turns `deploy.yml` red. `CC_PRE_BUILD_HOOK=bash clevercloud/build.sh` installs
 the Clojure CLI (and Node.js when missing) in `target-tools/`, releases `app-admin` with shadow-cljs,
 then runs `clojure -T:build uber`. `clevercloud/jar.json` names the jar to start
 (`target/landing.jar`).
