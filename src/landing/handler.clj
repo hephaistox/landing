@@ -196,20 +196,24 @@
       (handler req))))
 
 (defn wrap-strip-trailing-slash
-  "Normalize the request URI by dropping any trailing slash (except the root `/`) before
-  routing, so `/fr/articles/` resolves the same route as `/fr/articles`
-  instead of 404-ing. Each page's `<link rel=canonical>` still points at the slash-less
-  form, so search engines consolidate on one URL. The Swagger UI is exempt — it is served
-  from the *directory* path `/api/api-docs/`, whose trailing slash is significant (stripping
-  it 404s the docs)."
+  "Give each page a single address: a read whose URI ends with a slash (except the root `/`) is
+  redirected (301) to the slash-less form, query string kept, which is also the form each page's
+  `<link rel=canonical>` names. Another method is routed as if the slash were absent, a redirect
+  would lose its body. The Swagger UI is exempt — it is served from the *directory* path
+  `/api/api-docs/`, whose trailing slash is significant (stripping it 404s the docs)."
   [handler]
   (fn [req]
     (let [uri (:uri req)]
-      (handler (if (and (> (count uri) 1)
-                        (str/ends-with? uri "/")
-                        (not (str/starts-with? uri "/api/api-docs")))
-                 (assoc req :uri (str/replace uri #"/+$" ""))
-                 req)))))
+      (if (and (> (count uri) 1)
+               (str/ends-with? uri "/")
+               (not (str/starts-with? uri "/api/api-docs")))
+        (let [stripped (str/replace uri #"/+$" "")]
+          (if (#{:get :head} (:request-method req))
+            {:status 301
+             :headers {"Location" (cond-> stripped
+                                    (:query-string req) (str "?" (:query-string req)))}}
+            (handler (assoc req :uri stripped))))
+        (handler req)))))
 
 (defn handler
   []
