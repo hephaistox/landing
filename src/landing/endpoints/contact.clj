@@ -5,13 +5,13 @@
    [auto-web.middleware.rate-limit    :refer [make-rate-limiter stop-rate-limit]]
    [clojure.string                    :as str]
    [landing.db                        :refer [ds execute-query query]]
+   [landing.endpoints.api-error       :as api-error]
    [landing.routes                    :refer [links]]
    [mount.core                        :refer [defstate]]
    [muuntaja.core                     :as m]
    [postal.core                       :as postal]
    [reitit.coercion.malli             :refer [coercion]]
    [reitit.ring.coercion              :as rcoercion]
-   [reitit.ring.middleware.exception  :as exception]
    [reitit.ring.middleware.muuntaja   :as muuntaja]
    [reitit.ring.middleware.parameters :as parameters]
    [ring.middleware.keyword-params    :refer [wrap-keyword-params]]
@@ -97,7 +97,7 @@
                         ;; encoding response body
                         muuntaja/format-response-middleware
                         ;; exception handling
-                        exception/exception-middleware
+                        api-error/exception-middleware
                         ;; decoding request body
                         muuntaja/format-request-middleware
                         rcoercion/coerce-response-middleware

@@ -99,3 +99,19 @@
   (testing "Filled honeypot is rejected"
     (let [resp (post-form (assoc valid-form :adress "spam-bot-text"))]
       (is (= 400 (:status resp))))))
+
+(deftest contact-errors-reveal-nothing-internal-test
+  (testing "a 400 names the field in error, and nothing of the schema or of the value received"
+    (let [resp (post-form (assoc valid-form :mail "not-an-email"))
+          body (slurp (:body resp))]
+      (is (= 400 (:status resp)))
+      (is (re-find #"\"fields\":\[\"mail\"\]" body) "the field is named")
+      (is (not (re-find #"not-an-email" body)) "the value received is not echoed")
+      (is (not (re-find #"schema|\\^\[|errors" body)) "the schema is not described")))
+  (testing "a 500 is a generic message, without the exception class"
+    (with-redefs [sut/send-email (fn [_])
+                  sut/contact-handler (fn [_] (throw (java.sql.SQLException. "db down")))]
+      (let [resp (post-form valid-form)
+            body (slurp (:body resp))]
+        (is (= 500 (:status resp)))
+        (is (not (re-find #"SQLException|db down|class" body)))))))
