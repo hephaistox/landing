@@ -404,3 +404,15 @@
           (is (str/includes? body "articles/legal-notice.html") lang)
           (is (str/includes? body "articles/privacy.html") lang)
           (is (str/includes? body "copyright-year") lang))))))
+
+(deftest agora-has-its-own-legal-pages-test
+  (let [h (sut/handler)]
+    (doseq [lang ["fr" "en"]
+            page ["index" "legal-notice" "privacy" "accessibility"]
+            :let [resp (h (mock/request :get (str "/agora2/" lang "/" page ".html")))
+                  body (body-string (:body resp))]]
+      (testing (str "agora2 " lang " " page)
+        (is (= 200 (:status resp)))
+        (doseq [legal ["legal-notice.html" "privacy.html" "accessibility.html"]]
+          (is (str/includes? body (str "<a href=\"" legal "\"")) "links to its own legal pages"))
+        (is (not (str/includes? body "articles/")) "never links to the rest of the site")))))
