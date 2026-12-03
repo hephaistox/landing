@@ -69,6 +69,9 @@ html { scroll-behavior: smooth;}
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #8a9099;}
+@media (prefers-color-scheme: light) {
+  #menu-sidebar .menu-section {
+    color: #5c636d;}}
 #menu-sidebar .w3-bar-item {
   margin: 2px 0;
   padding: 8px 12px;
@@ -139,3 +142,27 @@ html { scroll-behavior: smooth;}
    links and on its close cross. */
 @media (max-width: 992px) {
   #menu-sidebar { z-index: 10 !important; }}
+
+/* Contrast (REQ-AFF-003, REQ-ACC-002). The w3 orange, red and grey are too light on a light
+   background, so light mode uses darker shades reaching 4.5:1; on dark backgrounds (dark mode,
+   midnight-blue blocks) the original shades already do. */
+@media (prefers-color-scheme: light) {
+  .w3-text-orange {color: #b35900 !important;}
+  .w3-text-red {color: #c62828 !important;}
+  .w3-text-grey {color: #616161 !important;}}
+.w3-flat-midnight-blue .w3-text-orange {color: #ff9800 !important;}
+.w3-flat-midnight-blue .w3-text-red {color: #ff8a80 !important;}
+.w3-red {background-color: #c62828 !important;}
+.w3-blue {background-color: #1565c0 !important;}
+/* Field borders at 3:1 against the page, in both modes. */
+input.w3-border, textarea.w3-border, select.w3-border {border-color: #767676 !important;}
+
+/* A link inside running text is underlined: its colour alone does not set it apart (REQ-ACC-003). */
+p a:link, p a:visited, li a:link, li a:visited, td a:link, td a:visited, dd a:link, dd a:visited {
+  text-decoration: underline;}
+p a.w3-button, li a.w3-button, p a.review-link, li a.w3-bar-item {text-decoration: none;}
+
+/* Forced colours (REQ-WAC-004): the system palette replaces the backgrounds, so buttons and cards
+   keep a border to stay visible as such. */
+@media (forced-colors: active) {
+  .w3-button, .home-button, .review-link, .w3-card, .home-offer__label {border: 1px solid ButtonText;}}
