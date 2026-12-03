@@ -1,8 +1,8 @@
 name: Deploy
-# Clever Cloud deploys `main`: main is production. Every change goes through `staging` first, where it is
-# validated and tested; the `promote` job, started by hand (« Run workflow »), then moves main to the head of
-# staging — only when « Commit validation » succeeded on that commit and the live site still forces
-# HTTPS. The push is a fast-forward, so main can only receive what staging already holds.
+# Clever Cloud deploys `main` to production and `la` to the la (local acceptance) app. Every change goes
+# through `la` first, where it is validated and tested; the `promote` job, started by hand (« Run
+# workflow »), then moves main to the head of la — only when « Commit validation » succeeded on that
+# commit and the live site still forces HTTPS. The push is a fast-forward, so main can only receive what la already holds.
 on:
   workflow_dispatch:
   push:
@@ -21,9 +21,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: staging
+          ref: la
           fetch-depth: 0
-      - name: The head of staging passed « Commit validation »
+      - name: The head of la passed « Commit validation »
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -31,7 +31,7 @@ jobs:
           echo "SHA=$sha" >> "$GITHUB_ENV"
           ok=$(gh api "repos/${{ github.repository }}/actions/workflows/commit_validation.yml/runs?head_sha=$sha&status=success" --jq '.total_count')
           if [ "$ok" = "0" ]; then
-            echo "::error::« Commit validation » has not succeeded on $sha, the head of staging"; exit 1
+            echo "::error::« Commit validation » has not succeeded on $sha, the head of la"; exit 1
           fi
       - name: The site still forces HTTPS
         # Clever Cloud redirects plain HTTP to HTTPS (« Force HTTPS », set in its console). Checked
@@ -43,10 +43,10 @@ jobs:
             https://*) ;;
             *) echo "::error::http://hephaistox.fr/ is not redirected to HTTPS"; exit 1 ;;
           esac
-      - name: Move main to the head of staging
+      - name: Move main to the head of la
         run: git push origin "$SHA:refs/heads/main"
 
-  main-came-through-staging:
+  main-came-through-la:
     # A push made by « promote » does not start this workflow: this job only sees pushes made by hand.
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -57,9 +57,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: The new head of main is already on staging
+      - name: The new head of main is already on la
         run: |
-          git fetch origin staging
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/staging; then
-            echo "::error::$GITHUB_SHA was pushed to main without going through staging"; exit 1
+          git fetch origin la
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/la; then
+            echo "::error::$GITHUB_SHA was pushed to main without going through la"; exit 1
           fi
