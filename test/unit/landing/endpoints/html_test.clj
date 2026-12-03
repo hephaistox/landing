@@ -2,7 +2,6 @@
   (:require
    [clojure.test           :refer [deftest is]]
    [landing.endpoints.html :as sut]
-   [landing.language       :refer [default-language]]
    [reitit.ring            :as rring]))
 
 ;; ********************************************************************************
@@ -29,13 +28,11 @@
   (rring/ring-handler (rring/router ["/" test-handler] {:data {:middleware sut/html-middlewares}})))
 
 (deftest router-test
-  (is
-   (= [(str "lang=%3A" (name default-language) "; Path=/")]
-      (-> (router {:request-method :get
-                   :uri "/"})
-          :headers
-          (get "Set-Cookie")))
-   "Is the default strategy language applied by add-language and set to cookie with wrap-cookies?")
+  (is (nil? (-> (router {:request-method :get
+                         :uri "/"})
+                :headers
+                (get "Set-Cookie")))
+      "No cookie is set without the visitor choosing a language")
   (is (= "DENY"
          (-> (router {:request-method :get
                       :uri "/"})

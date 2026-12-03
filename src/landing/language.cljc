@@ -5,10 +5,8 @@
   to `languages` and routing, the switcher, SEO and detection all follow. This
   namespace owns language identity/metadata, not translated copy.
 
-  `default-language` (a keyword) is consumed by the `wrap-add-language` middleware
-  (auto-web). The string helpers (`default-lang`, `supported-langs`, `pick-lang`, …)
-  are used by handlers that build URL paths or pick a static file under
-  `resources/public/<lang>/`."
+  The helpers (`default-lang`, `supported-langs`, `pick-lang`, …) are used by handlers that build
+  URL paths or pick a static file under `resources/public/<lang>/`."
   (:require
    [clojure.string :as str]))
 
@@ -17,10 +15,6 @@
   ["fr" "en"])
 
 (def default-lang "Default language code (string)." (first languages))
-
-(def default-language
-  "Default language as a keyword (for wrap-add-language)."
-  (keyword default-lang))
 
 (def supported-langs "Supported codes as a set, for membership tests." (set languages))
 
