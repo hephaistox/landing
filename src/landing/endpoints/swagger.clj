@@ -1,10 +1,10 @@
 (ns landing.endpoints.swagger
   (:require
    [auto-web.middleware.rate-limit    :refer [make-rate-limiter stop-rate-limit]]
+   [landing.endpoints.api-error       :as api-error]
    [mount.core                        :refer [defstate]]
    [muuntaja.core                     :as m]
    [reitit.ring.coercion              :as coercion]
-   [reitit.ring.middleware.exception  :as exception]
    [reitit.ring.middleware.multipart  :as multipart]
    [reitit.ring.middleware.muuntaja   :as muuntaja]
    [reitit.ring.middleware.parameters :as parameters]
@@ -30,7 +30,7 @@
                              ;; encoding response body
                              muuntaja/format-response-middleware
                              ;; exception handling
-                             exception/exception-middleware
+                             api-error/exception-middleware
                              ;; decoding request body
                              muuntaja/format-request-middleware
                              ;; coercing response bodys
