@@ -1,18 +1,19 @@
 name: Deploy
-# Clever Cloud deploys the `production` branch. Only this workflow moves it, and only to a commit of
-# `main` whose « Commit validation » run (lint, format, clj and cljs tests) succeeded. A failed run
-# leaves production on the last validated commit.
+# Clever Cloud deploys `main`: main is production. Every change goes through `staging` first, where it is
+# validated and tested; the `promote` job, started by hand (« Run workflow »), then moves main to the head of
+# staging — only when « Commit validation » succeeded on that commit and the live site still forces
+# HTTPS. The push is a fast-forward, so main can only receive what staging already holds.
 on:
-  workflow_run:
-    workflows: ["Commit validation"]
-    types: [completed]
+  workflow_dispatch:
+  push:
     branches: [main]
 jobs:
   promote:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     concurrency:
       group: deploy-production
       cancel-in-progress: false
@@ -20,7 +21,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
+          ref: staging
           fetch-depth: 0
+      - name: The head of staging passed « Commit validation »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+          ok=$(gh api "repos/${{ github.repository }}/actions/workflows/commit_validation.yml/runs?head_sha=$sha&status=success" --jq '.total_count')
+          if [ "$ok" = "0" ]; then
+            echo "::error::« Commit validation » has not succeeded on $sha, the head of staging"; exit 1
+          fi
       - name: The site still forces HTTPS
         # Clever Cloud redirects plain HTTP to HTTPS (« Force HTTPS », set in its console). Checked
         # here because that setting lives outside the repository.
@@ -31,12 +43,23 @@ jobs:
             https://*) ;;
             *) echo "::error::http://hephaistox.fr/ is not redirected to HTTPS"; exit 1 ;;
           esac
-      - name: Promote the validated commit to production
-        env:
-          SHA: ${{ github.event.workflow_run.head_sha }}
+      - name: Move main to the head of staging
+        run: git push origin "$SHA:refs/heads/main"
+
+  main-came-through-staging:
+    # A push made by « promote » does not start this workflow: this job only sees pushes made by hand.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: The new head of main is already on staging
         run: |
-          git fetch origin main
-          if ! git merge-base --is-ancestor "$SHA" origin/main; then
-            echo "::error::$SHA is not on main"; exit 1
+          git fetch origin staging
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/staging; then
+            echo "::error::$GITHUB_SHA was pushed to main without going through staging"; exit 1
           fi
-          git push origin "$SHA:refs/heads/production"
