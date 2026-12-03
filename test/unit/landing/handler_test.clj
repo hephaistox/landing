@@ -356,3 +356,25 @@
       (is (not= 403
                 (:status (h (-> (mock/request :get "/ping")
                                 (mock/header "sec-fetch-site" "cross-site")))))))))
+
+(deftest one-address-per-page-test
+  (let [h (sut/handler)]
+    (testing "every public page names its own URL as canonical and as og:url"
+      (doseq [path (concat ["/fr/index.html" "/en/index.html"]
+                           (for [lang ["fr" "en"]
+                                 slug article-slugs
+                                 :when (not= "contact-validated" slug)]
+                             (str "/" lang "/articles/" slug ".html")))]
+        (let [body (body-string (:body (h (mock/request :get path))))
+              url (str "https://hephaistox.fr" path)]
+          (is (str/includes? body (str "<link rel=\"canonical\" href=\"" url "\""))
+              (str path " canonical"))
+          (is (str/includes? body (str "og:url\" content=\"" url "\"")) (str path " og:url"))
+          (is (not (re-find #"x-default\" href=\"https://hephaistox.fr/(articles/|index)" body))
+              (str path " x-default points at a page that answers 200")))))
+    (testing "a read with a trailing slash is redirected to the slash-less address"
+      (let [resp (h (mock/request :get "/fr/index.html/?a=1"))]
+        (is (= 301 (:status resp)))
+        (is (= "/fr/index.html?a=1" (get-in resp [:headers "Location"])))))
+    (testing "the Swagger UI directory keeps its slash"
+      (is (not= 301 (:status (h (mock/request :get "/api/api-docs/"))))))))
