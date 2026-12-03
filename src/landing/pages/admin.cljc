@@ -49,6 +49,7 @@
    [:legal-notice "articles/legal-notice.html"]
    [:privacy "articles/privacy.html"]
    [:disclaimer "articles/disclaimer.html"]
+   [:accessibility "articles/accessibility.html"]
    [:who-are-we "articles/who-are-we.html"]])
 
 (def w3c-validate-htmls
