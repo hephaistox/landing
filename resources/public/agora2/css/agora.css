@@ -478,3 +478,25 @@ a.external::after {
   font-size: 0.85em;
   cursor: pointer;
 }
+
+/* --- keyboard: visible focus and skip link ----------------------------------------------------- */
+
+:focus-visible {
+  outline: 3px solid #111;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999em;
+}
+
+.skip-link:focus {
+  left: 0.5em;
+  top: 0.5em;
+  z-index: 100;
+  padding: 0.5em 1em;
+  background: #fff;
+  color: #111;
+}

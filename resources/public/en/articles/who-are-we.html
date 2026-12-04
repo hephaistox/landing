@@ -32,6 +32,7 @@
   <link rel="alternate" hreflang="x-default" href="https://hephaistox.fr/fr/articles/who-are-we.html"/>
 </head>
 <body class="w3-large w3-row">
+  <a class="skip-link" href="#article-content">Skip to content</a>
   <div class="w3-col m3 l2" id="left-menu-placeholder">
     <!-- BEGIN:LEFT-MENU -->
     <p class="w3-hide-small w3-hide-medium" style="height:1px;margin-bottom:1px;margin-top:1px;"></p>
@@ -46,7 +47,7 @@
       <a class="w3-bar-item w3-button" data-link-name="publications" href="../articles/publications.html"><i class="fa fas fa-graduation-cap fa-fw"></i> Publications</a>
       <a class="w3-bar-item w3-button" data-link-name="contacts" href="../articles/contacts.html"><i class="fa fas fa-envelope fa-fw"></i> Contact</a>
       <a class="w3-bar-item w3-button" data-link-name="about-this-website" href="../articles/about-site.html"><i class="fa fas fa-circle-info fa-fw"></i> About this website</a>
-      <button class="w3-button w3-large w3-display-topright w3-cell w3-hide-large" onclick="document.getElementById(&quot;menu-sidebar&quot;).style.display = &quot;none&quot;;"><i class="fa fa-times"></i></button>
+      <a class="menu-close w3-button w3-large w3-display-topright w3-cell w3-hide-large" href="#" aria-controls="menu-sidebar"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">Close the menu</span></a>
     </nav>
     <script src="/js/menu.js"></script>
 <!-- END:LEFT-MENU -->
@@ -54,12 +55,12 @@
   <div class="w3-col s12 m12 l10" id="article-content">    <header class="w3-panel w3-display-container w3-margin" id="header">
       <div class="w3-display-left">
         <div class="w3-bar">
-          <i class="fa w3-xlarge w3-hide-large w3-margin fa-bars" onclick="document.getElementById(&quot;menu-sidebar&quot;).style.display = &quot;block&quot;;" style="cursor:pointer;"></i>
+          <a class="menu-open w3-button w3-xlarge w3-hide-large w3-margin" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Open the menu</span></a>
         </div>
       </div>
       <div class="w3-right">
         <div class="w3-bar">
-          <button class="w3-button w3-right" onclick="switchLang(&apos;en&apos;)"><u>en</u></button><button class="w3-button w3-right" onclick="switchLang(&apos;fr&apos;)">fr</button>
+          <a class="w3-button w3-right" href="/en/articles/who-are-we.html" hreflang="en" lang="en" aria-current="true" onclick="switchLang('en'); return false;"><u>en</u><span class="sr-only"> (English)</span></a><a class="w3-button w3-right" href="/fr/articles/who-are-we.html" hreflang="fr" lang="fr" onclick="switchLang('fr'); return false;">fr<span class="sr-only"> (Français)</span></a>
         </div>
       </div>
     </header>
