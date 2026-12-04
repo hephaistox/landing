@@ -23,3 +23,12 @@ function switchLang(target) {
     location.href = "/" + target + "/index.html";
   }
 }
+
+// A language link carries its language in data-lang; its href, followed when JavaScript is off, already
+// points at the page in that language. No inline handler: the CSP forbids them (REQ-SWB-005).
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest("a[data-lang]");
+  if (!a) return;
+  e.preventDefault();
+  switchLang(a.getAttribute("data-lang"));
+});

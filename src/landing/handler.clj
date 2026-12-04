@@ -5,6 +5,7 @@
    [clojure.string                    :as str]
    [env]
    [landing.endpoints.contact         :refer [contact-route]]
+   [landing.endpoints.csp-report      :refer [csp-report-route]]
    [landing.endpoints.default-handler :refer [default-handler not-found-for-lang]]
    [landing.endpoints.ping            :refer [ping-route]]
    [landing.endpoints.resource        :refer [resource-handler]]
@@ -90,45 +91,51 @@
                  (lang-page-redirect-route "/404.html")
                  (legacy-articles-route "/articles")
                  (contact-route "/contact")
+                 (csp-report-route "/csp-report")
                  (when (api-docs? env/env (System/getenv "LANDING_API_DOCS"))
                    (api-swagger "/api"))]))
 
-(defn- content-security-policy
-  "What a page may load, given the running `env`. Everything we serve is same-origin, so the policy
-  is `'self'` plus two deliberate widenings:
-   - `style-src 'unsafe-inline'` — the pages carry `style=` attributes. Injected CSS is a far
-     smaller problem than injected script, and removing them is a refactor, not a security fix.
+(def content-security-policy
+  "What a page may load. Everything we serve is same-origin, so the policy is `'self'` plus deliberate
+  widenings:
+   - `frame-src` the video provider's no-cookie domain, the only frame a page opens, on the visitor's
+     click (`video-consent.js`).
+   - `style-src 'unsafe-inline'` — the pages carry `style=` attributes. Injected CSS is a far smaller
+     problem than injected script; removing them is a refactor of every page.
    - `frame-ancestors 'none'` — nobody frames us, which is `X-Frame-Options` for modern browsers.
-
-  Outside production, `'unsafe-eval'` is added: a shadow-cljs **dev** build loads namespaces through
-  `goog.globalEval`, which is how hot reload works. The **release** build contains no `eval` in any
-  form, so production keeps the strict policy — the directive that makes the whole thing worth
-  having. Pure, so both variants are testable without an environment."
-  [env]
+  No inline script, no `eval`: the handlers live in `/js/*.js` (REQ-SWB-005). Violations are sent to
+  `/csp-report` (REQ-JRW-002)."
   (str "default-src 'self'; "
-       "script-src 'self'"
-       (when (not= :prod env) " 'unsafe-eval'")
-       "; "
-       "style-src 'self' 'unsafe-inline'; " "img-src 'self' data:; "
-       "font-src 'self'; " "connect-src 'self'; "
+       "script-src 'self'; " "style-src 'self' 'unsafe-inline'; "
+       "img-src 'self' data:; " "font-src 'self'; "
+       "connect-src 'self'; " "frame-src https://www.youtube-nocookie.com; "
        "object-src 'none'; " "base-uri 'self'; "
-       "form-action 'self'; " "frame-ancestors 'none'"))
+       "form-action 'self'; " "frame-ancestors 'none'; "
+       "report-uri /csp-report; " "report-to csp"))
 
-(def ^:private csp-header
-  "The policy for this deployment, built once."
-  (content-security-policy env/env))
+(def permissions-policy
+  "Browser features no page uses are turned off (REQ-SWB-013); the few the video player asks for are
+  granted to it alone."
+  (str/join ", "
+            ["accelerometer=()"
+             "camera=()"
+             "geolocation=()"
+             "gyroscope=()"
+             "magnetometer=()"
+             "microphone=()"
+             "payment=()"
+             "usb=()"
+             "interest-cohort=()"
+             "browsing-topics=()"
+             "autoplay=(\"https://www.youtube-nocookie.com\")"
+             "encrypted-media=(\"https://www.youtube-nocookie.com\")"
+             "fullscreen=(self \"https://www.youtube-nocookie.com\")"
+             "picture-in-picture=(\"https://www.youtube-nocookie.com\")"]))
 
 (defn wrap-security-headers
-  "Add the response headers a browser needs to defend the page.
-
-  The CSP ships **report-only** for now: it is tuned by reading the source, not by exercising every
-  screen, and an over-tight policy silently breaks features (the captcha worker, an avatar) rather
-  than failing loudly. Report-only puts every violation in the browser console with nothing broken —
-  the designed way to converge — after which the header name loses its `-Report-Only` suffix.
-
-  The other four are unconditional and carry no such risk. HSTS is production-only, and without
-  `includeSubDomains`: it would otherwise bind every subdomain of the apex to HTTPS, including ones
-  this app knows nothing about."
+  "Add the response headers a browser needs to defend the page. The CSP is enforced, and reports its
+  violations. HSTS is production-only, and without `includeSubDomains`: it would otherwise bind every
+  subdomain of the apex to HTTPS, including ones this app knows nothing about."
   [handler]
   (fn [req]
     ;; `some->` so a nil (no response at all) stays nil rather than becoming a status-less map
@@ -139,7 +146,9 @@
                                      "X-Content-Type-Options" "nosniff"
                                      "Referrer-Policy" "strict-origin-when-cross-origin"
                                      "X-Frame-Options" "SAMEORIGIN"
-                                     "Content-Security-Policy-Report-Only" csp-header)
+                                     "Content-Security-Policy" content-security-policy
+                                     "Reporting-Endpoints" "csp=\"/csp-report\""
+                                     "Permissions-Policy" permissions-policy)
                         (= :prod env/env) (assoc "Strict-Transport-Security"
                                                  "max-age=31536000")))))))
 
