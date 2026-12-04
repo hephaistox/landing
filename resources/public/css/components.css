@@ -21,6 +21,8 @@ a:link, a:visited, a:hover, a:active {text-decoration: none;}
 .hidden-dark{display: block;}
 
 @media (prefers-color-scheme: dark) {
- .hidden-light{display: block;}
- .hidden-dark{display: none;}
- }
+  :where(html:not([data-theme])) .hidden-light {display: block;}
+  :where(html:not([data-theme])) .hidden-dark {display: none;}}
+/* the same, when the visitor chose dark mode (theme.js) */
+:where(html[data-theme="dark"]) .hidden-light {display: block;}
+:where(html[data-theme="dark"]) .hidden-dark {display: none;}
