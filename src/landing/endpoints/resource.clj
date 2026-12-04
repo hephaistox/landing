@@ -7,6 +7,7 @@
    [env]
    [landing.copyright                 :as copyright]
    [landing.endpoints.cached-response :as cr]
+   [landing.published                 :as published]
    [reitit.ring                       :as rring]
    [ring.middleware.not-modified      :refer [wrap-not-modified]]
    [ring.util.response                :as rr]))
@@ -68,10 +69,11 @@
 (defn- serve-resource
   "Resources from directory `/` with sensible Cache-Control. In :prod, bodies
   (and their gzipped variants) are cached in memory after first read. Returns
-  nil when no resource matches — or when the file is one the static handler must not
-  serve — so the surrounding route chain falls through."
+  nil when no resource matches — when the file is not one the site publishes
+  (`landing.published`), or one the static handler must not serve — so the surrounding
+  route chain falls through."
   [request]
-  (when-not (contains? not-static (:uri request))
+  (when (and (published/published? (:uri request)) (not (contains? not-static (:uri request))))
     (when-let [prepared (prepared-for-uri request (copyright/current-year))]
       (-> prepared
           (cr/serve request)
