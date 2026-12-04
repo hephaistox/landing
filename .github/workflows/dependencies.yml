@@ -1,0 +1,28 @@
+name: Dependencies
+# Fails when a Clojure or npm dependency has a known vulnerability (`bb vulns`, scripts/vulns.bb), on
+# every push, so a vulnerable dependency is seen as soon as it comes in. Deploy runs the same check again
+# on the commit it promotes, against the advisories of that day.
+on:
+  push:
+    branches: '**'
+jobs:
+  vulnerabilities:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Install java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Install clojure tools
+        # Same pin as « Commit validation »
+        uses: DeLaGuardo/setup-clojure@4c7a6f613e5089821bb3bb2a33a3ee115578580d
+        with:
+          cli: 1.12.5.1664
+          bb: 1.13.219
+      - name: Known vulnerabilities
+        run: bb vulns
