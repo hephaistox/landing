@@ -50,7 +50,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
 // Elles disent ce que le site fait aujourd'hui ; `source` nomme le code qui le montre. Elles ne répètent pas le
 // socle (REQ-LND-001) : n'y figure que ce qui est propre à landing, et les paramètres que le socle laisse à
 // l'application (débits, reprises, durée de conservation).
-// Contextes : Contact (CTC), Diagnostic (DIA).
+// Contexte : Contact (CTC). Diagnostic (DIA-001 à 006) retiré avec la page de diagnostic.
 // Passés au socle (REQ-LAN de socle_web.sysreq, REQ-EXP-009 de socle_commun.sysreq), donc
 // retirés : LNG-001 à 008, STA-001 à 014, PRO-007 et 008 ; non réattribués.
 // -----------------------------------------------------------------------------
@@ -132,54 +132,4 @@ requirements "Contact" scoped-to Contact {
      y a plus de trois ans."
     priority must
 
-}
-
-requirements "Diagnostic" scoped-to Diagnostic {
-  prd-source "landing.prd"
-
-  REQ-DIA-001 "Page de diagnostic" : event-driven
-    source "src/landing/endpoints/html/admin_be.clj:admin-route"
-    :: "L'exploitant vérifie d'un coup d'œil que tous les liens et pages du site sont sains"
-    "Quand l'exploitant ouvre la page de diagnostic, le site doit vérifier chaque lien du site et faire valider par
-     le W3C chaque page et feuille de style, et afficher le résultat de chacun."
-    priority should
-
-  REQ-DIA-002 "Vérification d'un lien" : event-driven
-    depends-on REQ-DIA-001
-    source "src/landing/endpoints/check_url.clj:check-url-handler"
-    :: "Un lien cassé sur une page vitrine nuit à la confiance"
-    "Quand la page de diagnostic demande la vérification d'un lien de la liste du site, le site doit l'interroger,
-     en 1 seconde au plus et 2 redirections au plus, et renvoyer le statut obtenu."
-    priority should
-
-  REQ-DIA-003 "Lien ou domaine inconnu" : unwanted
-    depends-on REQ-DIA-002
-    source "src/landing/endpoints/check_url.clj:target-url"
-    :: "Sans cette limite, le serveur sonderait n'importe quelle adresse, internes comprises"
-    "Si le lien demandé n'est pas dans la liste du site, ou qu'un lien relatif devrait être résolu sur un domaine
-     qui n'est pas un des sites d'Hephaistox, alors le site doit refuser la vérification."
-    priority must
-
-  REQ-DIA-004 "Validation W3C limitée aux sites d'Hephaistox" : unwanted
-    depends-on REQ-DIA-001
-    source "src/landing/endpoints/w3c_validation.clj:w3c-validate-handler"
-    :: "Le validateur du W3C ne doit être lancé que sur nos propres pages"
-    "Si la validation demandée porte sur un domaine qui n'est pas un des sites d'Hephaistox, ou sur une page ou
-     feuille de style absente de la liste du site, alors le site doit la refuser."
-    priority must
-
-  REQ-DIA-005 "Débit du diagnostic" : unwanted
-    source "src/landing/endpoints/check_url.clj:rate-limiter"
-    :: "Chaque vérification ouvre une connexion sortante"
-    "Si une même adresse IP demande plus de 300 vérifications de liens, ou plus de 300 validations W3C, en une
-     minute, alors le site doit refuser les suivantes comme trop nombreuses."
-    priority must
-
-  // UNCLEAR: la page de diagnostic et ses deux points d'entrée sont ouverts à tous ; US-001 (#164) doit les
-  // réserver aux exploitants. L'exigence décrit l'état actuel, pas la cible.
-  REQ-DIA-006 "Diagnostic ouvert à tous" : ubiquitous
-    source "src/landing/handler.clj:router"
-    :: "État actuel : aucun contrôle d'accès ; écart à REQ-SEC du socle suivi par US-001"
-    "Le site doit servir la page de diagnostic et ses vérifications à tout visiteur."
-    priority should
 }

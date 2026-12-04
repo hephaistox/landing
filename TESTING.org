@@ -99,11 +99,7 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 #+end_src
 Expected: ~400~.
 
-* D. Browser-only — admin SPA & visuals
-
-** D1. Admin SPA
-- [ ] Open =/all-kind-of-checks= → admin SPA boots, audit tables render, no console errors
-- [ ] With =bb repl-fe= running, editing =src/landing/admin.cljs= hot-reloads
+* D. Browser-only — visuals
 
 ** D2. SEO & static-asset spot-checks
 #+begin_src bash
