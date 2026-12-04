@@ -31,7 +31,6 @@ Avec source : 13/13 · Avec justification (::) : 13/13 · Marques UNCLEAR : 0
 
 ## Écarts relevés en lisant le code
 - La notification d'un contact passe par Gmail, hors UE : migration vers OVH (#201).
-- REQ-CTC-002 : la confirmation est toujours la page française, même pour un visiteur anglophone.
 - REQ-CTC-008 : l'enregistrement est retenté dans le fil de la requête (jusqu'à ~1 min d'attente pour
   le visiteur si la base est indisponible) ; à revoir avec REQ-EXP-006 du socle.
 - Les limites de débit sont par adresse IP et sur une seule fenêtre ; US-009 (#172) demande des fenêtres

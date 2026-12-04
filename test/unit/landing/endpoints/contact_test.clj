@@ -115,3 +115,22 @@
             body (slurp (:body resp))]
         (is (= 500 (:status resp)))
         (is (not (re-find #"SQLException|db down|class" body)))))))
+
+(deftest confirmation-in-the-page-language-test
+  (with-redefs [sut/send-email (fn [_])
+                landing.db/execute-query (fn [_ _] nil)]
+    (testing "the hidden lang field of the page picks the confirmation"
+      (doseq [lang ["fr" "en"]]
+        (is (= (str "/" lang "/articles/contact-validated.html")
+               (get-in (post-form (assoc valid-form :lang lang)) [:headers "Location"]))
+            lang)))
+    (testing "without the field, the visitor's language is used"
+      (let [h (handler/handler)
+            resp (h (-> (mock/request :post "/contact")
+                        (mock/header "content-type" "application/x-www-form-urlencoded")
+                        (mock/header "accept-language" "en-GB,en;q=0.9")
+                        (assoc :remote-addr (fresh-ip))
+                        (mock/body valid-form)))]
+        (is (= "/en/articles/contact-validated.html" (get-in resp [:headers "Location"])))))
+    (testing "an unknown language is refused, never echoed into the redirect"
+      (is (= 400 (:status (post-form (assoc valid-form :lang "de"))))))))
