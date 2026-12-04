@@ -55,7 +55,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
   // ═══════════════════════════════════════════════════════════════════════
 
   system Landing :: "Site hephaistox.fr : pages FR/EN, formulaire de contact, diagnostic"
-      satisfies [REQ-LND-001, REQ-PRO-001, REQ-PRO-002, REQ-PRO-004] {
+        satisfies [REQ-LND-001] {
 
     boundedContext LangueEtAdresses         :: "Langue du visiteur, redirections, une adresse par page"
     boundedContext Contact                  :: "Demandes de contact : validation, enregistrement, notification, effacement"
@@ -94,7 +94,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       3: optional string curlData
     }
 
-    exception DemandeInvalide :: "Champs refusés, nommés sans autre détail (REQ-PRO-006)" {
+    exception DemandeInvalide :: "Champs refusés, nommés sans autre détail (socle)" {
       1: required list<string> fields
     }
     exception TropDeDemandes :: "Limite de débit par adresse IP atteinte (statut 429)" {
@@ -109,7 +109,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // ─────────────────────────────────────────────────────────────────────
 
     interface PagesWeb :: "Pages HTML et fichiers statiques publiés, en français et en anglais"
-        satisfies [REQ-STA-001, REQ-STA-002, REQ-STA-003, REQ-STA-004, REQ-STA-005, REQ-STA-008] {
+        satisfies [REQ-STA-008] {
       safe page(1: required Url uri, 2: optional Langue lang) returns string
         :: "Une page ou un fichier publié ; redirige vers la langue du visiteur quand l'adresse n'en a pas"
     }
@@ -136,8 +136,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
         :: "Fait valider par le W3C une page ou une feuille de style du site"
     }
 
-    interface Stockage :: "Accès à la table CONTACTS"
-        satisfies [REQ-CTC-012] {
+    interface Stockage :: "Accès à la table CONTACTS" {
       inserer(1: required ContactEnregistre contact) returns void
       purger() returns int :: "Efface les demandes de plus de trois ans ; renvoie le nombre effacé"
     }
@@ -172,7 +171,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
 
     container PagesStatiques :: "Pages HTML statiques FR/EN, fragments communs et petits scripts par widget (lang, menu, contact-form, printable, video-consent)"
         technology "HTML, CSS, JavaScript sans bibliothèque"
-        satisfies [REQ-STA-011, REQ-STA-012, REQ-STA-013, REQ-STA-014, REQ-LNG-004, REQ-CTC-004, REQ-CTC-010] {
+        satisfies [REQ-STA-014, REQ-LNG-004, REQ-CTC-010] {
       requires FormulaireDeContact
       requires LecteurVideo
     }
@@ -184,8 +183,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     }
 
     container ServeurWeb :: "Serveur Ring sur http-kit, routeur Reitit, états gérés par Mount ; archive target/landing.jar"
-        technology "Clojure, http-kit, Reitit, Mount, next.jdbc"
-        satisfies [REQ-PRO-001, REQ-PRO-003] {
+        technology "Clojure, http-kit, Reitit, Mount, next.jdbc" {
 
       provides PagesWeb
       provides FormulaireDeContact
@@ -193,29 +191,28 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       provides ApiDiagnostic
 
       component Protection :: "Intergiciels de tête : en-têtes de sécurité, écritures en clair ou d'un autre site refusées, barre oblique finale (landing.handler)"
-          satisfies [REQ-PRO-001, REQ-PRO-002, REQ-PRO-003, REQ-PRO-004, REQ-PRO-005, REQ-LNG-007] {
+        satisfies [REQ-LNG-007] {
         boundedContext ProtectionDuServeur
       }
 
       component Routage :: "Choix de la langue et redirections (landing.handler, landing.language)"
-          satisfies [REQ-LNG-001, REQ-LNG-002, REQ-LNG-005, REQ-LNG-006, REQ-LNG-008] {
+        satisfies [REQ-LNG-001, REQ-LNG-002, REQ-LNG-005, REQ-LNG-006, REQ-LNG-008] {
         boundedContext LangueEtAdresses
         provides PagesWeb
       }
 
-      component FichiersStatiques :: "Sert les fichiers publiés, compressés et mis en cache en mémoire, année du copyright posée à l'envoi (landing.endpoints.resource, landing.published, landing.copyright)"
-          satisfies [REQ-STA-001, REQ-STA-002, REQ-STA-003, REQ-STA-004, REQ-STA-005, REQ-STA-006, REQ-STA-007] {
+      component FichiersStatiques :: "Sert les fichiers publiés, compressés et mis en cache en mémoire, année du copyright posée à l'envoi (landing.endpoints.resource, landing.published, landing.copyright)" {
         boundedContext PagesEtFichiersStatiques
         provides PagesWeb
       }
 
       component PagesDErreur :: "404, 500, 405, 406 dans la langue du visiteur (landing.endpoints.default-handler)"
-          satisfies [REQ-STA-008, REQ-STA-009, REQ-STA-010] {
+        satisfies [REQ-STA-008, REQ-STA-009, REQ-STA-010] {
         boundedContext PagesEtFichiersStatiques
       }
 
       component ReceptionContact :: "Valide, enregistre et notifie une demande de contact (landing.endpoints.contact)"
-          satisfies [REQ-CTC-001, REQ-CTC-002, REQ-CTC-003, REQ-CTC-005, REQ-CTC-006, REQ-CTC-007, REQ-CTC-008, REQ-CTC-009, REQ-PRO-006] {
+        satisfies [REQ-CTC-001, REQ-CTC-002, REQ-CTC-003, REQ-CTC-005, REQ-CTC-006, REQ-CTC-007, REQ-CTC-008, REQ-CTC-009] {
         boundedContext Contact
         provides FormulaireDeContact
         requires Stockage
@@ -223,26 +220,26 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       }
 
       component Purge :: "Efface chaque jour les demandes de plus de trois ans (landing.retention)"
-          satisfies [REQ-CTC-011] {
+        satisfies [REQ-CTC-011] {
         boundedContext Contact
         requires Stockage
       }
 
       component SondeDeDisponibilite :: "Répond pong (landing.endpoints.ping)"
-          satisfies [REQ-PRO-007, REQ-PRO-008] {
+        satisfies [REQ-PRO-007, REQ-PRO-008] {
         boundedContext ProtectionDuServeur
         provides Sonde
       }
 
       component VerificateurDeLiens :: "Vérifie un lien de la liste du site (landing.endpoints.check-url)"
-          satisfies [REQ-DIA-002, REQ-DIA-003, REQ-DIA-005] {
+        satisfies [REQ-DIA-002, REQ-DIA-003, REQ-DIA-005] {
         boundedContext Diagnostic
         provides ApiDiagnostic
         requires CibleDeLien
       }
 
       component ValidationDesPages :: "Fait valider une page ou une feuille de style par le W3C (landing.endpoints.w3c-validation)"
-          satisfies [REQ-DIA-004, REQ-DIA-005] {
+        satisfies [REQ-DIA-004, REQ-DIA-005] {
         boundedContext Diagnostic
         provides ApiDiagnostic
         requires ValidationW3C
@@ -250,8 +247,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     }
 
     container BaseContacts :: "Base MySQL de l'add-on Clever (offre DEV, sans sauvegarde) ; table CONTACTS, partagée avec les données d'une autre application"
-        technology "MySQL, connexion TLS obligatoire"
-        satisfies [REQ-CTC-012] {
+        technology "MySQL, connexion TLS obligatoire" {
       provides Stockage
     }
 
@@ -265,7 +261,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     connect PagesStatiques.FormulaireDeContact -> ServeurWeb.FormulaireDeContact over "HTTPS fetch, form-urlencoded" sync
       :: "8 s au plus, une reprise (REQ-CTC-010)"
     connect PagesStatiques.LecteurVideo -> YouTube.LecteurVideo over "HTTPS iframe" sync
-      :: "Seulement après un clic du visiteur (REQ-STA-011)"
+      :: "Seulement après un clic du visiteur (socle)"
     connect Exploitant -> PageDeDiagnostic over "HTTPS" sync
     connect PageDeDiagnostic.ApiDiagnostic -> ServeurWeb.ApiDiagnostic over "REST/JSON" sync
     connect ReceptionContact.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
