@@ -1,0 +1,305 @@
+// =============================================================================
+// Landing — architecture du site hephaistox.fr (.arch)
+// Relevée dans le code le 4 décembre 2026 : src/landing/**, resources/public, build.clj,
+// clevercloud/, .github/workflows, EXPLOITATION.md. Décrit ce qui tourne, pas une cible.
+//
+//   niveau 1 — visiteur, exploitant, et les systèmes extérieurs (hébergeur, e-mail, W3C, YouTube, GitHub)
+//   niveau 2 — les pages statiques, la page de diagnostic, le serveur web, la base MySQL
+//   niveau 3 — les composants du serveur, chacun rattaché aux exigences de landing.sysreq
+//   déploiement — production (main) et recette la (la), chez Clever Cloud à Paris
+// =============================================================================
+
+architecture Landing :: "Site vitrine Hephaistox — architecture" {
+
+  requirements-source "landing.sysreq"
+
+  // ───────────────────────────────────────────────────────────────────────
+  // NIVEAU 1 — contexte
+  // ───────────────────────────────────────────────────────────────────────
+
+  person Visiteur   :: "Prospect, partenaire ou candidat, sans compte, sur n'importe quel appareil"
+  person Exploitant :: "Développe, déploie et exploite le site seul ; reçoit les demandes de contact"
+
+  externalSystem CleverCloud
+      :: "Hébergeur (Paris) : termine TLS, redirige HTTP vers HTTPS, construit et lance le jar à chaque push" {
+    provides FrontalHttps
+  }
+
+  externalSystem Gmail
+      :: "SMTP de Gmail (Google, États-Unis) qui achemine la notification d'un nouveau contact ; à remplacer par OVH (#201)" {
+    provides EnvoiEmail
+  }
+
+  externalSystem ValidateursW3C
+      :: "Validateurs HTML (validator.w3.org/nu) et CSS (jigsaw.w3.org) du W3C" {
+    provides ValidationW3C
+  }
+
+  externalSystem SitesLies
+      :: "Sites cités par les pages (LinkedIn, partenaires, références) dont le diagnostic vérifie qu'ils répondent" {
+    provides CibleDeLien
+  }
+
+  externalSystem YouTube
+      :: "Lecteur de la vidéo de la page Rivalis, chargé seulement quand le visiteur la lance" {
+    provides LecteurVideo
+  }
+
+  externalSystem GitHub
+      :: "Dépôt hephaistox/landing et ses workflows : Commit validation à chaque push, Deploy (promotion de la vers main)" {
+    provides Depot
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // LE SYSTÈME
+  // ═══════════════════════════════════════════════════════════════════════
+
+  system Landing :: "Site hephaistox.fr : pages FR/EN, Agora, formulaire de contact, diagnostic"
+      satisfies [REQ-LND-001, REQ-PRO-001, REQ-PRO-002, REQ-PRO-004] {
+
+    boundedContext LangueEtAdresses         :: "Langue du visiteur, redirections, une adresse par page"
+    boundedContext Contact                  :: "Demandes de contact : validation, enregistrement, notification, effacement"
+    boundedContext PagesEtFichiersStatiques :: "Pages et fichiers publiés, cache, pages d'erreur"
+    boundedContext ProtectionDuServeur      :: "En-têtes, écritures refusées, débits, erreurs sans détail"
+    boundedContext Diagnostic               :: "Vérification des liens et validation W3C"
+
+    // ─────────────────────────────────────────────────────────────────────
+    // TYPES ÉCHANGÉS
+    // ─────────────────────────────────────────────────────────────────────
+
+    typedef Url = string
+    typedef Langue = string
+
+    struct DemandeDeContact :: "Champs du formulaire de contact (REQ-CTC-003)" {
+      1: required string company   :: "non vide"
+      2: required string name      :: "non vide"
+      3: required string firstname :: "non vide"
+      4: required string mail      :: "nom@domaine.extension"
+      5: required string phone     :: "0 ou +33 suivi de 9 chiffres"
+      6: optional string adress    :: "piège à robots : doit rester vide (REQ-CTC-005)"
+    }
+
+    struct ContactEnregistre :: "Ligne de la table CONTACTS" {
+      1: required datetime creation
+      2: required string   company
+      3: required string   name
+      4: required string   firstname
+      5: required string   mail
+      6: required string   phone
+    }
+
+    struct ResultatDeVerification :: "Statut HTTP obtenu en interrogeant un lien ou un validateur" {
+      1: required int    status
+      2: optional string url
+      3: optional string curlData
+    }
+
+    exception DemandeInvalide :: "Champs refusés, nommés sans autre détail (REQ-PRO-006)" {
+      1: required list<string> fields
+    }
+    exception TropDeDemandes :: "Limite de débit par adresse IP atteinte (statut 429)" {
+      1: required string pointDEntree
+    }
+    exception EcritureRefusee :: "Écriture en clair ou venue d'un autre site (statut 403)" {
+      1: required string raison
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // INTERFACES
+    // ─────────────────────────────────────────────────────────────────────
+
+    interface PagesWeb :: "Pages HTML et fichiers statiques publiés, en français et en anglais"
+        satisfies [REQ-STA-001, REQ-STA-002, REQ-STA-003, REQ-STA-004, REQ-STA-005, REQ-STA-008] {
+      safe page(1: required Url uri, 2: optional Langue lang) returns string
+        :: "Une page ou un fichier publié ; redirige vers la langue du visiteur quand l'adresse n'en a pas"
+    }
+
+    interface FormulaireDeContact :: "POST /contact"
+        satisfies [REQ-CTC-001, REQ-CTC-002, REQ-CTC-003, REQ-CTC-009] {
+      envoyer(1: required DemandeDeContact demande) returns Url
+        throws (DemandeInvalide, TropDeDemandes, EcritureRefusee)
+        :: "Enregistre la demande et renvoie l'adresse de la page de confirmation"
+    }
+
+    interface Sonde :: "GET /ping"
+        satisfies [REQ-PRO-007, REQ-PRO-008] {
+      safe ping() returns string throws (TropDeDemandes) :: "Répond pong"
+    }
+
+    interface ApiDiagnostic :: "GET /check-url, GET /w3c-validate, /api (Swagger)"
+        satisfies [REQ-DIA-002, REQ-DIA-003, REQ-DIA-004, REQ-DIA-005, REQ-DIA-006] {
+      safe verifierLien(1: required string linkId, 2: required string origin, 3: required Url domain)
+        returns ResultatDeVerification throws (TropDeDemandes)
+        :: "Interroge un lien de la liste du site, en 1 s au plus"
+      safe validerW3C(1: optional string htmlId, 2: optional string cssId, 3: required Url domain)
+        returns ResultatDeVerification throws (TropDeDemandes)
+        :: "Fait valider par le W3C une page ou une feuille de style du site"
+    }
+
+    interface Stockage :: "Accès à la table CONTACTS"
+        satisfies [REQ-CTC-012] {
+      inserer(1: required ContactEnregistre contact) returns void
+      purger() returns int :: "Efface les demandes de plus de trois ans ; renvoie le nombre effacé"
+    }
+
+    interface EnvoiEmail :: "SMTP en TLS" {
+      oneway envoyer(1: required string to, 2: required string subject, 3: required string body) returns void
+    }
+
+    interface ValidationW3C :: "API JSON des validateurs du W3C" {
+      safe valider(1: required Url document) returns string
+    }
+
+    interface CibleDeLien :: "N'importe quelle page HTTP" {
+      safe head(1: required Url url) returns int
+    }
+
+    interface LecteurVideo :: "Lecteur intégré d'une vidéo" {
+      safe lire(1: required Url video) returns void
+    }
+
+    interface FrontalHttps :: "Point d'entrée public : TLS, redirection HTTP vers HTTPS, X-Forwarded-Proto" {
+      safe requete(1: required Url url) returns string
+    }
+
+    interface Depot :: "Dépôt git et exécution des workflows" {
+      oneway pousser(1: required string branche) returns void
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // NIVEAU 2 / 3 — conteneurs et composants
+    // ─────────────────────────────────────────────────────────────────────
+
+    container PagesStatiques :: "Pages HTML statiques FR/EN, Agora (/agora2), fragments communs et petits scripts par widget (lang, menu, contact-form, printable, video-consent)"
+        technology "HTML, CSS, JavaScript sans bibliothèque"
+        satisfies [REQ-STA-011, REQ-STA-012, REQ-STA-013, REQ-STA-014, REQ-LNG-004, REQ-CTC-004, REQ-CTC-010] {
+      requires FormulaireDeContact
+      requires LecteurVideo
+    }
+
+    container PageDeDiagnostic :: "Page /all-kind-of-checks : liste les liens et les pages du site et affiche leur état"
+        technology "ClojureScript, Reagent, re-frame (build shadow-cljs app-admin)"
+        satisfies [REQ-DIA-001] {
+      requires ApiDiagnostic
+    }
+
+    container ServeurWeb :: "Serveur Ring sur http-kit, routeur Reitit, états gérés par Mount ; archive target/landing.jar"
+        technology "Clojure, http-kit, Reitit, Mount, next.jdbc"
+        satisfies [REQ-PRO-001, REQ-PRO-003] {
+
+      provides PagesWeb
+      provides FormulaireDeContact
+      provides Sonde
+      provides ApiDiagnostic
+
+      component Protection :: "Intergiciels de tête : en-têtes de sécurité, écritures en clair ou d'un autre site refusées, barre oblique finale (landing.handler)"
+          satisfies [REQ-PRO-001, REQ-PRO-002, REQ-PRO-003, REQ-PRO-004, REQ-PRO-005, REQ-LNG-007] {
+        boundedContext ProtectionDuServeur
+      }
+
+      component Routage :: "Choix de la langue et redirections (landing.handler, landing.language)"
+          satisfies [REQ-LNG-001, REQ-LNG-002, REQ-LNG-003, REQ-LNG-005, REQ-LNG-006, REQ-LNG-008] {
+        boundedContext LangueEtAdresses
+        provides PagesWeb
+      }
+
+      component FichiersStatiques :: "Sert les fichiers publiés, compressés et mis en cache en mémoire, année du copyright posée à l'envoi (landing.endpoints.resource, landing.published, landing.copyright)"
+          satisfies [REQ-STA-001, REQ-STA-002, REQ-STA-003, REQ-STA-004, REQ-STA-005, REQ-STA-006, REQ-STA-007] {
+        boundedContext PagesEtFichiersStatiques
+        provides PagesWeb
+      }
+
+      component PagesDErreur :: "404, 500, 405, 406 dans la langue du visiteur (landing.endpoints.default-handler)"
+          satisfies [REQ-STA-008, REQ-STA-009, REQ-STA-010] {
+        boundedContext PagesEtFichiersStatiques
+      }
+
+      component ReceptionContact :: "Valide, enregistre et notifie une demande de contact (landing.endpoints.contact)"
+          satisfies [REQ-CTC-001, REQ-CTC-002, REQ-CTC-003, REQ-CTC-005, REQ-CTC-006, REQ-CTC-007, REQ-CTC-008, REQ-CTC-009, REQ-PRO-006] {
+        boundedContext Contact
+        provides FormulaireDeContact
+        requires Stockage
+        requires EnvoiEmail
+      }
+
+      component Purge :: "Efface chaque jour les demandes de plus de trois ans (landing.retention)"
+          satisfies [REQ-CTC-011] {
+        boundedContext Contact
+        requires Stockage
+      }
+
+      component SondeDeDisponibilite :: "Répond pong (landing.endpoints.ping)"
+          satisfies [REQ-PRO-007, REQ-PRO-008] {
+        boundedContext ProtectionDuServeur
+        provides Sonde
+      }
+
+      component VerificateurDeLiens :: "Vérifie un lien de la liste du site (landing.endpoints.check-url)"
+          satisfies [REQ-DIA-002, REQ-DIA-003, REQ-DIA-005] {
+        boundedContext Diagnostic
+        provides ApiDiagnostic
+        requires CibleDeLien
+      }
+
+      component ValidationDesPages :: "Fait valider une page ou une feuille de style par le W3C (landing.endpoints.w3c-validation)"
+          satisfies [REQ-DIA-004, REQ-DIA-005] {
+        boundedContext Diagnostic
+        provides ApiDiagnostic
+        requires ValidationW3C
+      }
+    }
+
+    container BaseContacts :: "Base MySQL de l'add-on Clever (offre DEV, sans sauvegarde) ; table CONTACTS, partagée avec les comptes d'Agora"
+        technology "MySQL, connexion TLS obligatoire"
+        satisfies [REQ-CTC-012] {
+      provides Stockage
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // CONNECTEURS
+    // ─────────────────────────────────────────────────────────────────────
+
+    connect Visiteur -> CleverCloud.FrontalHttps over "HTTPS" sync
+      :: "Tout passe par le frontal de Clever, qui impose HTTPS"
+    connect CleverCloud -> ServeurWeb.PagesWeb over "HTTP + X-Forwarded-Proto" sync
+    connect PagesStatiques.FormulaireDeContact -> ServeurWeb.FormulaireDeContact over "HTTPS fetch, form-urlencoded" sync
+      :: "8 s au plus, une reprise (REQ-CTC-010)"
+    connect PagesStatiques.LecteurVideo -> YouTube.LecteurVideo over "HTTPS iframe" sync
+      :: "Seulement après un clic du visiteur (REQ-STA-011)"
+    connect Exploitant -> PageDeDiagnostic over "HTTPS" sync
+    connect PageDeDiagnostic.ApiDiagnostic -> ServeurWeb.ApiDiagnostic over "REST/JSON" sync
+    connect ReceptionContact.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
+      :: "Jusqu'à 5 reprises (REQ-CTC-008)"
+    connect Purge.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
+    connect ReceptionContact.EnvoiEmail -> Gmail.EnvoiEmail over "SMTP STARTTLS :587" async
+      :: "Hors de l'Union européenne : écart à REQ-EXP-001, migration vers OVH (#201)"
+    connect VerificateurDeLiens.CibleDeLien -> SitesLies.CibleDeLien over "HTTPS HEAD" sync
+    connect ValidationDesPages.ValidationW3C -> ValidateursW3C.ValidationW3C over "HTTPS/JSON" sync
+    connect Exploitant -> GitHub.Depot over "git" sync
+      :: "Pousse sur la ; lance Deploy pour avancer main"
+    connect GitHub -> CleverCloud over "webhook" async
+      :: "Clever construit (clevercloud/build.sh) et déploie la branche de chaque application à chaque push"
+
+    // ─────────────────────────────────────────────────────────────────────
+    // DÉPLOIEMENT
+    // ─────────────────────────────────────────────────────────────────────
+
+    environment production :: "Branche main, application « Hephaistox landing » app_production" {
+      node clever :: "Clever Cloud, Java + JAR" provider "Clever Cloud" region "par" {
+        deploy ServeurWeb
+        resource landingDb :: "Add-on « Hephaistox landing DB », offre DEV MySQL, sans sauvegarde"
+            instantiates BaseContacts technology "Clever Cloud MySQL (DEV)" tenancy shared {
+          stores ContactEnregistre
+        }
+      }
+      deploy PagesStatiques, PageDeDiagnostic
+    }
+
+    environment la :: "Branche la, recette : application « Hephaistox landing-la » app_la, sans base ni compte d'envoi" {
+      node cleverLa :: "Clever Cloud, Java + JAR" provider "Clever Cloud" region "par" {
+        deploy ServeurWeb
+      }
+      deploy PagesStatiques, PageDeDiagnostic
+    }
+  }
+}
