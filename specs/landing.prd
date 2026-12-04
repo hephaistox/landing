@@ -226,15 +226,7 @@ product "Site vitrine Hephaistox" {
     advances "Site conforme au socle"
   }
 
-  feature FEAT-023 "Agora" {
-    summary "Sous /agora2, la présentation autonome d'Agora — articles argumentés que l'auteur et la communauté
-             discutent — avec ses propres pages légales, sans lien vers le reste du site"
-    persona "Visiteur"
-    value-proposition "Faire connaître Agora indépendamment de l'offre de conseil"
-    priority should
-    status delivered
-    advances "Recevoir des demandes de contact qualifiées"
-  }
+  // FEAT-023 retiré : Agora devient un projet à part.
 
   feature FEAT-024 "Page de diagnostic" {
     summary "Une page vérifie tous les liens du site et fait valider ses pages et feuilles de style par le W3C"
@@ -313,7 +305,7 @@ product "Site vitrine Hephaistox" {
       US-005 "En tant qu'exploitant, je veux que le jar ne livre ni sources, ni outils de développement, ni fichiers inutilisés,
               afin de réduire la surface d'attaque et le poids." {
         acceptance-criteria {
-          AC-005-01 "Le jar ne contient aucun fichier .clj, .cljs ou .cljc de landing, ni src/agora (REQ-LIV-001)"
+          AC-005-01 "Le jar ne contient aucun fichier .clj, .cljs ou .cljc de landing, (REQ-LIV-001)"
           AC-005-02 "Le jar ne contient ni le compilateur ClojureScript, ni Closure, ni goog/testing, goog/demos, clj-kondo.exports (REQ-LIV-003)"
           AC-005-03 "Le jar ne contient ni source maps, ni manifest.edn de shadow-cljs, ni cv_caumond.docx, ni .DS_Store (REQ-LIV-001, REQ-SWB-014)"
           AC-005-04 "Les images qu'aucune page, CSS ou JS ne référence sont retirées du dépôt ou du livrable (REQ-LIV-002)"
@@ -509,7 +501,7 @@ product "Site vitrine Hephaistox" {
       US-021 "En tant que visiteur, je veux savoir qu'un lien me fait quitter le site,
               afin de ne pas me retrouver ailleurs sans m'en rendre compte." {
         acceptance-criteria {
-          AC-021-01 "Chaque lien externe (pages FR/EN, fragments, agora2) le signale par une icône et un texte accessible (REQ-TRC-006)"
+          AC-021-01 "Chaque lien externe (pages FR/EN, fragments) le signale par une icône et un texte accessible (REQ-TRC-006)"
           AC-021-02 "Un lien qui ouvre un nouvel onglet le dit (REQ-TRC-006)"
         }
       }
@@ -533,11 +525,10 @@ product "Site vitrine Hephaistox" {
               afin de savoir qui édite le site." {
         acceptance-criteria {
           AC-023-01 "Les mentions donnent dénomination unique, forme, capital social, téléphone de l'éditeur ; le lien e-mail de l'hébergeur est un mailto valide (REQ-LEG-002)"
-          AC-023-02 "agora2, contact-validated et la page de diagnostic donnent accès aux mentions et à la politique (REQ-LEG-001)"
+          AC-023-02 "contact-validated et la page de diagnostic donnent accès aux mentions et à la politique (REQ-LEG-001)"
           AC-023-03 "Chaque page porte « © <année en cours> Hephaistox », l'année étant calculée et non écrite en dur (REQ-LEG-008)"
         }
       }
-      // Même page que l'issue #145 (volet Agora), qui la complétera au retour d'Agora.
       US-024 "En tant que visiteur, je veux une politique de confidentialité exacte qui m'informe sans me demander de l'accepter,
               afin de connaître mes droits." {
         acceptance-criteria {
@@ -591,7 +582,6 @@ product "Site vitrine Hephaistox" {
               afin de lire confortablement." {
         acceptance-criteria {
           AC-027-01 "Chaque page propose clair / sombre / automatique, automatique par défaut (REQ-AFF-001, REQ-AFF-002)"
-          AC-027-02 "agora2 a aussi un mode sombre (REQ-AFF-002)"
           AC-027-03 "Un choix autre que automatique est gardé dans le traceur de préférences, aucun sinon (REQ-TRC-002, REQ-TRC-003)"
         }
       }
@@ -600,7 +590,7 @@ product "Site vitrine Hephaistox" {
         acceptance-criteria {
           AC-028-01 "Un mode imprimable s'active et se quitte d'un geste ; le bouton de sortie n'est pas imprimé (REQ-IMP-001, REQ-IMP-003)"
           AC-028-02 "L'impression force texte sombre sur fond clair (bandeaux sombres de l'accueil compris) et masque boutons et vidéo (REQ-IMP-002)"
-          AC-028-03 "contact-validated et agora2 chargent la feuille d'impression (REQ-IMP-002)"
+          AC-028-03 "contact-validated charge la feuille d'impression (REQ-IMP-002)"
         }
       }
     }
@@ -727,7 +717,6 @@ product "Site vitrine Hephaistox" {
         acceptance-criteria {
           AC-036-01 "La région d'hébergement Clever (app et MySQL) est documentée dans l'UE (REQ-EXP-001)"
           AC-036-02 "L'envoi des notifications passe par un service hébergé dans l'UE, ou landing déclare une dérogation motivée pour Gmail (REQ-EXP-001)"
-          // L'issue #150 (effacement des comptes Agora) s'appuiera sur cette rétention.
           AC-036-03 "La politique de sauvegarde de MySQL, sa fréquence et sa durée de conservation sont documentées et vérifiées (REQ-EXP-004, REQ-EXP-005)"
           AC-036-04 "La durée de conservation, l'accès et l'intégrité des journaux Clever sont documentés (REQ-JRN-005, REQ-JRN-007, REQ-JRN-008)"
           AC-036-05 "La disponibilité mensuelle est mesurée sur /ping (REQ-EXP-003)"
