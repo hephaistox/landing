@@ -48,7 +48,9 @@
                  :phone "0601020304"
                  :adress ""}]
       (is (event-counted? :oversized-request
-                          #(h (-> (mock/request :get "/ping")
+                          #(h (-> (assoc (mock/request :get "/ping")
+                                         :remote-addr
+                                         (str "10.5." (rand-int 250) "." (rand-int 250)))
                                   (mock/header "x-big" (apply str (repeat (* 17 1024) "a")))))))
       (is (event-counted? :cross-site-write
                           #(h (-> (mock/request :post "/contact")
@@ -56,6 +58,7 @@
       (is (event-counted? :invalid-input #(post (assoc valid :mail "x"))))
       (is (event-counted? :honeypot #(post (assoc valid :adress "bot"))))
       (is (event-counted? :rate-limit
-                          ;; the limiters are mount states, not started in unit tests: a 429 is simulated
-                          #((sut/wrap-security-events (constantly {:status 429}))
-                             (mock/request :get "/ping")))))))
+                          ;; /ping allows 3 in 7 s per address: the 4th is refused
+                          #(let [ip (str "10.8." (rand-int 250) "." (rand-int 250))]
+                             (dotimes [_ 4]
+                               (h (assoc (mock/request :get "/ping") :remote-addr ip)))))))))

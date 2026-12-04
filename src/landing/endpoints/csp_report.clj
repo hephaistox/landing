@@ -5,18 +5,9 @@
   but its content can be forged by anyone: only a few named fields are kept, cut short and on a single
   line, so a report cannot write arbitrary text into the log."
   (:require
-   [auto-web.middleware.rate-limit :refer [make-rate-limiter stop-rate-limit]]
-   [clojure.string                 :as str]
-   [jsonista.core                  :as json]
-   [landing.security               :as security]
-   [mount.core                     :refer [defstate]]))
-
-(defstate rate-limiter
-          :start (make-rate-limiter {:limit 20
-                                     :window-ms 60000
-                                     :name "landing.endpoints.csp-report"
-                                     :cleanup-interval-ms 60000})
-          :stop (stop-rate-limit rate-limiter))
+   [clojure.string   :as str]
+   [jsonista.core    :as json]
+   [landing.security :as security]))
 
 (def max-report-chars
   "A report is a few hundred characters: anything beyond this is not read."
@@ -73,5 +64,5 @@
 (defn csp-report-route
   [prefix]
   [prefix {:post {:handler csp-report-handler
-                  :middleware [(:middleware-fn rate-limiter)]
+                  :middleware []
                   :no-doc true}}])

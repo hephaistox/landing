@@ -104,13 +104,12 @@
          (future (mail/send! (str "Security alert: " (name kind)) msg)))))))
 
 (defn wrap-security-events
-  "Record the refusals the guards answer with, whichever layer refused: too many requests (429),
-  oversized request (413, 431)."
+  "Record the refusals the guards answer with: oversized request (413, 431). A rate-limit refusal is
+  recorded by `landing.limits`, which knows the rule."
   [handler]
   (fn [req]
     (let [resp (handler req)]
       (case (:status resp)
-        429 (event! :rate-limit req)
         (413 431) (event! :oversized-request req)
         nil)
       resp)))

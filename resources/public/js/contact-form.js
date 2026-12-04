@@ -81,7 +81,9 @@
       var ctrl = new AbortController();
       var t = setTimeout(function () { ctrl.abort(); }, timeoutMs);
       try {
-        var res = await fetch("/contact", {
+        // fetchWithProof (proof.js): when the server asks a proof of work, near a limit, it computes it
+        var send = window.fetchWithProof || fetch;
+        var res = await send("/contact", {
           method: "POST",
           body: body,
           redirect: "manual",
