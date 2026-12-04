@@ -13,26 +13,21 @@
    [ring.util.response                :as rr]))
 
 (defn- cache-control
-  "1 year for fingerprinted / static assets; HTML must revalidate every time.
+  "1 year for a fingerprinted file; pages and other assets must revalidate.
 
-  Assets are fingerprinted at deploy (`scripts/cache_bust.clj`), so a changed
-  file always gets a new URL — safe to cache forever. HTML keeps a stable URL
-  and points at those fingerprinted assets, so it must NOT be cached: a stale
-  page would reference asset URLs that the latest build no longer ships (each
-  build is rebuilt from scratch) and 404. `no-cache` lets the browser store the
-  page but forces an `If-Modified-Since` revalidation before use; combined with
-  `wrap-not-modified` that costs a tiny `304` when the page is unchanged.
-
-  In :dev the immutable rule is dropped: dev assets are NOT fingerprinted (shadow
-  writes a stable `app-admin.js`), so `immutable` would pin a stale bundle in the
-  browser and every code change would need a hard refresh. Dev serves them
-  `no-cache` instead, revalidating cheaply via `wrap-not-modified`."
+  At build time (`build.clj`) every CSS, JS, image, font and icon a page or a stylesheet cites gets a
+  name carrying a hash of its content (`custom.34f0a84f.css`): a changed file gets a new URL, so that
+  name is safe to cache forever. A page or an asset under a stable name may change at the next deploy
+  — HTML, and the originals kept for the URLs other sites hold (`/favicon.ico`, `og:image`).
+  `no-cache` lets the browser store them but forces an `If-Modified-Since` revalidation before use;
+  with `wrap-not-modified` that costs a tiny `304` when unchanged. In :dev nothing is fingerprinted, so
+  nothing is `immutable`."
   [uri]
   (let [u (or uri "")]
     (cond
-      (str/ends-with? u ".html") "no-cache"
-      (re-find #"\.(css|js|woff2?|ttf|png|jpg|jpeg|gif|svg|ico|webp)$" u)
-      (if (= :dev env/env) "no-cache" "public, max-age=31536000, immutable")
+      (and (not= :dev env/env) (re-find #"\.[0-9a-f]{8}\.[A-Za-z0-9]+$" u))
+      "public, max-age=31536000, immutable"
+      (re-find #"\.(html|css|js|woff2?|ttf|png|jpg|jpeg|gif|svg|ico|webp)$" u) "no-cache"
       :else "public, max-age=600")))
 
 (def ^:private base-handler (rring/create-resource-handler {:path "/"}))
