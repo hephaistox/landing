@@ -22,6 +22,7 @@
   <link rel="alternate" hreflang="x-default" href="https://hephaistox.fr/fr/404.html"/>
 </head>
 <body class="w3-row w3-xlarge">
+  <a class="skip-link" href="#section-container">Skip to content</a>
   <div id="app" style="min-height:10em;">
     <div class="w3-card w3-small w3-top force-bg w3-row w3-padding" id="main-header">
 <!-- BEGIN:HEADER -->
@@ -32,7 +33,7 @@
       </div>
       <div class="w3-right">
         <div class="w3-bar">
-          <button class="w3-button w3-right" onclick="switchLang('en')"><u>en</u></button><button class="w3-button w3-right" onclick="switchLang('fr')">fr</button>
+          <a class="w3-button w3-right" href="/en/index.html" hreflang="en" lang="en" aria-current="true" onclick="switchLang('en'); return false;"><u>en</u><span class="sr-only"> (English)</span></a><a class="w3-button w3-right" href="/fr/index.html" hreflang="fr" lang="fr" onclick="switchLang('fr'); return false;">fr<span class="sr-only"> (Français)</span></a>
         </div>
       </div>
       <script src="/js/lang.js"></script>
