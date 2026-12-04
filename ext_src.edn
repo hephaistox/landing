@@ -1,2 +1,5 @@
 {com.github.hephaistox/auto-build {:files [".zprintrc"]}
- com.github.hephaistox/auto-web {:files [".github/workflows/commit_validation.yml"]}}
+ com.github.hephaistox/auto-web {:files [".github/workflows/commit_validation.yml"
+                                         "tools/audit.mjs"
+                                         ["auto_web_clj/resources/auto_web/js/proof.js"
+                                          "resources/public/js/proof.js"]]}}

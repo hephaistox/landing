@@ -1,13 +1,11 @@
 (ns landing.endpoints.contact
   "Stores data from contacts"
   (:require
-   [auto-web.middleware.rate-limit    :refer [make-rate-limiter stop-rate-limit]]
    [landing.db                        :refer [ds execute-query query]]
    [landing.endpoints.api-error       :as api-error]
    [landing.language                  :as language]
    [landing.mail                      :as mail]
    [landing.security                  :as security]
-   [mount.core                        :refer [defstate]]
    [muuntaja.core                     :as m]
    [reitit.coercion.malli             :as rcm]
    [reitit.ring.coercion              :as rcoercion]
@@ -15,13 +13,6 @@
    [reitit.ring.middleware.parameters :as parameters]
    [ring.middleware.keyword-params    :refer [wrap-keyword-params]]
    [ring.util.response                :as response]))
-
-(defstate rate-limiter
-          :start (make-rate-limiter {:limit 2
-                                     :window-ms 6000
-                                     :name "landing.endpoints.contact"
-                                     :cleanup-interval-ms 60000})
-          :stop (stop-rate-limit rate-limiter))
 
 (defn send-email
   "Notify the operator of a new contact (REQ-CTC-006); only this notification is retried (REQ-CTC-008)."
@@ -127,8 +118,7 @@
    {:post {:coercion closed-coercion
            :description "Use by the contact form"
            :handler contact-handler
-           :middleware [(:middleware-fn rate-limiter)
-                        ;; content-negotiation
+           :middleware [;; content-negotiation
                         parameters/parameters-middleware
                         muuntaja/format-negotiate-middleware
                         ;; encoding response body

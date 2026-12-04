@@ -103,7 +103,10 @@
 
 (deftest content-security-policy-test
   (let [policy sut/content-security-policy
-        headers (:headers ((sut/handler) (mock/request :get "/ping")))]
+        headers (:headers ((sut/handler)
+                           (assoc (mock/request :get "/ping")
+                                  :remote-addr
+                                  (str "10.5." (rand-int 250) "." (rand-int 250)))))]
     (testing "enforced, not report-only, and reporting its violations"
       (is (= policy (get headers "Content-Security-Policy")))
       (is (nil? (get headers "Content-Security-Policy-Report-Only")))
@@ -200,7 +203,9 @@
         ;; nested path is not rewritten — falls through to default 404
         (is (= 404 (:status resp)))))
     (testing "GET /ping returns pong"
-      (let [resp (h (mock/request :get "/ping"))]
+      (let [resp (h (assoc (mock/request :get "/ping")
+                           :remote-addr
+                           (str "10.5." (rand-int 250) "." (rand-int 250))))]
         (is (= 200 (:status resp)))
         (is (= "pong" (:body resp)))))))
 
@@ -330,7 +335,9 @@
         (is (= 403 (:status resp)))))
     (testing "a read over plain HTTP is still served (the proxy redirects it)"
       (is (not= 403
-                (:status (h (-> (mock/request :get "/ping")
+                (:status (h (-> (assoc (mock/request :get "/ping")
+                                       :remote-addr
+                                       (str "10.5." (rand-int 250) "." (rand-int 250)))
                                 (mock/header "x-forwarded-proto" "http")))))))
     (testing "a write over HTTPS goes through to the route"
       (is (not= 403
@@ -342,7 +349,10 @@
         post (fn [headers]
                (h (reduce-kv (fn [r k v] (mock/header r k v))
                              (-> (mock/request :post "/contact")
-                                 (mock/header "host" "hephaistox.fr"))
+                                 (mock/header "host" "hephaistox.fr")
+                                 ;; a fresh address each time: the contact form's limits are real here
+                                 (assoc :remote-addr
+                                        (str "10.7." (rand-int 250) "." (rand-int 250))))
                              headers)))]
     (testing "a write the browser marks as cross-site is refused"
       (is (= 403 (:status (post {"sec-fetch-site" "cross-site"})))))
@@ -357,7 +367,9 @@
       (is (not= 403 (:status (post {})))))
     (testing "a cross-site read is served"
       (is (not= 403
-                (:status (h (-> (mock/request :get "/ping")
+                (:status (h (-> (assoc (mock/request :get "/ping")
+                                       :remote-addr
+                                       (str "10.5." (rand-int 250) "." (rand-int 250)))
                                 (mock/header "sec-fetch-site" "cross-site")))))))))
 
 (deftest one-address-per-page-test
@@ -455,8 +467,12 @@
 (deftest oversized-headers-are-refused-test
   (let [h (sut/handler)]
     (is (= 431
-           (:status (h (-> (mock/request :get "/ping")
+           (:status (h (-> (assoc (mock/request :get "/ping")
+                                  :remote-addr
+                                  (str "10.5." (rand-int 250) "." (rand-int 250)))
                            (mock/header "x-big" (apply str (repeat (* 17 1024) "a"))))))))
     (is (= 200
-           (:status (h (-> (mock/request :get "/ping")
+           (:status (h (-> (assoc (mock/request :get "/ping")
+                                  :remote-addr
+                                  (str "10.5." (rand-int 250) "." (rand-int 250)))
                            (mock/header "x-small" (apply str (repeat 1024 "a"))))))))))
