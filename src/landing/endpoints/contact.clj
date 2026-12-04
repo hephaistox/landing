@@ -6,7 +6,6 @@
    [clojure.string                    :as str]
    [landing.db                        :refer [ds execute-query query]]
    [landing.endpoints.api-error       :as api-error]
-   [landing.routes                    :refer [links]]
    [mount.core                        :refer [defstate]]
    [muuntaja.core                     :as m]
    [postal.core                       :as postal]
@@ -78,9 +77,7 @@
                   :on-error
                   :max-retries 5
                   :retry-delay [:random-exp-backoff :base 3000 :+/- 0.50])
-          (response/redirect (-> :contact-validated
-                                 links
-                                 :url)))
+          (response/redirect "/fr/articles/contact-validated.html"))
       (response/bad-request "unexpected"))))
 
 (defn contact-route

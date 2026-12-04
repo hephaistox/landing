@@ -1,5 +1,5 @@
 (ns landing.endpoints.api-error
-  "Exception middleware shared by the API routes (`/contact`, `/check-url`, `/w3c-validate`, `/api`).
+  "Exception middleware shared by the API routes (`/contact`, `/api`).
 
   A response says what was wrong with the request, never how the server is built: no schema, no
   value received, no Java class. reitit's default handlers send all three, so they are replaced

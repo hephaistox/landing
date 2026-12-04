@@ -228,11 +228,7 @@
     (testing "robots.txt has the sitemap line and disallows API endpoints"
       (let [body (body-string (:body (h (mock/request :get "/robots.txt"))))]
         (is (str/includes? body "Sitemap:"))
-        (is (str/includes? body "Disallow: /api"))
-        (is (str/includes? body "Disallow: /check-url"))
-        (is (str/includes? body "Disallow: /w3c-validate"))
-        (is (not (str/includes? body "/all-kind-of-checks"))
-            "admin path is intentionally not advertised in robots.txt")))
+        (is (str/includes? body "Disallow: /api"))))
     (testing "sitemap.xml declares the xhtml namespace used by hreflang alternates"
       (let [body (body-string (:body (h (mock/request :get "/sitemap.xml"))))]
         (is (str/includes? body "xmlns:xhtml=\"http://www.w3.org/1999/xhtml\""))

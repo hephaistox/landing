@@ -1,8 +1,5 @@
 (ns build
-  "Builds the standalone jar: `clojure -T:build uber`.
-
-  The frontend must be released first (`npx shadow-cljs release app-admin`), so that
-  `resources/public/js/compiled/app-admin.js` exists and gets bundled."
+  "Builds the standalone jar: `clojure -T:build uber`."
   (:require
    [clojure.java.io         :as io]
    [clojure.pprint          :as pprint]
@@ -132,15 +129,6 @@
       (spit (io/file public css) updated))
     renames))
 
-(def ^:private manifest-script-re
-  "The `<script id=\"cache-bust-manifest\">` placeholder of the admin page."
-  #"(?s)(<script id=\"cache-bust-manifest\"[^>]*>).*?(</script>)")
-
-(defn- json-map
-  "`{\"a\" \"b\"}` as a JSON object. Keys and values are plain asset paths."
-  [m]
-  (str "{" (str/join "," (map (fn [[k v]] (str "\"" k "\":\"" v "\"")) (sort m))) "}"))
-
 (defn- fingerprint-assets!
   "Fingerprint the images, fonts, icons, CSS and JS under `public-dir` that a page or a stylesheet
   references, and rewrite the pages. Returns the rename map
@@ -170,11 +158,7 @@
                           [path to])))
         renames (merge leaves renames)]
     (doseq [[page html] pages
-            :let [updated (cond-> (rewrite-page html page renames)
-                            (str/ends-with? page "all-kind-of-checks.html")
-                            (str/replace manifest-script-re
-                                         (fn [[_ open close]]
-                                           (str open (json-map renames) close))))]
+            :let [updated (rewrite-page html page renames)]
             :when (not= html updated)]
       (spit (io/file public page) updated))
     renames))
@@ -192,9 +176,6 @@
     (b/copy-dir {:src-dirs ["src" "resources" "env/prod"]
                  :target-dir class-dir})
     (let [renames (fingerprint-assets! (str class-dir "/public"))]
-      ;; asset paths also live in compiled data (`landing.pages.admin`); the w3c-validate handler
-      ;; reads this map to find the fingerprinted URL
-      (spit (io/file class-dir "cache_bust_manifest.edn") (with-out-str (pprint/pprint renames)))
       (println "Fingerprinted assets:" (count renames)))
     ;; the static files the server may serve, read by `landing.published`: landing's own public/,
     ;; never the public/ folder of a dependency
