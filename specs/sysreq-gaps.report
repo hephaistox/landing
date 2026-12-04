@@ -1,29 +1,41 @@
-# Relevé des exigences tirées du code — 4 décembre 2026
+# Relevé des exigences de landing — 4 décembre 2026
 
-Fichier : specs/landing.sysreq (bloc CTC ; LND = adoption du socle et paramètres).
-Le relevé ne garde que ce qui est propre à landing : tout ce que le socle exige déjà (en-têtes, HTTPS,
-fichiers publiés, cache, compression, impression, accessibilité, chaîne de déploiement…) relève de
-REQ-LND-001 et n'est pas répété. Retirés à ce titre : CTC-004, CTC-012, STA-001 à 007, STA-011 à 013,
-PRO-001 à 006, MEP-001 à 005. Langues, adresses et pages d'erreur sont passées au socle
-(REQ-LAN-001 à 009 de socle_web.sysreq) : LNG-001 à 008 et STA-001 à 014 retirés ; la sonde aussi (REQ-EXP-009 de socle_commun.sysreq) : PRO-007 et 008
-retirés ; le piège à robots et la reprise d'envoi aussi (REQ-SWB-017 et 018) : CTC-005 et 010 retirés. Identifiants non réattribués.
+Fichier : specs/landing.sysreq.
+- Adoption du socle et paramètres (LND-001 à 005) : conformité, dérogation aux tests de liseurs d'écran,
+  langues (fr, en ; fr par défaut), sonde /ping (pong, 3 en 7 s par IP), envoi du formulaire (8 s, une
+  reprise).
+- Contact (CTC) : 8 exigences tirées du code.
 
-## Couverture
-Points d'entrée couverts : 8/9 (dont 6 par le socle : redirections, fichiers, pages d'erreur, sonde)
-- Non couvert : /api (Swagger UI et OpenAPI), sans obligation propre ; à retirer ou à réserver (US-001, #164).
-- La page de diagnostic, /check-url et /w3c-validate sont supprimés : DIA-001 à 006 retirés.
-Tests : chaque exigence must a un test dans test/unit/landing/**, sauf REQ-LND-005 (reprise de l'envoi
-par la page) : JavaScript non testé automatiquement.
+Le fichier ne répète pas le socle (REQ-LND-001). Identifiants retirés, jamais réattribués :
+- redits par le socle : CTC-004, CTC-012, STA-001 à 007, STA-011 à 013, PRO-001 à 006, MEP-001 à 005 ;
+- passés au socle : LNG-001 à 008 et STA-008 à 014 (REQ-LAN-001 à 009 de socle_web.sysreq), PRO-007 et 008
+  (REQ-EXP-009 de socle_commun.sysreq), CTC-005 et 010 (REQ-SWB-017 et 018 de socle_web.sysreq) ;
+- supprimés avec leur code : DIA-001 à 006 (page de diagnostic, /check-url, /w3c-validate).
+
+## Couverture des points d'entrée
+| Point d'entrée | Exigences |
+|---|---|
+| /, /index.html, /404.html, /articles/<nom>, fichiers statiques, pages d'erreur | socle : REQ-LAN-001 à 009 ; landing : REQ-LND-003 |
+| /ping | socle : REQ-EXP-009 ; landing : REQ-LND-004 |
+| /contact | REQ-CTC-*, REQ-LND-005 ; socle : REQ-SWB-016 à 018 |
+| /api (Swagger) | aucune — décision : ne restera que sur la recette la (#164) |
+| /agora2 | aucune — Agora devient un projet à part ; la route et les pages restent dans le code d'ici là |
+
+## Tests
+Chaque exigence de landing a un test dans test/unit/landing/**, sauf REQ-LND-005 (reprise de l'envoi par la
+page) : le JavaScript des pages n'est pas testé automatiquement.
 
 ## Qualité
-Exigences : 8 tirées du code + 5 d'adoption du socle et de paramètres
-Avec source : 13/13 · Avec justification (::) : 13/13
-Marques UNCLEAR : 0
+Exigences : 13 (8 tirées du code, 5 d'adoption et de paramètres)
+Avec source : 13/13 · Avec justification (::) : 13/13 · Marques UNCLEAR : 0
 
 ## Écarts relevés en lisant le code
-- La notification passe par Gmail, hors UE (#201 la migre vers OVH).
+- La notification d'un contact passe par Gmail, hors UE : migration vers OVH (#201).
+- REQ-CTC-002 : la confirmation est toujours la page française, même pour un visiteur anglophone.
 - REQ-CTC-008 : l'enregistrement est retenté dans le fil de la requête (jusqu'à ~1 min d'attente pour
   le visiteur si la base est indisponible) ; à revoir avec REQ-EXP-006 du socle.
-- Les limites de débit sont par adresse IP et par fenêtre unique ; US-009 (#172) demande des fenêtres
-  multiples, globales, avec ralentissement avant refus.
+- Les limites de débit sont par adresse IP et sur une seule fenêtre ; US-009 (#172) demande des fenêtres
+  multiples, globales, avec ralentissement avant refus (REQ-SEC-007, REQ-SEC-017 du socle).
 - La politique de sécurité du contenu n'est qu'observée (#178).
+- La base de production n'est pas sauvegardée (offre DEV, EXPLOITATION.md, REQ-EXP-004 du socle).
+- La disponibilité n'est pas encore mesurée par un service externe (REQ-EXP-003, REQ-EXP-008).
