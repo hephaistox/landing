@@ -133,6 +133,12 @@ bb cljs-node-test all -v   # Verbose ClojureScript tests
 
 GitHub Actions runs on every push: lint, format check, and `bb gha` (clj + cljs tests).
 
+`dependencies.yml` runs `bb vulns` (`scripts/vulns.bb`) on every push: every Maven dependency of the jar is
+looked up in OSV.dev, and `npm audit` checks the npm ones; a known vulnerability fails it. An advisory
+accepted after review goes in `vulns-ignore.edn` with its reason. A vulnerable transitive dependency is fixed
+by pinning a fixed version at the top of `deps.edn` (comment there); remove the pin once the library asks
+for as much. Deploy runs `bb vulns` again on the commit it promotes.
+
 `commit_validation.yml` is copied from auto-web by `bb copy` (`ext_src.edn`): change it in auto-web,
 not here. Landing's own workflow is `deploy.yml`.
 
@@ -140,7 +146,7 @@ Deployment is Clever Cloud's own build, one Clever app ("Java + JAR") per branch
 every push of its branch: **`main` → production**, **`la` → la** (local acceptance, the test
 environment; Clever app `app_e2c5f7d6-fdbb-4a8f-b17c-1165e73a77d9, « Hephaistox landing-la »`). Every change goes through `la` first: merge or push work there, let "Commit validation"
 pass, test it on the la app, then run the **Deploy** workflow (`deploy.yml`, « Run workflow » in GitHub
-Actions). It fast-forwards `main` to the head of `la`, only if validation succeeded on that commit and the
+Actions). It fast-forwards `main` to the head of `la`, only if validation succeeded on that commit, `bb vulns` passes on it, and the
 live site still redirects HTTP to HTTPS (Clever's « Force HTTPS » option, set in its console). Nobody
 pushes `main` by hand; a hand push that is not on `la` turns `deploy.yml` red. `CC_PRE_BUILD_HOOK=bash clevercloud/build.sh` installs
 the Clojure CLI in `target-tools/` when missing, then runs `clojure -T:build uber`. `clevercloud/jar.json` names the jar to start
