@@ -27,6 +27,14 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     "Le site doit vérifier à chaque version, par un test automatique, la structure et les noms que les liseurs
      d'écran exploitent, en lieu et place des tests manuels de REQ-WAC-005."
     priority must
+
+  REQ-LND-003 "Langues du site" : ubiquitous
+    depends-on REQ-LND-001
+    source "src/landing/language.cljc:languages"
+    :: "Paramètres que socle_web.sysreq laisse à l'application (REQ-LAN-001) : les visiteurs d'Hephaistox sont
+        surtout francophones, l'anglais sert les partenaires et candidats étrangers"
+    "Le site doit être proposé en français et en anglais, le français étant sa langue par défaut."
+    priority must
 }
 
 // -----------------------------------------------------------------------------
@@ -34,69 +42,9 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
 // Elles disent ce que le site fait aujourd'hui ; `source` nomme le code qui le montre. Elles ne répètent pas le
 // socle (REQ-LND-001) : n'y figure que ce qui est propre à landing, et les paramètres que le socle laisse à
 // l'application (débits, reprises, durée de conservation).
-// Contextes : Langue et adresses (LNG), Contact (CTC), Pages et fichiers statiques (STA),
-//             Protection du serveur (PRO), Diagnostic (DIA).
+// Contextes : Contact (CTC), Sonde de disponibilité (PRO), Diagnostic (DIA).
+// Passés au socle (REQ-LAN de socle_web.sysreq), donc retirés : LNG-001 à 008, STA-001 à 014 ; non réattribués.
 // -----------------------------------------------------------------------------
-
-requirements "Langue et adresses" scoped-to LangueEtAdresses {
-  prd-source "landing.prd"
-
-  REQ-LNG-001 "Langue du visiteur" : ubiquitous
-    source "src/landing/language.cljc:pick-lang"
-    :: "Un visiteur lit le site dans sa langue sans avoir à la choisir ; un choix explicite l'emporte"
-    "Le site doit choisir la langue d'un visiteur dans cet ordre : le cookie lang s'il nomme fr ou en, sinon la
-     première de fr ou en citée par son navigateur, sinon le français."
-    priority must
-
-  REQ-LNG-002 "Accueil dans la langue du visiteur" : event-driven
-    depends-on REQ-LNG-001
-    source "src/landing/handler.clj:root-redirect-route"
-    :: "La racine n'a pas de contenu propre : chaque page existe dans une langue"
-    "Quand un visiteur demande la racine du site, /index.html ou /404.html, le site doit le rediriger vers la même
-     page dans sa langue."
-    priority must
-
-  // REQ-LNG-003 retiré (accueil d'Agora) : Agora devient un projet à part ; l'identifiant n'est pas réattribué.
-
-  REQ-LNG-004 "Choix de langue mémorisé seulement s'il diffère" : event-driven
-    source "resources/public/js/lang.js:switchLang"
-    :: "Le socle interdit tout cookie qui n'est pas nécessaire : un visiteur qui garde la langue de son navigateur
-        n'en reçoit aucun"
-    "Quand un visiteur choisit une langue, le site doit afficher la même page dans cette langue et ne la mémoriser
-     dans le cookie lang, pour un an, que si elle diffère de celle de son navigateur ; sinon il doit effacer ce
-     cookie."
-    priority must
-
-  REQ-LNG-005 "Anciennes adresses d'articles" : event-driven
-    depends-on REQ-LNG-001
-    source "src/landing/handler.clj:legacy-articles-route"
-    :: "Des liens et des moteurs de recherche gardent les adresses d'avant les langues"
-    "Quand un visiteur demande un article à son ancienne adresse sans langue, le site doit le rediriger
-     définitivement vers cet article dans sa langue."
-    priority must
-
-  REQ-LNG-006 "Ancienne adresse mal formée" : unwanted
-    depends-on REQ-LNG-005
-    source "src/landing/handler.clj:legacy-slug-re"
-    :: "Un nom recopié tel quel dans la redirection permettrait d'injecter un en-tête dans la réponse"
-    "Si le nom d'article d'une ancienne adresse contient autre chose que des lettres, chiffres, points, tirets et
-     soulignés, alors le site doit répondre « page introuvable » sans rediriger."
-    priority must
-
-  REQ-LNG-007 "Une seule adresse par page" : event-driven
-    source "src/landing/handler.clj:wrap-strip-trailing-slash"
-    :: "Deux adresses pour une page dispersent son référencement"
-    "Quand un visiteur lit une adresse terminée par une barre oblique, autre que la racine et la documentation de
-     l'API, le site doit le rediriger définitivement vers la même adresse sans barre oblique, paramètres conservés."
-    priority must
-
-  REQ-LNG-008 "Page introuvable dans la langue de l'adresse" : unwanted
-    source "src/landing/handler.clj:lang-fallback-handler"
-    :: "L'adresse dit déjà la langue voulue"
-    "Si un visiteur demande sous /fr/ ou /en/ une page qui n'existe pas, alors le site doit répondre « page
-     introuvable » dans la langue de l'adresse."
-    priority must
-}
 
 requirements "Contact" scoped-to Contact {
   prd-source "landing.prd"
@@ -175,42 +123,6 @@ requirements "Contact" scoped-to Contact {
      y a plus de trois ans."
     priority must
 
-}
-
-requirements "Pages et fichiers statiques" scoped-to PagesEtFichiersStatiques {
-  prd-source "landing.prd"
-
-  REQ-STA-008 "Page introuvable" : unwanted
-    depends-on REQ-LNG-001
-    source "src/landing/endpoints/default_handler.clj:static-404-response"
-    :: "Le visiteur égaré doit retrouver le site, dans sa langue"
-    "Si un visiteur demande une adresse que le site ne sert pas, alors le site doit répondre avec le statut 404 et
-     la page « introuvable » dans sa langue."
-    priority must
-
-  REQ-STA-009 "Erreur interne" : unwanted
-    depends-on REQ-LNG-001
-    source "src/landing/endpoints/default_handler.clj:exception-response"
-    :: "Le détail d'une erreur renseigne un attaquant sur la construction du serveur"
-    "Si le traitement d'une demande échoue, alors le site doit journaliser l'erreur et répondre avec le statut
-     500 et la page d'erreur dans la langue du visiteur, sans aucun détail de l'erreur."
-    priority must
-
-  REQ-STA-010 "Méthode ou format refusé" : unwanted
-    depends-on REQ-LNG-001
-    source "src/landing/endpoints/default_handler.clj:default-handler"
-    :: "Un outil doit recevoir le bon statut, un humain une explication"
-    "Si une adresse n'accepte pas la méthode demandée, ou qu'aucun format ne convient au client, alors le site
-     doit répondre avec le statut 405 ou 406 et une courte page non indexée qui l'explique dans la langue du
-     visiteur."
-    priority must
-
-  REQ-STA-014 "Pages statiques et fragments communs" : ubiquitous
-    source "bb.edn:update-website"
-    :: "En-têtes, pieds de page et menus identiques sur toutes les pages, sans rendu côté serveur"
-    "Le site doit servir des pages HTML statiques, en français et en anglais, dont l'en-tête, le pied de page et
-     le menu viennent des mêmes fragments pour toutes les pages d'une langue."
-    priority must
 }
 
 requirements "Sonde de disponibilité" scoped-to ProtectionDuServeur {
