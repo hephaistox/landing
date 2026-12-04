@@ -4,14 +4,11 @@
    [auto-core.log                     :as core-log]
    [clojure.string                    :as str]
    [env]
-   [landing.endpoints.check-url       :refer [check-url-route]]
    [landing.endpoints.contact         :refer [contact-route]]
    [landing.endpoints.default-handler :refer [default-handler not-found-for-lang]]
-   [landing.endpoints.html.admin-be   :refer [admin-route]]
    [landing.endpoints.ping            :refer [ping-route]]
    [landing.endpoints.resource        :refer [resource-handler]]
    [landing.endpoints.swagger         :refer [api-swagger]]
-   [landing.endpoints.w3c-validation  :refer [w3c-validate-route]]
    [landing.language                  :refer [pick-lang]]
    [reitit.ring                       :as rring]))
 
@@ -85,11 +82,8 @@
                  (lang-page-redirect-route "/index.html")
                  (lang-page-redirect-route "/404.html")
                  (legacy-articles-route "/articles")
-                 (admin-route "/all-kind-of-checks")
                  (contact-route "/contact")
-                 (check-url-route "/check-url")
-                 (api-swagger "/api")
-                 (w3c-validate-route "/w3c-validate")]))
+                 (api-swagger "/api")]))
 
 (defn- content-security-policy
   "What a page may load, given the running `env`. Everything we serve is same-origin, so the policy

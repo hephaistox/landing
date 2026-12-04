@@ -54,21 +54,14 @@
                  (cr/prepare (with-copyright-year (base-handler request) (:uri request) year)))
                (fn [request year] [(:uri request) year])))
 
-(def ^:private not-static
-  "Files that live under `resources/public` but must never be served as static assets. The admin
-  diagnostics shell is one: it has its own route, which decides whether it is exposed at all — and
-  reaching it through the public directory would bypass that decision. It stays in `public` because
-  the build's asset fingerprinting walks that directory and has a case for it."
-  #{"/all-kind-of-checks.html"})
-
 (defn- serve-resource
   "Resources from directory `/` with sensible Cache-Control. In :prod, bodies
   (and their gzipped variants) are cached in memory after first read. Returns
   nil when no resource matches — when the file is not one the site publishes
-  (`landing.published`), or one the static handler must not serve — so the surrounding
+  (`landing.published`) — so the surrounding
   route chain falls through."
   [request]
-  (when (and (published/published? (:uri request)) (not (contains? not-static (:uri request))))
+  (when (published/published? (:uri request))
     (when-let [prepared (prepared-for-uri request (copyright/current-year))]
       (-> prepared
           (cr/serve request)

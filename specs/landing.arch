@@ -3,8 +3,8 @@
 // Relevée dans le code le 4 décembre 2026 : src/landing/**, resources/public, build.clj,
 // clevercloud/, .github/workflows, EXPLOITATION.md. Décrit ce qui tourne, pas une cible.
 //
-//   niveau 1 — visiteur, exploitant, et les systèmes extérieurs (hébergeur, e-mail, W3C, YouTube, GitHub)
-//   niveau 2 — les pages statiques, la page de diagnostic, le serveur web, la base MySQL
+//   niveau 1 — visiteur, exploitant, et les systèmes extérieurs (hébergeur, e-mail, YouTube, GitHub)
+//   niveau 2 — les pages statiques, le serveur web, la base MySQL
 //   niveau 3 — les composants du serveur, chacun rattaché aux exigences de landing.sysreq
 //   déploiement — production (main) et recette la (la), chez Clever Cloud à Paris
 // =============================================================================
@@ -30,16 +30,6 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     provides EnvoiEmail
   }
 
-  externalSystem ValidateursW3C
-      :: "Validateurs HTML (validator.w3.org/nu) et CSS (jigsaw.w3.org) du W3C" {
-    provides ValidationW3C
-  }
-
-  externalSystem SitesLies
-      :: "Sites cités par les pages (LinkedIn, partenaires, références) dont le diagnostic vérifie qu'ils répondent" {
-    provides CibleDeLien
-  }
-
   externalSystem YouTube
       :: "Lecteur de la vidéo de la page Rivalis, chargé seulement quand le visiteur la lance" {
     provides LecteurVideo
@@ -54,14 +44,13 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
   // LE SYSTÈME
   // ═══════════════════════════════════════════════════════════════════════
 
-  system Landing :: "Site hephaistox.fr : pages FR/EN, formulaire de contact, diagnostic"
+  system Landing :: "Site hephaistox.fr : pages FR/EN et formulaire de contact"
         satisfies [REQ-LND-001] {
 
     boundedContext LangueEtAdresses         :: "Langue du visiteur, redirections, une adresse par page"
     boundedContext Contact                  :: "Demandes de contact : validation, enregistrement, notification, effacement"
     boundedContext PagesEtFichiersStatiques :: "Pages et fichiers publiés, cache, pages d'erreur"
     boundedContext ProtectionDuServeur      :: "En-têtes, écritures refusées, débits, erreurs sans détail"
-    boundedContext Diagnostic               :: "Vérification des liens et validation W3C"
 
     // ─────────────────────────────────────────────────────────────────────
     // TYPES ÉCHANGÉS
@@ -86,12 +75,6 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       4: required string   firstname
       5: required string   mail
       6: required string   phone
-    }
-
-    struct ResultatDeVerification :: "Statut HTTP obtenu en interrogeant un lien ou un validateur" {
-      1: required int    status
-      2: optional string url
-      3: optional string curlData
     }
 
     exception DemandeInvalide :: "Champs refusés, nommés sans autre détail (socle)" {
@@ -125,16 +108,6 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       safe ping() returns string throws (TropDeDemandes) :: "Répond pong"
     }
 
-    interface ApiDiagnostic :: "GET /check-url, GET /w3c-validate, /api (Swagger)"
-        satisfies [REQ-DIA-002, REQ-DIA-003, REQ-DIA-004, REQ-DIA-005, REQ-DIA-006] {
-      safe verifierLien(1: required string linkId, 2: required string origin, 3: required Url domain)
-        returns ResultatDeVerification throws (TropDeDemandes)
-        :: "Interroge un lien de la liste du site, en 1 s au plus"
-      safe validerW3C(1: optional string htmlId, 2: optional string cssId, 3: required Url domain)
-        returns ResultatDeVerification throws (TropDeDemandes)
-        :: "Fait valider par le W3C une page ou une feuille de style du site"
-    }
-
     interface Stockage :: "Accès à la table CONTACTS" {
       inserer(1: required ContactEnregistre contact) returns void
       purger() returns int :: "Efface les demandes de plus de trois ans ; renvoie le nombre effacé"
@@ -142,14 +115,6 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
 
     interface EnvoiEmail :: "SMTP en TLS" {
       oneway envoyer(1: required string to, 2: required string subject, 3: required string body) returns void
-    }
-
-    interface ValidationW3C :: "API JSON des validateurs du W3C" {
-      safe valider(1: required Url document) returns string
-    }
-
-    interface CibleDeLien :: "N'importe quelle page HTTP" {
-      safe head(1: required Url url) returns int
     }
 
     interface LecteurVideo :: "Lecteur intégré d'une vidéo" {
@@ -175,19 +140,12 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       requires LecteurVideo
     }
 
-    container PageDeDiagnostic :: "Page /all-kind-of-checks : liste les liens et les pages du site et affiche leur état"
-        technology "ClojureScript, Reagent, re-frame (build shadow-cljs app-admin)"
-        satisfies [REQ-DIA-001] {
-      requires ApiDiagnostic
-    }
-
     container ServeurWeb :: "Serveur Ring sur http-kit, routeur Reitit, états gérés par Mount ; archive target/landing.jar"
         technology "Clojure, http-kit, Reitit, Mount, next.jdbc" {
 
       provides PagesWeb
       provides FormulaireDeContact
       provides Sonde
-      provides ApiDiagnostic
 
       component Protection :: "Intergiciels de tête : en-têtes de sécurité, écritures en clair ou d'un autre site refusées, barre oblique finale (landing.handler)" {
         boundedContext ProtectionDuServeur
@@ -228,19 +186,6 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
         provides Sonde
       }
 
-      component VerificateurDeLiens :: "Vérifie un lien de la liste du site (landing.endpoints.check-url)"
-        satisfies [REQ-DIA-002, REQ-DIA-003, REQ-DIA-005] {
-        boundedContext Diagnostic
-        provides ApiDiagnostic
-        requires CibleDeLien
-      }
-
-      component ValidationDesPages :: "Fait valider une page ou une feuille de style par le W3C (landing.endpoints.w3c-validation)"
-        satisfies [REQ-DIA-004, REQ-DIA-005] {
-        boundedContext Diagnostic
-        provides ApiDiagnostic
-        requires ValidationW3C
-      }
     }
 
     container BaseContacts :: "Base MySQL de l'add-on Clever (offre DEV, sans sauvegarde) ; table CONTACTS, partagée avec les données d'une autre application"
@@ -259,15 +204,11 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       :: "8 s au plus, une reprise (REQ-CTC-010)"
     connect PagesStatiques.LecteurVideo -> YouTube.LecteurVideo over "HTTPS iframe" sync
       :: "Seulement après un clic du visiteur (socle)"
-    connect Exploitant -> PageDeDiagnostic over "HTTPS" sync
-    connect PageDeDiagnostic.ApiDiagnostic -> ServeurWeb.ApiDiagnostic over "REST/JSON" sync
     connect ReceptionContact.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
       :: "Jusqu'à 5 reprises (REQ-CTC-008)"
     connect Purge.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
     connect ReceptionContact.EnvoiEmail -> Gmail.EnvoiEmail over "SMTP STARTTLS :587" async
       :: "Hors de l'Union européenne : écart à REQ-EXP-001, migration vers OVH (#201)"
-    connect VerificateurDeLiens.CibleDeLien -> SitesLies.CibleDeLien over "HTTPS HEAD" sync
-    connect ValidationDesPages.ValidationW3C -> ValidateursW3C.ValidationW3C over "HTTPS/JSON" sync
     connect Exploitant -> GitHub.Depot over "git" sync
       :: "Pousse sur la ; lance Deploy pour avancer main"
     connect GitHub -> CleverCloud over "webhook" async
@@ -285,14 +226,14 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
           stores ContactEnregistre
         }
       }
-      deploy PagesStatiques, PageDeDiagnostic
+      deploy PagesStatiques
     }
 
     environment la :: "Branche la, recette : application « Hephaistox landing-la » app_la, sans base ni compte d'envoi" {
       node cleverLa :: "Clever Cloud, Java + JAR" provider "Clever Cloud" region "par" {
         deploy ServeurWeb
       }
-      deploy PagesStatiques, PageDeDiagnostic
+      deploy PagesStatiques
     }
   }
 }

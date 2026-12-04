@@ -27,7 +27,6 @@ docs/codox/
 **/.clever
 pom.properties
 
-resources/public/js/compiled
 
 ### Claude
 logs/
