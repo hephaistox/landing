@@ -52,6 +52,15 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     "La page de contact doit attendre au plus 8 secondes l'envoi du formulaire et ne le retenter qu'une fois avant
      de proposer d'écrire par e-mail."
     priority must
+
+  REQ-LND-006 "Documentation de l'API hors production" : ubiquitous
+    depends-on REQ-LND-001
+    source "src/landing/handler.clj:api-docs?"
+    :: "Un outil de développement n'est pas livré en production (REQ-LIV-004 du socle) ; la recette garde la
+        documentation de l'API pour la vérifier"
+    "Le site doit servir la documentation de son API (/api) seulement en développement et sur l'application de
+     recette la, jamais en production."
+    priority must
 }
 
 // -----------------------------------------------------------------------------
