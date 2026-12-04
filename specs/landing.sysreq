@@ -76,10 +76,9 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     depends-on REQ-LND-001
     source "src/landing/handler.clj:content-security-policy"
     :: "Paramètres de REQ-SWB-005, REQ-SWB-013 et REQ-JRW-002 du socle. La seule ressource d'un autre site est la
-        vidéo, chargée au clic du visiteur depuis le domaine sans cookie de YouTube. Les attributs style des pages
-        gardent style-src 'unsafe-inline' (question ouverte sur #178)"
-    "Le site doit imposer à ses pages une politique de sécurité du contenu qui n'admet que ses propres scripts,
-     sans script en ligne ni évaluation, et pour seul cadre le lecteur www.youtube-nocookie.com, et en recevoir
+        vidéo, chargée au clic du visiteur depuis le domaine sans cookie de YouTube"
+    "Le site doit imposer à ses pages une politique de sécurité du contenu qui n'admet que ses propres scripts et
+     feuilles de style, sans script ni style en ligne ni évaluation, et pour seul cadre le lecteur www.youtube-nocookie.com, et en recevoir
      les violations à l'adresse /csp-report."
     priority must
 

@@ -109,8 +109,10 @@
       (is (nil? (get headers "Content-Security-Policy-Report-Only")))
       (is (str/includes? policy "report-uri /csp-report"))
       (is (= "csp=\"/csp-report\"" (get headers "Reporting-Endpoints"))))
-    (testing "no inline script, no eval"
+    (testing "no inline script, no eval, no inline style"
       (is (re-find #"script-src 'self';" policy))
+      (is (re-find #"style-src 'self';" policy))
+      (is (not (str/includes? policy "unsafe-inline")))
       (is (not (str/includes? policy "unsafe-eval"))))
     (testing "the only frame is the no-cookie video player"
       (is (str/includes? policy "frame-src https://www.youtube-nocookie.com;")))
