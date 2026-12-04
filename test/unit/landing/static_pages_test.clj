@@ -1,7 +1,9 @@
-(ns landing.external-links-test
-  "Every link that leaves the site says so (REQ-TRC-006): an arrow (class `external`) and a text read by
+(ns landing.static-pages-test
+  "Rules every static page (FR/EN pages, fragments, agora2) follows, checked on the files themselves.
+
+  Every link that leaves the site says so (REQ-TRC-006): an arrow (class `external`) and a text read by
   screen readers (`ext-note`), which also says when the link opens a new tab. In agora2, hephaistox.fr is
-  another site too."
+  another site too. Every page offers the printable mode (REQ-IMP-001 to 003)."
   (:require
    [clojure.java.io :as io]
    [clojure.string  :as str]
@@ -31,3 +33,14 @@
       (when-let [label (second (re-find #"aria-label=\"([^\"]*)\"" attrs))]
         (is (re-find #"site externe|external site" label)
             "the aria-label, read instead of the text, says it too")))))
+
+(deftest every-page-has-the-printable-mode-test
+  (doseq [f (pages)
+          :let [path (.getPath f)]
+          :when (str/starts-with? path "resources/public/")
+          :let [html (slurp f)]]
+    (testing path
+      (is (re-find #"<link [^>]*href=\"[./]*css/print\.css\"" html) "loads the printable layout")
+      (is (not (re-find #"print\.css\"[^>]*media=\"print\"" html))
+          "on screen too, where the printable mode uses it")
+      (is (re-find #"<script src=\"[./]*js/printable\.js\"" html) "offers the printable mode"))))

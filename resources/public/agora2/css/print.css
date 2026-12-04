@@ -1,0 +1,93 @@
+/* The printable layout: the page's own content, dark text on a light background, without menus,
+   navigation, buttons, footer or third-party slots (REQ-IMP-001, REQ-IMP-002). Printing applies it
+   (@media print); on screen, agora2/js/printable.js applies it by setting class `printable` on <html>, and shows
+   a button to leave it that is never printed (REQ-IMP-003). Both blocks below hold the same rules. */
+
+@media print {
+  .site-header,
+  .site-footer,
+  .button,
+  button,
+  iframe,
+  .print-toggle {
+    display: none !important;
+  }
+
+  html, html body {
+    background: #fff !important;
+  }
+
+  html body * {
+    color: #111 !important;
+    background: transparent !important;
+  min-height: 0 !important;
+    border-color: #999 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html img {
+    max-width: 100% !important;
+  }
+
+  main {
+    max-width: none !important;
+  }
+
+  a.external::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+  }
+}
+
+html.printable .site-header,
+html.printable .site-footer,
+html.printable .button,
+html.printable button,
+html.printable iframe,
+html.printable .print-toggle {
+  display: none !important;
+}
+
+html.printable, html.printable body {
+  background: #fff !important;
+}
+
+html.printable body * {
+  color: #111 !important;
+  background: transparent !important;
+  min-height: 0 !important;
+  border-color: #999 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+html.printable img {
+  max-width: 100% !important;
+}
+
+html.printable main {
+  max-width: none !important;
+}
+
+html:not(.printable) .print-exit {
+  display: none;
+}
+
+html.printable body .print-exit {
+  display: block !important;
+  position: fixed;
+  top: 0.5em;
+  right: 0.5em;
+  z-index: 10;
+  padding: 0.5em 1em;
+  border: 2px solid #111;
+  background: #fff !important;
+  color: #111 !important;
+  font: inherit;
+  cursor: pointer;
+}
