@@ -102,19 +102,24 @@
                (get-in [:headers "Location"]))))))
 
 (deftest content-security-policy-test
-  (let [prod (#'sut/content-security-policy :prod)
-        dev (#'sut/content-security-policy :dev)]
-    (testing "production never allows evaluating a string as script"
-      (is (not (str/includes? prod "unsafe-eval"))
-          "the release bundle contains no eval — allowing it would gut the policy"))
-    (testing "a dev build does, because shadow-cljs hot-reloads through goog.globalEval"
-      (is (str/includes? dev "'unsafe-eval'")))
-    (testing "both keep the directives the app actually needs"
-      (doseq [policy [prod dev]]
-        (is (str/includes? policy "frame-ancestors 'none'"))
-        (is (str/includes? policy "object-src 'none'"))
-        ;; inline scripts are never allowed
-        (is (not (re-find #"script-src[^;]*'unsafe-inline'" policy)))))))
+  (let [policy sut/content-security-policy
+        headers (:headers ((sut/handler) (mock/request :get "/ping")))]
+    (testing "enforced, not report-only, and reporting its violations"
+      (is (= policy (get headers "Content-Security-Policy")))
+      (is (nil? (get headers "Content-Security-Policy-Report-Only")))
+      (is (str/includes? policy "report-uri /csp-report"))
+      (is (= "csp=\"/csp-report\"" (get headers "Reporting-Endpoints"))))
+    (testing "no inline script, no eval"
+      (is (re-find #"script-src 'self';" policy))
+      (is (not (str/includes? policy "unsafe-eval"))))
+    (testing "the only frame is the no-cookie video player"
+      (is (str/includes? policy "frame-src https://www.youtube-nocookie.com;")))
+    (testing "the directives the app needs"
+      (is (str/includes? policy "frame-ancestors 'none'"))
+      (is (str/includes? policy "object-src 'none'")))
+    (testing "unused browser features are off"
+      (is (str/includes? (get headers "Permissions-Policy") "camera=()"))
+      (is (str/includes? (get headers "Permissions-Policy") "geolocation=()")))))
 
 (deftest lang-fallback-handler-test
   (testing "Missing /fr/... returns a real 404 in French"

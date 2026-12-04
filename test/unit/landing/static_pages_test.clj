@@ -56,7 +56,10 @@
         (is (str/includes? html (str "id=\"" target "\"")) "and that content exists"))
       (is (not (re-find #"<i [^>]*onclick" html)) "no control a keyboard cannot reach")
       (is (not (re-find #"<button[^>]*switchLang" html))
-          "the language choice is a real link, which works without JavaScript"))))
+          "the language choice is a real link, which works without JavaScript")
+      (is (not (re-find #"\son[a-z]+=\"" html)) "no inline handler: the CSP refuses them")
+      (is (not (re-find #"<script(?![^>]*\bsrc=)[^>]*>" html))
+          "no inline script: the CSP refuses it"))))
 
 (defn- accessible-name
   "The name a screen reader announces for a link or button: its aria-label, else its text and the alt
