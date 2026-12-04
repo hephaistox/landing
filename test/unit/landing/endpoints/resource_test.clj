@@ -1,5 +1,6 @@
 (ns landing.endpoints.resource-test
   (:require
+   [clojure.string             :as str]
    [clojure.test               :refer [deftest is testing]]
    [env]
    [landing.endpoints.resource :as sut]
@@ -14,17 +15,21 @@
    "/images/foo.png"
    "/favicon.ico"])
 
+(defn- fingerprinted [uri] (str/replace uri #"\.([a-z0-9]+)$" ".34f0a84f.$1"))
+
 (deftest cache-control-test
-  (testing "In :prod, static assets get a long, immutable cache (fingerprinted at deploy)"
+  (testing "In :prod, a fingerprinted asset gets a long, immutable cache"
     (with-redefs [env/env :prod]
-      (doseq [uri static-assets]
-        (is (= "public, max-age=31536000, immutable" (#'sut/cache-control uri))
-            (str "Static asset " uri " gets a long, immutable cache in prod")))))
-  (testing "In :dev, static assets are no-cache (not fingerprinted; avoids stale bundles)"
+      (doseq [uri (map fingerprinted static-assets)]
+        (is (= "public, max-age=31536000, immutable" (#'sut/cache-control uri)) uri))))
+  (testing "An asset under a stable name revalidates: it may change at the next deploy"
+    (doseq [e [:prod :dev]
+            uri static-assets]
+      (with-redefs [env/env e] (is (= "no-cache" (#'sut/cache-control uri)) (str e " " uri)))))
+  (testing "In :dev, nothing is immutable: nothing is fingerprinted"
     (with-redefs [env/env :dev]
-      (doseq [uri static-assets]
-        (is (= "no-cache" (#'sut/cache-control uri))
-            (str "Static asset " uri " is no-cache in dev")))))
+      (doseq [uri (map fingerprinted static-assets)]
+        (is (= "no-cache" (#'sut/cache-control uri)) uri))))
   (testing "HTML must revalidate every time, in any env"
     (doseq [e [:prod :dev]]
       (with-redefs [env/env e] (is (= "no-cache" (#'sut/cache-control "/fr/index.html"))))))
@@ -62,13 +67,10 @@
     :uri "/css/custom.css"}))
 
 (deftest response-headers-test
-  (testing "In :prod, CSS is served with a long, immutable Cache-Control"
-    (with-redefs [env/env :prod]
-      (is (= "public, max-age=31536000, immutable"
-             (get-in (css-response) [:headers "Cache-Control"])))))
-  (testing "In :dev, CSS is served no-cache (dev assets are not fingerprinted)"
-    (with-redefs [env/env :dev]
-      (is (= "no-cache" (get-in (css-response) [:headers "Cache-Control"])))))
+  (testing "CSS under its stable name is served no-cache, in :prod as in :dev"
+    (doseq [e [:prod :dev]]
+      (with-redefs [env/env e]
+        (is (= "no-cache" (get-in (css-response) [:headers "Cache-Control"]))))))
   (testing "CORS is permissive on static assets"
     (is (= "*" (get-in (css-response) [:headers "Access-Control-Allow-Origin"])))))
 

@@ -19,9 +19,14 @@
 ;; ---------------------------------------------------------------------------
 ;; Asset fingerprinting
 ;; ---------------------------------------------------------------------------
-;; CSS/JS are served `immutable` for a year (`landing.endpoints.resource`). Each referenced
-;; one is renamed after a hash of its content (`custom.css` -> `custom.34f0a84f.css`) and the
-;; pages point at the new name. A changed file gets a new URL; an unchanged one stays cached.
+;; A fingerprinted file is served `immutable` for a year (`landing.endpoints.resource`): its name
+;; carries a hash of its content (`custom.css` -> `custom.34f0a84f.css`), so a changed file gets a
+;; new URL and an unchanged one stays cached. Two passes:
+;; 1. images, fonts and icons referenced by a page or by a CSS `url()` get a fingerprinted copy; the
+;;    original stays, for the URLs other sites hold (`/favicon.ico`, `og:image`), served with a short
+;;    cache. The pages and the CSS then point at the copies.
+;; 2. CSS/JS referenced by a page are renamed — after pass 1, so a stylesheet's hash covers the
+;;    names it cites — and the pages point at the new names.
 
 (defn- sha8
   "First 8 hex chars of the SHA-256 of `data`."
@@ -70,6 +75,63 @@
             "\"")
        whole))))
 
+(def ^:private leaf-re
+  "An image, font or icon: files that cite no other file."
+  #"(?i)\.(png|jpe?g|gif|svg|webp|ico|woff2?|ttf|otf|eot)$")
+
+(def ^:private css-url-re
+  "A local `url(...)` of a stylesheet: the path, then any `?query` or `#fragment`."
+  #"url\(\s*(['\"]?)([^'\")?#:]+)([^'\")]*)\1\s*\)")
+
+(defn- resolve-from
+  "Public path that `ref` points at, from the file at public path `from`."
+  [from ref]
+  (subs (.getPath (.resolve (java.net.URI. (str "http://x/" from)) ref)) 1))
+
+(defn- fingerprint-leaves!
+  "Give each image, font or icon under `public` that a page or a stylesheet references a
+  fingerprinted copy, and point the stylesheets at the copies. Returns the rename map."
+  [^File public files pages]
+  (let [styles (into {}
+                     (for [f files
+                           :let [path (rel-path public f)]
+                           :when (str/ends-with? path ".css")]
+                       [path (slurp f)]))
+        referenced
+        (into (set
+               (for [[page html] pages [_ _ ref] (re-seq ref-re html)] (resolve-ref html page ref)))
+              (for [[css text] styles [_ _ ref] (re-seq css-url-re text)] (resolve-from css ref)))
+        renames (into {}
+                      (for [f files
+                            :let [path (rel-path public f)]
+                            :when (and (re-find leaf-re path) (referenced path))]
+                        (let [to (str/replace path
+                                              #"[^/]+$"
+                                              (fingerprinted-name (.getName ^File f)
+                                                                  (sha8
+                                                                   (java.nio.file.Files/readAllBytes
+                                                                    (.toPath ^File f)))))]
+                          (io/copy f (io/file public to))
+                          [path to])))]
+    (doseq [[css text] styles
+            :let [updated (str/replace text
+                                       css-url-re
+                                       (fn [[whole q ref suffix]]
+                                         (if-let [to (get renames (resolve-from css ref))]
+                                           (str "url("
+                                                q
+                                                (str/replace ref
+                                                             #"[^/]+$"
+                                                             (str/re-quote-replacement
+                                                              (last (str/split to #"/"))))
+                                                suffix
+                                                q
+                                                ")")
+                                           whole)))]
+            :when (not= text updated)]
+      (spit (io/file public css) updated))
+    renames))
+
 (def ^:private manifest-script-re
   "The `<script id=\"cache-bust-manifest\">` placeholder of the admin page."
   #"(?s)(<script id=\"cache-bust-manifest\"[^>]*>).*?(</script>)")
@@ -80,15 +142,18 @@
   (str "{" (str/join "," (map (fn [[k v]] (str "\"" k "\":\"" v "\"")) (sort m))) "}"))
 
 (defn- fingerprint-assets!
-  "Fingerprint the CSS/JS under `public-dir` referenced by a page, and rewrite the pages.
-  Returns the rename map `{\"css/custom.css\" \"css/custom.34f0a84f.css\"}`."
+  "Fingerprint the images, fonts, icons, CSS and JS under `public-dir` that a page or a stylesheet
+  references, and rewrite the pages. Returns the rename map
+  `{\"css/custom.css\" \"css/custom.34f0a84f.css\"}`."
   [public-dir]
   (let [public (io/file public-dir)
-        files (filter #(.isFile ^File %) (file-seq public))
+        all-files #(filter (fn [^File f] (.isFile f)) (file-seq public))
         pages (into {}
-                    (for [f files
+                    (for [f (all-files)
                           :when (str/ends-with? (.getName ^File f) ".html")]
                       [(rel-path public f) (slurp f)]))
+        leaves (fingerprint-leaves! public (all-files) pages)
+        files (all-files)
         referenced
         (set (for [[page html] pages [_ _ ref] (re-seq ref-re html)] (resolve-ref html page ref)))
         renames (into {}
@@ -102,7 +167,8 @@
                                               #"[^/]+$"
                                               (fingerprinted-name (.getName ^File f) (sha8 data)))]
                           (.renameTo ^File f (io/file public to))
-                          [path to])))]
+                          [path to])))
+        renames (merge leaves renames)]
     (doseq [[page html] pages
             :let [updated (cond-> (rewrite-page html page renames)
                             (str/ends-with? page "all-kind-of-checks.html")
