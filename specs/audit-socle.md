@@ -5,8 +5,9 @@ Non applicables : `socle_compte.sysreq` et `compte.domain` (pas de comptes), `so
 Audit statique du dépôt (code, HTML, CSS, `build.clj`, `target/landing.jar` du 18 oct.) : rien n'a été rendu dans un navigateur,
 et la configuration de la console Clever Cloud n'est pas visible.
 
-Les écarts sont repris en user stories dans [`landing.prd`](landing.prd) (colonne « Story »), une issue GitHub par story,
-label `socle` : US-001 = #164 … US-037 = #200 (US-n = #(163 + n)).
+Les écarts sont repris en user stories (colonne « Story »), une issue GitHub par story, label `socle` :
+US-001 = #164 … US-038 = #201 (US-n = #(163 + n)). Les stories ne sont plus dans `landing.prd` depuis le
+4 décembre 2026 : les issues les portent, et les FEAT-nnn de ce tableau renvoient à l'historique git.
 
 ## Synthèse
 
