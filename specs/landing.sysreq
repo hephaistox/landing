@@ -58,8 +58,9 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     source "src/landing/db.clj:url"
     :: "Paramètre de REQ-SEC-008 et de REQ-CMP-007 du socle : la page de contact abandonne une tentative au bout de
         8 secondes (REQ-LND-005) ; le serveur doit avoir répondu avant. Seule une requête qui écrit en base peut
-        durer : l'accès à la base est borné à 2 secondes de connexion et 4 secondes d'échange, sans reprise"
-    "Le site doit répondre à toute requête en moins de 6 secondes."
+        durer : l'accès à la base est borné à 2 secondes de connexion et 3 secondes d'échange, sans reprise ; le
+        ralentissement près d'une limite de débit (REQ-SEC-017) y ajoute au plus 2 secondes"
+    "Le site doit répondre à toute requête en moins de 7 secondes."
     priority must
 
   REQ-LND-008 "Bornes des entrées" : unwanted
@@ -92,6 +93,22 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      pièges remplis, 20 écritures d'un autre site, 50 requêtes trop grosses ou 100 violations de la politique de
      sécurité du contenu, le site doit envoyer une alerte par e-mail à l'exploitant, au plus une par heure et par
      sorte d'événement."
+    priority must
+
+  REQ-LND-011 "Limites de débit du site" : unwanted
+    depends-on REQ-LND-001, REQ-LND-004
+    source "src/landing/limits.clj:address-rules"
+    :: "Paramètres de REQ-SEC-007 et REQ-SEC-016 à 018 du socle. Landing n'a pas de compte : deux niveaux sur trois,
+        l'adresse et l'empreinte (adresse, navigateur, langue ; sans l'empreinte TLS, qui s'arrête au proxy de
+        l'hébergeur). Valeurs du socle, sauf 50 requêtes par seconde au lieu de 20 pour l'empreinte : une première
+        visite charge environ 25 fichiers d'un coup. Ralentissement au-delà de 80 % d'une limite, preuve de calcul
+        au-delà de 90 % (le formulaire de contact la calcule)"
+    "Si une adresse dépasse 100 requêtes par seconde, 1 500 par minute, 15 000 par heure ou 100 000 par jour, si une
+     empreinte dépasse 50 par seconde, 300 par minute, 3 000 par heure ou 20 000 par jour, si une adresse envoie plus
+     de 10 demandes de contact par heure ou 20 par jour, plus de 20 rapports de violation de CSP par minute ou plus
+     de 60 requêtes par minute à la documentation de l'API, ou si le site reçoit en tout plus de 100 demandes de
+     contact par heure, 300 interrogations de sa sonde par minute ou 2 000 rapports de violation par heure, alors
+     le site doit refuser les requêtes suivantes en indiquant quand réessayer."
     priority must
 
   REQ-LND-006 "Documentation de l'API hors production" : ubiquitous

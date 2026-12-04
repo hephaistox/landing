@@ -10,6 +10,7 @@
    [landing.endpoints.resource        :refer [resource-handler]]
    [landing.endpoints.swagger         :refer [api-swagger]]
    [landing.language                  :refer [pick-lang]]
+   [landing.limits                    :as limits]
    [landing.security                  :as security]
    [reitit.ring                       :as rring]))
 
@@ -258,5 +259,7 @@
       wrap-strip-trailing-slash
       ;; oversized headers are refused before anything reads them
       wrap-bounded-headers
-      ;; outermost: every refusal below is recorded as a security event
-      security/wrap-security-events))
+      ;; every refusal below is recorded as a security event
+      security/wrap-security-events
+      ;; outermost: a source over its limits costs nothing more than counting
+      limits/wrap-rate-limits))

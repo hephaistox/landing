@@ -16,10 +16,11 @@
   `PREFERRED`, falls back to clear text when TLS fails, and the contact data would then cross the
   network in clear.
 
-  `connectTimeout` (2 s) and `socketTimeout` (4 s) bound a call to the database: a request that
-  writes to it ends within 6 seconds, before the contact page gives up waiting (8 s, REQ-LND-007)."
+  `connectTimeout` (2 s) and `socketTimeout` (3 s) bound a call to the database: a request that
+  writes to it ends within 5 seconds, 7 with the slow-down near a rate limit (2 s at most), before the
+  contact page gives up waiting (8 s, REQ-LND-007)."
   (format
-   "jdbc:mysql://%s-mysql.services.clever-cloud.com:%s/%s?sslMode=REQUIRED&connectTimeout=2000&socketTimeout=4000"
+   "jdbc:mysql://%s-mysql.services.clever-cloud.com:%s/%s?sslMode=REQUIRED&connectTimeout=2000&socketTimeout=3000"
    db-name
    db-port
    db-name))
