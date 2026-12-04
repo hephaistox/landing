@@ -14,6 +14,7 @@ jobs:
     permissions:
       contents: write
       actions: read
+      issues: write
     concurrency:
       group: deploy-production
       cancel-in-progress: false
@@ -45,7 +46,23 @@ jobs:
             *) echo "::error::http://hephaistox.fr/ is not redirected to HTTPS"; exit 1 ;;
           esac
       - name: Move main to the head of la
-        run: git push origin "$SHA:refs/heads/main"
+        run: |
+          echo "OLD_MAIN=$(git rev-parse origin/main)" >> "$GITHUB_ENV"
+          git push origin "$SHA:refs/heads/main"
+      - name: Close the issues these commits close
+        # GitHub ignores « Closes #n » in commits that a workflow pushes with its own token: they are
+        # closed here, each with the commit that closes it.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git log --format='%h %B' "$OLD_MAIN..$SHA" \
+            | awk '/^[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]+ /{c=$1} {while (match($0, /[Cc]loses #[0-9]+/)) {n=substr($0, RSTART+8, RLENGTH-8); print n, c; $0=substr($0, RSTART+RLENGTH)}}' \
+            | sort -u -k1,1 \
+            | while read -r n c; do
+                if [ "$(gh issue view "$n" --json state --jq .state)" = "OPEN" ]; then
+                  gh issue close "$n" --comment "En production depuis le déploiement de main à ${SHA:0:7} (commit $c)."
+                fi
+              done
 
   main-came-through-la:
     # A push made by « promote » does not start this workflow: this job only sees pushes made by hand.
