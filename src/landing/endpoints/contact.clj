@@ -10,7 +10,7 @@
    [mount.core                        :refer [defstate]]
    [muuntaja.core                     :as m]
    [postal.core                       :as postal]
-   [reitit.coercion.malli             :refer [coercion]]
+   [reitit.coercion.malli             :as rcm]
    [reitit.ring.coercion              :as rcoercion]
    [reitit.ring.middleware.muuntaja   :as muuntaja]
    [reitit.ring.middleware.parameters :as parameters]
@@ -121,11 +121,37 @@
           (response/redirect (confirmation-url lang req)))
       (response/bad-request "unexpected"))))
 
+(def closed-coercion
+  "Malli coercion that refuses a field the schema does not name (REQ-SEC-004), instead of dropping it
+  silently as reitit does by default."
+  (rcm/create (assoc rcm/default-options :strip-extra-keys false)))
+
+(def form-schema
+  "Every field bounded (REQ-SEC-006), and no other field accepted: the map is closed. 254 characters is
+  the longest address SMTP carries."
+  [:map {:closed true}
+   [:company
+    [:string {:min 1
+              :max 100}]]
+   [:name
+    [:string {:min 1
+              :max 100}]]
+   [:firstname
+    [:string {:min 1
+              :max 100}]]
+   [:mail [:and [:string {:max 254}] [:re #"^[^@\s]+@[^@\s]+\.[^@\s]+$"]]]
+   [:phone [:re #"^(?:0|\+33)[0-9]{9}$"]]
+   [:adress [:maybe [:string {:max 100}]]]
+   [:key {:optional true}
+    [:re #"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"]]
+   [:lang {:optional true}
+    (into [:enum] language/languages)]])
+
 (defn contact-route
   "A post on this endpoint stores company, name firstname, mail and phone"
   [prefix]
   [prefix
-   {:post {:coercion coercion
+   {:post {:coercion closed-coercion
            :description "Use by the contact form"
            :handler contact-handler
            :middleware [(:middleware-fn rate-limiter)
@@ -143,18 +169,7 @@
                         wrap-keyword-params]
            :muuntaja m/instance
            :operationId "contactForm"
-           :parameters {:form [:map
-                               [:company [:string {:min 1}]]
-                               [:name [:string {:min 1}]]
-                               [:firstname [:string {:min 1}]]
-                               [:mail [:re #"^[^@\s]+@[^@\s]+\.[^@\s]+$"]]
-                               [:phone [:re #"^(?:0|\+33)[0-9]{9}$"]]
-                               [:adress [:maybe :string]]
-                               [:key {:optional true}
-                                [:re
-                                 #"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"]]
-                               [:lang {:optional true}
-                                (into [:enum] language/languages)]]}
+           :parameters {:form form-schema}
            :summary "Post contact data"
            :swagger {:tags #{:public-website}}}}])
 

@@ -62,6 +62,16 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     "Le site doit répondre à toute requête en moins de 6 secondes."
     priority must
 
+  REQ-LND-008 "Bornes des entrées" : unwanted
+    depends-on REQ-LND-001
+    source "src/landing/handler.clj:wrap-bounded-headers"
+    :: "Paramètres de REQ-SEC-004 et REQ-SEC-006 du socle. Le formulaire de contact est la seule entrée qui porte
+        des données ; 254 caractères est l'adresse la plus longue que transporte SMTP"
+    "Si une requête a un corps de plus de 1 Mo, une ligne d'en-tête de plus de 8 Ko ou des en-têtes de plus de 16 Ko
+     en tout, ou si une demande de contact a un champ inconnu, une entreprise, un nom ou un prénom de plus de 100
+     caractères ou un e-mail de plus de 254, alors le site doit la refuser sans la traiter."
+    priority must
+
   REQ-LND-006 "Documentation de l'API hors production" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/handler.clj:api-docs?"
