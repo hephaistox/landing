@@ -1,8 +1,6 @@
 (ns landing.endpoints.swagger
   (:require
-   [auto-web.middleware.rate-limit    :refer [make-rate-limiter stop-rate-limit]]
    [landing.endpoints.api-error       :as api-error]
-   [mount.core                        :refer [defstate]]
    [muuntaja.core                     :as m]
    [reitit.ring.coercion              :as coercion]
    [reitit.ring.middleware.multipart  :as multipart]
@@ -11,19 +9,11 @@
    [reitit.swagger                    :as swagger]
    [reitit.swagger-ui                 :as swagger-ui]))
 
-(defstate rate-limiter
-          :start (make-rate-limiter {:limit 60
-                                     :window-ms 60000
-                                     :name "landing.endpoints.swagger"
-                                     :cleanup-interval-ms 60000})
-          :stop (stop-rate-limit rate-limiter))
-
 (defn api-swagger
   [path-prefix]
   [path-prefix {:no-doc true
                 :muuntaja m/instance
-                :middleware [(:middleware-fn rate-limiter)
-                             ;; query-params & form-params
+                :middleware [;; query-params & form-params
                              parameters/parameters-middleware
                              ;; content-negotiation
                              muuntaja/format-negotiate-middleware

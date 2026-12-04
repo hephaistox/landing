@@ -1,0 +1,28 @@
+(ns landing.limits-test
+  (:require
+   [clojure.test      :refer [deftest is testing]]
+   [landing.handler   :as handler]
+   [ring.mock.request :as mock]))
+
+(defn- fresh-ip [] (str "10.6." (rand-int 250) "." (rand-int 250)))
+
+(deftest the-site-applies-its-limits-test
+  (let [h (handler/handler)
+        ip (fresh-ip)]
+    (testing "the counts survive the handler being built again for each request"
+      (dotimes [_ 3] ((handler/handler) (assoc (mock/request :get "/ping") :remote-addr ip)))
+      (let [r ((handler/handler) (assoc (mock/request :get "/ping") :remote-addr ip))]
+        (is (= 429 (:status r)) "/ping: 3 in 7 s per address (REQ-LND-004)")
+        (is (get-in r [:headers "Retry-After"]) "with when to come back")))
+    (testing "behind the host's proxy, the address is the one the proxy saw"
+      (let [visitor (fresh-ip)
+            via-proxy #(h (-> (mock/request :get "/ping")
+                              (assoc :remote-addr "10.0.0.1")
+                              (mock/header "x-forwarded-for" (str "1.2.3.4, " visitor))))]
+        (dotimes [_ 3] (via-proxy))
+        (is (= 429 (:status (via-proxy))))
+        (is (= 200
+               (:status (h (-> (mock/request :get "/ping")
+                               (assoc :remote-addr "10.0.0.1")
+                               (mock/header "x-forwarded-for" (fresh-ip))))))
+            "another visitor behind the same proxy is not refused")))))
