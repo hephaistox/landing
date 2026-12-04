@@ -1,9 +1,9 @@
 # Relevé des exigences de landing — 4 décembre 2026
 
 Fichier : specs/landing.sysreq.
-- Adoption du socle et paramètres (LND-001 à 005) : conformité, dérogation aux tests de liseurs d'écran,
+- Adoption du socle et paramètres (LND-001 à 006) : conformité, dérogation aux tests de liseurs d'écran,
   langues (fr, en ; fr par défaut), sonde /ping (pong, 3 en 7 s par IP), envoi du formulaire (8 s, une
-  reprise).
+  reprise), documentation de l'API hors production.
 - Contact (CTC) : 8 exigences tirées du code.
 
 Le fichier ne répète pas le socle (REQ-LND-001). Identifiants retirés, jamais réattribués :
@@ -18,7 +18,7 @@ Le fichier ne répète pas le socle (REQ-LND-001). Identifiants retirés, jamais
 | /, /index.html, /404.html, /articles/<nom>, fichiers statiques, pages d'erreur | socle : REQ-LAN-001 à 009 ; landing : REQ-LND-003 |
 | /ping | socle : REQ-EXP-009 ; landing : REQ-LND-004 |
 | /contact | REQ-CTC-*, REQ-LND-005 ; socle : REQ-SWB-016 à 018 |
-| /api (Swagger) | aucune — décision : ne restera que sur la recette la (#164) |
+| /api (Swagger) | REQ-LND-006 : développement et recette la seulement |
 | /agora2 | aucune — Agora devient un projet à part ; la route et les pages restent dans le code d'ici là |
 
 ## Tests
@@ -26,8 +26,8 @@ Chaque exigence de landing a un test dans test/unit/landing/**, sauf REQ-LND-005
 page) : le JavaScript des pages n'est pas testé automatiquement.
 
 ## Qualité
-Exigences : 13 (8 tirées du code, 5 d'adoption et de paramètres)
-Avec source : 13/13 · Avec justification (::) : 13/13 · Marques UNCLEAR : 0
+Exigences : 14 (8 tirées du code, 6 d'adoption et de paramètres)
+Avec source : 14/14 · Avec justification (::) : 14/14 · Marques UNCLEAR : 0
 
 ## Écarts relevés en lisant le code
 - La notification d'un contact passe par Gmail, hors UE : migration vers OVH (#201).
