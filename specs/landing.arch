@@ -54,7 +54,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
   // LE SYSTÈME
   // ═══════════════════════════════════════════════════════════════════════
 
-  system Landing :: "Site hephaistox.fr : pages FR/EN, Agora, formulaire de contact, diagnostic"
+  system Landing :: "Site hephaistox.fr : pages FR/EN, formulaire de contact, diagnostic"
       satisfies [REQ-LND-001, REQ-PRO-001, REQ-PRO-002, REQ-PRO-004] {
 
     boundedContext LangueEtAdresses         :: "Langue du visiteur, redirections, une adresse par page"
@@ -170,7 +170,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // NIVEAU 2 / 3 — conteneurs et composants
     // ─────────────────────────────────────────────────────────────────────
 
-    container PagesStatiques :: "Pages HTML statiques FR/EN, Agora (/agora2), fragments communs et petits scripts par widget (lang, menu, contact-form, printable, video-consent)"
+    container PagesStatiques :: "Pages HTML statiques FR/EN, fragments communs et petits scripts par widget (lang, menu, contact-form, printable, video-consent)"
         technology "HTML, CSS, JavaScript sans bibliothèque"
         satisfies [REQ-STA-011, REQ-STA-012, REQ-STA-013, REQ-STA-014, REQ-LNG-004, REQ-CTC-004, REQ-CTC-010] {
       requires FormulaireDeContact
@@ -198,7 +198,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       }
 
       component Routage :: "Choix de la langue et redirections (landing.handler, landing.language)"
-          satisfies [REQ-LNG-001, REQ-LNG-002, REQ-LNG-003, REQ-LNG-005, REQ-LNG-006, REQ-LNG-008] {
+          satisfies [REQ-LNG-001, REQ-LNG-002, REQ-LNG-005, REQ-LNG-006, REQ-LNG-008] {
         boundedContext LangueEtAdresses
         provides PagesWeb
       }
@@ -249,7 +249,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       }
     }
 
-    container BaseContacts :: "Base MySQL de l'add-on Clever (offre DEV, sans sauvegarde) ; table CONTACTS, partagée avec les comptes d'Agora"
+    container BaseContacts :: "Base MySQL de l'add-on Clever (offre DEV, sans sauvegarde) ; table CONTACTS, partagée avec les données d'une autre application"
         technology "MySQL, connexion TLS obligatoire"
         satisfies [REQ-CTC-012] {
       provides Stockage
