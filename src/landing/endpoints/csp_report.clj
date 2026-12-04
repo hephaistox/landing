@@ -5,10 +5,10 @@
   but its content can be forged by anyone: only a few named fields are kept, cut short and on a single
   line, so a report cannot write arbitrary text into the log."
   (:require
-   [auto-core.log                  :as core-log]
    [auto-web.middleware.rate-limit :refer [make-rate-limiter stop-rate-limit]]
    [clojure.string                 :as str]
    [jsonista.core                  :as json]
+   [landing.security               :as security]
    [mount.core                     :refer [defstate]]))
 
 (defstate rate-limiter
@@ -60,11 +60,13 @@
                      slurp)
         found (when (and body (<= (count body) max-report-chars)) (reports body))]
     (doseq [{:keys [directive blocked page]} found]
-      (core-log/warn (format "CSP violation #%d - directive: %s - blocked: %s - page: %s"
-                             (swap! violations inc)
-                             directive
-                             blocked
-                             page)))
+      (security/event! :csp-violation
+                       req
+                       (format "#%d directive: %s blocked: %s page: %s"
+                               (swap! violations inc)
+                               directive
+                               blocked
+                               page)))
     {:status (if found 204 400)
      :headers {}}))
 
