@@ -217,6 +217,23 @@
             (handler (assoc req :uri stripped))))
         (handler req)))))
 
+(def max-headers-bytes
+  "The most a request's headers may weigh, names and values together (REQ-SEC-006). The server bounds each
+  header line (8 KB) and the body (1 MB, `landing.web-server`); this bounds their sum."
+  (* 16 1024))
+
+(defn wrap-bounded-headers
+  "Refuse (431) a request whose headers together weigh more than `max-headers-bytes`, before anything
+  reads them."
+  [handler]
+  (fn [req]
+    (if (< max-headers-bytes
+           (reduce-kv (fn [n k v] (+ n (count k) (count (str v)))) 0 (:headers req)))
+      {:status 431
+       :headers {"Content-Type" "text/plain; charset=utf-8"}
+       :body "Request headers too large"}
+      (handler req))))
+
 (defn handler
   []
   (-> (rring/ring-handler (router)
@@ -229,5 +246,7 @@
       wrap-refuse-plain-http-writes
       ;; a write another site's page made the browser send is refused, never processed
       wrap-refuse-cross-site-writes
-      ;; outermost: normalize the URI (drop trailing slash) before routing sees it
-      wrap-strip-trailing-slash))
+      ;; normalize the URI (drop trailing slash) before routing sees it
+      wrap-strip-trailing-slash
+      ;; outermost: oversized headers are refused before anything reads them
+      wrap-bounded-headers))

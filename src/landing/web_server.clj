@@ -30,6 +30,9 @@
   (println (str "Webserver started on `http://localhost:" http-port "`"))
   (try (http-kit/run-server handler
                             {:port http-port
+                             ;; REQ-SEC-006: a body over 1 MB, a header line over 8 KB are refused
+                             :max-body (* 1024 1024)
+                             :max-line 8192
                              :join? false})
        (catch Exception e (core-log/error-exception e "Unable to start server"))))
 
