@@ -6,18 +6,18 @@ fichiers publiés, cache, compression, impression, accessibilité, chaîne de d�
 REQ-LND-001 et n'est pas répété. Retirés à ce titre : CTC-004, CTC-012, STA-001 à 007, STA-011 à 013,
 PRO-001 à 006, MEP-001 à 005. Langues, adresses et pages d'erreur sont passées au socle
 (REQ-LAN-001 à 009 de socle_web.sysreq) : LNG-001 à 008 et STA-001 à 014 retirés ; la sonde aussi (REQ-EXP-009 de socle_commun.sysreq) : PRO-007 et 008
-retirés. Identifiants non réattribués.
+retirés ; le piège à robots et la reprise d'envoi aussi (REQ-SWB-017 et 018) : CTC-005 et 010 retirés. Identifiants non réattribués.
 
 ## Couverture
 Points d'entrée couverts : 8/9 (dont 6 par le socle : redirections, fichiers, pages d'erreur, sonde)
 - Non couvert : /api (Swagger UI et OpenAPI), sans obligation propre ; à retirer ou à réserver (US-001, #164).
 - La page de diagnostic, /check-url et /w3c-validate sont supprimés : DIA-001 à 006 retirés.
-Tests : chaque exigence must a un test dans test/unit/landing/**, sauf REQ-CTC-010 (reprise de l'envoi
+Tests : chaque exigence must a un test dans test/unit/landing/**, sauf REQ-LND-005 (reprise de l'envoi
 par la page) : JavaScript non testé automatiquement.
 
 ## Qualité
-Exigences : 10 tirées du code + 4 d'adoption du socle et de paramètres
-Avec source : 14/14 · Avec justification (::) : 14/14
+Exigences : 8 tirées du code + 5 d'adoption du socle et de paramètres
+Avec source : 13/13 · Avec justification (::) : 13/13
 Marques UNCLEAR : 0
 
 ## Écarts relevés en lisant le code

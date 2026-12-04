@@ -65,7 +65,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       3: required string firstname :: "non vide"
       4: required string mail      :: "nom@domaine.extension"
       5: required string phone     :: "0 ou +33 suivi de 9 chiffres"
-      6: optional string adress    :: "piège à robots : doit rester vide (REQ-CTC-005)"
+      6: optional string adress    :: "piège à robots : doit rester vide (REQ-SWB-017)"
     }
 
     struct ContactEnregistre :: "Ligne de la table CONTACTS" {
@@ -135,7 +135,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
 
     container PagesStatiques :: "Pages HTML statiques FR/EN, fragments communs et petits scripts par widget (lang, menu, contact-form, printable, video-consent)"
         technology "HTML, CSS, JavaScript sans bibliothèque"
-        satisfies [REQ-CTC-010] {
+        satisfies [REQ-LND-005] {
       requires FormulaireDeContact
       requires LecteurVideo
     }
@@ -167,7 +167,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       }
 
       component ReceptionContact :: "Valide, enregistre et notifie une demande de contact (landing.endpoints.contact)"
-        satisfies [REQ-CTC-001, REQ-CTC-002, REQ-CTC-003, REQ-CTC-005, REQ-CTC-006, REQ-CTC-007, REQ-CTC-008, REQ-CTC-009] {
+        satisfies [REQ-CTC-001, REQ-CTC-002, REQ-CTC-003, REQ-CTC-006, REQ-CTC-007, REQ-CTC-008, REQ-CTC-009] {
         boundedContext Contact
         provides FormulaireDeContact
         requires Stockage
@@ -201,7 +201,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       :: "Tout passe par le frontal de Clever, qui impose HTTPS"
     connect CleverCloud -> ServeurWeb.PagesWeb over "HTTP + X-Forwarded-Proto" sync
     connect PagesStatiques.FormulaireDeContact -> ServeurWeb.FormulaireDeContact over "HTTPS fetch, form-urlencoded" sync
-      :: "8 s au plus, une reprise (REQ-CTC-010)"
+      :: "8 s au plus, une reprise (REQ-LND-005)"
     connect PagesStatiques.LecteurVideo -> YouTube.LecteurVideo over "HTTPS iframe" sync
       :: "Seulement après un clic du visiteur (socle)"
     connect ReceptionContact.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
