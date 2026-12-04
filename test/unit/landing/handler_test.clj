@@ -444,3 +444,12 @@
   (is (sut/api-docs? :prod "true") "the la app sets LANDING_API_DOCS=true")
   (is (not (sut/api-docs? :prod nil)) "production: not delivered")
   (is (not (sut/api-docs? :prod "false"))))
+
+(deftest oversized-headers-are-refused-test
+  (let [h (sut/handler)]
+    (is (= 431
+           (:status (h (-> (mock/request :get "/ping")
+                           (mock/header "x-big" (apply str (repeat (* 17 1024) "a"))))))))
+    (is (= 200
+           (:status (h (-> (mock/request :get "/ping")
+                           (mock/header "x-small" (apply str (repeat 1024 "a"))))))))))
