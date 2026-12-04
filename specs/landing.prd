@@ -549,6 +549,16 @@ product "Site vitrine Hephaistox" {
           AC-037-02 "La provenance et la licence des photos et des logos clients sont consignées (REQ-EXP-002)"
         }
       }
+      // Issue #201.
+      US-038 "En tant que visiteur qui remplit le formulaire de contact, je veux que mes coordonnées restent dans
+              l'Union européenne, afin qu'elles ne soient pas transférées aux États-Unis." {
+        acceptance-criteria {
+          AC-038-01 "La notification d'un nouveau contact part par le SMTP d'OVH en TLS, configuré par l'environnement (REQ-EXP-001)"
+          AC-038-02 "Plus rien ne cite Gmail : code, variables Clever, politique de confidentialité, page Performances, EXPLOITATION.md (REQ-LEG-005, REQ-PRF-006)"
+          AC-038-03 "Sans configuration SMTP, rien n'est envoyé et l'absence est journalisée ; la recette n'envoie aucun e-mail réel (REQ-TST-003)"
+          AC-038-04 "Un envoi de test en production arrive sur la boîte de l'exploitant"
+        }
+      }
     }
   }
 
