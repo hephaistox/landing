@@ -31,9 +31,11 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
 
 // -----------------------------------------------------------------------------
 // Exigences tirées du code (relevé du 4 décembre 2026, specy:sysreq-extract-from-code).
-// Elles disent ce que le site fait aujourd'hui ; `source` nomme le code qui le montre.
+// Elles disent ce que le site fait aujourd'hui ; `source` nomme le code qui le montre. Elles ne répètent pas le
+// socle (REQ-LND-001) : n'y figure que ce qui est propre à landing, et les paramètres que le socle laisse à
+// l'application (débits, reprises, durée de conservation).
 // Contextes : Langue et adresses (LNG), Contact (CTC), Pages et fichiers statiques (STA),
-//             Protection du serveur (PRO), Diagnostic (DIA), Mise en production (MEP).
+//             Protection du serveur (PRO), Diagnostic (DIA).
 // -----------------------------------------------------------------------------
 
 requirements "Langue et adresses" scoped-to LangueEtAdresses {
@@ -121,14 +123,6 @@ requirements "Contact" scoped-to Contact {
      en cause, sans rien enregistrer."
     priority must
 
-  REQ-CTC-004 "Erreur affichée sous chaque champ" : event-driven
-    depends-on REQ-CTC-003
-    source "resources/public/js/contact-form.js"
-    :: "Le visiteur doit savoir quoi corriger, et un liseur d'écran le lire avec le champ"
-    "Quand le site refuse des champs du formulaire, la page doit afficher sous chacun un message qui dit comment le
-     corriger, lié au champ."
-    priority must
-
   REQ-CTC-005 "Piège à robots" : unwanted
     source "src/landing/endpoints/contact.clj:contact-handler"
     :: "Un champ caché qu'aucun humain ne remplit écarte les envois automatiques"
@@ -181,65 +175,10 @@ requirements "Contact" scoped-to Contact {
      y a plus de trois ans."
     priority must
 
-  REQ-CTC-012 "Connexion chiffrée à la base" : ubiquitous
-    source "src/landing/db.clj:url"
-    :: "Les coordonnées des visiteurs ne doivent jamais circuler en clair"
-    "Le site doit refuser de se connecter à la base de données sans chiffrement."
-    priority must
 }
 
 requirements "Pages et fichiers statiques" scoped-to PagesEtFichiersStatiques {
   prd-source "landing.prd"
-
-  REQ-STA-001 "Seuls les fichiers publiés sont servis" : ubiquitous
-    source "src/landing/published.clj:published?"
-    :: "Les dépendances apportent leurs propres fichiers publics, que le site ne doit pas exposer (REQ-SWB-014)"
-    "Le site doit servir uniquement les fichiers de sa liste de publication, établie à la construction à partir de
-     ses propres fichiers publics."
-    priority must
-
-  REQ-STA-002 "Mise en cache durable des fichiers à empreinte" : ubiquitous
-    source "src/landing/endpoints/resource.clj:cache-control"
-    :: "Un fichier dont le nom porte l'empreinte de son contenu ne change jamais sous ce nom"
-    "Le site doit autoriser la mise en cache pendant un an, sans revalidation, de tout fichier dont le nom porte
-     une empreinte de contenu."
-    priority must
-
-  REQ-STA-003 "Revalidation des pages et fichiers à nom stable" : ubiquitous
-    source "src/landing/endpoints/resource.clj:cache-control"
-    :: "Une page change à la mise en production suivante : le navigateur doit voir la nouvelle"
-    "Le site doit demander au navigateur de revalider avant usage toute page, feuille de style, script, image,
-     police ou icône sans empreinte, et limiter à 10 minutes la mise en cache des autres fichiers."
-    priority must
-
-  REQ-STA-004 "Fichier inchangé" : event-driven
-    source "src/landing/endpoints/resource.clj:resource-handler"
-    :: "Une revalidation ne doit coûter qu'une réponse vide"
-    "Quand un navigateur revalide un fichier qui n'a pas changé depuis sa copie, le site doit répondre « non
-     modifié » sans renvoyer le contenu."
-    priority must
-
-  REQ-STA-005 "Compression" : event-driven
-    source "src/landing/endpoints/cached_response.clj:serve"
-    :: "Sobriété : moins d'octets transférés"
-    "Quand un navigateur accepte la compression gzip, le site doit lui envoyer compressés les pages, feuilles de
-     style, scripts, SVG et JSON."
-    priority must
-
-  REQ-STA-006 "Année du copyright" : ubiquitous
-    source "src/landing/copyright.clj:stamp"
-    :: "Les pages sont statiques : l'année écrite dedans serait celle de leur dernière modification"
-    "Le site doit afficher dans la mention « Hephaistox © » de chaque page l'année en cours à Paris au moment de
-     l'envoi."
-    priority must
-
-  REQ-STA-007 "Changement d'année" : unwanted
-    depends-on REQ-STA-006
-    source "src/landing/copyright.clj:last-modified"
-    :: "Une copie de l'an dernier ne doit pas passer pour à jour"
-    "Si un navigateur revalide après le 1er janvier une page mise en cache l'année précédente, alors le site doit
-     lui renvoyer la page avec la nouvelle année."
-    priority must
 
   REQ-STA-008 "Page introuvable" : unwanted
     depends-on REQ-LNG-001
@@ -266,27 +205,6 @@ requirements "Pages et fichiers statiques" scoped-to PagesEtFichiersStatiques {
      visiteur."
     priority must
 
-  REQ-STA-011 "Vidéo chargée à la demande" : event-driven
-    source "resources/public/js/video-consent.js"
-    :: "Tant que le visiteur ne lance pas la vidéo, aucun fournisseur tiers n'est contacté ni ne pose de cookie"
-    "Quand un visiteur lance une vidéo, la page doit seulement alors charger le lecteur du fournisseur de la
-     vidéo."
-    priority must
-
-  REQ-STA-012 "Version imprimable" : event-driven
-    source "resources/public/js/printable.js"
-    :: "Une page doit pouvoir s'imprimer ou se lire sans sa navigation (REQ-IMP-001)"
-    "Quand un visiteur choisit « Version imprimable », la page doit n'afficher que son contenu, mis en page pour
-     l'impression, avec un bouton pour revenir à l'affichage normal."
-    priority must
-
-  REQ-STA-013 "Menu utilisable au clavier et sans JavaScript" : ubiquitous
-    source "resources/public/js/menu.js"
-    :: "Sur petit écran le menu est replié ; il doit s'ouvrir au clavier, et même sans script (REQ-WAC)"
-    "Le site doit permettre d'ouvrir et de fermer le menu replié au clavier, Échap compris, en annonçant s'il est
-     ouvert, et l'ouvrir par un simple lien quand JavaScript est absent."
-    priority must
-
   REQ-STA-014 "Pages statiques et fragments communs" : ubiquitous
     source "bb.edn:update-website"
     :: "En-têtes, pieds de page et menus identiques sur toutes les pages, sans rendu côté serveur"
@@ -295,49 +213,8 @@ requirements "Pages et fichiers statiques" scoped-to PagesEtFichiersStatiques {
     priority must
 }
 
-requirements "Protection du serveur" scoped-to ProtectionDuServeur {
+requirements "Sonde de disponibilité" scoped-to ProtectionDuServeur {
   prd-source "landing.prd"
-
-  REQ-PRO-001 "En-têtes de protection" : ubiquitous
-    source "src/landing/handler.clj:wrap-security-headers"
-    :: "Le navigateur défend la page seulement si on le lui demande"
-    "Le site doit accompagner chaque réponse d'en-têtes qui interdisent de deviner le type d'un fichier, d'afficher
-     le site dans le cadre d'un autre site, et de transmettre l'adresse complète des pages à un autre site."
-    priority must
-
-  REQ-PRO-002 "HTTPS imposé au navigateur" : ubiquitous
-    source "src/landing/handler.clj:wrap-security-headers"
-    :: "Après une première visite, le navigateur ne doit plus tenter le site en clair"
-    "Le site de production doit demander au navigateur de ne le joindre qu'en HTTPS pendant un an."
-    priority must
-
-  REQ-PRO-003 "Politique de sécurité du contenu observée" : ubiquitous
-    source "src/landing/handler.clj:content-security-policy"
-    :: "Une politique trop stricte casserait des fonctions sans bruit ; elle est d'abord observée (écart #178)"
-    "Le site doit déclarer, en mode observation seulement, une politique qui limite les scripts, styles, images,
-     polices et connexions à son propre domaine."
-    priority should
-
-  REQ-PRO-004 "Écriture en clair refusée" : unwanted
-    source "src/landing/handler.clj:wrap-refuse-plain-http-writes"
-    :: "Une écriture arrivée en HTTP a déjà traversé le réseau en clair"
-    "Si une demande d'écriture arrive en HTTP non chiffré, alors le site doit la refuser sans la traiter."
-    priority must
-
-  REQ-PRO-005 "Écriture venue d'un autre site refusée" : unwanted
-    source "src/landing/handler.clj:wrap-refuse-cross-site-writes"
-    :: "Sans session, pas de jeton anti-falsification : le navigateur dit lui-même d'où vient la demande
-        (REQ-SWB-016)"
-    "Si le navigateur indique qu'une demande d'écriture vient d'une page d'un autre site, alors le site doit la
-     refuser sans la traiter et le journaliser."
-    priority must
-
-  REQ-PRO-006 "Erreurs de l'API sans détail" : unwanted
-    source "src/landing/endpoints/api_error.clj:handlers"
-    :: "Une réponse dit ce qui ne va pas dans la demande, jamais comment le serveur est construit"
-    "Si une demande à l'API est invalide ou échoue, alors le site doit répondre en ne nommant que les champs en
-     cause, sans schéma, valeur reçue ni nom de classe, et journaliser le détail."
-    priority must
 
   REQ-PRO-007 "Débit de la sonde de disponibilité" : unwanted
     source "src/landing/endpoints/ping.clj:rate-limiter"
@@ -401,43 +278,4 @@ requirements "Diagnostic" scoped-to Diagnostic {
     :: "État actuel : aucun contrôle d'accès ; écart à REQ-SEC du socle suivi par US-001"
     "Le site doit servir la page de diagnostic et ses vérifications à tout visiteur."
     priority should
-}
-
-requirements "Mise en production" scoped-to MiseEnProduction {
-  prd-source "landing.prd"
-
-  REQ-MEP-001 "Construction identique à celle de l'hébergeur" : ubiquitous
-    source "clevercloud/build.sh"
-    :: "Ce qui est testé en local doit être ce qui tourne en production"
-    "La chaîne doit construire l'archive du site par les mêmes commandes en local et chez l'hébergeur."
-    priority must
-
-  REQ-MEP-002 "Empreinte de contenu" : ubiquitous
-    source "build.clj:fingerprint-leaves!"
-    :: "Permet la mise en cache durable de REQ-STA-002 sans servir de version périmée"
-    "La chaîne doit donner à chaque feuille de style, script, image, police et icône cité par une page un nom
-     portant l'empreinte de son contenu, et réécrire les pages et feuilles de style en conséquence."
-    priority must
-
-  REQ-MEP-003 "Une branche par environnement" : ubiquitous
-    source ".github/workflows/deploy.yml"
-    :: "Applique REQ-CHD-008 du socle"
-    "La chaîne doit déployer la branche la sur l'application de recette et la branche main sur la production, à
-     chaque envoi sur la branche."
-    priority must
-
-  REQ-MEP-004 "Promotion de la recette en production" : event-driven
-    depends-on REQ-MEP-003
-    source ".github/workflows/deploy.yml:promote"
-    :: "Applique REQ-CHD-009 du socle : la production ne reçoit que ce qui a été recetté"
-    "Quand l'exploitant lance le déploiement, la chaîne doit avancer main jusqu'à la tête de la, seulement si la
-     validation a réussi sur ce commit et si le site de production redirige toujours HTTP vers HTTPS."
-    priority must
-
-  REQ-MEP-005 "Envoi direct sur main détecté" : unwanted
-    depends-on REQ-MEP-004
-    source ".github/workflows/deploy.yml:main-came-through-la"
-    :: "Un envoi à la main contournerait la recette"
-    "Si un commit arrive sur main sans être déjà sur la, alors la chaîne doit signaler l'échec du déploiement."
-    priority must
 }
