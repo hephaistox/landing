@@ -28,3 +28,421 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      d'écran exploitent, en lieu et place des tests manuels de REQ-WAC-005."
     priority must
 }
+
+// -----------------------------------------------------------------------------
+// Exigences tirées du code (relevé du 4 décembre 2026, specy:sysreq-extract-from-code).
+// Elles disent ce que le site fait aujourd'hui ; `source` nomme le code qui le montre.
+// Contextes : Langue et adresses (LNG), Contact (CTC), Pages et fichiers statiques (STA),
+//             Protection du serveur (PRO), Diagnostic (DIA), Mise en production (MEP).
+// -----------------------------------------------------------------------------
+
+requirements "Langue et adresses" scoped-to LangueEtAdresses {
+  prd-source "landing.prd"
+
+  REQ-LNG-001 "Langue du visiteur" : ubiquitous
+    source "src/landing/language.cljc:pick-lang"
+    :: "Un visiteur lit le site dans sa langue sans avoir à la choisir ; un choix explicite l'emporte"
+    "Le site doit choisir la langue d'un visiteur dans cet ordre : le cookie lang s'il nomme fr ou en, sinon la
+     première de fr ou en citée par son navigateur, sinon le français."
+    priority must
+
+  REQ-LNG-002 "Accueil dans la langue du visiteur" : event-driven
+    depends-on REQ-LNG-001
+    source "src/landing/handler.clj:root-redirect-route"
+    :: "La racine n'a pas de contenu propre : chaque page existe dans une langue"
+    "Quand un visiteur demande la racine du site, /index.html ou /404.html, le site doit le rediriger vers la même
+     page dans sa langue."
+    priority must
+
+  REQ-LNG-003 "Accueil d'Agora dans la langue du visiteur" : event-driven
+    depends-on REQ-LNG-001
+    source "src/landing/handler.clj:agora2-redirect-route"
+    :: "Agora a ses propres pages en français et en anglais"
+    "Quand un visiteur demande /agora2, le site doit le rediriger vers l'accueil d'Agora dans sa langue."
+    priority must
+
+  REQ-LNG-004 "Choix de langue mémorisé seulement s'il diffère" : event-driven
+    source "resources/public/js/lang.js:switchLang"
+    :: "Le socle interdit tout cookie qui n'est pas nécessaire : un visiteur qui garde la langue de son navigateur
+        n'en reçoit aucun"
+    "Quand un visiteur choisit une langue, le site doit afficher la même page dans cette langue et ne la mémoriser
+     dans le cookie lang, pour un an, que si elle diffère de celle de son navigateur ; sinon il doit effacer ce
+     cookie."
+    priority must
+
+  REQ-LNG-005 "Anciennes adresses d'articles" : event-driven
+    depends-on REQ-LNG-001
+    source "src/landing/handler.clj:legacy-articles-route"
+    :: "Des liens et des moteurs de recherche gardent les adresses d'avant les langues"
+    "Quand un visiteur demande un article à son ancienne adresse sans langue, le site doit le rediriger
+     définitivement vers cet article dans sa langue."
+    priority must
+
+  REQ-LNG-006 "Ancienne adresse mal formée" : unwanted
+    depends-on REQ-LNG-005
+    source "src/landing/handler.clj:legacy-slug-re"
+    :: "Un nom recopié tel quel dans la redirection permettrait d'injecter un en-tête dans la réponse"
+    "Si le nom d'article d'une ancienne adresse contient autre chose que des lettres, chiffres, points, tirets et
+     soulignés, alors le site doit répondre « page introuvable » sans rediriger."
+    priority must
+
+  REQ-LNG-007 "Une seule adresse par page" : event-driven
+    source "src/landing/handler.clj:wrap-strip-trailing-slash"
+    :: "Deux adresses pour une page dispersent son référencement"
+    "Quand un visiteur lit une adresse terminée par une barre oblique, autre que la racine et la documentation de
+     l'API, le site doit le rediriger définitivement vers la même adresse sans barre oblique, paramètres conservés."
+    priority must
+
+  REQ-LNG-008 "Page introuvable dans la langue de l'adresse" : unwanted
+    source "src/landing/handler.clj:lang-fallback-handler"
+    :: "L'adresse dit déjà la langue voulue"
+    "Si un visiteur demande sous /fr/ ou /en/ une page qui n'existe pas, alors le site doit répondre « page
+     introuvable » dans la langue de l'adresse."
+    priority must
+}
+
+requirements "Contact" scoped-to Contact {
+  prd-source "landing.prd"
+
+  REQ-CTC-001 "Enregistrement d'une demande de contact" : event-driven
+    source "src/landing/endpoints/contact.clj:contact-handler"
+    :: "Une demande de contact est la seule donnée que le site recueille ; elle doit survivre à l'envoi"
+    "Quand un visiteur envoie le formulaire de contact valide, le site doit enregistrer sa demande avec la date
+     d'envoi, l'entreprise, le nom, le prénom, l'e-mail et le téléphone."
+    priority must
+
+  REQ-CTC-002 "Confirmation de l'envoi" : event-driven
+    depends-on REQ-CTC-001
+    source "src/landing/endpoints/contact.clj:contact-handler"
+    :: "Le visiteur doit savoir que sa demande est arrivée"
+    "Quand une demande de contact est enregistrée, le site doit afficher au visiteur la page de confirmation."
+    priority must
+
+  REQ-CTC-003 "Champs du formulaire" : unwanted
+    source "src/landing/endpoints/contact.clj:contact-route"
+    :: "Une demande inexploitable ne doit pas être stockée"
+    "Si l'entreprise, le nom ou le prénom est vide, si l'e-mail n'a pas la forme nom@domaine.extension, ou si le
+     téléphone n'est pas 0 ou +33 suivi de 9 chiffres, alors le site doit refuser la demande en nommant les champs
+     en cause, sans rien enregistrer."
+    priority must
+
+  REQ-CTC-004 "Erreur affichée sous chaque champ" : event-driven
+    depends-on REQ-CTC-003
+    source "resources/public/js/contact-form.js"
+    :: "Le visiteur doit savoir quoi corriger, et un liseur d'écran le lire avec le champ"
+    "Quand le site refuse des champs du formulaire, la page doit afficher sous chacun un message qui dit comment le
+     corriger, lié au champ."
+    priority must
+
+  REQ-CTC-005 "Piège à robots" : unwanted
+    source "src/landing/endpoints/contact.clj:contact-handler"
+    :: "Un champ caché qu'aucun humain ne remplit écarte les envois automatiques"
+    "Si le champ caché du formulaire est rempli, alors le site doit refuser la demande sans l'enregistrer ni la
+     notifier."
+    priority must
+
+  REQ-CTC-006 "Notification d'une nouvelle demande" : event-driven
+    depends-on REQ-CTC-001
+    source "src/landing/endpoints/contact.clj:send-email"
+    :: "L'exploitant doit être prévenu sans consulter la base"
+    "Quand un visiteur envoie une demande de contact valide, le site doit envoyer à l'exploitant un e-mail
+     « New contact » qui en reprend tous les champs."
+    priority must
+
+  REQ-CTC-007 "Notification sans compte d'envoi" : unwanted
+    depends-on REQ-CTC-006
+    source "src/landing/endpoints/contact.clj:send-email"
+    :: "La demande est déjà enregistrée ; la recette n'a pas de compte d'envoi"
+    "Si aucun compte d'envoi d'e-mail n'est configuré, alors le site doit journaliser que la notification n'est
+     pas partie, sans faire échouer la demande."
+    priority must
+
+  REQ-CTC-008 "Reprise de l'enregistrement et de la notification" : unwanted
+    source "src/landing/endpoints/contact.clj:contact-handler"
+    :: "Une base ou un serveur d'e-mail momentanément indisponible ne doit pas faire perdre une demande"
+    "Si l'enregistrement ou la notification d'une demande échoue, alors le site doit le retenter jusqu'à 5 fois,
+     à un intervalle croissant d'environ 3 secondes de base."
+    priority must
+
+  REQ-CTC-009 "Débit des envois" : unwanted
+    source "src/landing/endpoints/contact.clj:rate-limiter"
+    :: "Un robot ne doit pas remplir la base ni la boîte de l'exploitant"
+    "Si une même adresse IP envoie plus de 2 demandes de contact en 6 secondes, alors le site doit refuser les
+     suivantes comme trop nombreuses, et la page dire au visiteur d'attendre avant de réessayer."
+    priority must
+
+  REQ-CTC-010 "Envoi lent ou interrompu" : unwanted
+    source "resources/public/js/contact-form.js"
+    :: "Un réseau mobile coupe des requêtes ; le visiteur ne doit pas rester sans réponse"
+    "Si l'envoi du formulaire n'aboutit pas en 8 secondes ou échoue côté serveur, alors la page doit le retenter
+     une fois, puis dire au visiteur de réessayer ou d'écrire par e-mail."
+    priority must
+
+  REQ-CTC-011 "Effacement au bout de trois ans" : event-driven
+    depends-on REQ-CTC-001
+    source "src/landing/retention.clj:purge-schedule"
+    :: "La politique de confidentialité promet cette durée, recommandée par la CNIL pour les prospects"
+    "Quand le serveur démarre, puis toutes les 24 heures, le site doit effacer les demandes de contact envoyées il
+     y a plus de trois ans."
+    priority must
+
+  REQ-CTC-012 "Connexion chiffrée à la base" : ubiquitous
+    source "src/landing/db.clj:url"
+    :: "Les coordonnées des visiteurs ne doivent jamais circuler en clair"
+    "Le site doit refuser de se connecter à la base de données sans chiffrement."
+    priority must
+}
+
+requirements "Pages et fichiers statiques" scoped-to PagesEtFichiersStatiques {
+  prd-source "landing.prd"
+
+  REQ-STA-001 "Seuls les fichiers publiés sont servis" : ubiquitous
+    source "src/landing/published.clj:published?"
+    :: "Les dépendances apportent leurs propres fichiers publics, que le site ne doit pas exposer (REQ-SWB-014)"
+    "Le site doit servir uniquement les fichiers de sa liste de publication, établie à la construction à partir de
+     ses propres fichiers publics."
+    priority must
+
+  REQ-STA-002 "Mise en cache durable des fichiers à empreinte" : ubiquitous
+    source "src/landing/endpoints/resource.clj:cache-control"
+    :: "Un fichier dont le nom porte l'empreinte de son contenu ne change jamais sous ce nom"
+    "Le site doit autoriser la mise en cache pendant un an, sans revalidation, de tout fichier dont le nom porte
+     une empreinte de contenu."
+    priority must
+
+  REQ-STA-003 "Revalidation des pages et fichiers à nom stable" : ubiquitous
+    source "src/landing/endpoints/resource.clj:cache-control"
+    :: "Une page change à la mise en production suivante : le navigateur doit voir la nouvelle"
+    "Le site doit demander au navigateur de revalider avant usage toute page, feuille de style, script, image,
+     police ou icône sans empreinte, et limiter à 10 minutes la mise en cache des autres fichiers."
+    priority must
+
+  REQ-STA-004 "Fichier inchangé" : event-driven
+    source "src/landing/endpoints/resource.clj:resource-handler"
+    :: "Une revalidation ne doit coûter qu'une réponse vide"
+    "Quand un navigateur revalide un fichier qui n'a pas changé depuis sa copie, le site doit répondre « non
+     modifié » sans renvoyer le contenu."
+    priority must
+
+  REQ-STA-005 "Compression" : event-driven
+    source "src/landing/endpoints/cached_response.clj:serve"
+    :: "Sobriété : moins d'octets transférés"
+    "Quand un navigateur accepte la compression gzip, le site doit lui envoyer compressés les pages, feuilles de
+     style, scripts, SVG et JSON."
+    priority must
+
+  REQ-STA-006 "Année du copyright" : ubiquitous
+    source "src/landing/copyright.clj:stamp"
+    :: "Les pages sont statiques : l'année écrite dedans serait celle de leur dernière modification"
+    "Le site doit afficher dans la mention « Hephaistox © » de chaque page l'année en cours à Paris au moment de
+     l'envoi."
+    priority must
+
+  REQ-STA-007 "Changement d'année" : unwanted
+    depends-on REQ-STA-006
+    source "src/landing/copyright.clj:last-modified"
+    :: "Une copie de l'an dernier ne doit pas passer pour à jour"
+    "Si un navigateur revalide après le 1er janvier une page mise en cache l'année précédente, alors le site doit
+     lui renvoyer la page avec la nouvelle année."
+    priority must
+
+  REQ-STA-008 "Page introuvable" : unwanted
+    depends-on REQ-LNG-001
+    source "src/landing/endpoints/default_handler.clj:static-404-response"
+    :: "Le visiteur égaré doit retrouver le site, dans sa langue"
+    "Si un visiteur demande une adresse que le site ne sert pas, alors le site doit répondre avec le statut 404 et
+     la page « introuvable » dans sa langue."
+    priority must
+
+  REQ-STA-009 "Erreur interne" : unwanted
+    depends-on REQ-LNG-001
+    source "src/landing/endpoints/default_handler.clj:exception-response"
+    :: "Le détail d'une erreur renseigne un attaquant sur la construction du serveur"
+    "Si le traitement d'une demande échoue, alors le site doit journaliser l'erreur et répondre avec le statut
+     500 et la page d'erreur dans la langue du visiteur, sans aucun détail de l'erreur."
+    priority must
+
+  REQ-STA-010 "Méthode ou format refusé" : unwanted
+    depends-on REQ-LNG-001
+    source "src/landing/endpoints/default_handler.clj:default-handler"
+    :: "Un outil doit recevoir le bon statut, un humain une explication"
+    "Si une adresse n'accepte pas la méthode demandée, ou qu'aucun format ne convient au client, alors le site
+     doit répondre avec le statut 405 ou 406 et une courte page non indexée qui l'explique dans la langue du
+     visiteur."
+    priority must
+
+  REQ-STA-011 "Vidéo chargée à la demande" : event-driven
+    source "resources/public/js/video-consent.js"
+    :: "Tant que le visiteur ne lance pas la vidéo, aucun fournisseur tiers n'est contacté ni ne pose de cookie"
+    "Quand un visiteur lance une vidéo, la page doit seulement alors charger le lecteur du fournisseur de la
+     vidéo."
+    priority must
+
+  REQ-STA-012 "Version imprimable" : event-driven
+    source "resources/public/js/printable.js"
+    :: "Une page doit pouvoir s'imprimer ou se lire sans sa navigation (REQ-IMP-001)"
+    "Quand un visiteur choisit « Version imprimable », la page doit n'afficher que son contenu, mis en page pour
+     l'impression, avec un bouton pour revenir à l'affichage normal."
+    priority must
+
+  REQ-STA-013 "Menu utilisable au clavier et sans JavaScript" : ubiquitous
+    source "resources/public/js/menu.js"
+    :: "Sur petit écran le menu est replié ; il doit s'ouvrir au clavier, et même sans script (REQ-WAC)"
+    "Le site doit permettre d'ouvrir et de fermer le menu replié au clavier, Échap compris, en annonçant s'il est
+     ouvert, et l'ouvrir par un simple lien quand JavaScript est absent."
+    priority must
+
+  REQ-STA-014 "Pages statiques et fragments communs" : ubiquitous
+    source "bb.edn:update-website"
+    :: "En-têtes, pieds de page et menus identiques sur toutes les pages, sans rendu côté serveur"
+    "Le site doit servir des pages HTML statiques, en français et en anglais, dont l'en-tête, le pied de page et
+     le menu viennent des mêmes fragments pour toutes les pages d'une langue."
+    priority must
+}
+
+requirements "Protection du serveur" scoped-to ProtectionDuServeur {
+  prd-source "landing.prd"
+
+  REQ-PRO-001 "En-têtes de protection" : ubiquitous
+    source "src/landing/handler.clj:wrap-security-headers"
+    :: "Le navigateur défend la page seulement si on le lui demande"
+    "Le site doit accompagner chaque réponse d'en-têtes qui interdisent de deviner le type d'un fichier, d'afficher
+     le site dans le cadre d'un autre site, et de transmettre l'adresse complète des pages à un autre site."
+    priority must
+
+  REQ-PRO-002 "HTTPS imposé au navigateur" : ubiquitous
+    source "src/landing/handler.clj:wrap-security-headers"
+    :: "Après une première visite, le navigateur ne doit plus tenter le site en clair"
+    "Le site de production doit demander au navigateur de ne le joindre qu'en HTTPS pendant un an."
+    priority must
+
+  REQ-PRO-003 "Politique de sécurité du contenu observée" : ubiquitous
+    source "src/landing/handler.clj:content-security-policy"
+    :: "Une politique trop stricte casserait des fonctions sans bruit ; elle est d'abord observée (écart #178)"
+    "Le site doit déclarer, en mode observation seulement, une politique qui limite les scripts, styles, images,
+     polices et connexions à son propre domaine."
+    priority should
+
+  REQ-PRO-004 "Écriture en clair refusée" : unwanted
+    source "src/landing/handler.clj:wrap-refuse-plain-http-writes"
+    :: "Une écriture arrivée en HTTP a déjà traversé le réseau en clair"
+    "Si une demande d'écriture arrive en HTTP non chiffré, alors le site doit la refuser sans la traiter."
+    priority must
+
+  REQ-PRO-005 "Écriture venue d'un autre site refusée" : unwanted
+    source "src/landing/handler.clj:wrap-refuse-cross-site-writes"
+    :: "Sans session, pas de jeton anti-falsification : le navigateur dit lui-même d'où vient la demande
+        (REQ-SWB-016)"
+    "Si le navigateur indique qu'une demande d'écriture vient d'une page d'un autre site, alors le site doit la
+     refuser sans la traiter et le journaliser."
+    priority must
+
+  REQ-PRO-006 "Erreurs de l'API sans détail" : unwanted
+    source "src/landing/endpoints/api_error.clj:handlers"
+    :: "Une réponse dit ce qui ne va pas dans la demande, jamais comment le serveur est construit"
+    "Si une demande à l'API est invalide ou échoue, alors le site doit répondre en ne nommant que les champs en
+     cause, sans schéma, valeur reçue ni nom de classe, et journaliser le détail."
+    priority must
+
+  REQ-PRO-007 "Débit de la sonde de disponibilité" : unwanted
+    source "src/landing/endpoints/ping.clj:rate-limiter"
+    :: "La sonde est publique : elle ne doit pas servir à saturer le serveur"
+    "Si une même adresse IP interroge la sonde de disponibilité plus de 3 fois en 7 secondes, alors le site doit
+     refuser les suivantes comme trop nombreuses."
+    priority must
+
+  REQ-PRO-008 "Sonde de disponibilité" : event-driven
+    source "src/landing/endpoints/ping.clj:ping-handler"
+    :: "Un service de surveillance doit pouvoir vérifier que le serveur répond (REQ-EXP-003)"
+    "Quand on interroge /ping, le site doit répondre pong."
+    priority must
+}
+
+requirements "Diagnostic" scoped-to Diagnostic {
+  prd-source "landing.prd"
+
+  REQ-DIA-001 "Page de diagnostic" : event-driven
+    source "src/landing/endpoints/html/admin_be.clj:admin-route"
+    :: "L'exploitant vérifie d'un coup d'œil que tous les liens et pages du site sont sains"
+    "Quand l'exploitant ouvre la page de diagnostic, le site doit vérifier chaque lien du site et faire valider par
+     le W3C chaque page et feuille de style, et afficher le résultat de chacun."
+    priority should
+
+  REQ-DIA-002 "Vérification d'un lien" : event-driven
+    depends-on REQ-DIA-001
+    source "src/landing/endpoints/check_url.clj:check-url-handler"
+    :: "Un lien cassé sur une page vitrine nuit à la confiance"
+    "Quand la page de diagnostic demande la vérification d'un lien de la liste du site, le site doit l'interroger,
+     en 1 seconde au plus et 2 redirections au plus, et renvoyer le statut obtenu."
+    priority should
+
+  REQ-DIA-003 "Lien ou domaine inconnu" : unwanted
+    depends-on REQ-DIA-002
+    source "src/landing/endpoints/check_url.clj:target-url"
+    :: "Sans cette limite, le serveur sonderait n'importe quelle adresse, internes comprises"
+    "Si le lien demandé n'est pas dans la liste du site, ou qu'un lien relatif devrait être résolu sur un domaine
+     qui n'est pas un des sites d'Hephaistox, alors le site doit refuser la vérification."
+    priority must
+
+  REQ-DIA-004 "Validation W3C limitée aux sites d'Hephaistox" : unwanted
+    depends-on REQ-DIA-001
+    source "src/landing/endpoints/w3c_validation.clj:w3c-validate-handler"
+    :: "Le validateur du W3C ne doit être lancé que sur nos propres pages"
+    "Si la validation demandée porte sur un domaine qui n'est pas un des sites d'Hephaistox, ou sur une page ou
+     feuille de style absente de la liste du site, alors le site doit la refuser."
+    priority must
+
+  REQ-DIA-005 "Débit du diagnostic" : unwanted
+    source "src/landing/endpoints/check_url.clj:rate-limiter"
+    :: "Chaque vérification ouvre une connexion sortante"
+    "Si une même adresse IP demande plus de 300 vérifications de liens, ou plus de 300 validations W3C, en une
+     minute, alors le site doit refuser les suivantes comme trop nombreuses."
+    priority must
+
+  // UNCLEAR: la page de diagnostic et ses deux points d'entrée sont ouverts à tous ; US-001 (#164) doit les
+  // réserver aux exploitants. L'exigence décrit l'état actuel, pas la cible.
+  REQ-DIA-006 "Diagnostic ouvert à tous" : ubiquitous
+    source "src/landing/handler.clj:router"
+    :: "État actuel : aucun contrôle d'accès ; écart à REQ-SEC du socle suivi par US-001"
+    "Le site doit servir la page de diagnostic et ses vérifications à tout visiteur."
+    priority should
+}
+
+requirements "Mise en production" scoped-to MiseEnProduction {
+  prd-source "landing.prd"
+
+  REQ-MEP-001 "Construction identique à celle de l'hébergeur" : ubiquitous
+    source "clevercloud/build.sh"
+    :: "Ce qui est testé en local doit être ce qui tourne en production"
+    "La chaîne doit construire l'archive du site par les mêmes commandes en local et chez l'hébergeur."
+    priority must
+
+  REQ-MEP-002 "Empreinte de contenu" : ubiquitous
+    source "build.clj:fingerprint-leaves!"
+    :: "Permet la mise en cache durable de REQ-STA-002 sans servir de version périmée"
+    "La chaîne doit donner à chaque feuille de style, script, image, police et icône cité par une page un nom
+     portant l'empreinte de son contenu, et réécrire les pages et feuilles de style en conséquence."
+    priority must
+
+  REQ-MEP-003 "Une branche par environnement" : ubiquitous
+    source ".github/workflows/deploy.yml"
+    :: "Applique REQ-CHD-008 du socle"
+    "La chaîne doit déployer la branche la sur l'application de recette et la branche main sur la production, à
+     chaque envoi sur la branche."
+    priority must
+
+  REQ-MEP-004 "Promotion de la recette en production" : event-driven
+    depends-on REQ-MEP-003
+    source ".github/workflows/deploy.yml:promote"
+    :: "Applique REQ-CHD-009 du socle : la production ne reçoit que ce qui a été recetté"
+    "Quand l'exploitant lance le déploiement, la chaîne doit avancer main jusqu'à la tête de la, seulement si la
+     validation a réussi sur ce commit et si le site de production redirige toujours HTTP vers HTTPS."
+    priority must
+
+  REQ-MEP-005 "Envoi direct sur main détecté" : unwanted
+    depends-on REQ-MEP-004
+    source ".github/workflows/deploy.yml:main-came-through-la"
+    :: "Un envoi à la main contournerait la recette"
+    "Si un commit arrive sur main sans être déjà sur la, alors la chaîne doit signaler l'échec du déploiement."
+    priority must
+}
