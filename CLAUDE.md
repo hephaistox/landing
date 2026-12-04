@@ -68,7 +68,7 @@ not our own code).
 | `GET /articles/:slug`          | `handler/legacy-articles-route`                               | 301 legacy no-lang article URLs → `/<lang>/articles/<slug>.html` (SEO back-compat). |
 | `POST /contact`                | `endpoints.contact`                                           | Store contact-form submissions (MySQL). Used by `js/contact-form.js`.               |
 | `GET /ping`                    | `endpoints.ping`                                              | Liveness probe (returns `pong`) for uptime/Clever Cloud monitoring. Rate-limited.   |
-| `/api`                         | `endpoints.swagger`                                           | Swagger UI + OpenAPI docs for the REST surface (`/contact`, `/ping`).                |
+| `/api`                         | `endpoints.swagger`                                           | Swagger UI + OpenAPI docs (`/contact`, `/ping`). Dev, and where `LANDING_API_DOCS=true` (the la app) only — never prod. |
 | static files                   | `endpoints.resource/resource-handler`                         | Serves `resources/public/**` with env-aware `Cache-Control` (see Cache-busting).    |
 | `<fallback>`                   | `endpoints.default-handler` + `handler/lang-fallback-handler` | 404 / 500 / not-acceptable / method-not-allowed, language-resolved.                 |
 
@@ -101,7 +101,7 @@ The backend's role is: serve static resources, host the REST API (`/contact`, `/
 
 ### Cache-busting (asset fingerprinting)
 
-A file whose name carries an 8-char content hash is served `Cache-Control: max-age=31536000, immutable` (`landing.endpoints.resource`); every other page or asset revalidates (`no-cache`), and other files get 10 minutes. `build.clj` fingerprints **in `target/classes`, never the source tree**, in two passes: (1) each image, font or icon cited by a page (`href`/`src`, resolved against the page location and its `<base href>`) or by a stylesheet's `url()` gets a hashed **copy** (`anthony.f1a83d5d.jpeg`) — the original stays, served `no-cache`, for URLs other sites hold (`/favicon.ico`, `og:image`) — and the stylesheets are rewritten; (2) each CSS/JS cited by a page is **renamed** after its hash (`custom.34f0a84f.css`), so a stylesheet's hash covers the names it cites. Pages are then rewritten. Only changed files get a new hash. The build also writes `published_files.edn`, the only static files the server serves (`landing.published`).
+A file whose name carries an 8-char content hash is served `Cache-Control: max-age=31536000, immutable` (`landing.endpoints.resource`); every other page or asset revalidates (`no-cache`), and other files get 10 minutes. `build.clj` fingerprints **in `target/classes`, never the source tree**, in two passes: (1) each image, font or icon cited by a page (`href`/`src`, resolved against the page location and its `<base href>`) or by a stylesheet's `url()` gets a hashed **copy** (`anthony.f1a83d5d.jpeg`) — the original stays, served `no-cache`, for URLs other sites hold (`/favicon.ico`, `og:image`) — and the stylesheets are rewritten; (2) each CSS/JS cited by a page is **renamed** after its hash (`custom.34f0a84f.css`), so a stylesheet's hash covers the names it cites. Pages are then rewritten. Only changed files get a new hash. The build also writes `published_files.edn`, the only static files the server serves (`landing.published`). The jar carries no source of landing (AOT-compiled, only `resources/` is copied) and no ClojureScript: `clojurescript` (pulled by auto-core's `colossal-squuid`) is excluded in `deps.edn`, and `.cljs`, `clj-kondo.exports`, source maps and `.DS_Store` are excluded from the uberjar.
 
 ### Per-widget JS convention
 
@@ -115,6 +115,7 @@ Interactive bits on the static site are **plain JS files under `resources/public
 ## Configuration
 
 - Environment: `LANDING_PORT` for server port
+- `LANDING_API_DOCS=true` serves `/api` (Swagger); set on the la app only, never in production
 - Dev config: `env/dev/`
 - Prod config: `env/prod/`
 - External sources: `ext_src.edn`
