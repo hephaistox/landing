@@ -12,8 +12,8 @@ REQ-CTC-010 (comportement du formulaire dans la page) : JavaScript non testé au
 REQ-MEP-* sont vérifiées par la chaîne elle-même, pas par des tests.
 
 ## Qualité
-Exigences : 53 tirées du code + 2 d'adoption du socle
-Avec source : 55/55 · Avec justification (::) : 55/55
+Exigences : 52 tirées du code + 2 d'adoption du socle
+Avec source : 54/54 · Avec justification (::) : 54/54
 Marques UNCLEAR : 1
 
 ## UNCLEAR

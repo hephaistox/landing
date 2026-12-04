@@ -54,12 +54,7 @@ requirements "Langue et adresses" scoped-to LangueEtAdresses {
      page dans sa langue."
     priority must
 
-  REQ-LNG-003 "Accueil d'Agora dans la langue du visiteur" : event-driven
-    depends-on REQ-LNG-001
-    source "src/landing/handler.clj:agora2-redirect-route"
-    :: "Agora a ses propres pages en français et en anglais"
-    "Quand un visiteur demande /agora2, le site doit le rediriger vers l'accueil d'Agora dans sa langue."
-    priority must
+  // REQ-LNG-003 retiré (accueil d'Agora) : Agora devient un projet à part ; l'identifiant n'est pas réattribué.
 
   REQ-LNG-004 "Choix de langue mémorisé seulement s'il diffère" : event-driven
     source "resources/public/js/lang.js:switchLang"
