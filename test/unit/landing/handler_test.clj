@@ -406,12 +406,12 @@
 (deftest agora-has-its-own-legal-pages-test
   (let [h (sut/handler)]
     (doseq [lang ["fr" "en"]
-            page ["index" "legal-notice" "privacy" "accessibility"]
+            page ["index" "legal-notice" "privacy" "accessibility" "performances"]
             :let [resp (h (mock/request :get (str "/agora2/" lang "/" page ".html")))
                   body (body-string (:body resp))]]
       (testing (str "agora2 " lang " " page)
         (is (= 200 (:status resp)))
-        (doseq [legal ["legal-notice.html" "privacy.html" "accessibility.html"]]
+        (doseq [legal ["legal-notice.html" "privacy.html" "accessibility.html" "performances.html"]]
           (is (str/includes? body (str "<a href=\"" legal "\"")) "links to its own legal pages"))
         (is (not (str/includes? body "articles/")) "never links to the rest of the site")))))
 
@@ -435,3 +435,10 @@
       (let [dep-files (->> ["public/index.html" "public/css/style.css" "public/js/main.js"]
                            (filter #(and (io/resource %) (not (.exists (io/file "resources" %))))))]
         (doseq [f dep-files] (is (= 404 (:status (h (mock/request :get (subs f 6))))) f))))))
+
+(deftest performance-page-reachable-from-every-page-test
+  (let [h (sut/handler)]
+    (doseq [lang ["fr" "en"]
+            page ["index.html" "articles/contacts.html" "articles/legal-notice.html" "404.html"]
+            :let [body (body-string (:body (h (mock/request :get (str "/" lang "/" page)))))]]
+      (is (str/includes? body "articles/about-site.html\">Performance") (str lang "/" page)))))
