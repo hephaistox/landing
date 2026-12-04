@@ -57,3 +57,31 @@
       (is (not (re-find #"<i [^>]*onclick" html)) "no control a keyboard cannot reach")
       (is (not (re-find #"<button[^>]*switchLang" html))
           "the language choice is a real link, which works without JavaScript"))))
+
+(defn- accessible-name
+  "The name a screen reader announces for a link or button: its aria-label, else its text and the alt
+  of its images — without the « external site » note, which says where the link goes, not what it is."
+  [attrs inner]
+  (or (second (re-find #"aria-label=\"([^\"]*)\"" attrs))
+      (-> inner
+          (str/replace #"<span class=\"ext-note\">[^<]*</span>" "")
+          (str/replace #"<img [^>]*alt=\"([^\"]*)\"[^>]*>" " $1 ")
+          (str/replace #"<[^>]*>" "")
+          (str/replace "&nbsp;" " ")
+          str/trim)))
+
+(deftest exposed-to-screen-readers-test
+  (doseq [f (pages)
+          :let [path (.getPath f)]
+          :when (str/starts-with? path "resources/public/")
+          :let [html (slurp f)
+                levels (map #(parse-long (second %)) (re-seq #"<h([1-6])\b" html))]]
+    (testing path
+      (is (= 1 (count (filter #{1} levels))) "one <h1>")
+      (is (re-find #"<main\b|role=\"main\"" html) "a main region")
+      (is (re-find #"<nav\b" html) "a navigation region")
+      (is (every? (fn [[a b]] (<= b (inc a))) (partition 2 1 levels)) "no heading level skipped")
+      (is (not (re-find #"<i class=\"(?:fa|icon)[^\"]*\"(?![^>]*aria-hidden)" html))
+          "icons are hidden from screen readers, their meaning carried by text")
+      (doseq [[_ tag attrs inner] (re-seq #"(?s)<(a|button)\b([^>]*)>(.*?)</\1>" html)]
+        (is (not (str/blank? (accessible-name attrs inner))) (str "<" tag attrs "> has a name"))))))

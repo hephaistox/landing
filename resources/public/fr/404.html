@@ -26,11 +26,11 @@
   <div id="app" style="min-height:10em;">
     <div class="w3-card w3-small w3-top force-bg w3-row w3-padding" id="main-header">
 <!-- BEGIN:HEADER -->
-      <div class="w3-left w3-hide-small">
+      <nav class="w3-left w3-hide-small" aria-label="Principale">
         <div class="w3-flex" style="justify-content:center;">
           <a class="w3-bar-item w3-button w3-mobile" data-link-name="rivalis" href="articles/rivalis.html">Conseil aux TPEs</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="projets" href="articles/projets.html">Projets informatique</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="realisations" href="articles/realisations.html">Réalisations</a>
         </div>
-      </div>
+      </nav>
       <div class="w3-right">
         <div class="w3-bar">
           <a class="w3-button w3-right" href="/en/index.html" hreflang="en" lang="en" onclick="switchLang('en'); return false;">en<span class="sr-only"> (English)</span></a><a class="w3-button w3-right" href="/fr/index.html" hreflang="fr" lang="fr" aria-current="true" onclick="switchLang('fr'); return false;"><u>fr</u><span class="sr-only"> (Français)</span></a>
@@ -39,7 +39,7 @@
       <script src="/js/lang.js"></script>
 <!-- END:HEADER -->
     </div>
-    <div class="w3-padding-64" id="section-container">
+    <div class="w3-padding-64" id="section-container" role="main">
       <div class="w3-row" id="title-section" style="align-content:center;min-height:75vh;">
         <div class="w3-row-padding w3-auto w3-animate-opacity w3-center">
           <h1 class="w3-bold text w3-text-red" style="font-size:6em;margin-bottom:0;">404</h1>
@@ -47,7 +47,7 @@
           <p>La page que vous cherchez n'existe pas ou a été déplacée.</p>
           <p>
             <a class="w3-button w3-flat-midnight-blue w3-text-white" href="index.html">
-              <i class="fa fa-home"></i> Retour à l'accueil
+              <i class="fa fa-home" aria-hidden="true"></i> Retour à l'accueil
             </a>
           </p>
         </div>
@@ -57,45 +57,13 @@
   <footer class="w3-flat-midnight-blue w3-row w3-display-container w3-padding w3-small" id="footer-section">
 <!-- BEGIN:FOOTER -->
     <div class="w3-center w3-padding-small">
-      <div class="w3-flex" style="justify-content:center;flex-wrap:wrap;">
+      <nav class="w3-flex" style="justify-content:center;flex-wrap:wrap;" aria-label="Pied de page">
         <a class="w3-bar-item w3-button w3-mobile" data-link-name="home" href="index.html">Accueil</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="legal-notice" href="articles/legal-notice.html">Mentions légales</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="privacy" href="articles/privacy.html">Politique de confidentialité</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="disclaimer" href="articles/disclaimer.html">Clause de non responsabilité</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="accessibility" href="articles/accessibility.html">Accessibilité</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="who-are-we" href="articles/who-are-we.html">Qui nous sommes?</a>
-      </div>
+      </nav>
     </div>
     <div class="w3-center w3-padding-small">
       <div class="w3-container w3-content w3-flex" style="justify-content:center;">
-        <a class="external" data-link-name="linkedin" href="https://www.linkedin.com/company/hephaistox">
-        <div class="w3-tooltip w3-button" style="overflow:visible;">
-          <div class="w3-hover-opacity">
-            <i class="fa fa-linkedin fa-brands"></i>
-          </div>
-          <div class="w3-text w3-tag" style="bottom:-2em;left:0em;position:absolute;">
-            Linkedin
-          </div>
-        </div><span class="ext-note"> (site externe)</span></a><a class="external" data-link-name="fb" href="https://www.facebook.com/profile.php?id=61586135248424">
-        <div class="w3-tooltip w3-button" style="overflow:visible;">
-          <div class="w3-hover-opacity">
-            <i class="fa fa-brands fa-facebook-f"></i>
-          </div>
-          <div class="w3-text w3-tag" style="bottom:-2em;left:0em;position:absolute;">
-            Facebook
-          </div>
-        </div><span class="ext-note"> (site externe)</span></a><a class="external" data-link-name="youtube" href="https://www.youtube.com/@HephaistoxSC">
-        <div class="w3-tooltip w3-button" style="overflow:visible;">
-          <div class="w3-hover-opacity">
-            <i class="fa fa-youtube fa-brands"></i>
-          </div>
-          <div class="w3-text w3-tag" style="bottom:-2em;left:0em;position:absolute;">
-            Youtube
-          </div>
-        </div><span class="ext-note"> (site externe)</span></a><a class="external" data-link-name="github" href="https://github.com/hephaistox">
-        <div class="w3-tooltip w3-button" style="overflow:visible;">
-          <div class="w3-hover-opacity">
-            <i class="fa fa-github fa-brands"></i>
-          </div>
-          <div class="w3-text w3-tag" style="bottom:-2em;left:0em;position:absolute;">
-            Github
-          </div>
-        </div><span class="ext-note"> (site externe)</span></a>
+        <a class="external social-link w3-button" data-link-name="linkedin" href="https://www.linkedin.com/company/hephaistox"><i class="fa fa-linkedin fa-brands" aria-hidden="true"></i> <span class="social-name">LinkedIn</span><span class="ext-note"> (site externe)</span></a><a class="external social-link w3-button" data-link-name="fb" href="https://www.facebook.com/profile.php?id=61586135248424"><i class="fa fa-brands fa-facebook-f" aria-hidden="true"></i> <span class="social-name">Facebook</span><span class="ext-note"> (site externe)</span></a><a class="external social-link w3-button" data-link-name="youtube" href="https://www.youtube.com/@HephaistoxSC"><i class="fa fa-youtube fa-brands" aria-hidden="true"></i> <span class="social-name">YouTube</span><span class="ext-note"> (site externe)</span></a><a class="external social-link w3-button" data-link-name="github" href="https://github.com/hephaistox"><i class="fa fa-github fa-brands" aria-hidden="true"></i> <span class="social-name">GitHub</span><span class="ext-note"> (site externe)</span></a>
       </div>
     </div>
     <div class="w3-center w3-padding-small">
