@@ -1,0 +1,48 @@
+/* The layout the pages used to carry in style= attributes, as classes: the CSP forbids those attributes
+   (REQ-SWB-005). Each rule weighs as much as an id (:not(#_)) and this sheet comes last, so it wins over the
+   ordinary rules as the attribute did, and loses to !important ones as the attribute did. Generated: a class
+   name is a hash of its declarations. */
+.st-00037d:not(#_) {left:-0.75em;position:relative;top:-0.75em;}
+.st-00fc77:not(#_) {width:1em;}
+.st-09a299:not(#_) {margin-top:.3em;}
+.st-09c951:not(#_) {display:block;height:100%;text-decoration:none;}
+.st-0f97e7:not(#_) {max-width:32rem;margin-left:auto;margin-right:auto;text-align:left;}
+.st-195236:not(#_) {display:block;width:100%;height:14em;object-fit:contain;background:#f4f4f4;}
+.st-1aed5a:not(#_) {max-width:1000px;}
+.st-1d98df:not(#_) {padding-bottom:2em;}
+.st-2078a9:not(#_) {max-width:30em;width:100%;}
+.st-21d91b:not(#_) {display:block;}
+.st-291b7b:not(#_) {margin-top:0;}
+.st-2a9006:not(#_) {margin-inline-start:15px;margin-top:1em;}
+.st-2a9512:not(#_) {min-height:10em;}
+.st-2f8e8a:not(#_) {width:auto;}
+.st-30dd32:not(#_) {height:100%;border-left:6px solid #e67e22;}
+.st-37bdd7:not(#_) {max-width:10em;min-width:4em;width:80%;}
+.st-3a9fa7:not(#_) {margin-left:3em;width:40%;}
+.st-4782eb:not(#_) {letter-spacing:.08em;text-transform:uppercase;margin-bottom:0;}
+.st-4a465f:not(#_) {justify-content:center;flex-wrap:wrap;}
+.st-4eba8d:not(#_) {flex-direction:column;}
+.st-559fba:not(#_) {margin-bottom:4em;}
+.st-60fef0:not(#_) {margin-top:1em;}
+.st-68f6dc:not(#_) {user-select:none;}
+.st-70462e:not(#_) {display:block;width:100%;height:14em;object-fit:cover;background:#f4f4f4;}
+.st-7aff5c:not(#_) {height:1px;margin-bottom:1px;margin-top:1px;}
+.st-842252:not(#_) {justify-content:center;}
+.st-998440:not(#_) {position:absolute;left:-9999px;}
+.st-b03bc2:not(#_) {text-decoration:underline;}
+.st-b0bc22:not(#_) {z-index:0;}
+.st-b1ceb6:not(#_) {display:block;margin-top:0.5em;white-space:normal;}
+.st-b9cf8f:not(#_) {display:block;margin-top:0.5em;}
+.st-c77256:not(#_) {max-width:20em;min-width:5em;width:80%;}
+.st-c842ae:not(#_) {overflow:visible;}
+.st-cafd1a:not(#_) {margin-inline-start:15px;}
+.st-d386ef:not(#_) {flex-wrap:wrap;gap:1em;justify-content:center;}
+.st-df6cc5:not(#_) {height:100%;left:0;position:absolute;top:0;width:100%;}
+.st-e44fdf:not(#_) {align-content:center;min-height:75vh;}
+.st-eb9922:not(#_) {display:flex;flex-wrap:wrap;margin:0 -16px;}
+.st-ee1b8c:not(#_) {height:2em;}
+.st-f25c9c:not(#_) {font-size:6em;margin-bottom:0;}
+.st-f4ba24:not(#_) {min-height:100vh;}
+.st-f53522:not(#_) {height:0;max-width:100%;overflow:hidden;padding-bottom:56.25%;position:relative;}
+.st-fae3b5:not(#_) {height:100%;}
+.st-fb565b:not(#_) {margin-top:2em;}

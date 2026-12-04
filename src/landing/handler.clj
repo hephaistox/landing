@@ -100,13 +100,13 @@
   widenings:
    - `frame-src` the video provider's no-cookie domain, the only frame a page opens, on the visitor's
      click (`video-consent.js`).
-   - `style-src 'unsafe-inline'` — the pages carry `style=` attributes. Injected CSS is a far smaller
-     problem than injected script; removing them is a refactor of every page.
    - `frame-ancestors 'none'` — nobody frames us, which is `X-Frame-Options` for modern browsers.
-  No inline script, no `eval`: the handlers live in `/js/*.js` (REQ-SWB-005). Violations are sent to
+  No inline script, no `eval`, no inline style: the handlers live in `/js/*.js`, the layout the pages
+  carried in `style=` attributes in `css/inline.css` (REQ-SWB-005). A script may still set a style
+  through the DOM (`element.style`), which the policy does not govern. Violations are sent to
   `/csp-report` (REQ-JRW-002)."
   (str "default-src 'self'; "
-       "script-src 'self'; " "style-src 'self' 'unsafe-inline'; "
+       "script-src 'self'; " "style-src 'self'; "
        "img-src 'self' data:; " "font-src 'self'; "
        "connect-src 'self'; " "frame-src https://www.youtube-nocookie.com; "
        "object-src 'none'; " "base-uri 'self'; "

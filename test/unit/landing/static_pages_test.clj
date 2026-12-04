@@ -59,7 +59,10 @@
           "the language choice is a real link, which works without JavaScript")
       (is (not (re-find #"\son[a-z]+=\"" html)) "no inline handler: the CSP refuses them")
       (is (not (re-find #"<script(?![^>]*\bsrc=)[^>]*>" html))
-          "no inline script: the CSP refuses it"))))
+          "no inline script: the CSP refuses it")
+      (is (not (re-find #"<[a-zA-Z][^<>]*\sstyle=\"" html))
+          "no style attribute: the CSP refuses it")
+      (is (not (re-find #"<style[\s>]" html)) "no style element: the CSP refuses it"))))
 
 (defn- accessible-name
   "The name a screen reader announces for a link or button: its aria-label, else its text and the alt
