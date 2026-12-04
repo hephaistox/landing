@@ -55,6 +55,18 @@
     });
   });
 
+  // One key per submission, sent with each of its attempts: the server stores a submission once even
+  // when an attempt it answered is retried because the answer was lost (REQ-CMP-007).
+  var keyField = document.createElement("input");
+  keyField.type = "hidden";
+  keyField.name = "key";
+  form.appendChild(keyField);
+  function newKey() {
+    keyField.value = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "";
+    keyField.disabled = !keyField.value;
+  }
+  newKey();
+
   function showStatus(text, cls) {
     if (!status) return;
     status.textContent = text;
@@ -144,6 +156,7 @@
       // which is what the endpoint declares and what this form posts natively when JS is off.
       await postWithRetry(new URLSearchParams(new FormData(form)));
       form.reset();
+      newKey();
       showStatus(STRINGS.success, "w3-text-green");
     } catch (err) {
       await showRefusal(err);
