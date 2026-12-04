@@ -163,3 +163,22 @@ p a.w3-button, li a.w3-button, p a.review-link, li a.w3-bar-item {text-decoratio
    keep a border to stay visible as such. */
 @media (forced-colors: active) {
   .w3-button, .home-button, .review-link, .w3-card, .home-offer__label {border: 1px solid ButtonText;}}
+
+/* --- external links: an arrow, and a text read by screen readers ----------- */
+
+a.external::after {
+  content: "\2197" / "";
+  display: inline-block;
+  margin-left: 0.15em;
+  font-size: 0.75em;
+  text-decoration: none;
+}
+
+.ext-note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
