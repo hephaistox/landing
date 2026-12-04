@@ -199,15 +199,12 @@
 
 (deftest cache-and-cors-test
   (let [h (sut/handler)]
-    (testing "In :prod, a static asset gets a long immutable Cache-Control"
+    (testing
+      "In :prod, an asset under its stable name revalidates; only fingerprinted names are immutable"
       (with-redefs [env/env :prod]
         (let [resp (h (mock/request :get "/css/custom.css"))]
-          (is (= "public, max-age=31536000, immutable" (get-in resp [:headers "Cache-Control"])))
+          (is (= "no-cache" (get-in resp [:headers "Cache-Control"])))
           (is (= "*" (get-in resp [:headers "Access-Control-Allow-Origin"]))))))
-    (testing "In :prod, a JS asset gets a long immutable Cache-Control"
-      (with-redefs [env/env :prod]
-        (let [resp (h (mock/request :get "/js/lang.js"))]
-          (is (= "public, max-age=31536000, immutable" (get-in resp [:headers "Cache-Control"]))))))
     (testing "In :dev, static assets are no-cache (not fingerprinted)"
       (with-redefs [env/env :dev]
         (let [resp (h (mock/request :get "/css/custom.css"))]
