@@ -246,3 +246,54 @@ a.external::after {
 .home p.home-offer__label {
   margin: 0;
 }
+
+/* --- font sizes follow the browser's setting (REQ-AFF-012) ------------------------------------
+   w3_schools.css sizes text in px, which ignores the font size a visitor sets in the browser. The
+   same sizes in rem: identical at the default 16px, and they grow with the visitor's setting. */
+
+html,
+body {
+  font-size: 0.9375rem;
+}
+
+h1 { font-size: 2.25rem; }
+h2 { font-size: 1.875rem; }
+h3 { font-size: 1.5rem; }
+h4 { font-size: 1.25rem; }
+h5 { font-size: 1.125rem; }
+h6 { font-size: 1rem; }
+
+.w3-tiny { font-size: 0.625rem !important; }
+.w3-small { font-size: 0.75rem !important; }
+.w3-medium { font-size: 0.9375rem !important; }
+.w3-large { font-size: 1.125rem !important; }
+.w3-xlarge { font-size: 1.5rem !important; }
+.w3-xxlarge { font-size: 2.25rem !important; }
+.w3-xxxlarge { font-size: 3rem !important; }
+.w3-jumbo { font-size: 4rem !important; }
+
+/* --- reduced motion (REQ-ACC-018): no heartbeat, no entrance animation, no smooth scrolling --- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .heartbeat,
+  [class*="w3-animate-"] {
+    animation: none !important;
+  }
+}
+
+/* --- reading width (REQ-ACC-019): running text lines stay under about 80 characters ---------- */
+
+.text p,
+.text li {
+  max-width: 80ch;
+}
+
+/* Images carry width and height so the browser reserves their place before they load (REQ-AFF-013);
+   their displayed size still comes from the stylesheet. */
+img {
+  height: auto;
+}
