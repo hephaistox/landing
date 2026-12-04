@@ -83,6 +83,18 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      les violations à l'adresse /csp-report."
     priority must
 
+  REQ-LND-010 "Seuils d'alerte de sécurité" : event-driven
+    depends-on REQ-LND-001
+    source "src/landing/security.clj:thresholds"
+    :: "Paramètres de REQ-SEC-013 et REQ-JRN-011 du socle. Les seuils sont bien au-dessus de ce que causent les
+        visiteurs et les robots ordinaires : une alerte signale une attaque. Une alerte par heure et par sorte au
+        plus, pour qu'une attaque qui dure n'envoie pas des centaines d'e-mails"
+    "Quand, en 10 minutes, le site compte plus de 200 refus de débit, 100 entrées refusées par un schéma, 20 champs
+     pièges remplis, 20 écritures d'un autre site, 50 requêtes trop grosses ou 100 violations de la politique de
+     sécurité du contenu, le site doit envoyer une alerte par e-mail à l'exploitant, au plus une par heure et par
+     sorte d'événement."
+    priority must
+
   REQ-LND-006 "Documentation de l'API hors production" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/handler.clj:api-docs?"
