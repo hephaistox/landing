@@ -182,3 +182,17 @@ a.external::after {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* --- the « Printable version » button (js/printable.js), at the end of the footer --- */
+
+.print-toggle {
+  display: block;
+  margin: 0 auto 0.6em;
+  padding: 0.3em 0.8em;
+  border: 1px solid currentColor;
+  border-radius: 0.3em;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
