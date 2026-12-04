@@ -438,3 +438,9 @@
             page ["index.html" "articles/contacts.html" "articles/legal-notice.html" "404.html"]
             :let [body (body-string (:body (h (mock/request :get (str "/" lang "/" page)))))]]
       (is (str/includes? body "articles/about-site.html\">Performance") (str lang "/" page)))))
+
+(deftest api-docs-only-in-development-and-acceptance-test
+  (is (sut/api-docs? :dev nil) "development")
+  (is (sut/api-docs? :prod "true") "the la app sets LANDING_API_DOCS=true")
+  (is (not (sut/api-docs? :prod nil)) "production: not delivered")
+  (is (not (sut/api-docs? :prod "false"))))
