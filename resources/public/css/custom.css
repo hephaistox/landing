@@ -196,3 +196,41 @@ a.external::after {
   font: inherit;
   cursor: pointer;
 }
+
+/* --- keyboard: visible focus, skip link, menu without JavaScript ------------------------------- */
+
+/* A dark outline with a light ring inside: visible on light and dark backgrounds alike. */
+:focus-visible {
+  outline: 3px solid #111 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 2px #fff !important;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999em;
+}
+
+.skip-link:focus {
+  left: 0.5em;
+  top: 0.5em;
+  z-index: 100;
+  padding: 0.5em 1em;
+  background: #fff;
+  color: #111;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Without JavaScript, « Open the menu » goes to #menu-sidebar. */
+#menu-sidebar:target {
+  display: block;
+  z-index: 10 !important;
+}
