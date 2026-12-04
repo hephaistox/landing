@@ -44,3 +44,16 @@
       (is (not (re-find #"print\.css\"[^>]*media=\"print\"" html))
           "on screen too, where the printable mode uses it")
       (is (re-find #"<script src=\"[./]*js/printable\.js\"" html) "offers the printable mode"))))
+
+(deftest usable-with-a-keyboard-test
+  (doseq [f (pages)
+          :let [path (.getPath f)]
+          :when (str/starts-with? path "resources/public/")
+          :let [html (slurp f)]]
+    (testing path
+      (let [[_ target] (re-find #"<body[^>]*>\s*<a class=\"skip-link\" href=\"#([^\"]+)\"" html)]
+        (is target "the first link of the page skips to the content")
+        (is (str/includes? html (str "id=\"" target "\"")) "and that content exists"))
+      (is (not (re-find #"<i [^>]*onclick" html)) "no control a keyboard cannot reach")
+      (is (not (re-find #"<button[^>]*switchLang" html))
+          "the language choice is a real link, which works without JavaScript"))))
