@@ -1,19 +1,40 @@
 html { scroll-behavior: smooth;}
 
 @media (prefers-color-scheme: dark) {
-  body, .w3-sidebar, .force-bg{
+  :where(html:not([data-theme])) body,
+:where(html:not([data-theme])) .w3-sidebar,
+:where(html:not([data-theme])) .force-bg {
     color: #FFFFFF !important;
     background-color: #111111 !important;}
-  input {background-color: #444444 !important;}
-  .fill-bg-color{
+  :where(html:not([data-theme])) input {background-color: #444444 !important;}
+  :where(html:not([data-theme])) .fill-bg-color {
     fill: #111111 !important;}}
+/* the same, when the visitor chose dark mode (theme.js) */
+:where(html[data-theme="dark"]) body,
+:where(html[data-theme="dark"]) .w3-sidebar,
+:where(html[data-theme="dark"]) .force-bg {
+    color: #FFFFFF !important;
+    background-color: #111111 !important;}
+:where(html[data-theme="dark"]) input {background-color: #444444 !important;}
+:where(html[data-theme="dark"]) .fill-bg-color {
+    fill: #111111 !important;}
 
 @media (prefers-color-scheme: light) {
-  body, .w3-sidebar, .force-bg{
+  :where(html:not([data-theme])) body,
+:where(html:not([data-theme])) .w3-sidebar,
+:where(html:not([data-theme])) .force-bg {
     color: #111111 !important;
     background-color: #FFFFFF !important;}
-  .fill-bg-color {
+  :where(html:not([data-theme])) .fill-bg-color {
     fill: #FFFFFF !important;}}
+/* the same, when the visitor chose light mode (theme.js) */
+:where(html[data-theme="light"]) body,
+:where(html[data-theme="light"]) .w3-sidebar,
+:where(html[data-theme="light"]) .force-bg {
+    color: #111111 !important;
+    background-color: #FFFFFF !important;}
+:where(html[data-theme="light"]) .fill-bg-color {
+    fill: #FFFFFF !important;}
 
 @keyframes heartbeat {
   0%, 100% {
@@ -66,8 +87,11 @@ html { scroll-behavior: smooth;}
   text-transform: uppercase;
   color: #8a9099;}
 @media (prefers-color-scheme: light) {
-  #menu-sidebar .menu-section {
+  :where(html:not([data-theme])) #menu-sidebar .menu-section {
     color: #5c636d;}}
+/* the same, when the visitor chose light mode (theme.js) */
+:where(html[data-theme="light"]) #menu-sidebar .menu-section {
+    color: #5c636d;}
 #menu-sidebar .w3-bar-item {
   margin: 2px 0;
   padding: 8px 12px;
@@ -85,12 +109,19 @@ html { scroll-behavior: smooth;}
   border-left-color: #f44336;
   font-weight: 600;}
 @media (prefers-color-scheme: light) {
-  #menu-sidebar {
+  :where(html:not([data-theme])) #menu-sidebar {
     background-color: #f7f8fa !important;}}
+/* the same, when the visitor chose light mode (theme.js) */
+:where(html[data-theme="light"]) #menu-sidebar {
+    background-color: #f7f8fa !important;}
 @media (prefers-color-scheme: dark) {
-  #menu-sidebar {
+  :where(html:not([data-theme])) #menu-sidebar {
     background-color: #1b1d22 !important;
     border-right-color: #2a2d33;}}
+/* the same, when the visitor chose dark mode (theme.js) */
+:where(html[data-theme="dark"]) #menu-sidebar {
+    background-color: #1b1d22 !important;
+    border-right-color: #2a2d33;}
 
 /* Link to the reviews on Trustpilot: plain link, nothing loaded from
    Trustpilot until the visitor clicks. Readable in light and dark mode. */
@@ -143,10 +174,15 @@ html { scroll-behavior: smooth;}
    background, so light mode uses darker shades reaching 4.5:1; on dark backgrounds (dark mode,
    midnight-blue blocks) the original shades already do. */
 @media (prefers-color-scheme: light) {
-  .w3-text-orange {color: #b35900 !important;}
-  .w3-text-red {color: #c62828 !important;}
-  .w3-text-grey {color: #616161 !important;}
-  .w3-text-green {color: #2e7d32 !important;}}
+  :where(html:not([data-theme])) .w3-text-orange {color: #b35900 !important;}
+  :where(html:not([data-theme])) .w3-text-red {color: #c62828 !important;}
+  :where(html:not([data-theme])) .w3-text-grey {color: #616161 !important;}
+  :where(html:not([data-theme])) .w3-text-green {color: #2e7d32 !important;}}
+/* the same, when the visitor chose light mode (theme.js) */
+:where(html[data-theme="light"]) .w3-text-orange {color: #b35900 !important;}
+:where(html[data-theme="light"]) .w3-text-red {color: #c62828 !important;}
+:where(html[data-theme="light"]) .w3-text-grey {color: #616161 !important;}
+:where(html[data-theme="light"]) .w3-text-green {color: #2e7d32 !important;}
 .w3-flat-midnight-blue .w3-text-orange {color: #ff9800 !important;}
 .w3-flat-midnight-blue .w3-text-red {color: #ff8a80 !important;}
 .w3-red {background-color: #c62828 !important;}
@@ -297,3 +333,10 @@ h6 { font-size: 1rem; }
 img {
   height: auto;
 }
+
+/* Mode chosen by the visitor (theme.js): native controls and scrollbars follow it. */
+:root[data-theme="dark"] {color-scheme: dark;}
+:root[data-theme="light"] {color-scheme: light;}
+.theme-choice {margin: 8px 4px; padding: 4px; border-radius: 4px; font: inherit;}
+@media print {.theme-choice {display: none !important;}}
+html.printable .theme-choice {display: none !important;}
