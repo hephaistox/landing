@@ -6,6 +6,7 @@
   here. The detail goes to the log only."
   (:require
    [auto-core.log                    :as core-log]
+   [landing.security                 :as security]
    [reitit.coercion                  :as coercion]
    [reitit.ring.middleware.exception :as exception]))
 
@@ -22,8 +23,8 @@
        vec))
 
 (defn- invalid-request
-  [e {:keys [uri]}]
-  (core-log/warn (str "Invalid request on " uri " - fields: " (invalid-fields e)))
+  [e req]
+  (security/event! :invalid-input req (str "fields " (invalid-fields e)))
   {:status 400
    :headers {}
    :body {:message "invalid request"

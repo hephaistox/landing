@@ -1,7 +1,6 @@
 (ns landing.handler
   "Handler turns an http http-request into a response"
   (:require
-   [auto-core.log                     :as core-log]
    [clojure.string                    :as str]
    [env]
    [landing.endpoints.contact         :refer [contact-route]]
@@ -11,6 +10,7 @@
    [landing.endpoints.resource        :refer [resource-handler]]
    [landing.endpoints.swagger         :refer [api-swagger]]
    [landing.language                  :refer [pick-lang]]
+   [landing.security                  :as security]
    [reitit.ring                       :as rring]))
 
 (defn root-redirect-route
@@ -199,8 +199,7 @@
   [handler]
   (fn [req]
     (if (and (not (safe-methods (:request-method req))) (cross-site? req))
-      (do (core-log/warn (str "Cross-site write refused on " (:uri req)
-                              " - origin: " (get-in req [:headers "origin"])))
+      (do (security/event! :cross-site-write req (str "origin " (get-in req [:headers "origin"])))
           {:status 403
            :headers {"Content-Type" "text/plain; charset=utf-8"}
            :body "Cross-site request refused"})
@@ -257,5 +256,7 @@
       wrap-refuse-cross-site-writes
       ;; normalize the URI (drop trailing slash) before routing sees it
       wrap-strip-trailing-slash
-      ;; outermost: oversized headers are refused before anything reads them
-      wrap-bounded-headers))
+      ;; oversized headers are refused before anything reads them
+      wrap-bounded-headers
+      ;; outermost: every refusal below is recorded as a security event
+      security/wrap-security-events))
