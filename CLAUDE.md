@@ -153,7 +153,7 @@ not here. Landing's own workflow is `deploy.yml`.
 
 Deployment is Clever Cloud's own build, one Clever app ("Java + JAR") per branch, each redeploying on
 every push of its branch: **`main` → production**, **`la` → la** (local acceptance, the test
-environment; Clever app `app_e8b6e958-4eeb-4d93-b14e-a13a256c0e37`). Every change goes through `la` first: merge or push work there, let "Commit validation"
+environment; Clever app `app_e2c5f7d6-fdbb-4a8f-b17c-1165e73a77d9, « Hephaistox landing-la »`). Every change goes through `la` first: merge or push work there, let "Commit validation"
 pass, test it on the la app, then run the **Deploy** workflow (`deploy.yml`, « Run workflow » in GitHub
 Actions). It fast-forwards `main` to the head of `la`, only if validation succeeded on that commit and the
 live site still redirects HTTP to HTTPS (Clever's « Force HTTPS » option, set in its console). Nobody
