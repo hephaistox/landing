@@ -1,5 +1,5 @@
 // Site vitrine Hephaistox (landing) — le produit : offre, contact, entretien du site.
-// FEAT-019 à FEAT-024 décrivent ce que le site offre aujourd'hui (status delivered), tiré des pages et du code.
+// FEAT-019 à FEAT-022 décrivent ce que le site offre aujourd'hui (status delivered), tiré des pages et du code.
 // La conformité au socle (socle/socle_commun.sysreq, socle/socle_web.sysreq) est requise et n'est pas répétée ici :
 // les écarts relevés par l'audit du 2026-12-03 (specs/audit-socle.md) sont suivis par les issues GitHub du label
 // « socle » (US-n = issue #(163+n)) ; FEAT-001 à FEAT-018, qui les regroupaient, ne sont plus dans ce fichier
@@ -175,14 +175,8 @@ product "Site vitrine Hephaistox" {
 
   // FEAT-023 retiré : Agora devient un projet à part.
 
-  feature FEAT-024 "Page de diagnostic" {
-    summary "Une page vérifie tous les liens du site et fait valider ses pages et feuilles de style par le W3C"
-    persona "Exploitant"
-    value-proposition "Un lien cassé ou une page invalide se voit d'un coup d'œil"
-    priority should
-    status delivered
-    addresses "Entretenir le site sans y passer de temps"
-  }
+  // FEAT-024 retiré : la page de diagnostic est supprimée.
+
 
   journey "Du bouche-à-oreille au contact" for "Visiteur" {
     trigger "On lui a cité Hephaistox, ou il a trouvé le site par une recherche"

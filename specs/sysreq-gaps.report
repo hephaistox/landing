@@ -1,6 +1,6 @@
 # Relevé des exigences tirées du code — 4 décembre 2026
 
-Fichier : specs/landing.sysreq (blocs CTC, DIA ; LND = adoption du socle et paramètres).
+Fichier : specs/landing.sysreq (bloc CTC ; LND = adoption du socle et paramètres).
 Le relevé ne garde que ce qui est propre à landing : tout ce que le socle exige déjà (en-têtes, HTTPS,
 fichiers publiés, cache, compression, impression, accessibilité, chaîne de déploiement…) relève de
 REQ-LND-001 et n'est pas répété. Retirés à ce titre : CTC-004, CTC-012, STA-001 à 007, STA-011 à 013,
@@ -9,21 +9,16 @@ PRO-001 à 006, MEP-001 à 005. Langues, adresses et pages d'erreur sont passée
 retirés. Identifiants non réattribués.
 
 ## Couverture
-Points d'entrée couverts : 12/13 (dont 6 par le socle : redirections, fichiers, pages d'erreur)
-- Non couvert : /api (Swagger UI et OpenAPI) — outil de développement lié depuis la page de diagnostic,
-  sans obligation propre ; à rattacher à US-001 (#164) ou à retirer.
+Points d'entrée couverts : 8/9 (dont 6 par le socle : redirections, fichiers, pages d'erreur, sonde)
+- Non couvert : /api (Swagger UI et OpenAPI), sans obligation propre ; à retirer ou à réserver (US-001, #164).
+- La page de diagnostic, /check-url et /w3c-validate sont supprimés : DIA-001 à 006 retirés.
 Tests : chaque exigence must a un test dans test/unit/landing/**, sauf REQ-CTC-010 (reprise de l'envoi
 par la page) : JavaScript non testé automatiquement.
 
 ## Qualité
-Exigences : 16 tirées du code + 4 d'adoption du socle et de paramètres
-Avec source : 20/20 · Avec justification (::) : 20/20
-Marques UNCLEAR : 1
-
-## UNCLEAR
-### REQ-DIA-006 — Diagnostic ouvert à tous
-Décrit l'état actuel, contraire à la cible de US-001 (#164). À remplacer par l'exigence d'accès
-réservé quand US-001 sera faite.
+Exigences : 10 tirées du code + 4 d'adoption du socle et de paramètres
+Avec source : 14/14 · Avec justification (::) : 14/14
+Marques UNCLEAR : 0
 
 ## Écarts relevés en lisant le code
 - La notification passe par Gmail, hors UE (#201 la migre vers OVH).

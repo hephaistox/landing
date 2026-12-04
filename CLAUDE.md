@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Hephaistox landing page - a ClojureScript/Clojure full-stack web application using shadow-cljs for frontend compilation and Ring/Reitit for the backend server.
+Hephaistox landing page - static HTML pages served by a Clojure Ring/Reitit backend. shadow-cljs only runs the ClojureScript tests; no ClojureScript ships with the site.
 
 ## Common Commands
 
@@ -13,7 +13,6 @@ All commands use Babashka (`bb`):
 ```bash
 # Development
 bb repl              # Start REPL with dev environment (set LANDING_PORT=8080 first)
-bb repl-fe           # Start frontend REPL (shadow-cljs for :app and :app-admin builds)
 
 # Testing
 bb clj-test          # Run Clojure tests
@@ -43,10 +42,8 @@ bb copy              # Copy files from ext_src.edn sources
 
 ### Frontend Builds (shadow-cljs)
 
-- `:app-admin` - Admin frontend (`landing.admin/init`)
 - `:browser-test` - Browser test
 - `:ltest` - for local tests
-- Output: `resources/public/js/compiled/`
 - Dev server: port 9551, nREPL: 7151
 
 ### Backend
@@ -71,10 +68,7 @@ not our own code).
 | `GET /articles/:slug`          | `handler/legacy-articles-route`                               | 301 legacy no-lang article URLs → `/<lang>/articles/<slug>.html` (SEO back-compat). |
 | `POST /contact`                | `endpoints.contact`                                           | Store contact-form submissions (MySQL). Used by `js/contact-form.js`.               |
 | `GET /ping`                    | `endpoints.ping`                                              | Liveness probe (returns `pong`) for uptime/Clever Cloud monitoring. Rate-limited.   |
-| `GET /all-kind-of-checks`      | `endpoints.html.admin-be`                                     | Serves the admin/diagnostics SPA shell (`app-admin.js`).                            |
-| `* /check-url`                 | `endpoints.check-url`                                         | Reachability check for a URL; consumed by the admin SPA.                            |
-| `* /w3c-validate`              | `endpoints.w3c-validation`                                    | W3C HTML/CSS validation; consumed by the admin SPA.                                 |
-| `/api`                         | `endpoints.swagger`                                           | Swagger UI + OpenAPI docs for the REST surface (linked from the admin SPA).         |
+| `/api`                         | `endpoints.swagger`                                           | Swagger UI + OpenAPI docs for the REST surface (`/contact`, `/ping`).                |
 | static files                   | `endpoints.resource/resource-handler`                         | Serves `resources/public/**` with env-aware `Cache-Control` (see Cache-busting).    |
 | `<fallback>`                   | `endpoints.default-handler` + `handler/lang-fallback-handler` | 404 / 500 / not-acceptable / method-not-allowed, language-resolved.                 |
 
@@ -89,44 +83,33 @@ Notes:
   throw-only endpoint for it; our part — a 500 status, the language-resolved
   `500.html`, and never leaking exception details — is covered by
   `default-handler-test` (that tests our code, not the lib's try/catch).
-- `endpoints.cached-response` and `endpoints.html` are **helpers** (in-memory/gzip
-  response prep, html middleware), not routes.
+- `endpoints.cached-response` is a **helper** (in-memory/gzip response prep), not a route.
 
 ### Shared Code (cljc)
 
-Only pure-data modules :
+- `landing.language` — supported languages and request-language detection.
 
-- `landing.routes` — URL definitions, link maps, and i18n route labels (French/English).
-- `landing.pages.admin` — manifests aggregated for the admin SPA: every URL the site should expose (reachability checks) and every page/CSS file to W3C-validate. **Despite the namespace name, no hiccup/page-rendering code lives here.**
-- `landing.article.{rivalis,who-are-we}` — external-link manifests for those articles, aggregated by `landing.pages.admin`.
-
-The cljc modules are consumed only by:
-- the admin SPA (`src/landing/admin.cljs`, mounted from the static page at `/all-kind-of-checks`)
-- `landing.endpoints.{contact,check-url,w3c-validation}` (use the manifests + `landing.routes/links`)
-
-The backend's role is: serve static resources, host the REST API (`/contact`, `/api`, `/check-url`, `/w3c-validate`, etc.), serve the admin SPA shell, and serve language-resolved 404/500 pages via `landing.endpoints.default-handler`.
+The backend's role is: serve static resources, host the REST API (`/contact`, `/api`, `/ping`), and serve language-resolved 404/500 pages via `landing.endpoints.default-handler`.
 
 ### Static-site assets and fragments
 
 - `resources/public/{fr,en}/index.html` and `articles/*.html` — actual public pages.
 - `resources/public/{fr,en}/404.html`, `500.html`, `articles/contact-validated.html` — error/confirmation pages. `404.html` and `500.html` are served by `landing.endpoints.default-handler` (`static-404-response` / `exception-response`) with the right HTTP status and language picked from the `lang` cookie.
-- `resources/public/all-kind-of-checks.html` — static shell for the admin SPA; `app-admin.js` mounts on `#admin-panel`. Served by `landing.endpoints.html.admin-be/admin-route` with CORS headers.
 - `resources/fragments/{header,footer,left-menu}.{fr,en}.html` — reusable fragments. `bb update-website` injects them between `<!-- BEGIN:NAME -->` / `<!-- END:NAME -->` markers in every page under `resources/public/{fr,en}/**.html`. **Article pages have their own inline `<header>` (different from the index header) so HEADER markers live only in `index.html`, `404.html`, and `500.html`.**
 - `resources/public/js/lang.js` — language-switch helper, included on every page.
 - `resources/public/js/contact-form.js` — contact form submit handler with retries / timeout. Loaded only by `articles/contacts.html`.
 
 ### Cache-busting (asset fingerprinting)
 
-A file whose name carries an 8-char content hash is served `Cache-Control: max-age=31536000, immutable` (`landing.endpoints.resource`); every other page or asset revalidates (`no-cache`), and other files get 10 minutes. `build.clj` fingerprints **in `target/classes`, never the source tree**, in two passes: (1) each image, font or icon cited by a page (`href`/`src`, resolved against the page location and its `<base href>`) or by a stylesheet's `url()` gets a hashed **copy** (`anthony.f1a83d5d.jpeg`) — the original stays, served `no-cache`, for URLs other sites hold (`/favicon.ico`, `og:image`) — and the stylesheets are rewritten; (2) each CSS/JS cited by a page is **renamed** after its hash (`custom.34f0a84f.css`), so a stylesheet's hash covers the names it cites. Pages are then rewritten. Only changed files get a new hash. The rename map goes to `cache_bust_manifest.edn` (read by the w3c-validate handler) and into the admin page's `cache-bust-manifest` script. The build also writes `published_files.edn`, the only static files the server serves (`landing.published`).
+A file whose name carries an 8-char content hash is served `Cache-Control: max-age=31536000, immutable` (`landing.endpoints.resource`); every other page or asset revalidates (`no-cache`), and other files get 10 minutes. `build.clj` fingerprints **in `target/classes`, never the source tree**, in two passes: (1) each image, font or icon cited by a page (`href`/`src`, resolved against the page location and its `<base href>`) or by a stylesheet's `url()` gets a hashed **copy** (`anthony.f1a83d5d.jpeg`) — the original stays, served `no-cache`, for URLs other sites hold (`/favicon.ico`, `og:image`) — and the stylesheets are rewritten; (2) each CSS/JS cited by a page is **renamed** after its hash (`custom.34f0a84f.css`), so a stylesheet's hash covers the names it cites. Pages are then rewritten. Only changed files get a new hash. The build also writes `published_files.edn`, the only static files the server serves (`landing.published`).
 
 ### Per-widget JS convention
 
-Interactive bits on the static site are **plain JS files under `resources/public/js/`**, named after their purpose (`lang.js`, `contact-form.js`, ...), each included only on the pages that need them. ClojureScript is reserved for the admin SPA and for future complex widgets (simulation/optimization demos), each as its own shadow-cljs build.
+Interactive bits on the static site are **plain JS files under `resources/public/js/`**, named after their purpose (`lang.js`, `contact-form.js`, ...), each included only on the pages that need them. ClojureScript is reserved for future complex widgets (simulation/optimization demos), each as its own shadow-cljs build.
 
 ### Dependencies
 
 - Backend: Ring, Reitit, Mount, next.jdbc, MySQL
-- Frontend: Reagent, Re-frame, Pushy (routing)
 - Shared: auto-web libraries from hephaistox/auto-web
 
 ## Configuration
@@ -158,6 +141,5 @@ pass, test it on the la app, then run the **Deploy** workflow (`deploy.yml`, « 
 Actions). It fast-forwards `main` to the head of `la`, only if validation succeeded on that commit and the
 live site still redirects HTTP to HTTPS (Clever's « Force HTTPS » option, set in its console). Nobody
 pushes `main` by hand; a hand push that is not on `la` turns `deploy.yml` red. `CC_PRE_BUILD_HOOK=bash clevercloud/build.sh` installs
-the Clojure CLI (and Node.js when missing) in `target-tools/`, releases `app-admin` with shadow-cljs,
-then runs `clojure -T:build uber`. `clevercloud/jar.json` names the jar to start
+the Clojure CLI in `target-tools/` when missing, then runs `clojure -T:build uber`. `clevercloud/jar.json` names the jar to start
 (`target/landing.jar`).
