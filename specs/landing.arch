@@ -121,7 +121,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     }
 
     interface Sonde :: "GET /ping"
-        satisfies [REQ-PRO-007, REQ-PRO-008] {
+        satisfies [REQ-LND-004] {
       safe ping() returns string throws (TropDeDemandes) :: "Répond pong"
     }
 
@@ -223,7 +223,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       }
 
       component SondeDeDisponibilite :: "Répond pong (landing.endpoints.ping)"
-        satisfies [REQ-PRO-007, REQ-PRO-008] {
+        satisfies [REQ-LND-004] {
         boundedContext ProtectionDuServeur
         provides Sonde
       }
