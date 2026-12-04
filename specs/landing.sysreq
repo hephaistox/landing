@@ -79,7 +79,8 @@ requirements "Contact" scoped-to Contact {
     depends-on REQ-CTC-001
     source "src/landing/endpoints/contact.clj:contact-handler"
     :: "Le visiteur doit savoir que sa demande est arrivée"
-    "Quand une demande de contact est enregistrée, le site doit afficher au visiteur la page de confirmation."
+    "Quand une demande de contact est enregistrée, le site doit afficher au visiteur la confirmation dans la
+     langue de la page d'où part le formulaire."
     priority must
 
   REQ-CTC-003 "Champs du formulaire" : unwanted
