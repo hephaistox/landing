@@ -43,6 +43,15 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     "Le site doit exposer sa sonde de disponibilité à l'adresse /ping, qui répond pong, et en refuser au-delà de
      3 interrogations en 7 secondes par adresse IP."
     priority must
+
+  REQ-LND-005 "Envoi du formulaire de contact" : ubiquitous
+    depends-on REQ-LND-001
+    source "resources/public/js/contact-form.js"
+    :: "Paramètres que socle_web.sysreq laisse à l'application (REQ-SWB-018) ; le piège à robots du formulaire
+        (REQ-SWB-017) est son champ caché adress"
+    "La page de contact doit attendre au plus 8 secondes l'envoi du formulaire et ne le retenter qu'une fois avant
+     de proposer d'écrire par e-mail."
+    priority must
 }
 
 // -----------------------------------------------------------------------------
@@ -52,7 +61,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
 // l'application (débits, reprises, durée de conservation).
 // Contexte : Contact (CTC). Diagnostic (DIA-001 à 006) retiré avec la page de diagnostic.
 // Passés au socle (REQ-LAN de socle_web.sysreq, REQ-EXP-009 de socle_commun.sysreq), donc
-// retirés : LNG-001 à 008, STA-001 à 014, PRO-007 et 008 ; non réattribués.
+// retirés : LNG-001 à 008, STA-001 à 014, PRO-007 et 008, CTC-005 et 010 (REQ-SWB-017 et 018) ;
+// non réattribués.
 // -----------------------------------------------------------------------------
 
 requirements "Contact" scoped-to Contact {
@@ -78,13 +88,6 @@ requirements "Contact" scoped-to Contact {
     "Si l'entreprise, le nom ou le prénom est vide, si l'e-mail n'a pas la forme nom@domaine.extension, ou si le
      téléphone n'est pas 0 ou +33 suivi de 9 chiffres, alors le site doit refuser la demande en nommant les champs
      en cause, sans rien enregistrer."
-    priority must
-
-  REQ-CTC-005 "Piège à robots" : unwanted
-    source "src/landing/endpoints/contact.clj:contact-handler"
-    :: "Un champ caché qu'aucun humain ne remplit écarte les envois automatiques"
-    "Si le champ caché du formulaire est rempli, alors le site doit refuser la demande sans l'enregistrer ni la
-     notifier."
     priority must
 
   REQ-CTC-006 "Notification d'une nouvelle demande" : event-driven
@@ -115,13 +118,6 @@ requirements "Contact" scoped-to Contact {
     :: "Un robot ne doit pas remplir la base ni la boîte de l'exploitant"
     "Si une même adresse IP envoie plus de 2 demandes de contact en 6 secondes, alors le site doit refuser les
      suivantes comme trop nombreuses, et la page dire au visiteur d'attendre avant de réessayer."
-    priority must
-
-  REQ-CTC-010 "Envoi lent ou interrompu" : unwanted
-    source "resources/public/js/contact-form.js"
-    :: "Un réseau mobile coupe des requêtes ; le visiteur ne doit pas rester sans réponse"
-    "Si l'envoi du formulaire n'aboutit pas en 8 secondes ou échoue côté serveur, alors la page doit le retenter
-     une fois, puis dire au visiteur de réessayer ou d'écrire par e-mail."
     priority must
 
   REQ-CTC-011 "Effacement au bout de trois ans" : event-driven
