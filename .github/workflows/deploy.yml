@@ -29,7 +29,8 @@ jobs:
         run: |
           sha=$(git rev-parse HEAD)
           echo "SHA=$sha" >> "$GITHUB_ENV"
-          ok=$(gh api "repos/${{ github.repository }}/actions/workflows/commit_validation.yml/runs?head_sha=$sha&status=success" --jq '.total_count')
+          # Filtered here, not with `&status=success`: combined with `head_sha`, that filter returns no run at all.
+          ok=$(gh api "repos/${{ github.repository }}/actions/workflows/commit_validation.yml/runs?head_sha=$sha" --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')
           if [ "$ok" = "0" ]; then
             echo "::error::« Commit validation » has not succeeded on $sha, the head of la"; exit 1
           fi
