@@ -40,7 +40,7 @@
 }
 
 .home {
-  font-size: clamp(17px, 0.5vw + 14px, 21px);
+  font-size: clamp(1.0625rem, 0.5vw + 0.875rem, 1.3125rem);
   line-height: 1.6;
 }
 
