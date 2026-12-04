@@ -1,5 +1,6 @@
 (ns landing.handler-test
   (:require
+   [clojure.java.io   :as io]
    [clojure.string    :as str]
    [clojure.test      :refer [deftest is testing]]
    [env]
@@ -427,3 +428,13 @@
         (is (not (re-find #"(?i)acceptez expressément|expressly accept" body))
             "visiting the site is not taken as accepting the policy")
         (doseq [w words] (is (str/includes? body w) w))))))
+
+(deftest only-published-files-served-test
+  (let [h (sut/handler)]
+    (is (= 200 (:status (h (mock/request :get "/css/custom.css")))) "a file of landing's public/")
+    (is (= 404 (:status (h (mock/request :get "/fr/zz-not-a-page.html"))))
+        "nothing outside the published files")
+    (testing "a public/ file that only a dependency provides is not served"
+      (let [dep-files (->> ["public/index.html" "public/css/style.css" "public/js/main.js"]
+                           (filter #(and (io/resource %) (not (.exists (io/file "resources" %))))))]
+        (doseq [f dep-files] (is (= 404 (:status (h (mock/request :get (subs f 6))))) f))))))

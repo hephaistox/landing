@@ -130,6 +130,14 @@
       ;; reads this map to find the fingerprinted URL
       (spit (io/file class-dir "cache_bust_manifest.edn") (with-out-str (pprint/pprint renames)))
       (println "Fingerprinted assets:" (count renames)))
+    ;; the static files the server may serve, read by `landing.published`: landing's own public/,
+    ;; never the public/ folder of a dependency
+    (let [public (io/file class-dir "public")
+          published (into (sorted-set)
+                          (comp (filter #(.isFile ^File %)) (map #(str "/" (rel-path public %))))
+                          (file-seq public))]
+      (spit (io/file class-dir "published_files.edn") (with-out-str (pprint/pprint published)))
+      (println "Published files:" (count published)))
     (b/compile-clj {:basis basis
                     :ns-compile '[landing.server]
                     :class-dir class-dir})
