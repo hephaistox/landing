@@ -2,7 +2,7 @@ name: Deploy
 # Clever Cloud deploys `main` to production and `la` to the la (local acceptance) app. Every change goes
 # through `la` first, where it is validated and tested; the `promote` job, started by hand (« Run
 # workflow »), then moves main to the head of la — only when « Commit validation » succeeded on that
-# commit and the live site still forces HTTPS. The push is a fast-forward, so main can only receive what la already holds.
+# commit, none of its dependencies has a known vulnerability, and the live site still forces HTTPS. The push is a fast-forward, so main can only receive what la already holds.
 on:
   workflow_dispatch:
   push:
@@ -35,6 +35,20 @@ jobs:
           if [ "$ok" = "0" ]; then
             echo "::error::« Commit validation » has not succeeded on $sha, the head of la"; exit 1
           fi
+      - name: Install java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Install clojure tools
+        uses: DeLaGuardo/setup-clojure@4c7a6f613e5089821bb3bb2a33a3ee115578580d
+        with:
+          cli: 1.12.5.1664
+          bb: 1.13.219
+      - name: No dependency of the head of la has a known vulnerability
+        # Run here, on the very commit promoted, against today's advisories: one published since the
+        # push blocks the promotion too (REQ-SEC-014, REQ-CHD-003).
+        run: bb vulns
       - name: The site still forces HTTPS
         # Clever Cloud redirects plain HTTP to HTTPS (« Force HTTPS », set in its console). Checked
         # here because that setting lives outside the repository.

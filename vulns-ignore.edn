@@ -1,0 +1,4 @@
+;; Advisories accepted after review, read by `bb vulns` (scripts/vulns.bb): id -> why it does not apply
+;; or cannot be fixed yet. Each entry is a decision: keep the reason precise, and remove the entry once
+;; the dependency is updated.
+{}
