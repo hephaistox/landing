@@ -62,6 +62,50 @@
   [lang req]
   (str "/" (or lang (language/pick-lang req)) "/articles/contact-validated.html"))
 
+(def ^:private key-lifetime-ms
+  "How long a submission key is remembered: far longer than the contact page's attempts (two, within
+  about 17 seconds), so a retry of a request that did reach the server is recognised."
+  (* 60 60 1000))
+
+(defonce ^:private seen-keys (atom {}))
+
+(defn claim-key!
+  "Whether the submission `k` is new, remembering it if so. The contact page sends the same key with
+  each attempt of one submission (REQ-CMP-007): an attempt whose earlier twin was stored is not stored
+  again. Keys older than `key-lifetime-ms` are forgotten on the way."
+  ([k] (claim-key! k (System/currentTimeMillis)))
+  ([k now]
+   (let [[before after] (swap-vals!
+                         seen-keys
+                         (fn [m]
+                           (let [m (into {} (remove (fn [[_ t]] (> (- now t) key-lifetime-ms)) m))]
+                             (if (contains? m k) m (assoc m k now)))))]
+     ;; claimed by this call: the key now carries this call's time, which it did not before
+     (and (= now (get after k)) (not= now (get before k))))))
+
+(defn release-key!
+  "Forget `k`: its submission was not stored, so the next attempt must store it."
+  [k]
+  (swap! seen-keys dissoc k))
+
+(defn store-contact!
+  "Store one submission, once, then notify. The INSERT is not idempotent: it is not replayed here
+  (REQ-EXP-006); the page's own retry, carrying the same key, is. The notification is sent only once
+  the submission is stored (REQ-CMP-009), and only the notification is retried."
+  [k fields]
+  (when (claim-key! k)
+    (try (execute-query ds (apply query ((juxt :company :name :firstname :mail :phone) fields)))
+         (catch Exception e (release-key! k) (throw e)))
+    (let [{:keys [company name firstname mail phone]} fields]
+      (future (send-email
+               (format
+                "Nouveau contact\nEntreprise: %s: \nName: %s\nFirstname: %s\nMail: %s\nPhone: %s"
+                company
+                name
+                firstname
+                mail
+                phone))))))
+
 (defn contact-handler
   "Handle a server side request for contact.
 
@@ -69,22 +113,11 @@
   bounds these fields (non-empty company/name/firstname, a well-formed mail, a French phone), and
   reading around it would store values nothing ever checked."
   [req]
-  (let [{:keys [company name firstname mail phone adress lang]} (get-in req [:parameters :form])]
+  (let [{:keys [adress lang key]
+         :as fields}
+        (get-in req [:parameters :form])]
     (if (= "" adress)
-      (do (future
-           (send-email
-            (format
-             "Nouveau contact\nEntreprise: %s: \nName: %s\nFirstname: %s\nMail: %s\nPhone: %s"
-             company
-             name
-             firstname
-             mail
-             phone)))
-          (safely (->> (query company name firstname mail phone)
-                       (execute-query ds))
-                  :on-error
-                  :max-retries 5
-                  :retry-delay [:random-exp-backoff :base 3000 :+/- 0.50])
+      (do (store-contact! (or key (str (random-uuid))) fields)
           (response/redirect (confirmation-url lang req)))
       (response/bad-request "unexpected"))))
 
@@ -117,6 +150,9 @@
                                [:mail [:re #"^[^@\s]+@[^@\s]+\.[^@\s]+$"]]
                                [:phone [:re #"^(?:0|\+33)[0-9]{9}$"]]
                                [:adress [:maybe :string]]
+                               [:key {:optional true}
+                                [:re
+                                 #"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"]]
                                [:lang {:optional true}
                                 (into [:enum] language/languages)]]}
            :summary "Post contact data"

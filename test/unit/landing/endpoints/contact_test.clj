@@ -134,3 +134,55 @@
         (is (= "/en/articles/contact-validated.html" (get-in resp [:headers "Location"])))))
     (testing "an unknown language is refused, never echoed into the redirect"
       (is (= 400 (:status (post-form (assoc valid-form :lang "de"))))))))
+
+(deftest a-submission-is-stored-once-test
+  (let [stored (atom 0)
+        emails (atom 0)
+        k (str (random-uuid))]
+    (with-redefs [sut/send-email (fn [_] (swap! emails inc))
+                  landing.db/execute-query (fn [_ _] (swap! stored inc))]
+      (testing "the retry of an answered attempt, same key, is not stored nor notified again"
+        (is (= 302 (:status (post-form (assoc valid-form :key k)))))
+        (is (= 302 (:status (post-form (assoc valid-form :key k))))
+            "the page still gets its confirmation")
+        (Thread/sleep 100)
+        (is (= 1 @stored))
+        (is (= 1 @emails)))
+      (testing "another submission, another key, is stored"
+        (post-form (assoc valid-form :key (str (random-uuid))))
+        (is (= 2 @stored)))
+      (testing "without a key (no JavaScript), each post is a submission"
+        (post-form valid-form)
+        (post-form valid-form)
+        (is (= 4 @stored)))
+      (testing "a malformed key is refused"
+        (is (= 400 (:status (post-form (assoc valid-form :key "x';--")))))))))
+
+(deftest the-insert-is-not-replayed-and-mail-follows-it-test
+  (let [attempts (atom 0)
+        emails (atom 0)
+        k (str (random-uuid))]
+    (with-redefs [sut/send-email (fn [_] (swap! emails inc))
+                  landing.db/execute-query
+                  (fn [_ _] (swap! attempts inc) (throw (java.sql.SQLException. "db down")))]
+      (testing "a failed insert is tried once, answers 500 at once, and sends no e-mail"
+        (let [t0 (System/currentTimeMillis)
+              resp (post-form (assoc valid-form :key k))]
+          (is (= 500 (:status resp)))
+          (is (< (- (System/currentTimeMillis) t0) 1000) "no server-side retries")
+          (Thread/sleep 100)
+          (is (= 1 @attempts))
+          (is (zero? @emails)))))
+    (with-redefs [sut/send-email (fn [_] (swap! emails inc))
+                  landing.db/execute-query (fn [_ _] (swap! attempts inc))]
+      (testing "the page's retry, same key, is then stored"
+        (is (= 302 (:status (post-form (assoc valid-form :key k)))))
+        (Thread/sleep 100)
+        (is (= 2 @attempts))
+        (is (= 1 @emails))))))
+
+(deftest keys-are-forgotten-after-an-hour-test
+  (let [k (str (random-uuid))]
+    (is (sut/claim-key! k 0))
+    (is (not (sut/claim-key! k 1000)))
+    (is (sut/claim-key! k (+ 1 (* 60 60 1000) 1000)) "an hour later, the key is new again")))
