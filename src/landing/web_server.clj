@@ -36,7 +36,13 @@
                              :join? false})
        (catch Exception e (core-log/error-exception e "Unable to start server"))))
 
-(defn stop-server [server] (server) (core-log/info "Server stopped") server)
+(defn stop-server
+  "Stop accepting connections, and give the requests in progress up to 6 seconds, the longest a request
+  may take (REQ-LND-007), to finish."
+  [server]
+  (server :timeout 6000)
+  (core-log/info "Server stopped")
+  server)
 
 ;; ******************************************************************************************
 ;; App
@@ -72,6 +78,6 @@
                       (start-server app (resolve-port))
                       (catch Throwable e
                         (core-log/fatal-exception e "Unexpected error during web server starting")))
-          :stop (try (stop-server #'http-server)
+          :stop (try (stop-server http-server)
                      (catch Throwable e
                        (core-log/fatal-exception e "Unexepected error when closing http-server"))))

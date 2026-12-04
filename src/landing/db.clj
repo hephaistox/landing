@@ -47,11 +47,20 @@
   [ds query]
   (with-open [connection (jdbc/get-connection ds)] (jdbc/execute! connection query)))
 
-(def contacts-table
-  "The table the contact form writes to, created when missing. Production has had it for years; an
-  empty database (the la acceptance app) gets it at its first start. Columns follow the INSERT of
-  `query`. A versioned schema, with migrations, is US-034."
-  ["CREATE TABLE IF NOT EXISTS `CONTACTS` (
+(def migrations
+  "The schema, as the ordered list of its changes (REQ-CMP-003, REQ-CMP-005). A migration is never
+  edited once released: a change is a new one at the end. Each must
+
+   - keep the previous version of the server working, since both run side by side during a deploy:
+     it adds, it never drops, renames or narrows (`migrations-test` refuses those words);
+   - be safe to run twice (`IF NOT EXISTS`), since two instances may start at once.
+
+  1 creates the contact table. Production has had it for years, so there it does nothing; an empty
+  database (the la app) gets it."
+  [{:id 1
+    :description "Contact form submissions"
+    :sql
+    "CREATE TABLE IF NOT EXISTS `CONTACTS` (
       `ID` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
       `CREATION` DATETIME NOT NULL,
       `COMPANY` VARCHAR(255) NOT NULL,
@@ -59,14 +68,38 @@
       `FIRSTNAME` VARCHAR(255) NOT NULL,
       `MAIL` VARCHAR(255) NOT NULL,
       `PHONE` VARCHAR(20) NOT NULL,
-      KEY `CREATION_IDX` (`CREATION`))"])
+      KEY `CREATION_IDX` (`CREATION`))"}])
+
+(def ^:private version-table
+  ["CREATE TABLE IF NOT EXISTS `SCHEMA_VERSION` (
+      `ID` INT NOT NULL PRIMARY KEY,
+      `DESCRIPTION` VARCHAR(255) NOT NULL,
+      `APPLIED` DATETIME NOT NULL)"])
+
+(defn pending
+  "The migrations not yet applied, in order, given the ids of those that are."
+  [applied-ids]
+  (remove #(contains? (set applied-ids) (:id %)) (sort-by :id migrations)))
+
+(defn migrate!
+  "Bring the database at `ds` to the last version, applying each pending migration in order and
+  recording it. Throws if one fails: the server must not start on a schema it does not know."
+  [ds]
+  (with-open [c (jdbc/get-connection ds)]
+    (jdbc/execute! c version-table)
+    (let [applied (map :SCHEMA_VERSION/ID (jdbc/execute! c ["SELECT `ID` FROM `SCHEMA_VERSION`"]))]
+      (doseq [{:keys [id description sql]} (pending applied)]
+        (jdbc/execute! c [sql])
+        (jdbc/execute!
+         c
+         ["INSERT IGNORE INTO `SCHEMA_VERSION`(`ID`, `DESCRIPTION`, `APPLIED`) VALUES (?, ?, now())"
+          id
+          description])
+        (core-log/info (str "Database: migration " id " applied - " description)))
+      (core-log/info (str "Database: schema at version " (apply max (map :id migrations)))))))
 
 (defstate schema
+          ;; A failure stops the start: the server is declared ready only on a reachable database at the
+          ;; right version (REQ-CMP-002). Without a database configured (development), nothing to do.
           :start
-          (when db-name
-            (try
-              (execute-query ds contacts-table)
-              (core-log/info "Database: CONTACTS table ready")
-              :ready
-              (catch Exception e
-                (core-log/error-exception e "Database: the CONTACTS table could not be created")))))
+          (when db-name (migrate! ds) :ready))
