@@ -20,15 +20,30 @@
 /* Light mode: the brand orange and red are too light for text, icons and white labels on a light
    background (2.2:1 and 3.7:1), so this mode uses darker shades that reach 4.5:1. */
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:where(:not([data-theme])) {
+    --home-red: #c62828;
+    --home-orange: #b35900;
+    --home-orange-deep: #8f4700;
+  }}
+/* the same, when the visitor chose light mode (theme.js) */
+:root:where([data-theme="light"]) {
     --home-red: #c62828;
     --home-orange: #b35900;
     --home-orange-deep: #8f4700;
   }
-}
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:where(:not([data-theme])) {
+    --home-on-orange: #111111;
+    --home-surface: #111111;
+    --home-soft: #1b1d22;
+    --home-card: #1b1d22;
+    --home-line: #2a2d33;
+    --home-muted: #a0a7b1;
+    --home-text: #ffffff;
+  }}
+/* the same, when the visitor chose dark mode (theme.js) */
+:root:where([data-theme="dark"]) {
     --home-on-orange: #111111;
     --home-surface: #111111;
     --home-soft: #1b1d22;
@@ -37,7 +52,6 @@
     --home-muted: #a0a7b1;
     --home-text: #ffffff;
   }
-}
 
 .home {
   font-size: clamp(1.0625rem, 0.5vw + 0.875rem, 1.3125rem);
