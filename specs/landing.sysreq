@@ -111,6 +111,15 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      le site doit refuser les requêtes suivantes en indiquant quand réessayer."
     priority must
 
+  REQ-LND-012 "Pages principales" : ubiquitous
+    depends-on REQ-LND-001
+    source "audit.json"
+    :: "Paramètre de REQ-CHD-004, REQ-CHD-005 et REQ-SOB-001 à 005 du socle : les pages par lesquelles passe un
+        visiteur qui juge Hephaistox puis prend contact. Elles sont mesurées à chaque version (workflow Audit)"
+    "Le site doit retenir comme pages principales, en français et en anglais, l'accueil, Conseil aux TPE (rivalis),
+     Projets informatique, Réalisations et Contact."
+    priority must
+
   REQ-LND-006 "Documentation de l'API hors production" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/handler.clj:api-docs?"

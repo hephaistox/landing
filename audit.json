@@ -1,0 +1,8 @@
+{
+  "baseUrl": "http://localhost:8080",
+  "pages": ["/fr/index.html", "/fr/articles/rivalis.html", "/fr/articles/projets.html",
+            "/fr/articles/realisations.html", "/fr/articles/contacts.html",
+            "/en/index.html", "/en/articles/rivalis.html", "/en/articles/projets.html",
+            "/en/articles/realisations.html", "/en/articles/contacts.html"],
+  "thresholds": {"pageKb": 500, "jsKb": 50, "ecoindex": "B"}
+}

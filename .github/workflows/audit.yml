@@ -1,0 +1,42 @@
+name: Audit
+# Accessibility and sobriety of the main pages (REQ-LND-012), on every push: the jar is built as Clever
+# Cloud builds it, started, and tools/audit.mjs (copied from auto-web) measures each page in light and dark
+# mode. The report, each measure with its threshold and the date, is kept with the run (REQ-CHD-004 to 006).
+on:
+  push:
+    branches: '**'
+jobs:
+  audit:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Install java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Install clojure tools
+        # Same pin as « Commit validation »
+        uses: DeLaGuardo/setup-clojure@4c7a6f613e5089821bb3bb2a33a3ee115578580d
+        with:
+          cli: 1.12.5.1664
+          bb: 1.13.219
+      - name: Install axe-core
+        run: npm ci
+      - name: Build the jar as Clever Cloud does
+        run: bash clevercloud/build.sh
+      - name: Start the site
+        run: |
+          LANDING_PORT=8080 java -jar target/landing.jar > landing.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8080/ping && exit 0; sleep 1; done
+          cat landing.log; exit 1
+      - name: Measure the main pages
+        run: node tools/audit.mjs audit.json audit-report.json
+      - name: Keep the report with the run
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-report-${{ github.sha }}
+          path: audit-report.json
