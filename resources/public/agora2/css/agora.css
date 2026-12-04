@@ -500,3 +500,7 @@ a.external::after {
   background: #fff;
   color: #111;
 }
+
+img {
+  height: auto;
+}

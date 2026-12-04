@@ -85,3 +85,22 @@
           "icons are hidden from screen readers, their meaning carried by text")
       (doseq [[_ tag attrs inner] (re-seq #"(?s)<(a|button)\b([^>]*)>(.*?)</\1>" html)]
         (is (not (str/blank? (accessible-name attrs inner))) (str "<" tag attrs "> has a name"))))))
+
+(deftest stable-and-resizable-layout-test
+  (doseq [f (pages)
+          :let [path (.getPath f)]
+          :when (str/starts-with? path "resources/public/")
+          :let [html (slurp f)]]
+    (testing path
+      (is (not (re-find #"<footer[^>]*style=\"[^\"]*[^-]height:" html))
+          "the footer grows with its content: nothing is cut at 320px or 200%")
+      (doseq [img (re-seq #"<img [^>]*>" html)]
+        (is (and (re-find #"\bwidth=\"\d+\"" img) (re-find #"\bheight=\"\d+\"" img))
+            (str img " reserves its place before it loads"))))))
+
+(deftest font-sizes-follow-the-browser-test
+  (doseq [css ["resources/public/css/custom.css"
+               "resources/public/css/home.css"
+               "resources/public/css/components.css"
+               "resources/public/agora2/css/agora.css"]]
+    (is (not (re-find #"font-size:\s*[\d.]+px" (slurp css))) css)))
