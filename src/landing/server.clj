@@ -2,6 +2,7 @@
   "Start the landing page backend."
   (:require
    [auto-core.log     :as core-log]
+   [landing.retention]
    [landing.web-server]
    [mount.core        :as mount]
    [mount.tools.graph :as mount-graph])
