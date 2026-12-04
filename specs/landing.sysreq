@@ -35,6 +35,14 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         surtout francophones, l'anglais sert les partenaires et candidats étrangers"
     "Le site doit être proposé en français et en anglais, le français étant sa langue par défaut."
     priority must
+
+  REQ-LND-004 "Sonde de disponibilité du site" : ubiquitous
+    depends-on REQ-LND-001
+    source "src/landing/endpoints/ping.clj:ping-route"
+    :: "Paramètres que socle_commun.sysreq laisse à l'application (REQ-EXP-009, REQ-SEC-006 à 008)"
+    "Le site doit exposer sa sonde de disponibilité à l'adresse /ping, qui répond pong, et en refuser au-delà de
+     3 interrogations en 7 secondes par adresse IP."
+    priority must
 }
 
 // -----------------------------------------------------------------------------
@@ -42,8 +50,9 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
 // Elles disent ce que le site fait aujourd'hui ; `source` nomme le code qui le montre. Elles ne répètent pas le
 // socle (REQ-LND-001) : n'y figure que ce qui est propre à landing, et les paramètres que le socle laisse à
 // l'application (débits, reprises, durée de conservation).
-// Contextes : Contact (CTC), Sonde de disponibilité (PRO), Diagnostic (DIA).
-// Passés au socle (REQ-LAN de socle_web.sysreq), donc retirés : LNG-001 à 008, STA-001 à 014 ; non réattribués.
+// Contextes : Contact (CTC), Diagnostic (DIA).
+// Passés au socle (REQ-LAN de socle_web.sysreq, REQ-EXP-009 de socle_commun.sysreq), donc
+// retirés : LNG-001 à 008, STA-001 à 014, PRO-007 et 008 ; non réattribués.
 // -----------------------------------------------------------------------------
 
 requirements "Contact" scoped-to Contact {
@@ -123,23 +132,6 @@ requirements "Contact" scoped-to Contact {
      y a plus de trois ans."
     priority must
 
-}
-
-requirements "Sonde de disponibilité" scoped-to ProtectionDuServeur {
-  prd-source "landing.prd"
-
-  REQ-PRO-007 "Débit de la sonde de disponibilité" : unwanted
-    source "src/landing/endpoints/ping.clj:rate-limiter"
-    :: "La sonde est publique : elle ne doit pas servir à saturer le serveur"
-    "Si une même adresse IP interroge la sonde de disponibilité plus de 3 fois en 7 secondes, alors le site doit
-     refuser les suivantes comme trop nombreuses."
-    priority must
-
-  REQ-PRO-008 "Sonde de disponibilité" : event-driven
-    source "src/landing/endpoints/ping.clj:ping-handler"
-    :: "Un service de surveillance doit pouvoir vérifier que le serveur répond (REQ-EXP-003)"
-    "Quand on interroge /ping, le site doit répondre pong."
-    priority must
 }
 
 requirements "Diagnostic" scoped-to Diagnostic {
