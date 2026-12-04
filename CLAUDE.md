@@ -67,6 +67,7 @@ not our own code).
 | `GET /index.html`, `/404.html` | `handler/lang-page-redirect-route`                            | Redirect bare top-level pages to their language-prefixed location.                  |
 | `GET /articles/:slug`          | `handler/legacy-articles-route`                               | 301 legacy no-lang article URLs → `/<lang>/articles/<slug>.html` (SEO back-compat). |
 | `POST /contact`                | `endpoints.contact`                                           | Store contact-form submissions (MySQL). Used by `js/contact-form.js`.               |
+| `POST /csp-report`             | `endpoints.csp-report`                                        | Browsers' CSP violation reports: logged (trimmed) and counted. Rate-limited.        |
 | `GET /ping`                    | `endpoints.ping`                                              | Liveness probe (returns `pong`) for uptime/Clever Cloud monitoring. Rate-limited.   |
 | `/api`                         | `endpoints.swagger`                                           | Swagger UI + OpenAPI docs (`/contact`, `/ping`). Dev, and where `LANDING_API_DOCS=true` (the la app) only — never prod. |
 | static files                   | `endpoints.resource/resource-handler`                         | Serves `resources/public/**` with env-aware `Cache-Control` (see Cache-busting).    |
