@@ -37,11 +37,11 @@
   <div id="app" style="min-height:10em;">
     <div class="w3-card w3-small w3-top force-bg w3-row w3-padding" id="main-header">
       <!-- BEGIN:HEADER -->
-      <div class="w3-left w3-hide-small">
+      <nav class="w3-left w3-hide-small" aria-label="Main">
         <div class="w3-flex" style="justify-content:center;">
           <a class="w3-bar-item w3-button w3-mobile" data-link-name="rivalis" href="articles/rivalis.html">Small entreprise coaching</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="projets" href="articles/projets.html">IT project</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="realisations" href="articles/realisations.html">Achievements</a>
         </div>
-      </div>
+      </nav>
       <div class="w3-right">
         <div class="w3-bar">
           <a class="w3-button w3-right" href="/en/index.html" hreflang="en" lang="en" aria-current="true" onclick="switchLang('en'); return false;"><u>en</u><span class="sr-only"> (English)</span></a><a class="w3-button w3-right" href="/fr/index.html" hreflang="fr" lang="fr" onclick="switchLang('fr'); return false;">fr<span class="sr-only"> (Français)</span></a>
@@ -50,7 +50,7 @@
       <script src="/js/lang.js"></script>
 <!-- END:HEADER -->
     </div>
-    <div class="home" id="section-container">
+    <div class="home" id="section-container" role="main">
       <section class="home-hero" id="title-section">
         <div class="home-inner w3-animate-opacity">
           <div class="home-hero__grid">
@@ -73,7 +73,7 @@
         <div class="home-inner w3-animate-opacity" id="rivalis">
           <header class="home-offer__head">
             <div>
-              <h1 class="home-offer__label">Offer 1</h1>
+              <p class="home-offer__label">Offer 1</p>
               <h2 class="home-offer__title">Advice for very small businesses - VSEs</h2>
             </div>
             <div class="person-thumbs"><figure class="person-thumb"><img alt="Portrait anthony" data-img-id="anthony" src="../images/anthony.jpeg"><figcaption>Anthony</figcaption></figure></div>
@@ -124,7 +124,7 @@
         <div class="home-inner w3-animate-opacity" id="archi">
           <header class="home-offer__head home-offer__head--icon">
             <div>
-              <h1 class="home-offer__label">Offer 2</h1>
+              <p class="home-offer__label">Offer 2</p>
               <h2 class="home-offer__title">IT Architecture</h2>
             </div>
             <div class="person-thumbs"><figure class="person-thumb"><img alt="Portrait anthony" data-img-id="anthony" src="../images/anthony.jpeg"><figcaption>Anthony</figcaption></figure></div>
@@ -162,7 +162,7 @@
         <div class="home-inner w3-animate-opacity" id="advanced">
           <header class="home-offer__head">
             <div>
-              <h1 class="home-offer__label">Offer 3</h1>
+              <p class="home-offer__label">Offer 3</p>
               <h2 class="home-offer__title">Advanced Solution for Industry</h2>
             </div>
             <div class="person-thumbs"><figure class="person-thumb"><img alt="Portrait anthony" data-img-id="anthony" src="../images/anthony.jpeg"><figcaption>Anthony</figcaption></figure><figure class="person-thumb"><img alt="Portrait mati" data-img-id="mati" src="../images/mati.jpeg"><figcaption>Mati</figcaption></figure></div>
@@ -181,7 +181,7 @@
         <div class="home-inner w3-animate-opacity">
           <header class="home-offer__head">
             <div>
-              <h1 class="home-offer__label">About us</h1>
+              <p class="home-offer__label">About us</p>
               <h2 class="home-offer__title">Who are we?</h2>
             </div>
           </header>
@@ -206,45 +206,13 @@
   <footer class="w3-flat-midnight-blue w3-row w3-display-container w3-padding w3-small" id="footer-section">
     <!-- BEGIN:FOOTER -->
     <div class="w3-center w3-padding-small">
-      <div class="w3-flex" style="justify-content:center;flex-wrap:wrap;">
+      <nav class="w3-flex" style="justify-content:center;flex-wrap:wrap;" aria-label="Footer">
         <a class="w3-bar-item w3-button w3-mobile" data-link-name="home" href="index.html">Home</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="legal-notice" href="articles/legal-notice.html">Legal notice</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="privacy" href="articles/privacy.html">Privacy</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="disclaimer" href="articles/disclaimer.html">Disclaimer</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="accessibility" href="articles/accessibility.html">Accessibility</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="who-are-we" href="articles/who-are-we.html">Who are we?</a>
-      </div>
+      </nav>
     </div>
     <div class="w3-center w3-padding-small">
       <div class="w3-container w3-content w3-flex" style="justify-content:center;">
-        <a class="external" data-link-name="linkedin" href="https://www.linkedin.com/company/hephaistox">
-        <div class="w3-tooltip w3-button" style="overflow:visible;">
-          <div class="w3-hover-opacity">
-            <i class="fa fa-linkedin fa-brands"></i>
-          </div>
-          <div class="w3-text w3-tag" style="bottom:-2em;left:0em;position:absolute;">
-            Linkedin
-          </div>
-        </div><span class="ext-note"> (external site)</span></a><a class="external" data-link-name="fb" href="https://www.facebook.com/profile.php?id=61586135248424">
-        <div class="w3-tooltip w3-button" style="overflow:visible;">
-          <div class="w3-hover-opacity">
-            <i class="fa fa-brands fa-facebook-f"></i>
-          </div>
-          <div class="w3-text w3-tag" style="bottom:-2em;left:0em;position:absolute;">
-            Facebook
-          </div>
-        </div><span class="ext-note"> (external site)</span></a><a class="external" data-link-name="youtube" href="https://www.youtube.com/@HephaistoxSC">
-        <div class="w3-tooltip w3-button" style="overflow:visible;">
-          <div class="w3-hover-opacity">
-            <i class="fa fa-youtube fa-brands"></i>
-          </div>
-          <div class="w3-text w3-tag" style="bottom:-2em;left:0em;position:absolute;">
-            Youtube
-          </div>
-        </div><span class="ext-note"> (external site)</span></a><a class="external" data-link-name="github" href="https://github.com/hephaistox">
-        <div class="w3-tooltip w3-button" style="overflow:visible;">
-          <div class="w3-hover-opacity">
-            <i class="fa fa-github fa-brands"></i>
-          </div>
-          <div class="w3-text w3-tag" style="bottom:-2em;left:0em;position:absolute;">
-            Github
-          </div>
-        </div><span class="ext-note"> (external site)</span></a>
+        <a class="external social-link w3-button" data-link-name="linkedin" href="https://www.linkedin.com/company/hephaistox"><i class="fa fa-linkedin fa-brands" aria-hidden="true"></i> <span class="social-name">LinkedIn</span><span class="ext-note"> (external site)</span></a><a class="external social-link w3-button" data-link-name="fb" href="https://www.facebook.com/profile.php?id=61586135248424"><i class="fa fa-brands fa-facebook-f" aria-hidden="true"></i> <span class="social-name">Facebook</span><span class="ext-note"> (external site)</span></a><a class="external social-link w3-button" data-link-name="youtube" href="https://www.youtube.com/@HephaistoxSC"><i class="fa fa-youtube fa-brands" aria-hidden="true"></i> <span class="social-name">YouTube</span><span class="ext-note"> (external site)</span></a><a class="external social-link w3-button" data-link-name="github" href="https://github.com/hephaistox"><i class="fa fa-github fa-brands" aria-hidden="true"></i> <span class="social-name">GitHub</span><span class="ext-note"> (external site)</span></a>
       </div>
     </div>
     <div class="w3-center w3-padding-small">

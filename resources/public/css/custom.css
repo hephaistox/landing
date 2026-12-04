@@ -234,3 +234,15 @@ a.external::after {
   display: block;
   z-index: 10 !important;
 }
+
+/* --- footer social links: the network's name always shown, not only on hover --- */
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.home p.home-offer__label {
+  margin: 0;
+}
