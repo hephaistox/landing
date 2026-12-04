@@ -173,7 +173,8 @@
   (clean nil)
   (let [basis (b/create-basis {:project "deps.edn"
                                :aliases [:env-prod]})]
-    (b/copy-dir {:src-dirs ["src" "resources" "env/prod"]
+    ;; resources only: the code is AOT-compiled below, its sources are not delivered (REQ-LIV-001)
+    (b/copy-dir {:src-dirs ["resources"]
                  :target-dir class-dir})
     (let [renames (fingerprint-assets! (str class-dir "/public"))]
       (println "Fingerprinted assets:" (count renames)))
@@ -191,5 +192,9 @@
     (b/uber {:class-dir class-dir
              :uber-file uber-file
              :basis basis
-             :main 'landing.server})
+             :main 'landing.server
+             ;; of no use to a JVM server (REQ-LIV-001, REQ-LIV-003): the ClojureScript side of
+             ;; libraries, linter configuration they ship, source maps, Finder files
+             :exclude
+             [".*\\.cljs$" ".*clj-kondo\\.exports/.*" "(?i)(^|.*/)\\.DS_Store$" ".*\\.map$"]})
     (println "Jar built:" uber-file)))
