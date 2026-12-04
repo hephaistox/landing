@@ -53,6 +53,15 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      de proposer d'écrire par e-mail."
     priority must
 
+  REQ-LND-007 "Durée maximale d'une requête" : ubiquitous
+    depends-on REQ-LND-001, REQ-LND-005
+    source "src/landing/db.clj:url"
+    :: "Paramètre de REQ-SEC-008 et de REQ-CMP-007 du socle : la page de contact abandonne une tentative au bout de
+        8 secondes (REQ-LND-005) ; le serveur doit avoir répondu avant. Seule une requête qui écrit en base peut
+        durer : l'accès à la base est borné à 2 secondes de connexion et 4 secondes d'échange, sans reprise"
+    "Le site doit répondre à toute requête en moins de 6 secondes."
+    priority must
+
   REQ-LND-006 "Documentation de l'API hors production" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/handler.clj:api-docs?"
@@ -116,11 +125,14 @@ requirements "Contact" scoped-to Contact {
      pas partie, sans faire échouer la demande."
     priority must
 
-  REQ-CTC-008 "Reprise de l'enregistrement et de la notification" : unwanted
-    source "src/landing/endpoints/contact.clj:contact-handler"
-    :: "Une base ou un serveur d'e-mail momentanément indisponible ne doit pas faire perdre une demande"
-    "Si l'enregistrement ou la notification d'une demande échoue, alors le site doit le retenter jusqu'à 5 fois,
-     à un intervalle croissant d'environ 3 secondes de base."
+  REQ-CTC-008 "Reprise de la notification" : unwanted
+    depends-on REQ-CTC-006
+    source "src/landing/endpoints/contact.clj:send-email"
+    :: "Un serveur d'e-mail momentanément indisponible ne doit pas faire manquer une demande. L'enregistrement,
+        lui, n'est pas rejoué par le serveur (REQ-EXP-006 du socle) : c'est la page qui le retente, avec la même clé
+        (REQ-CTC-012)"
+    "Si la notification d'une demande échoue, alors le site doit la retenter jusqu'à 5 fois, à un intervalle
+     croissant d'environ 3 secondes de base."
     priority must
 
   REQ-CTC-009 "Débit des envois" : unwanted
@@ -128,6 +140,15 @@ requirements "Contact" scoped-to Contact {
     :: "Un robot ne doit pas remplir la base ni la boîte de l'exploitant"
     "Si une même adresse IP envoie plus de 2 demandes de contact en 6 secondes, alors le site doit refuser les
      suivantes comme trop nombreuses, et la page dire au visiteur d'attendre avant de réessayer."
+    priority must
+
+  REQ-CTC-012 "Une demande enregistrée une seule fois" : event-driven
+    depends-on REQ-CTC-001, REQ-CTC-006
+    source "src/landing/endpoints/contact.clj:store-contact!"
+    :: "Paramètre de REQ-CMP-007 du socle : la page retente un envoi dont elle n'a pas reçu la réponse, et cet envoi
+        a pu aboutir. La clé est gardée une heure, en mémoire ; un redémarrage entre deux tentatives l'oublie"
+    "Quand la page de contact renvoie une demande avec la clé d'un envoi déjà enregistré dans l'heure, le site doit
+     lui confirmer l'envoi sans enregistrer la demande une seconde fois ni renvoyer la notification."
     priority must
 
   REQ-CTC-011 "Effacement au bout de trois ans" : event-driven
