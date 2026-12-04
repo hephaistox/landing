@@ -88,4 +88,6 @@
            :override-builtin true
            :task (shell "bash clevercloud/build.sh")}
   update-website {:doc "Re-inject fragments into resources/public/<lang>/*.html"
-                  :task (load-file "scripts/fragments.bb")}}}
+                  :task (load-file "scripts/fragments.bb")}
+  vulns {:doc "Fail when a Clojure or npm dependency has a known vulnerability (scripts/vulns.bb)"
+         :task (load-file "scripts/vulns.bb")}}}
