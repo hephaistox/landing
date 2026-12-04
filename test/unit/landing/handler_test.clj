@@ -416,3 +416,14 @@
         (doseq [legal ["legal-notice.html" "privacy.html" "accessibility.html"]]
           (is (str/includes? body (str "<a href=\"" legal "\"")) "links to its own legal pages"))
         (is (not (str/includes? body "articles/")) "never links to the rest of the site")))))
+
+(deftest privacy-policy-informs-without-asking-test
+  (let [h (sut/handler)]
+    (doseq [[lang words] {"fr" ["lang" "1 an" "CNIL" "portabilité" "Mise à jour le"]
+                          "en" ["lang" "1 year" "CNIL" "portability" "Updated on"]}
+            :let [body (body-string
+                        (:body (h (mock/request :get (str "/" lang "/articles/privacy.html")))))]]
+      (testing lang
+        (is (not (re-find #"(?i)acceptez expressément|expressly accept" body))
+            "visiting the site is not taken as accepting the policy")
+        (doseq [w words] (is (str/includes? body w) w))))))
