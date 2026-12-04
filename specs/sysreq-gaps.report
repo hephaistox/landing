@@ -1,11 +1,12 @@
 # Relevé des exigences tirées du code — 4 décembre 2026
 
-Fichier : specs/landing.sysreq (blocs CTC, PRO, DIA ; LND = adoption du socle et paramètres).
+Fichier : specs/landing.sysreq (blocs CTC, DIA ; LND = adoption du socle et paramètres).
 Le relevé ne garde que ce qui est propre à landing : tout ce que le socle exige déjà (en-têtes, HTTPS,
 fichiers publiés, cache, compression, impression, accessibilité, chaîne de déploiement…) relève de
 REQ-LND-001 et n'est pas répété. Retirés à ce titre : CTC-004, CTC-012, STA-001 à 007, STA-011 à 013,
 PRO-001 à 006, MEP-001 à 005. Langues, adresses et pages d'erreur sont passées au socle
-(REQ-LAN-001 à 009 de socle_web.sysreq) : LNG-001 à 008 et STA-001 à 014 retirés. Identifiants non réattribués.
+(REQ-LAN-001 à 009 de socle_web.sysreq) : LNG-001 à 008 et STA-001 à 014 retirés ; la sonde aussi (REQ-EXP-009 de socle_commun.sysreq) : PRO-007 et 008
+retirés. Identifiants non réattribués.
 
 ## Couverture
 Points d'entrée couverts : 12/13 (dont 6 par le socle : redirections, fichiers, pages d'erreur)
@@ -15,8 +16,8 @@ Tests : chaque exigence must a un test dans test/unit/landing/**, sauf REQ-CTC-0
 par la page) : JavaScript non testé automatiquement.
 
 ## Qualité
-Exigences : 18 tirées du code + 3 d'adoption du socle
-Avec source : 21/21 · Avec justification (::) : 21/21
+Exigences : 16 tirées du code + 4 d'adoption du socle et de paramètres
+Avec source : 20/20 · Avec justification (::) : 20/20
 Marques UNCLEAR : 1
 
 ## UNCLEAR
