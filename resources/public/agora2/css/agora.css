@@ -444,3 +444,22 @@ h2 {
   color: var(--bubble-ink);
   text-decoration: underline;
 }
+
+/* --- external links: an arrow, and a text read by screen readers ----------- */
+
+a.external::after {
+  content: "\2197" / "";
+  display: inline-block;
+  margin-left: 0.15em;
+  font-size: 0.75em;
+  text-decoration: none;
+}
+
+.ext-note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
