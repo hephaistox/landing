@@ -11,19 +11,16 @@
 product "Site vitrine Hephaistox" {
 
   vision "Le site public d'Hephaistox fait connaître ses offres — conseil aux très petites entreprises,
-          architecture informatique, optimisation de la chaîne logistique — et permet de le contacter, en appliquant
-          lui-même ce que l'organisation promet : respect de la vie privée sans bandeau, accessibilité, sobriété,
-          sécurité et qualité, vérifiables par chaque visiteur."
+          architecture informatique, optimisation de la chaîne logistique — et permet de le contacter. Il respecte le
+          socle de l'organisation (contrainte « Conformité au socle ») : ce PRD ne répète pas ses exigences."
 
   problem {
     situation "Hephaistox, entreprise d'une personne en Auvergne, vend du conseil et des projets à des TPE et à
                des industriels, qui le découvrent par le bouche-à-oreille, LinkedIn ou une recherche."
     complication "Un prospect qui ne trouve ni l'offre, ni les preuves (réalisations, publications, parcours), ni un
-                  moyen simple de prendre contact, passe à un autre prestataire ; un site qui trahit la vie privée,
-                  l'accessibilité ou la sécurité dément l'offre elle-même. L'audit du 2026-12-03 relève des écarts au
-                  socle sur la plupart de ces points."
-    question "Comment présenter l'offre et ses preuves, recevoir les demandes de contact, et prouver en même temps
-              que le site tient les engagements du socle ?"
+                  moyen simple de prendre contact, passe à un autre prestataire. L'audit du 2026-12-03 relève en
+                  outre des écarts au socle."
+    question "Comment présenter l'offre et ses preuves, et recevoir les demandes de contact ?"
   }
 
   persona "Visiteur" {
@@ -31,12 +28,11 @@ product "Site vitrine Hephaistox" {
           site, sur n'importe quel appareil, sans compte"
     goals {
       "Comprendre l'offre et contacter Hephaistox"
-      "Pouvoir faire confiance au site : vie privée, sécurité, accessibilité"
+      "Être rappelé rapidement"
     }
     frustrations {
-      "Un menu inutilisable au clavier ou au liseur d'écran"
-      "Un texte orange ou gris illisible"
-      "Une politique de confidentialité qui lui demande d'accepter son contenu"
+      "Ne pas comprendre ce que fait le prestataire, ni pour qui"
+      "Devoir chercher une adresse ou créer un compte pour écrire"
     }
     context "Visite ponctuelle, souvent sur téléphone, sans connexion"
     weight primary
@@ -45,22 +41,20 @@ product "Site vitrine Hephaistox" {
   persona "Exploitant" {
     role "Responsable du site, qui le développe, le déploie et l'exploite seul"
     goals {
-      "Déployer sans risque à chaque push"
-      "Savoir si le site tient ses engagements, mesures à l'appui"
+      "Recevoir les demandes de contact sans aller les chercher"
+      "Publier ou corriger une page sans toucher au serveur"
     }
     frustrations {
-      "Une version déployée sans être passée par les tests"
-      "Aucune alerte ni mesure de fréquentation"
+      "Une demande de contact perdue ou noyée dans le spam"
+      "Un lien cassé découvert par un prospect"
     }
-    context "Clever Cloud déploie à chaque push du dépôt ; CI GitHub séparée"
+    context "Seul à développer et exploiter le site, en plus de ses missions"
     weight primary
   }
 
   non-goals {
     "Ajouter des comptes utilisateurs — les socles de compte ne s'appliquent pas"
-    "Obtenir un label ou une certification d'accessibilité ou d'écoconception"
     "Refondre le contenu éditorial des pages : seuls les écarts au socle sont traités"
-    "Mesurer l'audience ou suivre les visiteurs — le site n'a aucun pisteur, même anonyme"
     "Vendre ou prendre rendez-vous en ligne — le site mène au contact, la vente se fait en échange direct"
     "Rendre les pages côté serveur — les pages restent des fichiers HTML statiques"
   }
@@ -105,42 +99,22 @@ product "Site vitrine Hephaistox" {
     }
   }
 
-  job "Faire confiance au site" {
-    persona "Visiteur"
-    statement "When je visite un site que je ne connais pas,
-               I want to savoir ce qu'il fait de mes données et pouvoir l'utiliser quel que soit mon handicap ou mon appareil,
-               so I can le parcourir et lui confier mes coordonnées sans crainte."
-    type emotional
-    importance important
-    satisfaction underserved
-    desired-outcomes {
-      "Minimiser les données collectées sans que je le sache" {
-        importance high
-        current-satisfaction high
-      }
-      "Minimiser les obstacles d'accès au contenu" {
-        importance high
-        current-satisfaction medium
-      }
-    }
-  }
-
-  job "Exploiter le site sans y passer de temps" {
+  job "Entretenir le site sans y passer de temps" {
     persona "Exploitant"
-    statement "When je modifie le site ou que je publie une page,
-               I want to que la chaîne vérifie et déploie la version sans risque,
+    statement "When je dois publier une page, corriger un texte ou vérifier le site,
+               I want to modifier un fichier et voir tout de suite ce qui est cassé,
                so I can me consacrer à mes clients plutôt qu'au site."
     type functional
     importance important
     satisfaction underserved
     desired-outcomes {
-      "Minimiser les versions cassées qui atteignent la production" {
+      "Minimiser le temps pour publier ou corriger une page" {
         importance high
         current-satisfaction medium
       }
-      "Minimiser le temps pour savoir que le site ou un lien est en panne" {
+      "Minimiser le temps pour savoir qu'un lien ou une page est cassé" {
         importance high
-        current-satisfaction low
+        current-satisfaction medium
       }
     }
   }
@@ -168,17 +142,6 @@ product "Site vitrine Hephaistox" {
     }
   }
 
-  goal "Site disponible" {
-    statement "Le site répond à ses visiteurs au moins 99,5 % du temps chaque mois (REQ-EXP-003)"
-    horizon short-term
-    owner "Exploitant"
-    metric {
-      indicator "Taux mensuel de réponses de /ping"
-      target ">= 99,5 %"
-      measurement "Service de surveillance externe aux applications (REQ-EXP-008) — à mettre en place"
-    }
-  }
-
   feature FEAT-019 "Présentation des offres" {
     summary "L'accueil et les pages d'offre présentent le conseil aux TPE (Rivalis), l'architecture informatique et
              l'optimisation de la chaîne logistique, en français et en anglais"
@@ -203,7 +166,7 @@ product "Site vitrine Hephaistox" {
 
   feature FEAT-021 "Formulaire de contact" {
     summary "Un formulaire court (entreprise, nom, prénom, e-mail, téléphone) enregistre la demande, prévient
-             l'exploitant et confirme l'envoi ; les demandes sont effacées au bout de trois ans"
+             l'exploitant et confirme l'envoi"
     persona "Visiteur"
     value-proposition "Prendre contact en une minute, sans compte et sans chercher d'adresse"
     priority must
@@ -215,15 +178,15 @@ product "Site vitrine Hephaistox" {
     }
   }
 
-  feature FEAT-022 "Site bilingue sans cookie imposé" {
-    summary "Chaque page existe en français et en anglais ; la langue suit le navigateur, et un choix différent est
-             seul mémorisé"
+  feature FEAT-022 "Site bilingue" {
+    summary "Chaque page existe en français et en anglais ; la langue suit celle du navigateur, le visiteur peut
+             en changer sur toute page"
     persona "Visiteur"
-    value-proposition "Lire dans sa langue sans rien accepter"
+    value-proposition "Lire l'offre dans sa langue"
     priority must
     status delivered
-    addresses "Faire confiance au site", "Juger si Hephaistox peut résoudre mon problème"
-    advances "Site conforme au socle"
+    addresses "Juger si Hephaistox peut résoudre mon problème"
+    advances "Recevoir des demandes de contact qualifiées"
   }
 
   // FEAT-023 retiré : Agora devient un projet à part.
@@ -234,8 +197,7 @@ product "Site vitrine Hephaistox" {
     value-proposition "Un lien cassé ou une page invalide se voit d'un coup d'œil"
     priority should
     status delivered
-    addresses "Exploiter le site sans y passer de temps"
-    advances "Site conforme au socle"
+    addresses "Entretenir le site sans y passer de temps"
   }
 
   feature FEAT-001 "Outils de diagnostic réservés à l'exploitant" {
@@ -747,7 +709,7 @@ product "Site vitrine Hephaistox" {
     outcome "Sa demande de contact est enregistrée et l'exploitant est prévenu"
     steps {
       "Ouvre le site sur son téléphone" {
-        system-response "Affiche l'accueil dans la langue de son navigateur, sans bandeau"
+        system-response "Affiche l'accueil dans la langue de son navigateur"
         channel web
         emotional-tone neutral
       }
@@ -770,28 +732,6 @@ product "Site vitrine Hephaistox" {
         system-response "Aucune : l'exploitant rappelle"
         channel external
         emotional-tone neutral
-      }
-    }
-  }
-
-  journey "Mettre une modification en production" for "Exploitant" {
-    trigger "Une page, un correctif ou une story est prêt sur une branche"
-    outcome "La version est en production, vérifiée et recettée"
-    steps {
-      "Pousse sa branche sur la" {
-        system-response "Valide le commit et déploie l'application de recette"
-        channel web
-        emotional-tone neutral
-      }
-      "Recette sur l'application la" {
-        system-response "Sert la version comme en production, sans base"
-        channel web
-        emotional-tone confident
-      }
-      "Lance le déploiement" {
-        system-response "Avance main sur la si la validation a réussi et si HTTPS est imposé, puis déploie la production"
-        channel web
-        emotional-tone confident
       }
     }
   }
