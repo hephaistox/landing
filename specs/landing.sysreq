@@ -1,0 +1,30 @@
+// Landing — exigences système propres au site hephaistox.fr.
+// Adopte le socle (socle/README.md) : conformité aux socles qui le concernent, puis ses dérogations,
+// chacune nommant l'exigence du socle qu'elle écarte et sa raison.
+// Contexte : Adoption du socle (LND).
+
+requirements "Adoption du socle" scoped-to AdoptionDuSocle {
+  prd-source "landing.prd"
+
+  REQ-LND-001 "Conformité au socle commun et au socle web" : ubiquitous
+    source "Constraint: Socle commun"
+    :: "Landing est une application web sans compte : socle_compte.sysreq et socle_app_installee.sysreq ne la
+        concernent pas. Toute exigence non tenue est une dérogation ci-dessous ou une story de landing.prd"
+    "Le site doit respecter les exigences de socle/socle_commun.sysreq et de socle/socle_web.sysreq, sauf celles
+     que ses dérogations écartent."
+    priority must
+
+  REQ-LND-002 "Dérogation à REQ-WAC-005 : pas de campagne de test aux liseurs d'écran" : ubiquitous
+    depends-on REQ-LND-001
+    source "Constraint: Socle commun"
+    :: "Écarte REQ-WAC-005 (socle_web.sysreq), qui demande un site entièrement utilisable avec NVDA sous Firefox,
+        VoiceOver sous Safari et TalkBack sous Chrome, vérifié par des tests manuels. Raison : un site vitrine
+        statique, sans formulaire hormis le contact, entretenu par une seule personne, pour qui une campagne
+        manuelle sur trois couples liseur-navigateur à chaque version est disproportionnée. À la place, un test
+        automatique impose à chaque page ce que les liseurs d'écran exploitent (un titre de premier niveau, des
+        régions main et nav, des niveaux de titre sans saut, un nom à chaque lien et bouton, les icônes cachées) ;
+        la déclaration d'accessibilité dit que le site n'a pas été testé avec des liseurs d'écran"
+    "Le site doit vérifier à chaque version, par un test automatique, la structure et les noms que les liseurs
+     d'écran exploitent, en lieu et place des tests manuels de REQ-WAC-005."
+    priority must
+}
