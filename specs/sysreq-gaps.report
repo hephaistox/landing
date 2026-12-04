@@ -1,19 +1,21 @@
 # Relevé des exigences tirées du code — 4 décembre 2026
 
-Fichier : specs/landing.sysreq (blocs LNG, CTC, STA, PRO, DIA, MEP ; LND inchangé).
+Fichier : specs/landing.sysreq (blocs LNG, CTC, STA, PRO, DIA ; LND = adoption du socle).
+Le relevé ne garde que ce qui est propre à landing : tout ce que le socle exige déjà (en-têtes, HTTPS,
+fichiers publiés, cache, compression, impression, accessibilité, chaîne de déploiement…) relève de
+REQ-LND-001 et n'est pas répété. Retirés à ce titre : CTC-004, CTC-012, STA-001 à 007, STA-011 à 013,
+PRO-001 à 006, MEP-001 à 005 ; identifiants non réattribués.
 
 ## Couverture
-Points d'entrée couverts : 12/13 (92 %)
+Points d'entrée couverts : 12/13
 - Non couvert : /api (Swagger UI et OpenAPI) — outil de développement lié depuis la page de diagnostic,
-  sans obligation propre ; à rattacher à US-001 (réserver le diagnostic aux exploitants) ou à retirer.
-Tests : chaque exigence must correspond à au moins un test de test/unit/landing/**, sauf REQ-STA-011
-(vidéo à la demande), REQ-STA-012 (version imprimable), REQ-STA-013 (menu au clavier), REQ-CTC-004 et
-REQ-CTC-010 (comportement du formulaire dans la page) : JavaScript non testé automatiquement.
-REQ-MEP-* sont vérifiées par la chaîne elle-même, pas par des tests.
+  sans obligation propre ; à rattacher à US-001 (#164) ou à retirer.
+Tests : chaque exigence must a un test dans test/unit/landing/**, sauf REQ-CTC-010 (reprise de l'envoi
+par la page) : JavaScript non testé automatiquement.
 
 ## Qualité
-Exigences : 52 tirées du code + 2 d'adoption du socle
-Avec source : 54/54 · Avec justification (::) : 54/54
+Exigences : 29 tirées du code + 2 d'adoption du socle
+Avec source : 31/31 · Avec justification (::) : 31/31
 Marques UNCLEAR : 1
 
 ## UNCLEAR
@@ -22,10 +24,9 @@ Décrit l'état actuel, contraire à la cible de US-001 (#164). À remplacer par
 réservé quand US-001 sera faite.
 
 ## Écarts relevés en lisant le code
-- REQ-PRO-003 : la politique de sécurité du contenu n'est qu'observée (#178).
-- REQ-CTC-006 : la notification passe par Gmail, hors UE (#201 la migre vers OVH).
-- REQ-CTC-008 : les reprises de la notification et de l'enregistrement tournent dans le fil de la
-  requête pour l'enregistrement (jusqu'à ~1 min d'attente pour le visiteur si la base est
-  indisponible) ; à revoir avec REQ-EXP-006 du socle (limites de reprise).
+- La notification passe par Gmail, hors UE (#201 la migre vers OVH).
+- REQ-CTC-008 : l'enregistrement est retenté dans le fil de la requête (jusqu'à ~1 min d'attente pour
+  le visiteur si la base est indisponible) ; à revoir avec REQ-EXP-006 du socle.
 - Les limites de débit sont par adresse IP et par fenêtre unique ; US-009 (#172) demande des fenêtres
   multiples, globales, avec ralentissement avant refus.
+- La politique de sécurité du contenu n'est qu'observée (#178).
