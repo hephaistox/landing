@@ -1,7 +1,9 @@
 (ns landing.db
   "Connect to local database"
   (:require
-   [next.jdbc :as jdbc]))
+   [auto-core.log :as core-log]
+   [mount.core    :refer [defstate]]
+   [next.jdbc     :as jdbc]))
 
 (def db-name (System/getenv "MYSQL_ADDON_DB"))
 (def db-host (System/getenv "MYSQL_ADDON_HOST"))
@@ -40,3 +42,27 @@
 (defn execute-query
   [ds query]
   (with-open [connection (jdbc/get-connection ds)] (jdbc/execute! connection query)))
+
+(def contacts-table
+  "The table the contact form writes to, created when missing. Production has had it for years; an
+  empty database (the la acceptance app) gets it at its first start. Columns follow the INSERT of
+  `query`. A versioned schema, with migrations, is US-034."
+  ["CREATE TABLE IF NOT EXISTS `CONTACTS` (
+      `ID` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      `CREATION` DATETIME NOT NULL,
+      `COMPANY` VARCHAR(255) NOT NULL,
+      `NAME` VARCHAR(255) NOT NULL,
+      `FIRSTNAME` VARCHAR(255) NOT NULL,
+      `MAIL` VARCHAR(255) NOT NULL,
+      `PHONE` VARCHAR(20) NOT NULL,
+      KEY `CREATION_IDX` (`CREATION`))"])
+
+(defstate schema
+          :start
+          (when db-name
+            (try
+              (execute-query ds contacts-table)
+              (core-log/info "Database: CONTACTS table ready")
+              :ready
+              (catch Exception e
+                (core-log/error-exception e "Database: the CONTACTS table could not be created")))))
