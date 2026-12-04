@@ -74,6 +74,13 @@
   [req]
   (when-let [lang (second (re-find #"^/(fr|en)/" (str (:uri req))))] (not-found-for-lang req lang)))
 
+(defn api-docs?
+  "Whether the Swagger UI and OpenAPI docs are served: always in development, elsewhere only where
+  `LANDING_API_DOCS` is `true` — the la acceptance app sets it, production does not (US-001,
+  REQ-LIV-004 of the socle: a development tool is not delivered to production)."
+  [env api-docs-var]
+  (or (= :dev env) (= "true" api-docs-var)))
+
 (defn router
   []
   (rring/router [(ping-route "/ping")
@@ -83,7 +90,8 @@
                  (lang-page-redirect-route "/404.html")
                  (legacy-articles-route "/articles")
                  (contact-route "/contact")
-                 (api-swagger "/api")]))
+                 (when (api-docs? env/env (System/getenv "LANDING_API_DOCS"))
+                   (api-swagger "/api"))]))
 
 (defn- content-security-policy
   "What a page may load, given the running `env`. Everything we serve is same-origin, so the policy
