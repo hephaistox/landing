@@ -167,6 +167,51 @@
 ;; Jar
 ;; ---------------------------------------------------------------------------
 
+;; ---------------------------------------------------------------------------
+;; Jar contents check (REQ-CHD-003)
+;; ---------------------------------------------------------------------------
+
+(def jar-must-contain
+  "Entries without which the jar does not run or serves nothing."
+  ["landing/server__init.class"
+   "published_files.edn"
+   "public/fr/index.html"
+   "public/en/index.html"
+   "log4j2.properties"])
+
+(def jar-must-not-contain
+  "Patterns of entries the jar must never carry: landing's sources, ClojureScript and its compiler,
+  linter configuration, source maps, Finder files, office documents."
+  {"a source of landing" #"^(landing|env|agora)/.*\.clj[sc]?$"
+   "ClojureScript" #"\.cljs$|^cljs/core\.|^goog/|^com/google/javascript/"
+   "linter configuration" #"clj-kondo\.exports/"
+   "a source map" #"\.map$"
+   "a Finder file" #"(^|/)\.DS_Store$"
+   "an office document" #"\.(docx?|xlsx?|pptx?|odt)$"})
+
+(defn jar-problems
+  "What is wrong with a jar whose entry names are `entries`: missing entries, forbidden ones."
+  [entries]
+  (let [present (set entries)]
+    (concat
+     (for [e jar-must-contain :when (not (present e))] (str "missing: " e))
+     (for [[what re] jar-must-not-contain e entries :when (re-find re e)] (str what ": " e)))))
+
+(defn check-jar!
+  "Fail the build when the jar's contents are not what may be delivered: Clever Cloud then does not
+  deploy it."
+  [jar]
+  (let [entries (with-open [z (java.util.zip.ZipFile. ^String jar)]
+                  (mapv #(.getName ^java.util.zip.ZipEntry %) (enumeration-seq (.entries z))))
+        problems (jar-problems entries)]
+    (when (seq problems)
+      (run! println (take 20 problems))
+      (throw (ex-info (str "The jar holds what it must not, or lacks what it needs: "
+                           (count problems)
+                           " problem(s)")
+                      {:problems (vec (take 20 problems))})))
+    (println "Jar contents checked:" (count entries) "entries")))
+
 (defn uber
   "Compile the server and pack it, with its dependencies and the static site, in `target/landing.jar`."
   [_]
@@ -197,4 +242,5 @@
              ;; libraries, linter configuration they ship, source maps, Finder files
              :exclude
              [".*\\.cljs$" ".*clj-kondo\\.exports/.*" "(?i)(^|.*/)\\.DS_Store$" ".*\\.map$"]})
+    (check-jar! uber-file)
     (println "Jar built:" uber-file)))
