@@ -186,3 +186,21 @@
     (is (sut/claim-key! k 0))
     (is (not (sut/claim-key! k 1000)))
     (is (sut/claim-key! k (+ 1 (* 60 60 1000) 1000)) "an hour later, the key is new again")))
+
+(deftest closed-and-bounded-form-test
+  (with-redefs [sut/send-email (fn [_])
+                landing.db/execute-query (fn [_ _] nil)]
+    (testing "a field the form does not have is refused, and named"
+      (let [resp (post-form (assoc valid-form :admin "1"))]
+        (is (= 400 (:status resp)))
+        (is (re-find #"admin" (slurp (:body resp))))))
+    (testing "each field is bounded"
+      (doseq [[field limit] [[:company 100] [:name 100] [:firstname 100] [:adress 100]]]
+        (is (= 400
+               (:status (post-form (assoc valid-form field (apply str (repeat (inc limit) "a"))))))
+            (name field)))
+      (is (= 400
+             (:status (post-form
+                       (assoc valid-form :mail (str (apply str (repeat 250 "a")) "@b.fr"))))))
+      (is (= 302 (:status (post-form (assoc valid-form :company (apply str (repeat 100 "a"))))))
+          "at the limit, accepted"))))
