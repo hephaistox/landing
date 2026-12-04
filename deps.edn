@@ -58,12 +58,14 @@
  {com.brunobonacci/safely {:mvn/version "1.0.0"}
   com.draines/postal {:mvn/version "2.0.5"}
   com.github.hephaistox/auto-web-clj {:deps/root "auto_web_clj"
+                                      :exclusions [org.clojure/clojurescript]
                                       :git/sha "e7446ec83262c36baecf3af11c7530b0d2e97eb8"
                                       :git/url "https://github.com/hephaistox/auto-web"
                                       :hephaistox/dir "../auto_web"
                                       :hephaistox/root "auto_web_clj"
                                       :hephaistox/url "https://github.com/hephaistox/auto-web"}
   com.github.hephaistox/auto-web-cljc {:deps/root "auto_web_cljc"
+                                       :exclusions [org.clojure/clojurescript]
                                        :git/sha "e7446ec83262c36baecf3af11c7530b0d2e97eb8"
                                        :git/url "https://github.com/hephaistox/auto-web"
                                        :hephaistox/dir "../auto_web"
