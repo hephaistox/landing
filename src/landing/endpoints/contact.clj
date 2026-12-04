@@ -6,6 +6,7 @@
    [clojure.string                    :as str]
    [landing.db                        :refer [ds execute-query query]]
    [landing.endpoints.api-error       :as api-error]
+   [landing.language                  :as language]
    [mount.core                        :refer [defstate]]
    [muuntaja.core                     :as m]
    [postal.core                       :as postal]
@@ -54,6 +55,13 @@
             :max-retries 5
             :retry-delay [:random-exp-backoff :base 3000 :+/- 0.50])))
 
+(defn confirmation-url
+  "The confirmation page in the language of the page the form was sent from (its hidden `lang` field),
+  else in the visitor's language (REQ-LAN-001). Only a browser without JavaScript follows this redirect:
+  the contact page's script shows its own confirmation."
+  [lang req]
+  (str "/" (or lang (language/pick-lang req)) "/articles/contact-validated.html"))
+
 (defn contact-handler
   "Handle a server side request for contact.
 
@@ -61,7 +69,7 @@
   bounds these fields (non-empty company/name/firstname, a well-formed mail, a French phone), and
   reading around it would store values nothing ever checked."
   [req]
-  (let [{:keys [company name firstname mail phone adress]} (get-in req [:parameters :form])]
+  (let [{:keys [company name firstname mail phone adress lang]} (get-in req [:parameters :form])]
     (if (= "" adress)
       (do (future
            (send-email
@@ -77,7 +85,7 @@
                   :on-error
                   :max-retries 5
                   :retry-delay [:random-exp-backoff :base 3000 :+/- 0.50])
-          (response/redirect "/fr/articles/contact-validated.html"))
+          (response/redirect (confirmation-url lang req)))
       (response/bad-request "unexpected"))))
 
 (defn contact-route
@@ -108,7 +116,9 @@
                                [:firstname [:string {:min 1}]]
                                [:mail [:re #"^[^@\s]+@[^@\s]+\.[^@\s]+$"]]
                                [:phone [:re #"^(?:0|\+33)[0-9]{9}$"]]
-                               [:adress [:maybe :string]]]}
+                               [:adress [:maybe :string]]
+                               [:lang {:optional true}
+                                (into [:enum] language/languages)]]}
            :summary "Post contact data"
            :swagger {:tags #{:public-website}}}}])
 
