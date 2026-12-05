@@ -3,5 +3,7 @@
 ;; entry only while the site refuses robots; a dead link is fixed, not declared.
 {"https://fr.trustpilot.com/review/rivalis.fr" "Trustpilot's bot protection answers 403"
  "https://independent.academia.edu/AnthonyCAUMOND" "Academia's bot protection answers 403"
+ "https://www.defenseurdesdroits.fr/"
+ "Answers from France, but its connection times out from GitHub's runners (2026-12-05, every attempt)"
  "https://www.linkedin.com/in/anthony-caumond-a365b15/" "LinkedIn answers 999 to robots"
  "https://www.linkedin.com/in/mateuszmazurczak/" "LinkedIn answers 999 to robots"}
