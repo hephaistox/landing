@@ -26,7 +26,10 @@
    :oversized-request {:max 50
                        :window-ms (* 10 60 1000)}
    :csp-violation {:max 100
-                   :window-ms (* 10 60 1000)}})
+                   :window-ms (* 10 60 1000)}
+   ;; a wrong password on the reserved view of the counts: the operator mistypes it once or twice
+   :stats-auth {:max 10
+                :window-ms (* 10 60 1000)}})
 
 (def alert-every-ms
   "At most one alert of a kind in this time: an attack lasting an hour sends one e-mail, not hundreds."

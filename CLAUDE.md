@@ -70,6 +70,8 @@ not our own code).
 | `POST /csp-report`             | `endpoints.csp-report`                                        | Browsers' CSP violation reports: logged (trimmed) and counted. Rate-limited.        |
 | `GET /ping`                    | `endpoints.ping`                                              | Liveness probe (returns `pong`) for uptime/Clever Cloud monitoring. Rate-limited.   |
 | `GET /health`                  | `endpoints.health`                                            | Database and mail server answer? `ok` / `failed` / `not configured` each; 503 if one failed. Deploy reads la's before promoting. Rate-limited. |
+| `POST /js-error`               | `endpoints.stats`                                             | JavaScript errors the pages report (`js/errors.js`): counted, page + message only. Rate-limited. |
+| `GET /stats`                   | `endpoints.stats`                                             | Reserved view of the anonymous counts (`landing.stats`), browser password prompt; 404 without `LANDING_STATS_PASSWORD`. Rate-limited. |
 | `/api`                         | `endpoints.swagger`                                           | Swagger UI + OpenAPI docs (`/contact`, `/ping`). Dev, and where `LANDING_API_DOCS=true` (the la app) only — never prod. |
 | static files                   | `endpoints.resource/resource-handler`                         | Serves `resources/public/**` with env-aware `Cache-Control` (see Cache-busting).    |
 | `<fallback>`                   | `endpoints.default-handler` + `handler/lang-fallback-handler` | 404 / 500 / not-acceptable / method-not-allowed, language-resolved.                 |

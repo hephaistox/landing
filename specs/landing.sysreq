@@ -144,6 +144,21 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      sauvegarder cette base."
     priority must
 
+  REQ-LND-015 "Comptes de fréquentation" : ubiquitous
+    depends-on REQ-LND-001
+    source "src/landing/stats.clj"
+    :: "Paramètres de REQ-JRN-002, REQ-JRN-012 et REQ-JRW-001 à 004 du socle. Des totaux par jour (UTC) en base,
+        ajoutés chaque minute : ni adresse, ni identifiant, ni cookie. Les noms comptés sont les pages publiées,
+        les points d'entrée et quelques groupes, pour que les adresses demandées par un scanner ne remplissent
+        pas la table. Un robot se reconnaît à son User-Agent. Une page remonte au plus 3 erreurs JavaScript. La
+        vue réservée demande un mot de passe par l'invite du navigateur, qu'un gestionnaire de mots de passe
+        retient"
+    "Le site doit compter chaque jour, sans rien qui distingue un visiteur, les consultations de chaque page,
+     les requêtes, codes et temps de réponse de chaque page et point d'entrée, le domaine des sites d'origine,
+     les robots à part et les erreurs JavaScript remontées par les pages, et ne les montrer qu'à qui donne le
+     mot de passe de la vue réservée."
+    priority must
+
   REQ-LND-006 "Documentation de l'API hors production" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/handler.clj:api-docs?"

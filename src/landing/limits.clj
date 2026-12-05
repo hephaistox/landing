@@ -20,6 +20,8 @@
 (defn- to [method uri] (fn [req] (and (= method (:request-method req)) (= uri (:uri req)))))
 (def ^:private ping? (to :get "/ping"))
 (def ^:private health? (to :get "/health"))
+(def ^:private js-error? (to :post "/js-error"))
+(def ^:private stats? (to :get "/stats"))
 (def ^:private contact? (to :post "/contact"))
 (def ^:private csp-report? (to :post "/csp-report"))
 (defn- api-docs? [{:keys [uri]}] (and uri (.startsWith ^String uri "/api")))
@@ -48,6 +50,21 @@
     :window-ms minute-ms
     :max 300
     :match ping?}
+   ;; erreurs JavaScript (REQ-JRW-004): a page sends at most 3; a flood is a forgery
+   {:name :js-error
+    :window-ms minute-ms
+    :max 10
+    :match js-error?}
+   {:name :js-error-global
+    :scope :global
+    :window-ms hour-ms
+    :max 1000
+    :match js-error?}
+   ;; vue réservée (REQ-JRN-012): bounds the password attempts
+   {:name :stats
+    :window-ms minute-ms
+    :max 10
+    :match stats?}
    ;; état de santé (REQ-TST-007): each call opens a database connection and a socket
    {:name :health
     :window-ms minute-ms
