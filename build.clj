@@ -183,7 +183,7 @@
 (def jar-must-not-contain
   "Patterns of entries the jar must never carry: landing's sources, ClojureScript and its compiler,
   linter configuration, source maps, Finder files, office documents."
-  {"a source of landing" #"^(landing|env|agora)/.*\.clj[sc]?$"
+  {"a source of landing" #"^(landing|env)/.*\.clj[sc]?$"
    "ClojureScript" #"\.cljs$|^cljs/core\.|^goog/|^com/google/javascript/"
    "linter configuration" #"clj-kondo\.exports/"
    "a source map" #"\.map$"

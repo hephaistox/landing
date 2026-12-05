@@ -19,7 +19,7 @@ Le fichier ne répète pas le socle (REQ-LND-001). Identifiants retirés, jamais
 | /ping | socle : REQ-EXP-009 ; landing : REQ-LND-004 |
 | /contact | REQ-CTC-*, REQ-LND-005 ; socle : REQ-SWB-016 à 018 |
 | /api (Swagger) | REQ-LND-006 : développement et recette la seulement |
-| /agora2 | aucune — Agora devient un projet à part ; la route et les pages restent dans le code d'ici là |
+| /agora2 | aucune — Agora est un projet à part (hephaistox/agora) depuis le 5 décembre 2026 |
 
 ## Tests
 Chaque exigence de landing a un test dans test/unit/landing/**, sauf REQ-LND-005 (reprise de l'envoi par la

@@ -12,9 +12,6 @@ This is the [[Hephaistox][www.hephaistox.fr]] website.
 ** Landing
 This website serve hephaistox landing.
 
-** Agora
-Agora is being rebuilt, starting with static pages under =resources/public/agora2/=. They are not in the sitemap.
-
 * Launch
 ** Locally dev
 #+BEGIN_SRC zsh
