@@ -41,15 +41,17 @@
   straight from a public form, and this database also holds the Agora accounts, so a quote escaping
   its value would reach far beyond the CONTACTS table. The date stored is the site's clock
   (`landing.clock`), not the database's."
-  [company name firstname mail phone]
-  ["INSERT INTO `CONTACTS`(`CREATION`, `COMPANY`, `NAME`, `FIRSTNAME`, `MAIL`, `PHONE`)
-    VALUES (?, ?, ?, ?, ?, ?)"
-   (java.sql.Timestamp. (clock/now-ms))
-   company
-   name
-   firstname
-   mail
-   phone])
+  ([company name firstname mail phone] (query company name firstname mail phone nil))
+  ([company name firstname mail phone message]
+   ["INSERT INTO `CONTACTS`(`CREATION`, `COMPANY`, `NAME`, `FIRSTNAME`, `MAIL`, `PHONE`, `MESSAGE`)
+    VALUES (?, ?, ?, ?, ?, ?, ?)"
+    (java.sql.Timestamp. (clock/now-ms))
+    company
+    name
+    firstname
+    mail
+    phone
+    message]))
 
 (defn execute-query
   [ds query]
@@ -65,7 +67,8 @@
 
   1 creates the contact table. Production has had it for years, so there it does nothing; an empty
   database (the la app) gets it. 2 holds the anonymous counts of `landing.stats`, a total per day: no row
-  says anything of a visitor."
+  says anything of a visitor. 3 adds the message a visitor may write; it may be empty, so the previous
+  version, which does not write it, keeps working."
   [{:id 1
     :description "Contact form submissions"
     :sql
@@ -86,7 +89,13 @@
       `KIND` VARCHAR(16) NOT NULL,
       `NAME` VARCHAR(255) NOT NULL,
       `COUNT` BIGINT NOT NULL,
-      PRIMARY KEY (`DAY`, `KIND`, `NAME`))"}])
+      PRIMARY KEY (`DAY`, `KIND`, `NAME`))"}
+   {:id 3
+    :description "The visitor's message in a contact submission"
+    :sql "ALTER TABLE `CONTACTS` ADD COLUMN `MESSAGE` TEXT NULL"
+    ;; MySQL has no `ADD COLUMN IF NOT EXISTS`: a second run is told the column exists (1060), which
+    ;; is what it wanted
+    :already-done-codes #{1060}}])
 
 (def ^:private version-table
   ["CREATE TABLE IF NOT EXISTS `SCHEMA_VERSION` (
@@ -106,8 +115,10 @@
   (with-open [c (jdbc/get-connection ds)]
     (jdbc/execute! c version-table)
     (let [applied (map :SCHEMA_VERSION/ID (jdbc/execute! c ["SELECT `ID` FROM `SCHEMA_VERSION`"]))]
-      (doseq [{:keys [id description sql]} (pending applied)]
-        (jdbc/execute! c [sql])
+      (doseq [{:keys [id description sql already-done-codes]} (pending applied)]
+        (try (jdbc/execute! c [sql])
+             (catch java.sql.SQLException e
+               (when-not (contains? already-done-codes (.getErrorCode e)) (throw e))))
         (jdbc/execute!
          c
          ["INSERT IGNORE INTO `SCHEMA_VERSION`(`ID`, `DESCRIPTION`, `APPLIED`) VALUES (?, ?, now())"

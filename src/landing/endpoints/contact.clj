@@ -17,9 +17,58 @@
    [ring.util.response                :as response]))
 
 (defn send-email
-  "Notify the operator of a new contact (REQ-CTC-006); only this notification is retried (REQ-CTC-008)."
-  [body]
-  (mail/send! "New contact" body))
+  "Notify the operator of a new contact (REQ-CTC-006); only this notification is retried (REQ-CTC-008).
+  A reply goes to the visitor."
+  ([body] (send-email body nil))
+  ([body reply-to] (mail/send! "New contact" body reply-to)))
+
+(def acknowledgments
+  "The message a visitor receives once their request is stored, by language. Fixed text: nothing the form
+  carries is copied into it, so the form cannot be used to send someone else a message of one's choosing."
+  {"fr"
+   {:subject "Votre demande de contact à Hephaistox"
+    :body
+    (str
+     "Bonjour,\n\n" "Nous avons bien reçu votre demande de contact sur hephaistox.fr, et nous vous "
+     "répondrons au plus vite. Pour compléter votre demande, répondez simplement à ce message.\n\n"
+     "Si vous n'êtes pas à l'origine de cette demande, écrivez-nous en réponse : vos coordonnées "
+     "seront effacées.\n\n" "Anthony Caumond\nHephaistox — https://hephaistox.fr\n")}
+   "en" {:subject "Your contact request to Hephaistox"
+         :body
+         (str
+          "Hello,\n\n"
+          "We have received your contact request on hephaistox.fr, and will answer you as soon as "
+          "possible. To add to your request, simply reply to this message.\n\n"
+          "If you did not make this request, tell us in a reply: your details will be erased.\n\n"
+          "Anthony Caumond\nHephaistox — https://hephaistox.fr\n")}})
+
+(def ^:private acknowledgment-interval-ms
+  "An address receives at most one acknowledgment in this time: a form filled again and again with
+  someone's address sends them one message, not a flood."
+  (* 24 60 60 1000))
+
+(defonce ^:private acknowledged (atom {}))
+
+(defn claim-acknowledgment!
+  "Whether `address` may receive an acknowledgment now, remembering it if so."
+  ([address] (claim-acknowledgment! address (clock/now-ms)))
+  ([address now]
+   (let [k (str/lower-case address)
+         [before after]
+         (swap-vals!
+          acknowledged
+          (fn [m]
+            (let [m (into {} (remove (fn [[_ t]] (> (- now t) acknowledgment-interval-ms)) m))]
+              (if (contains? m k) m (assoc m k now)))))]
+     (and (= now (get after k)) (not= now (get before k))))))
+
+(defn send-acknowledgment
+  "Tell the visitor at `address` that their request was received, in `lang`; a reply goes to the
+  operator."
+  [address lang]
+  (when (claim-acknowledgment! address)
+    (let [{:keys [subject body]} (get acknowledgments lang (get acknowledgments "fr"))]
+      (mail/send-to! address subject body mail/operator))))
 
 (defn confirmation-url
   "The confirmation page in the language of the page the form was sent from (its hidden `lang` field),
@@ -60,17 +109,23 @@
   the submission is stored (REQ-CMP-009), and only the notification is retried."
   [k fields]
   (when (claim-key! k)
-    (try (execute-query ds (apply query ((juxt :company :name :firstname :mail :phone) fields)))
+    (try (execute-query ds
+                        (apply query
+                               ((juxt :company :name :firstname :mail :phone :message) fields)))
          (catch Exception e (release-key! k) (throw e)))
-    (let [{:keys [company name firstname mail phone]} fields]
-      (future (send-email
-               (format
-                "Nouveau contact\nEntreprise: %s: \nName: %s\nFirstname: %s\nMail: %s\nPhone: %s"
-                company
-                name
-                firstname
-                mail
-                phone))))))
+    (let [{:keys [company name firstname mail phone lang message]} fields]
+      (future (send-acknowledgment mail (or lang "fr")))
+      (future
+       (send-email
+        (format
+         "Nouveau contact\nEntreprise: %s\nName: %s\nFirstname: %s\nMail: %s\nPhone: %s\n\nMessage:\n%s"
+         company
+         name
+         firstname
+         mail
+         phone
+         (if (str/blank? message) "(aucun)" message))
+        mail)))))
 
 (defn contact-handler
   "Handle a server side request for contact.
@@ -107,6 +162,9 @@
               :max 100}]]
    [:mail [:and [:string {:max 254}] [:re #"^[^@\s]+@[^@\s]+\.[^@\s]+$"]]]
    [:phone [:re #"^(?:0|\+33)[0-9]{9}$"]]
+   ;; optional: a visitor may only want to be called back
+   [:message {:optional true}
+    [:maybe [:string {:max 2000}]]]
    ;; the honeypot (REQ-SWB-017): a field no person sees nor fills. Its name and label mean nothing a
    ;; browser would autofill: the former one, « adress » labelled « Adresse », could be filled by an
    ;; address autofill and a real visitor refused. `adress` is still read from pages loaded before.

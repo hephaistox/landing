@@ -29,12 +29,14 @@
        firstname: "Enter your first name.",
        name: "Enter your last name.",
        mail: "Enter a valid email address, for example name@example.com.",
-       phone: "Enter 0 and 9 digits, or +33 and 9 digits, without spaces."}
+       phone: "Enter 0 and 9 digits, or +33 and 9 digits, without spaces.",
+       message: "Your message is too long: 2,000 characters at most."}
     : {company: "Indiquez le nom de votre entreprise.",
        firstname: "Indiquez votre prénom.",
        name: "Indiquez votre nom.",
        mail: "Indiquez une adresse e-mail valide, par exemple nom@exemple.fr.",
-       phone: "Indiquez 0 et 9 chiffres, ou +33 et 9 chiffres, sans espace."};
+       phone: "Indiquez 0 et 9 chiffres, ou +33 et 9 chiffres, sans espace.",
+       message: "Votre message est trop long : 2000 caractères au plus."};
 
   function fieldError(name, message) {
     var input = form.elements[name];
