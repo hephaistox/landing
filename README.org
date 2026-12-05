@@ -2,8 +2,7 @@
 
 [[https://github.com/hephaistox/landing/actions/workflows/commit_validation.yml][https://github.com/hephaistox/landing/actions/workflows/commit_validation.yml/badge.svg]]
 
-[[https://github.com/hephaistox/hephaistox/wiki][https://img.shields.io/badge/wiki-hephaistox-blue.svg]] [[https://github.com/hephaistox/landing/wiki][https://img.shields.io/badge/wiki-project-blue.svg]] [[https://github.com/hephaistox/landing/discussions][https://img.shields.io/badge/discussions-blue.svg]]
-[[https://hephaistox.github.io/landing/][https://img.shields.io/badge/api-blue.svg]]
+[[https://github.com/hephaistox/hephaistox/wiki][https://img.shields.io/badge/wiki-hephaistox-blue.svg]] [[https://github.com/hephaistox/landing/discussions][https://img.shields.io/badge/discussions-blue.svg]]
 
 * Goal
 This is the [[Hephaistox][www.hephaistox.fr]] website.
