@@ -16,6 +16,7 @@ Le texte utilise les polices du système : le site ne livre aucune autre police.
 
 | Fichiers | Provenance | Droit d'usage |
 |---|---|---|
+| `resources/public/certificat_togaf.pdf`, `certificat_apics.pdf` | Certificats d'Anthony Caumond : TOGAF 9 Foundation (The Open Group, 2019), APICS Basics of Supply Chain Management (2009, avec l'attestation de formation de MGCM) | Documents de l'éditeur, publiés par lui pour prouver ses certifications |
 | `resources/public/images/anthony.jpeg`, `mati.jpeg`, `resume.jpg` (et leurs `.webp`, affichées par les pages) | Photos d'Anthony Caumond | Propriété de l'éditeur |
 | `resources/public/images/architect.png`, `development.png`, `optimisation.png`, `rivalis/etude_apports.png` | Illustrations d'Hephaistox | Propriété de l'éditeur |
 | `resources/public/images/logos/hephaistox_logo.png`, `favicon.ico`, `images/preview/*.png` | Marque Hephaistox | Propriété de l'éditeur |

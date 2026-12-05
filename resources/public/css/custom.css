@@ -265,8 +265,9 @@ a.external::after {
 }
 
 .cert-badge.external::after {position: absolute; top: 0.5em; right: 0.6em;}
-.cert-badge__level {font-size: 2.5em; font-weight: bold; line-height: 1;}
+.cert-badge__level {font-size: 2.2em; font-weight: bold; line-height: 1;}
 .cert-badge__name {font-weight: bold;}
+.cert-badge__file {font-size: 0.8em;}
 .cert-badge:hover .cert-badge__name {text-decoration: underline;}
 
 /* --- the « Printable version » button (js/printable.js), at the end of the footer --- */
