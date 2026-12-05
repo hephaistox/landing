@@ -1,0 +1,86 @@
+#!/usr/bin/env bb
+;; `bb links`: fail when a link to another site, in what is deployed, does not answer (REQ-CHD-010).
+;;
+;; Every address to another site that a page, stylesheet or script of resources/public cites — `href`,
+;; `src`, `action`, `content` or `data-*` attribute, CSS `url()` — is requested (GET, redirects followed).
+;; The site's own addresses (hephaistox.fr) are not: the tests check that its pages exist.
+;;
+;; - A failure (error, timeout, status 4xx or 5xx) is retried twice before it counts.
+;; - A permanent redirect (301, 308) is reported, so the link is updated, but does not fail.
+;; - A site that refuses automated requests is declared in links-ignore.edn, with its reason: it is still
+;;   requested and reported, not failed on, and is checked by hand.
+
+(ns links
+  (:require [babashka.fs :as fs]
+            [babashka.http-client :as http]
+            [clojure.edn :as edn]
+            [clojure.string :as str]))
+
+(def ignored (edn/read-string (slurp "links-ignore.edn")))
+
+(def own-host #"(^|\.)hephaistox\.fr$")
+
+(def patterns
+  {"html" #"\s(?:href|src|action|content|data-[\w-]+)=\"(https?://[^\"]+)\""
+   "css" #"url\(\s*[\"']?(https?://[^\"')\s]+)"
+   "js" #"[\"'`](https?://[^\"'`\s]+)[\"'`]"})
+
+(defn- host [url] (.getHost (java.net.URI. url)))
+
+(defn cited-links
+  "{url #{file ...}} of the addresses to other sites the deployed files cite, fragment dropped."
+  []
+  (reduce (fn [acc f]
+            (let [ext (fs/extension f)]
+              (reduce (fn [acc [_ url]]
+                        (let [url (-> url (str/replace "&amp;" "&") (str/replace #"#.*$" ""))]
+                          (if (re-find own-host (host url))
+                            acc
+                            (update acc url (fnil conj (sorted-set)) (str (fs/relativize "resources/public" f))))))
+                      acc
+                      (re-seq (patterns ext) (slurp (str f))))))
+          (sorted-map)
+          (fs/glob "resources/public" "**.{html,css,js}")))
+
+(defn- get-once
+  [url]
+  (try (http/get url
+                 {:throw false
+                  :follow-redirects :never
+                  :timeout 20000
+                  :headers {"User-Agent" "Mozilla/5.0 (compatible; link-check)"
+                            "Accept" "text/html,*/*"}})
+       (catch Exception e {:status nil :error (or (ex-message e) (str (class e)))})))
+
+(defn check
+  "{:ok? :status :error :moved} for `url`, redirects followed (at most 5), a failure retried twice."
+  [url]
+  (loop [attempt 1]
+    (let [r (loop [u url hops 0 moved nil]
+              (let [{:keys [status headers error]} (get-once u)
+                    location (get headers "location")]
+                (cond
+                  (and status (<= 300 status 399) location (< hops 5))
+                  (recur (str (.resolve (java.net.URI. u) location))
+                         (inc hops)
+                         (or moved (when (#{301 308} status) (str (.resolve (java.net.URI. u) location)))))
+                  :else {:ok? (boolean (and status (<= 200 status 299))) :status status :error error :moved moved})))]
+      (if (or (:ok? r) (= 3 attempt))
+        r
+        (do (Thread/sleep (* 3000 attempt)) (recur (inc attempt)))))))
+
+(let [links (cited-links)
+      results (doall (pmap (fn [[url files]] (assoc (check url) :url url :files files)) links))
+      failed (remove :ok? results)
+      blocking (remove #(contains? ignored (:url %)) failed)]
+  (println (count links) "links to other sites checked")
+  (doseq [{:keys [url moved]} results :when moved]
+    (println "MOVED   " url "->" moved "(permanent redirect: update the link)"))
+  (doseq [{:keys [url status error files]} failed]
+    (println (if (contains? ignored url) "DECLARED" "FAILED  ")
+             url (or status error) "in" (str/join ", " (take 3 files)) (if (< 3 (count files)) "..." "")
+             (if-let [why (ignored url)] (str "-- " why) "")))
+  (when (seq blocking)
+    (println (count blocking) "link(s) do not answer")
+    (System/exit 1))
+  (println "Every link answers"))
