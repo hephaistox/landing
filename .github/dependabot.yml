@@ -1,0 +1,24 @@
+# GitHub actions and npm packages are kept up to date by Dependabot: security fixes as soon as an advisory
+# is published, other versions once a week. Like any change of landing, they go to `la` first: merged there
+# once validated (dependabot_merge.yml), tested on the la app, then promoted by Deploy. Clojure
+# dependencies are upgraded by `bb deps` (REQ-MNT-002).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: la
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      github-actions:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /
+    target-branch: la
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      npm:
+        patterns: ['*']

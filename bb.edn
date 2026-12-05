@@ -1,15 +1,20 @@
-{:deps {com.github.hephaistox/auto-build {:git/sha "1e24720e7e6baf13bb0fae0481dd0244be66cba6"}}
+{:deps {com.github.hephaistox/auto-build {:git/sha "e673317a2ec654528530a4db41cdeeb003271901"}}
  :paths ["scripts"]
  :tasks
  {:requires [[auto-build.os.exit-codes]
              [auto-build.os.exiting :refer [exit]]
              [auto-build.echo :refer [level1-header]]]
+  auto-build-pin {:doc "Check auto-build is pinned on its latest commit (REQ-MNT-001)"
+                  :requires [[auto-build.tasks.maintenance :as maintenance]]
+                  :task (-> (or (maintenance/check-auto-build level1-header ".") 0)
+                            exit)}
   bp {:doc "To fail fast before git pushing a version"
       :requires [[auto-build.tasks.deps :as td]]
       :task (binding [exit (fn [exit-code & _] (when-not (zero? exit-code) exit-code))]
               (-> (or (do (run 'update-website) nil)
                       (run 'format)
                       (run 'lint)
+                      (run 'auto-build-pin)
                       (td/task level1-header ".")
                       (binding [*command-line-args* (conj *command-line-args* "all")]
                         (run 'clj-test))
@@ -52,8 +57,12 @@
   copy {:doc "Copy files from source projects (as defined in ext_src.edn)"
         :requires [[auto-build.tasks.copy :as tc]]
         :task (tc/run level1-header "ext_src.edn")}
-  deps {:doc "Update deps clojure(script) and npm"
-        :task (do (shell "clj -M:antq") (shell "npm upgrade"))}
+  deps
+  {:doc
+   "Upgrade dependencies: auto-build pin and clojure ones (npm and GitHub actions are left to Dependabot)"
+   :requires [[auto-build.tasks.maintenance :as maintenance]]
+   :task (-> (maintenance/upgrade level1-header ".")
+             exit)}
   format {:doc "Format source code"
           :requires [[auto-build.tasks.formatting :as task-format]]
           :task (-> (task-format/format level1-header "." (current-task))
