@@ -22,11 +22,12 @@
 (def operator "anthony@hephaistox.fr")
 
 (defn send!
-  "Send `body` to the operator under `subject`, retried (5 times by default). Without an SMTP account
-  there is nothing to authenticate as (the la app): log that nothing was sent, and give up."
+  "Send `body` to the operator under `subject`, retried (5 times by default). Without an SMTP account and
+  its password there is nothing to authenticate as: log that nothing was sent, and give up."
   [subject body]
-  (if (str/blank? smtp-user)
-    (core-log/error (str "No SMTP account is set — the e-mail « " subject " » was not sent"))
+  (if (or (str/blank? smtp-user) (str/blank? (:pass smtp-config)))
+    (core-log/error
+     (str "SMTP_USER or SMTP_PASSWORD is not set — the e-mail « " subject " » was not sent"))
     (safely
      (postal/send-message smtp-config
                           {:from smtp-user
