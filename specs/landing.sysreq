@@ -133,6 +133,17 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      et seulement ceux-là."
     priority must
 
+  REQ-LND-014 "Base des contacts sans sauvegarde" : ubiquitous
+    depends-on REQ-LND-001
+    source "EXPLOITATION.md"
+    :: "Dérogation à REQ-EXP-004 et REQ-EXP-005 du socle, décidée par l'exploitant le 5 décembre 2026. La seule
+        donnée de landing est la demande de contact, et sa trace de référence est l'e-mail de notification que
+        reçoit l'exploitant ; la base ne sert qu'à ne pas perdre une demande quand l'envoi de l'e-mail échoue.
+        Sans sauvegarde, aucune copie ne survit à l'effacement d'une demande"
+    "Le site doit enregistrer chaque demande de contact en base avant d'en envoyer la notification, sans
+     sauvegarder cette base."
+    priority must
+
   REQ-LND-006 "Documentation de l'API hors production" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/handler.clj:api-docs?"
