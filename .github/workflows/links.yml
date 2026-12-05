@@ -12,6 +12,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Cache clojure dependencies
+        # Restored before the first bb or clojure call, so a run does not depend on Maven Central and
+        # GitHub answering (both refused requests with 429 on 2026-12-05)
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gitlibs
+            ~/.deps.clj
+          key: cljdeps-${{ hashFiles('deps.edn', 'bb.edn') }}
+          restore-keys: cljdeps-
       - name: Install java
         # bb resolves the auto-build tooling of bb.edn with the Clojure CLI
         uses: actions/setup-java@v5
