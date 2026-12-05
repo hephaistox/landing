@@ -217,8 +217,8 @@ product "Site vitrine Hephaistox" {
 
   open-question "Dérogations à déclarer" {
     question "Quelles exigences landing ne tiendra pas, et lesquelles deviennent des dérogations plutôt que des stories ?"
-    context "Déjà tranchés : jeton anti-falsification (socle amendé, REQ-SWB-016), liseurs d'écran (REQ-LND-002), Gmail
-             (migration vers OVH, #201). Restent : JavaScript de la page de diagnostic (REQ-SOB-003), preuve de calcul
+    context "Déjà tranchés : jeton anti-falsification (socle amendé, REQ-SWB-016), liseurs d'écran (REQ-LND-002) ;
+             Gmail remplacé par OVH (#201). Restent : JavaScript de la page de diagnostic (REQ-SOB-003), preuve de calcul
              pour un simple formulaire (REQ-SEC-018)."
     owner "Exploitant"
     deadline 2027-01-15
