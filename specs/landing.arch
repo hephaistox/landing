@@ -218,7 +218,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // DÉPLOIEMENT
     // ─────────────────────────────────────────────────────────────────────
 
-    environment production :: "Branche main, application « Hephaistox landing » app_production" {
+    environment production :: "Branche main, application « Hephaistox landing »" {
       node clever :: "Clever Cloud, Java + JAR" provider "Clever Cloud" region "par" {
         deploy ServeurWeb
         resource landingDb :: "Add-on « Hephaistox landing DB », offre DEV MySQL, sans sauvegarde"
@@ -229,7 +229,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       deploy PagesStatiques
     }
 
-    environment la :: "Branche la, recette : application « Hephaistox landing-la » app_la, sans base ni compte d'envoi" {
+    environment la :: "Branche la, recette : application « Hephaistox landing-la », sans base ni compte d'envoi" {
       node cleverLa :: "Clever Cloud, Java + JAR" provider "Clever Cloud" region "par" {
         deploy ServeurWeb
       }

@@ -103,12 +103,14 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         l'hébergeur). Valeurs du socle, sauf 50 requêtes par seconde au lieu de 20 pour l'empreinte : une première
         visite charge environ 25 fichiers d'un coup. Ralentissement au-delà de 80 % d'une limite, preuve de calcul
         au-delà de 90 % (le formulaire de contact la calcule)"
-    "Si une adresse dépasse 100 requêtes par seconde, 1 500 par minute, 15 000 par heure ou 100 000 par jour, si une
-     empreinte dépasse 50 par seconde, 300 par minute, 3 000 par heure ou 20 000 par jour, si une adresse envoie plus
-     de 10 demandes de contact par heure ou 20 par jour, plus de 20 rapports de violation de CSP par minute ou plus
-     de 60 requêtes par minute à la documentation de l'API, ou si le site reçoit en tout plus de 100 demandes de
-     contact par heure, 300 interrogations de sa sonde par minute ou 2 000 rapports de violation par heure, alors
-     le site doit refuser les requêtes suivantes en indiquant quand réessayer."
+    "Si une adresse, une empreinte ou l'ensemble des visiteurs dépasse l'une des limites en vigueur, alors le site
+     doit refuser les requêtes suivantes en indiquant quand réessayer. Sans configuration, les limites sont celles du
+     code : une adresse, 100 requêtes par seconde, 1 500 par minute, 15 000 par heure, 100 000 par jour ; une
+     empreinte, 50 par seconde, 300 par minute, 3 000 par heure, 20 000 par jour ; une adresse, 10 demandes de
+     contact par heure, 20 par jour, 20 rapports de violation de CSP par minute, 60 requêtes par minute à la
+     documentation de l'API ; en tout, 100 demandes de contact par heure, 300 interrogations de la sonde par minute,
+     2 000 rapports de violation par heure. En production et en recette, les limites en vigueur sont fixées par la
+     configuration de l'hébergeur (LANDING_LIMITS) et ne sont pas publiées."
     priority must
 
   REQ-LND-012 "Pages principales" : ubiquitous

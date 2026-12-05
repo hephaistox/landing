@@ -74,7 +74,9 @@ jobs:
         # REQ-CHD-007: production only receives the commit already running on la, if its health is good
         # there. /health checks the database and the mail server (landing.endpoints.health).
         run: |
-          la=https://app-la.cleverapps.io
+          # the address of the la app is a repository variable, not written here
+          la="${{ vars.LA_URL }}"
+          [ -n "$la" ] || { echo "::error::The repository variable LA_URL is not set"; exit 1; }
           health=$(curl -s -w ' %{http_code}' "$la/health")
           echo "la /health: $health"
           case "$health" in
