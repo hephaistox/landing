@@ -73,6 +73,8 @@
              :requires [[auto-build.tasks.heph-info :as heph-info]]
              :task (-> (heph-info/heph-info level1-header (current-task) ".")
                        exit)}
+  links {:doc "Fail when a link to another site does not answer (scripts/links.bb)"
+         :task (load-file "scripts/links.bb")}
   lint {:doc "Lint source code"
         :requires [[auto-build.tasks.lint :as task-lint]]
         :task (-> (task-lint/lint level1-header ["src" "test" "scripts"] "." (current-task))
