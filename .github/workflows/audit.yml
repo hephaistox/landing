@@ -63,7 +63,7 @@ jobs:
           cp audit-report.json "$RUNNER_TEMP/audit-$GITHUB_SHA.json"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git fetch --depth 1 origin measures; then
+          if git fetch --depth 1 origin refs/heads/measures; then
             git switch -c measures FETCH_HEAD
           else
             git switch --orphan measures
