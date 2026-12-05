@@ -1,6 +1,7 @@
 (ns landing.endpoints.contact-test
   (:require
    [clojure.test              :refer [deftest is testing]]
+   [landing.clock]
    [landing.db]
    [landing.endpoints.contact :as sut]
    [landing.handler           :as handler]
@@ -70,10 +71,15 @@
 
 (deftest contact-sql-is-parameterized-test
   (testing "the INSERT binds every value — a quote stays inside its parameter, never in the SQL"
-    (let [[sql & params] (landing.db/query "O'Brien & Co" "D'Arcy" "Jean" "a@b.co" "0601020304")]
-      (is (not (re-find #"O'Brien" sql)) "no field is concatenated into the statement")
-      (is (= 5 (count (re-seq #"\?" sql))) "one placeholder per field")
-      (is (= ["O'Brien & Co" "D'Arcy" "Jean" "a@b.co" "0601020304"] params)))))
+    (with-redefs [landing.clock/now-ms (constantly 1764936000000)]
+      (let [[sql & params] (landing.db/query "O'Brien & Co" "D'Arcy" "Jean" "a@b.co" "0601020304")]
+        (is (not (re-find #"O'Brien" sql)) "no field is concatenated into the statement")
+        (is (= 6 (count (re-seq #"\?" sql))) "one placeholder per field, and one for the date")
+        (is
+         (=
+          [(java.sql.Timestamp. 1764936000000) "O'Brien & Co" "D'Arcy" "Jean" "a@b.co" "0601020304"]
+          params)
+         "the date stored is the site's clock")))))
 
 (deftest contact-stores-the-validated-values-test
   (testing "the row inserted is the coerced form, so a quote is stored as data and nothing else"
@@ -82,7 +88,7 @@
                     landing.db/execute-query (fn [_ q] (reset! executed q))]
         (post-form (assoc valid-form :company "O'Brien'); DROP TABLE CONTACTS--"))
         (Thread/sleep 100)
-        (is (= "O'Brien'); DROP TABLE CONTACTS--" (second @executed))
+        (is (= "O'Brien'); DROP TABLE CONTACTS--" (nth @executed 2))
             "the payload is bound as a parameter, verbatim")))))
 
 (deftest contact-server-side-validation-test

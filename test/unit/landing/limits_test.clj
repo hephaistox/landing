@@ -1,6 +1,7 @@
 (ns landing.limits-test
   (:require
    [clojure.test      :refer [deftest is testing]]
+   [landing.clock     :as clock]
    [landing.handler   :as handler]
    [ring.mock.request :as mock]))
 
@@ -26,3 +27,14 @@
                                (assoc :remote-addr "10.0.0.1")
                                (mock/header "x-forwarded-for" (fresh-ip))))))
             "another visitor behind the same proxy is not refused")))))
+
+(deftest the-limits-read-the-site-clock-test
+  (let [now (atom 1000000)
+        ip (fresh-ip)
+        ping #((handler/handler) (assoc (mock/request :get "/ping") :remote-addr ip))]
+    (with-redefs [clock/now-ms #(deref now)]
+      (dotimes [_ 3] (ping))
+      (is (= 429 (:status (ping))))
+      (swap! now + 8000)
+      (is (= 200 (:status (ping)))
+          "7 s later on the site's clock, the window has passed: no waiting in tests"))))

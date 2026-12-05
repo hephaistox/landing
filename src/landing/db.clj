@@ -1,9 +1,11 @@
 (ns landing.db
   "Connect to local database"
   (:require
-   [auto-core.log :as core-log]
-   [mount.core    :refer [defstate]]
-   [next.jdbc     :as jdbc]))
+   [auto-core.log  :as core-log]
+   [landing.clock  :as clock]
+   [landing.config :as config]
+   [mount.core     :refer [defstate]]
+   [next.jdbc      :as jdbc]))
 
 (def db-name (System/getenv "MYSQL_ADDON_DB"))
 (def db-host (System/getenv "MYSQL_ADDON_HOST"))
@@ -18,12 +20,15 @@
 
   `connectTimeout` (2 s) and `socketTimeout` (3 s) bound a call to the database: a request that
   writes to it ends within 5 seconds, 7 with the slow-down near a rate limit (2 s at most), before the
-  contact page gives up waiting (8 s, REQ-LND-007)."
-  (format
-   "jdbc:mysql://%s-mysql.services.clever-cloud.com:%s/%s?sslMode=REQUIRED&connectTimeout=2000&socketTimeout=3000"
-   db-name
-   db-port
-   db-name))
+  contact page gives up waiting (8 s, REQ-LND-007). Both are settings (`landing.config`).
+
+  The host is `MYSQL_ADDON_HOST`, which Clever sets; without it, the name Clever gives its add-ons."
+  (format "jdbc:mysql://%s:%s/%s?sslMode=REQUIRED&connectTimeout=%d&socketTimeout=%d"
+          (or db-host (str db-name "-mysql.services.clever-cloud.com"))
+          db-port
+          db-name
+          (config/env-long "LANDING_DB_CONNECT_TIMEOUT_MS" 2000)
+          (config/env-long "LANDING_DB_SOCKET_TIMEOUT_MS" 3000)))
 
 (def ds
   (jdbc/get-datasource {:jdbcUrl url
@@ -34,10 +39,12 @@
   "The INSERT storing one contact-form submission, as a `next.jdbc` parameterized statement —
   `[sql & params]`. Every value is **bound**, never concatenated into the SQL: these fields come
   straight from a public form, and this database also holds the Agora accounts, so a quote escaping
-  its value would reach far beyond the CONTACTS table."
+  its value would reach far beyond the CONTACTS table. The date stored is the site's clock
+  (`landing.clock`), not the database's."
   [company name firstname mail phone]
   ["INSERT INTO `CONTACTS`(`CREATION`, `COMPANY`, `NAME`, `FIRSTNAME`, `MAIL`, `PHONE`)
-    VALUES (now(), ?, ?, ?, ?, ?)"
+    VALUES (?, ?, ?, ?, ?, ?)"
+   (java.sql.Timestamp. (clock/now-ms))
    company
    name
    firstname
