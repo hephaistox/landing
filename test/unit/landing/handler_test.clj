@@ -453,3 +453,20 @@
                                   :remote-addr
                                   (str "10.5." (rand-int 250) "." (rand-int 250)))
                            (mock/header "x-small" (apply str (repeat 1024 "a"))))))))))
+
+(deftest alias-hosts-redirect-to-the-canonical-one-test
+  (let [h (sut/wrap-canonical-host (constantly {:status 200
+                                                :body "page"}))]
+    (doseq [host sut/alias-hosts]
+      (let [r (h (-> (mock/request :get "/fr/index.html?x=1")
+                     (mock/header "host" (str host ":443"))))]
+        (is (= 301 (:status r)) host)
+        (is (= "https://hephaistox.fr/fr/index.html?x=1" (get-in r [:headers "Location"])) host)))
+    (testing "the canonical host, the la app and development are served"
+      (doseq [host ["hephaistox.fr" "landing-la.example" "localhost:8080"]]
+        (is (= 200 (:status (h (mock/header (mock/request :get "/") "host" host)))) host)))
+    (testing "a write is served where it arrived: a redirect would lose its body"
+      (is (= 200 (:status (h (mock/header (mock/request :post "/contact") "host" "caumond.fr"))))))
+    (testing "the canonical host must be the one the pages name"
+      (is (str/includes? (slurp (io/file "resources/public/fr/index.html"))
+                         (str "https://" sut/canonical-host "/"))))))
