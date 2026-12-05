@@ -2,7 +2,7 @@
 ;; `bb links`: fail when a link to another site, in what is deployed, does not answer (REQ-CHD-010).
 ;;
 ;; Every address to another site that a page, stylesheet or script of resources/public cites — `href`,
-;; `src`, `action`, `content` or `data-*` attribute, CSS `url()` — is requested (GET, redirects followed).
+;; `src`, `action`, `content` or `data-*` attribute, CSS `url()`, structured data (JSON-LD) — is requested (GET, redirects followed).
 ;; The site's own addresses (hephaistox.fr) are not: the tests check that its pages exist.
 ;;
 ;; - A failure (error, timeout, status 4xx or 5xx) is retried twice before it counts.
@@ -38,7 +38,13 @@
                             acc
                             (update acc url (fnil conj (sorted-set)) (str (fs/relativize "resources/public" f))))))
                       acc
-                      (re-seq (patterns ext) (slurp (str f))))))
+                      (let [text (slurp (str f))]
+                        (concat (re-seq (patterns ext) text)
+                                ;; the addresses of structured data (JSON-LD): sameAs, url, logo…
+                                (when (= "html" ext)
+                                  (mapcat #(re-seq (patterns "js") %)
+                                          (re-seq #"(?s)<script type=\"application/ld\+json\">.*?</script>"
+                                                  text))))))))
           (sorted-map)
           (fs/glob "resources/public" "**.{html,css,js}")))
 
