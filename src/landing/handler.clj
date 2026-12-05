@@ -23,14 +23,6 @@
                             {:status 302
                              :headers {"Location" (str "/" (pick-lang req) "/index.html")}})}}])
 
-(defn agora2-redirect-route
-  "Redirect `/agora2` to its language-specific static index page, the language picked as for `/`."
-  [prefix]
-  [prefix {:get {:handler (fn [req]
-                            {:status 302
-                             :headers {"Location"
-                                       (str "/agora2/" (pick-lang req) "/index.html")}})}}])
-
 (defn lang-page-redirect-route
   "Redirect a top-level static page (e.g. `/index.html`, `/404.html`) to its
   language-prefixed location."
@@ -89,7 +81,6 @@
   (rring/router [(ping-route "/ping")
                  (health-route "/health")
                  (root-redirect-route "/")
-                 (agora2-redirect-route "/agora2")
                  (lang-page-redirect-route "/index.html")
                  (lang-page-redirect-route "/404.html")
                  (legacy-articles-route "/articles")

@@ -1,9 +1,8 @@
 (ns landing.static-pages-test
-  "Rules every static page (FR/EN pages, fragments, agora2) follows, checked on the files themselves.
+  "Rules every static page (FR/EN pages, fragments) follows, checked on the files themselves.
 
   Every link that leaves the site says so (REQ-TRC-006): an arrow (class `external`) and a text read by
-  screen readers (`ext-note`), which also says when the link opens a new tab. In agora2, hephaistox.fr is
-  another site too. Every page offers the printable mode (REQ-IMP-001 to 003)."
+  screen readers (`ext-note`), which also says when the link opens a new tab. Every page offers the printable mode (REQ-IMP-001 to 003)."
   (:require
    [clojure.java.io :as io]
    [clojure.string  :as str]
@@ -15,9 +14,8 @@
        (filter #(re-find #"/(fr|en)/.*\.html$|\.(fr|en)\.html$" (.getPath %)))))
 
 (defn- external?
-  [path href]
-  (and (re-find #"^https?://" href)
-       (or (str/includes? path "/agora2/") (not (str/starts-with? href "https://hephaistox.fr")))))
+  [_path href]
+  (and (re-find #"^https?://" href) (not (str/starts-with? href "https://hephaistox.fr"))))
 
 (deftest external-links-are-announced-test
   (doseq [f (pages)
@@ -107,6 +105,5 @@
 (deftest font-sizes-follow-the-browser-test
   (doseq [css ["resources/public/css/custom.css"
                "resources/public/css/home.css"
-               "resources/public/css/components.css"
-               "resources/public/agora2/css/agora.css"]]
+               "resources/public/css/components.css"]]
     (is (not (re-find #"font-size:\s*[\d.]+px" (slurp css))) css)))

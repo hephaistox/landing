@@ -90,17 +90,6 @@
         (is (= 404 (:status resp)) (str "refused: " (pr-str slug)))
         (is (nil? (get-in resp [:headers "Location"])) (str "no redirect for: " (pr-str slug)))))))
 
-(deftest agora2-redirect-route-test
-  (testing "defaults to fr"
-    (is (= "/agora2/fr/index.html"
-           (-> (get-route (sut/agora2-redirect-route "/agora2") {})
-               (get-in [:headers "Location"])))))
-  (testing "follows the browser language"
-    (is (= "/agora2/en/index.html"
-           (-> (get-route (sut/agora2-redirect-route "/agora2")
-                          {:headers {"accept-language" "en-US,en;q=0.9"}})
-               (get-in [:headers "Location"]))))))
-
 (deftest content-security-policy-test
   (let [policy sut/content-security-policy
         headers (:headers ((sut/handler)
@@ -417,18 +406,6 @@
           (is (str/includes? body "articles/legal-notice.html") lang)
           (is (str/includes? body "articles/privacy.html") lang)
           (is (str/includes? body "copyright-year") lang))))))
-
-(deftest agora-has-its-own-legal-pages-test
-  (let [h (sut/handler)]
-    (doseq [lang ["fr" "en"]
-            page ["index" "legal-notice" "privacy" "accessibility" "performances"]
-            :let [resp (h (mock/request :get (str "/agora2/" lang "/" page ".html")))
-                  body (body-string (:body resp))]]
-      (testing (str "agora2 " lang " " page)
-        (is (= 200 (:status resp)))
-        (doseq [legal ["legal-notice.html" "privacy.html" "accessibility.html" "performances.html"]]
-          (is (str/includes? body (str "<a href=\"" legal "\"")) "links to its own legal pages"))
-        (is (not (str/includes? body "articles/")) "never links to the rest of the site")))))
 
 (deftest privacy-policy-informs-without-asking-test
   (let [h (sut/handler)]
