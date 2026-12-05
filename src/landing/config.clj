@@ -7,8 +7,8 @@
   | Variable                       | Default            | What                                         |
   |--------------------------------|--------------------|----------------------------------------------|
   | `MYSQL_ADDON_HOST`, `_PORT`…   | set by Clever      | the database                                 |
-  | `SMTP_HOST`, `SMTP_PORT`       | smtp.gmail.com 587 | the mail server, TLS                         |
-  | `SMTP_USER`, `SMTP_PASSWORD`   | `GMAIL_USER`, `GMAIL_APP_PASSWORD` | its account; none: no e-mail |
+  | `SMTP_HOST`, `SMTP_PORT`       | ssl0.ovh.net 587   | the mail server (OVH, France), TLS           |
+  | `SMTP_USER`, `SMTP_PASSWORD`   | none: no e-mail    | its account                                  |
   | `LANDING_LIMITS_FACTOR`        | 1                  | multiplies every rate limit                  |
   | `LANDING_LIMITS`               | none               | EDN, per rule: `{:contact {:max 5}}`          |
   | `LANDING_DB_CONNECT_TIMEOUT_MS`| 2000               | connecting to the database                   |

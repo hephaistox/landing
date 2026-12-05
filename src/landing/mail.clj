@@ -8,13 +8,13 @@
    [safely.core    :refer [safely]]))
 
 (def smtp-config
-  "The mail server and the account mail is sent from (`landing.config`): `SMTP_*`, else the former
-  `GMAIL_*` variables. Read from the environment, not written here: an address in the source is one more
-  identity handed over with the code, and the account name is half of a credential. Always TLS."
-  {:host (config/env-string "SMTP_HOST" "smtp.gmail.com")
+  "The mail server and the account mail is sent from (`landing.config`): OVH's, in France (REQ-EXP-001).
+  Read from the environment, not written here: an address in the source is one more identity handed over
+  with the code, and the account name is half of a credential. Always TLS (STARTTLS on 587)."
+  {:host (config/env-string "SMTP_HOST" "ssl0.ovh.net")
    :port (config/env-long "SMTP_PORT" 587)
-   :user (config/env-string "SMTP_USER" (System/getenv "GMAIL_USER"))
-   :pass (config/env-string "SMTP_PASSWORD" (System/getenv "GMAIL_APP_PASSWORD"))
+   :user (config/env-string "SMTP_USER" nil)
+   :pass (config/env-string "SMTP_PASSWORD" nil)
    :tls true})
 
 (def ^:private smtp-user (:user smtp-config))
