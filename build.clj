@@ -350,6 +350,70 @@
              (str/join "\n" rows)
              "\n</tbody></table></div>")))))
 
+(def availability-url
+  "Where the operator's vigie publishes the availability of the site it measures from outside, each day:
+  a public repository, read without a token."
+  "https://raw.githubusercontent.com/hephaistox/vigie-mesures/main/availability.json")
+
+(defn- fetch-availability
+  "The availability report, or nil when it cannot be read: the build goes on without it."
+  []
+  (try (let [c (doto ^java.net.HttpURLConnection (.openConnection (java.net.URL. availability-url))
+                 (.setConnectTimeout 5000)
+                 (.setReadTimeout 10000))]
+         (when (= 200 (.getResponseCode c))
+           (json/read-str (slurp (.getInputStream c)) :key-fn keyword)))
+       (catch Exception e (println "No availability:" (ex-message e)) nil)))
+
+(defn availability-html
+  "The HTML of the availability in `lang`, from the vigie's `report` (nil, or nothing measured: said so)."
+  [lang {:keys [from to availability down-minutes unknown-minutes]}]
+  (let [pct (when availability
+              (str/replace (format "%.2f" (* 100 (double availability)))
+                           "."
+                           (if (= "fr" lang) "," ".")))]
+    (if (= "fr" lang)
+      (if pct
+        (str "<p>Disponibilité mesurée de l'extérieur, une fois par minute, du "
+             (day-text lang from)
+             " au "
+             (day-text lang to)
+             " : <b>"
+             pct
+             " %</b> ("
+             down-minutes
+             " minute(s) d'indisponibilité ; "
+             unknown-minutes
+             " minute(s) non mesurée(s), quand la sonde elle-même était arrêtée).</p>")
+        "<p>La disponibilité, mesurée de l'extérieur une fois par minute, n'est pas encore publiée.</p>")
+      (if pct
+        (str "<p>Availability measured from outside, once a minute, from "
+             (day-text lang from)
+             " to "
+             (day-text lang to)
+             ": <b>"
+             pct
+             "%</b> ("
+             down-minutes
+             " minute(s) down; "
+             unknown-minutes
+             " minute(s) not measured, when the probe itself was stopped).</p>")
+        "<p>The availability, measured from outside once a minute, is not published yet.</p>"))))
+
+(defn- inject-availability!
+  "Write the availability between the AVAILABILITY markers of the Performances pages, in `class-dir` only."
+  []
+  (let [report (fetch-availability)]
+    (println "Availability:" (if report (:availability report) "not published"))
+    (doseq [lang ["fr" "en"]
+            :let [f (io/file class-dir "public" lang "articles" "about-site.html")]
+            :when (.exists f)]
+      (spit f
+            (str/replace
+             (slurp f)
+             #"(?s)(<!-- BEGIN:AVAILABILITY -->).*?(<!-- END:AVAILABILITY -->)"
+             (str "$1\n" (str/re-quote-replacement (availability-html lang report)) "\n$2"))))))
+
 (defn- inject-measures!
   "Write the measures of this commit between the MEASURES markers of the Performances pages, in
   `class-dir` only: the source pages keep the markers."
@@ -377,6 +441,7 @@
     (b/copy-dir {:src-dirs ["resources"]
                  :target-dir class-dir})
     (inject-measures!)
+    (inject-availability!)
     (let [renames (fingerprint-assets! (str class-dir "/public"))]
       (println "Fingerprinted assets:" (count renames)))
     ;; the static files the server may serve, read by `landing.published`: landing's own public/,

@@ -132,6 +132,16 @@
      (table "Erreurs JavaScript" ["Page — message" "Fois"] (take 50 (totals counts "js-error")))
      "</body></html>")))
 
+(defn counts-json
+  "The counts as JSON, for a program (the vigie): one entry per day, kind and name."
+  [counts days]
+  (json/write-value-as-string {"days" days
+                               "counts" (vec (for [[[d k n] c] (sort counts)]
+                                               {"day" d
+                                                "kind" k
+                                                "name" n
+                                                "count" c}))}))
+
 (defn stats-handler
   [req]
   (let [expected (password)]
@@ -153,11 +163,17 @@
                                30)
                            (max 1)
                            (min 366))]
-              {:status 200
-               :headers {"Content-Type" "text/html; charset=utf-8"
-                         "Cache-Control" "no-store"
-                         "X-Robots-Tag" "noindex"}
-               :body (page (stats/all-counts days) days)}))))
+              (if (re-find #"(?:^|&)format=json(?:&|$)" (str (:query-string req)))
+                {:status 200
+                 :headers {"Content-Type" "application/json; charset=utf-8"
+                           "Cache-Control" "no-store"
+                           "X-Robots-Tag" "noindex"}
+                 :body (counts-json (stats/all-counts days) days)}
+                {:status 200
+                 :headers {"Content-Type" "text/html; charset=utf-8"
+                           "Cache-Control" "no-store"
+                           "X-Robots-Tag" "noindex"}
+                 :body (page (stats/all-counts days) days)})))))
 
 (defn stats-route
   [prefix]

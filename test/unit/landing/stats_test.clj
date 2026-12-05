@@ -138,3 +138,14 @@
                        (sut/add! "view" "/fr/index.html")
                        (sut/flush!)
                        (is (= 1 (counted "view" "/fr/index.html")) "kept for the next minute"))))
+
+(deftest the-counts-as-json-for-a-program-test
+  (with-redefs [landing.config/env-string (fn [var default]
+                                            (if (= "LANDING_STATS_PASSWORD" var) "s3cret" default))]
+    (let [r ((handler/handler)
+             (-> (mock/request :get "/stats?format=json&days=2")
+                 (assoc :remote-addr (fresh-ip))
+                 (mock/header "authorization" (basic "vigie" "s3cret"))))]
+      (is (= 200 (:status r)))
+      (is (str/starts-with? (get-in r [:headers "Content-Type"]) "application/json"))
+      (is (str/includes? (:body r) "\"days\":2")))))

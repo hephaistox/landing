@@ -3,6 +3,7 @@
   (:require
    [auto-core.log     :as core-log]
    [landing.retention]
+   [landing.vigie]
    [landing.web-server]
    [mount.core        :as mount]
    [mount.tools.graph :as mount-graph])
