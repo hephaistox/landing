@@ -1,6 +1,7 @@
 (ns build
   "Builds the standalone jar: `clojure -T:build uber`."
   (:require
+   [clojure.data.json       :as json]
    [clojure.java.io         :as io]
    [clojure.pprint          :as pprint]
    [clojure.string          :as str]
@@ -212,6 +213,160 @@
                       {:problems (vec (take 20 problems))})))
     (println "Jar contents checked:" (count entries) "entries")))
 
+;; ********************************************************************************
+;; Measures of the version, shown on the Performances page (REQ-CHD-006, REQ-PRF-004)
+;; ********************************************************************************
+
+(def measures-url
+  "Where the Audit workflow publishes the report of each commit: a release of this public repository, read
+  without a token."
+  "https://github.com/hephaistox/landing/releases/download/measures/audit-%s.json")
+
+(defn- build-commit
+  "The commit being built: Clever Cloud gives it as `COMMIT_ID`; elsewhere, git's."
+  []
+  (or (not-empty (System/getenv "COMMIT_ID"))
+      (try (str/trim (:out (b/process {:command-args ["git" "rev-parse" "HEAD"]
+                                       :out :capture})))
+           (catch Exception _ nil))))
+
+(defn- fetch-measures
+  "The audit report of `commit`, or nil when it is not published (yet): the build goes on without it."
+  [commit]
+  (try (let [c (doto ^java.net.HttpURLConnection
+                     (.openConnection (java.net.URL. (format measures-url commit)))
+                 (.setConnectTimeout 5000)
+                 (.setReadTimeout 10000)
+                 (.setInstanceFollowRedirects true))]
+         (when (= 200 (.getResponseCode c))
+           (json/read-str (slurp (.getInputStream c)) :key-fn keyword)))
+       (catch Exception e (println "No measures for" commit ":" (ex-message e)) nil)))
+
+(def ^:private page-names
+  {"fr" {"index" "Accueil"
+         "rivalis" "Conseil aux TPE"
+         "projets" "Projets informatique"
+         "realisations" "Réalisations"
+         "contacts" "Contact"}
+   "en" {"index" "Home"
+         "rivalis" "Small business coaching"
+         "projets" "IT projects"
+         "realisations" "Achievements"
+         "contacts" "Contact"}})
+
+(def ^:private texts
+  {"fr"
+   {:intro
+    "Mesures de la version en ligne (commit %s), prises le %s par la chaîne de déploiement, sur chaque page principale en mode clair et en mode sombre."
+    :head ["Page"
+           "Poids (seuil %s Ko)"
+           "JavaScript (seuil %s Ko)"
+           "EcoIndex (seuil %s)"
+           "Défauts d'accessibilité, clair / sombre (seuil 0)"]
+    :missing
+    "Les mesures de cette version ne sont pas encore publiées : la chaîne de déploiement les ajoute à la version suivante."
+    :months ["janvier"
+             "février"
+             "mars"
+             "avril"
+             "mai"
+             "juin"
+             "juillet"
+             "août"
+             "septembre"
+             "octobre"
+             "novembre"
+             "décembre"]}
+   "en"
+   {:intro
+    "Measures of the version online (commit %s), taken on %s by the deployment chain, on each main page in light and dark mode."
+    :head ["Page"
+           "Weight (threshold %s KB)"
+           "JavaScript (threshold %s KB)"
+           "EcoIndex (threshold %s)"
+           "Accessibility defects, light / dark (threshold 0)"]
+    :missing
+    "The measures of this version are not published yet: the deployment chain adds them to the next version."
+    :months ["January"
+             "February"
+             "March"
+             "April"
+             "May"
+             "June"
+             "July"
+             "August"
+             "September"
+             "October"
+             "November"
+             "December"]}})
+
+(defn- day-text
+  [lang iso]
+  (let [[_ y m d] (re-find #"^(\d{4})-(\d{2})-(\d{2})" iso)
+        month (get-in texts [lang :months (dec (parse-long m))])]
+    (if (= "fr" lang) (str (parse-long d) " " month " " y) (str month " " (parse-long d) ", " y))))
+
+(defn measures-html
+  "The HTML of the measures in `lang`, from the audit `report` (nil: not published)."
+  [lang commit report]
+  (let [{:keys [intro head missing]} (texts lang)]
+    (if-not report
+      (str "<p>" missing "</p>")
+      (let [{:keys [pageKb jsKb ecoindex]} (:thresholds report)
+            by-page (group-by :page (:results report))
+            rows (for [page (distinct (map :page (:results report)))
+                       :let [results (by-page page)]
+                       :when (str/starts-with? page (str "/" lang "/"))
+                       :let [slug (second (re-find #"/([a-z-]+)\.html$" page))
+                             light (first (filter #(= "light" (:mode %)) results))
+                             dark (first (filter #(= "dark" (:mode %)) results))
+                             s (:sobriety light)]]
+                   (str "<tr><td>"
+                        (get-in page-names [lang slug] slug)
+                        "</td>"
+                        "<td>"
+                        (:kb s)
+                        "</td><td>"
+                        (:jsKb s)
+                        "</td>"
+                        "<td>"
+                        (get-in s [:ecoindex :grade])
+                        " ("
+                        (get-in s [:ecoindex :score])
+                        ")</td>"
+                        "<td>"
+                        (get-in light [:accessibility :defects])
+                        " / "
+                        (get-in dark [:accessibility :defects])
+                        "</td></tr>"))]
+        (str "<p>"
+             (format intro (subs commit 0 7) (day-text lang (:date report)))
+             "</p>\n"
+             "<div class=\"measures\"><table>\n<thead><tr>"
+             (str/join (map #(str "<th scope=\"col\">" (format %1 %2) "</th>")
+                            head
+                            ["" pageKb jsKb ecoindex ""]))
+             "</tr></thead>\n<tbody>\n"
+             (str/join "\n" rows)
+             "\n</tbody></table></div>")))))
+
+(defn- inject-measures!
+  "Write the measures of this commit between the MEASURES markers of the Performances pages, in
+  `class-dir` only: the source pages keep the markers."
+  []
+  (let [commit (build-commit)
+        report (when commit (fetch-measures commit))]
+    (println "Measures of" commit ":" (if report "found" "not published"))
+    (doseq [lang ["fr" "en"]
+            :let [f (io/file class-dir "public" lang "articles" "about-site.html")]
+            :when (.exists f)]
+      (spit f
+            (str/replace (slurp f)
+                         #"(?s)(<!-- BEGIN:MEASURES -->).*?(<!-- END:MEASURES -->)"
+                         (str "$1\n"
+                              (str/re-quote-replacement (measures-html lang (or commit "") report))
+                              "\n$2"))))))
+
 (defn uber
   "Compile the server and pack it, with its dependencies and the static site, in `target/landing.jar`."
   [_]
@@ -221,6 +376,7 @@
     ;; resources only: the code is AOT-compiled below, its sources are not delivered (REQ-LIV-001)
     (b/copy-dir {:src-dirs ["resources"]
                  :target-dir class-dir})
+    (inject-measures!)
     (let [renames (fingerprint-assets! (str class-dir "/public"))]
       (println "Fingerprinted assets:" (count renames)))
     ;; the static files the server may serve, read by `landing.published`: landing's own public/,

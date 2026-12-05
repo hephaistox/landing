@@ -2,7 +2,7 @@ name: Deploy
 # Clever Cloud deploys `main` to production and `la` to the la (local acceptance) app. Every change goes
 # through `la` first, where it is validated and tested; the `promote` job, started by hand (« Run
 # workflow »), then moves main to the head of la — only when « Commit validation » succeeded on that
-# commit, none of its dependencies has a known vulnerability, every link to another site answers, la's health is good, and the live site still forces HTTPS. The push is a fast-forward, so main can only receive what la already holds.
+# commit, none of its dependencies has a known vulnerability, every link to another site answers, its measures are published, la's health is good, and the live site still forces HTTPS. The push is a fast-forward, so main can only receive what la already holds.
 on:
   workflow_dispatch:
   push:
@@ -64,6 +64,14 @@ jobs:
         # Run here, on the very commit promoted: a site cited may have moved or closed since the push
         # (REQ-CHD-010). Sites that refuse robots are declared in links-ignore.edn.
         run: bb links
+      - name: The head of la has its measures
+        # Published by the Audit workflow; the build writes them in the Performances page (REQ-CHD-006)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view measures --json assets --jq '.assets[].name' | grep -qx "audit-$SHA.json"; then
+            echo "::error::No audit report for $SHA: wait for the Audit workflow of la, then run Deploy again"; exit 1
+          fi
       - name: The la app runs the head of la, and its services answer
         # REQ-CHD-007: production only receives the commit already running on la, if its health is good
         # there. /health checks the database and the mail server (landing.endpoints.health).

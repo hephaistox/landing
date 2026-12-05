@@ -70,29 +70,29 @@
     <div>
       <article class="text w3-main w3-row st-f4ba24">
         <h1>Performance</h1>
-        <p>What this website commits to, what checks it, and what is not reached yet. Status on 4 December 2026.</p>
+        <p>What this website commits to, what checks it, and what is not reached yet. Status on 5 December 2026.</p>
         <h2>No banner, no tracker</h2>
         <p>The website asks for no consent, because it sets no tracker that would need one: no audience measurement, no advertising, no profiling.</p>
-        <p>It sets a single cookie, <code>lang</code>, and only when you choose a language other than your browser's; it keeps that choice for a year. YouTube can only set its own if you start the video on the Rivalis page. <a href="privacy.html">Privacy policy</a>.</p>
+        <p>It sets only two cookies, <code>lang</code> and <code>theme</code>, and only when you choose a language other than your browser's or a light or dark mode; it keeps these choices for a year. YouTube can only set its own if you start the video on the Rivalis page. <a href="privacy.html">Privacy policy</a>.</p>
         <h2>Personal data</h2>
         <p>The only data collected is the contact form's, processed under the GDPR and hosted in France by Clever Cloud. <a href="privacy.html">Privacy policy</a>.</p>
         <p><b>Gap:</b> the notification of a new contact goes through Gmail, in the United States.</p>
         <h2>Accessibility</h2>
-        <p>The website aims for WCAG 2.2 level AA and partially conforms to it. <a href="accessibility.html">Accessibility statement</a>, with the list of known defects.</p>
+        <p>The website aims for WCAG 2.2 level AA and partially conforms to it. <a href="accessibility.html">Accessibility statement</a>, with the list of known defects. Each version is checked automatically (axe-core, WCAG 2.2 A and AA rules) in light and dark mode: see the measures below.</p>
         <h2>Sobriety</h2>
-        <p>Pages are static HTML files, with no JavaScript library; a few small scripts only add the language, the menu, printing and the video. Text uses the system fonts. Each file is downloaded once for as long as it does not change.</p>
-        <p><b>Gap:</b> page weight and sobriety score are not measured at each version yet.</p>
+        <p>Pages are static HTML files, with no JavaScript library; a few small scripts only add the language, the menu, printing and the video. Text uses the system fonts, icons are limited to those shown, images are compressed and loaded when needed. Each file is downloaded once for as long as it does not change. The weight, JavaScript and EcoIndex of each main page are measured at each version: see below.</p>
         <h2>Security</h2>
-        <p>Every exchange is encrypted: the website enforces HTTPS and the database only accepts encrypted connections. The server refuses form submissions sent from another website, rate-limits requests and reveals no internal detail in its errors.</p>
-        <p><b>Gap:</b> the content security policy (CSP) is only observed, not enforced yet.</p>
+        <p>Every exchange is encrypted: the website enforces HTTPS and the database only accepts encrypted connections. The server refuses form submissions sent from another website, rate-limits requests and reveals no internal detail in its errors. A strict content security policy (CSP) is enforced: no inline script or style. A version is only deployed if none of its dependencies has a known vulnerability and all its links to other websites answer.</p>
         <h2>Every screen</h2>
         <p>Pages adapt to phones, tablets and computers, follow the text size set in your browser, have a printable version and work without JavaScript.</p>
+        <h2>Measures of this version</h2>
+        <!-- BEGIN:MEASURES -->
+        <p>The measures of this version are not published yet: the deployment chain adds them to the next version.</p>
+        <!-- END:MEASURES -->
         <h2>Known gaps</h2>
         <ul>
           <li>Contact notifications go through Gmail, outside the European Union.</li>
           <li>The database is not backed up.</li>
-          <li>Page weight, sobriety and accessibility are not measured automatically at each version.</li>
-          <li>The content security policy is not enforced.</li>
           <li>The website has not been tested with screen readers.</li>
         </ul>
         <p>The website claims no label or certification. <a class="external" href="https://github.com/hephaistox/landing">Its source code<span class="ext-note"> (external site)</span></a> is public.</p>
