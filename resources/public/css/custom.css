@@ -375,3 +375,4 @@ img {
 .theme-choice {margin: 8px 4px; padding: 4px; border-radius: 4px; font: inherit;}
 @media print {.theme-choice {display: none !important;}}
 html.printable .theme-choice {display: none !important;}
+.cf-message {resize: vertical; min-height: 6em;}

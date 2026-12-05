@@ -15,7 +15,13 @@
   (testing "each can run twice"
     (doseq [{:keys [id sql]} sut/migrations
             :when (re-find #"(?i)^\s*CREATE TABLE" sql)]
-      (is (re-find #"(?i)IF NOT EXISTS" sql) (str "migration " id))))
+      (is (re-find #"(?i)IF NOT EXISTS" sql) (str "migration " id)))
+    (doseq [{:keys [id sql already-done-codes]} sut/migrations
+            :when (re-find #"(?i)^\s*ALTER TABLE .* ADD COLUMN" sql)]
+      (is (contains? already-done-codes 1060)
+          (str "migration " id " accepts a column already there"))
+      (is (re-find #"(?i)\bNULL\b" sql)
+          (str "migration " id ": the previous version does not fill it"))))
   (testing "the contact table holds what the INSERT writes"
     (let [sql (:sql (first sut/migrations))]
       (doseq [column ["CREATION" "COMPANY" "NAME" "FIRSTNAME" "MAIL" "PHONE"]]

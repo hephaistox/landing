@@ -34,7 +34,7 @@
 
 (deftest refusals-are-security-events-test
   (with-redefs [mail/send! (fn [_ _])
-                landing.endpoints.contact/send-email (fn [_])]
+                landing.endpoints.contact/send-email (fn [& _])]
     (let [h (handler/handler)
           post (fn [m]
                  (h (-> (mock/request :post "/contact")

@@ -1,10 +1,12 @@
 (ns landing.endpoints.contact-test
   (:require
+   [clojure.string            :as str]
    [clojure.test              :refer [deftest is testing]]
    [landing.clock]
    [landing.db]
    [landing.endpoints.contact :as sut]
    [landing.handler           :as handler]
+   [landing.mail]
    [ring.mock.request         :as mock]))
 
 (def ^:private fake-ip-counter (atom 0))
@@ -36,7 +38,7 @@
   (testing "Valid submission with empty honeypot returns a 302 to /articles/contact-validated"
     (let [emails-sent (atom [])
           queries-executed (atom 0)]
-      (with-redefs [sut/send-email (fn [body] (swap! emails-sent conj body))
+      (with-redefs [sut/send-email (fn [body & _] (swap! emails-sent conj body))
                     landing.db/execute-query (fn [_ _] (swap! queries-executed inc))]
         (let [resp (post-form valid-form)]
           (is (= 302 (:status resp)))
@@ -49,7 +51,7 @@
 
 (deftest contact-accepts-only-form-encoded-test
   (testing "a urlencoded body is what the endpoint declares, and what the page must send"
-    (with-redefs [sut/send-email (fn [_])
+    (with-redefs [sut/send-email (fn [& _])
                   landing.db/execute-query (fn [_ _] nil)]
       (is (= 302 (:status (post-form valid-form))))))
   (testing "a multipart body reaches coercion with no form params and is refused"
@@ -72,19 +74,24 @@
 (deftest contact-sql-is-parameterized-test
   (testing "the INSERT binds every value — a quote stays inside its parameter, never in the SQL"
     (with-redefs [landing.clock/now-ms (constantly 1764936000000)]
-      (let [[sql & params] (landing.db/query "O'Brien & Co" "D'Arcy" "Jean" "a@b.co" "0601020304")]
+      (let [[sql & params]
+            (landing.db/query "O'Brien & Co" "D'Arcy" "Jean" "a@b.co" "0601020304" "Bonjour'); --")]
         (is (not (re-find #"O'Brien" sql)) "no field is concatenated into the statement")
-        (is (= 6 (count (re-seq #"\?" sql))) "one placeholder per field, and one for the date")
-        (is
-         (=
-          [(java.sql.Timestamp. 1764936000000) "O'Brien & Co" "D'Arcy" "Jean" "a@b.co" "0601020304"]
-          params)
-         "the date stored is the site's clock")))))
+        (is (= 7 (count (re-seq #"\?" sql))) "one placeholder per field, and one for the date")
+        (is (= [(java.sql.Timestamp. 1764936000000)
+                "O'Brien & Co"
+                "D'Arcy"
+                "Jean"
+                "a@b.co"
+                "0601020304"
+                "Bonjour'); --"]
+               params)
+            "the date stored is the site's clock")))))
 
 (deftest contact-stores-the-validated-values-test
   (testing "the row inserted is the coerced form, so a quote is stored as data and nothing else"
     (let [executed (atom nil)]
-      (with-redefs [sut/send-email (fn [_])
+      (with-redefs [sut/send-email (fn [& _])
                     landing.db/execute-query (fn [_ q] (reset! executed q))]
         (post-form (assoc valid-form :company "O'Brien'); DROP TABLE CONTACTS--"))
         (Thread/sleep 100)
@@ -107,7 +114,7 @@
       (is (= 400 (:status resp))))))
 
 (deftest a-page-loaded-before-the-honeypot-was-renamed-still-sends-test
-  (with-redefs [sut/send-email (fn [_])
+  (with-redefs [sut/send-email (fn [& _])
                 landing.db/execute-query (fn [_ _] nil)]
     (let [old-page (-> valid-form
                        (dissoc :check_field)
@@ -125,7 +132,7 @@
       (is (not (re-find #"not-an-email" body)) "the value received is not echoed")
       (is (not (re-find #"schema|\\^\[|errors" body)) "the schema is not described")))
   (testing "a 500 is a generic message, without the exception class"
-    (with-redefs [sut/send-email (fn [_])
+    (with-redefs [sut/send-email (fn [& _])
                   sut/contact-handler (fn [_] (throw (java.sql.SQLException. "db down")))]
       (let [resp (post-form valid-form)
             body (slurp (:body resp))]
@@ -133,7 +140,7 @@
         (is (not (re-find #"SQLException|db down|class" body)))))))
 
 (deftest confirmation-in-the-page-language-test
-  (with-redefs [sut/send-email (fn [_])
+  (with-redefs [sut/send-email (fn [& _])
                 landing.db/execute-query (fn [_ _] nil)]
     (testing "the hidden lang field of the page picks the confirmation"
       (doseq [lang ["fr" "en"]]
@@ -155,7 +162,7 @@
   (let [stored (atom 0)
         emails (atom 0)
         k (str (random-uuid))]
-    (with-redefs [sut/send-email (fn [_] (swap! emails inc))
+    (with-redefs [sut/send-email (fn [& _] (swap! emails inc))
                   landing.db/execute-query (fn [_ _] (swap! stored inc))]
       (testing "the retry of an answered attempt, same key, is not stored nor notified again"
         (is (= 302 (:status (post-form (assoc valid-form :key k)))))
@@ -178,7 +185,7 @@
   (let [attempts (atom 0)
         emails (atom 0)
         k (str (random-uuid))]
-    (with-redefs [sut/send-email (fn [_] (swap! emails inc))
+    (with-redefs [sut/send-email (fn [& _] (swap! emails inc))
                   landing.db/execute-query
                   (fn [_ _] (swap! attempts inc) (throw (java.sql.SQLException. "db down")))]
       (testing "a failed insert is tried once, answers 500 at once, and sends no e-mail"
@@ -189,7 +196,7 @@
           (Thread/sleep 100)
           (is (= 1 @attempts))
           (is (zero? @emails)))))
-    (with-redefs [sut/send-email (fn [_] (swap! emails inc))
+    (with-redefs [sut/send-email (fn [& _] (swap! emails inc))
                   landing.db/execute-query (fn [_ _] (swap! attempts inc))]
       (testing "the page's retry, same key, is then stored"
         (is (= 302 (:status (post-form (assoc valid-form :key k)))))
@@ -204,7 +211,7 @@
     (is (sut/claim-key! k (+ 1 (* 60 60 1000) 1000)) "an hour later, the key is new again")))
 
 (deftest closed-and-bounded-form-test
-  (with-redefs [sut/send-email (fn [_])
+  (with-redefs [sut/send-email (fn [& _])
                 landing.db/execute-query (fn [_ _] nil)]
     (testing "a field the form does not have is refused, and named"
       (let [resp (post-form (assoc valid-form :admin "1"))]
@@ -220,3 +227,28 @@
                        (assoc valid-form :mail (str (apply str (repeat 250 "a")) "@b.fr"))))))
       (is (= 302 (:status (post-form (assoc valid-form :company (apply str (repeat 100 "a"))))))
           "at the limit, accepted"))))
+
+(deftest the-visitor-is-acknowledged-test
+  (let [sent (atom [])]
+    (with-redefs [sut/send-email (fn [& _])
+                  landing.mail/send-to! (fn [& args] (swap! sent conj (vec args)))
+                  landing.db/execute-query (fn [_ _] nil)]
+      (let [address (str "ack-" (random-uuid) "@example.com")]
+        (post-form (assoc valid-form :mail address :lang "en" :key (str (random-uuid))))
+        (Thread/sleep 100)
+        (let [[[to subject body reply-to]] @sent]
+          (is (= address to) "to the address the form gave")
+          (is (= "Your contact request to Hephaistox" subject) "in the page's language")
+          (is (= landing.mail/operator reply-to) "a reply reaches the operator")
+          (is (not-any? #(str/includes? body %) ["Acme" "Doe" "Jane" "0601020304"])
+              "nothing the form carries is copied into it"))
+        (testing "an address receives one acknowledgment a day, however often the form names it"
+          (post-form (assoc valid-form :mail (str/upper-case address) :key (str (random-uuid))))
+          (Thread/sleep 100)
+          (is (= 1 (count @sent))))))))
+
+(deftest the-operator-can-reply-to-the-visitor-test
+  (let [args (atom nil)]
+    (with-redefs [landing.mail/send! (fn [& a] (reset! args (vec a)))]
+      (sut/send-email "body" "jane@example.com")
+      (is (= ["New contact" "body" "jane@example.com"] @args)))))

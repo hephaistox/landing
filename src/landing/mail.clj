@@ -1,5 +1,6 @@
 (ns landing.mail
-  "E-mails to the operator: the notification of a contact, a security alert."
+  "E-mails: to the operator, the notification of a contact and the security alerts; to a visitor, the
+  acknowledgment of their contact request."
   (:require
    [auto-core.log  :as core-log]
    [clojure.string :as str]
@@ -21,21 +22,29 @@
 
 (def operator "anthony@hephaistox.fr")
 
+(defn send-to!
+  "Send `body` to `to` under `subject`, retried (5 times by default); `reply-to`, optional, is where an
+  answer goes. Without an SMTP account and its password there is nothing to authenticate as: log that
+  nothing was sent, and give up."
+  ([to subject body] (send-to! to subject body nil))
+  ([to subject body reply-to]
+   (if (or (str/blank? smtp-user) (str/blank? (:pass smtp-config)))
+     (core-log/error
+      (str "SMTP_USER or SMTP_PASSWORD is not set — the e-mail « " subject " » was not sent"))
+     (safely
+      (postal/send-message smtp-config
+                           (cond-> {:from (str "Hephaistox <" smtp-user ">")
+                                    :to to
+                                    :subject subject
+                                    :body body}
+                             reply-to (assoc :reply-to reply-to)))
+      :on-error
+      :failed? #(not= 0 (:code %))
+      :max-retries (config/env-long "LANDING_MAIL_MAX_RETRIES" 5)
+      :retry-delay
+      [:random-exp-backoff :base (config/env-long "LANDING_MAIL_RETRY_BASE_MS" 3000) :+/- 0.50]))))
+
 (defn send!
-  "Send `body` to the operator under `subject`, retried (5 times by default). Without an SMTP account and
-  its password there is nothing to authenticate as: log that nothing was sent, and give up."
-  [subject body]
-  (if (or (str/blank? smtp-user) (str/blank? (:pass smtp-config)))
-    (core-log/error
-     (str "SMTP_USER or SMTP_PASSWORD is not set — the e-mail « " subject " » was not sent"))
-    (safely
-     (postal/send-message smtp-config
-                          {:from smtp-user
-                           :to operator
-                           :subject subject
-                           :body body})
-     :on-error
-     :failed? #(not= 0 (:code %))
-     :max-retries (config/env-long "LANDING_MAIL_MAX_RETRIES" 5)
-     :retry-delay
-     [:random-exp-backoff :base (config/env-long "LANDING_MAIL_RETRY_BASE_MS" 3000) :+/- 0.50])))
+  "Send `body` to the operator under `subject` (`send-to!`)."
+  ([subject body] (send-to! operator subject body nil))
+  ([subject body reply-to] (send-to! operator subject body reply-to)))
