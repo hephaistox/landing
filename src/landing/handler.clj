@@ -203,6 +203,31 @@
            :body "Cross-site request refused"})
       (handler req))))
 
+(def canonical-host
+  "The site's one address: every page's `<link rel=canonical>` names it."
+  "hephaistox.fr")
+
+(def alias-hosts
+  "The other names the site answers to, each redirected to `canonical-host` so that a search engine sees
+  one site, not six copies of it. Listed rather than « any other host »: the la app and development
+  answer under their own names and must keep doing so."
+  #{"www.hephaistox.fr" "hephaistox.com" "www.hephaistox.com" "caumond.fr" "www.caumond.fr"
+    "caumond.com" "www.caumond.com"})
+
+(defn wrap-canonical-host
+  "Redirect (301) a read sent to one of `alias-hosts` to the same page on `canonical-host`, over HTTPS,
+  query string kept. Another method is served where it arrived: a redirect would lose its body."
+  [handler]
+  (fn [req]
+    (let [host (some-> (get-in req [:headers "host"])
+                       str/lower-case
+                       (str/replace #":\d+$" ""))]
+      (if (and (contains? alias-hosts host) (#{:get :head} (:request-method req)))
+        {:status 301
+         :headers {"Location" (cond-> (str "https://" canonical-host (:uri req))
+                                (:query-string req) (str "?" (:query-string req)))}}
+        (handler req)))))
+
 (defn wrap-strip-trailing-slash
   "Give each page a single address: a read whose URI ends with a slash (except the root `/`) is
   redirected (301) to the slash-less form, query string kept, which is also the form each page's
@@ -254,6 +279,8 @@
       wrap-refuse-cross-site-writes
       ;; normalize the URI (drop trailing slash) before routing sees it
       wrap-strip-trailing-slash
+      ;; one address for the whole site
+      wrap-canonical-host
       ;; oversized headers are refused before anything reads them
       wrap-bounded-headers
       ;; every refusal below is recorded as a security event
