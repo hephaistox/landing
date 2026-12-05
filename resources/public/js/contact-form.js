@@ -10,13 +10,17 @@
        success: "Thanks — we'll get back to you shortly.",
        error: "Something went wrong. Please try again or email us directly.",
        invalid: "Please correct the fields marked below.",
-       stale: "This page seems out of date: reload it, then send your message again.",
+       stale: "This page is out of date. Reload it: what you typed is kept.",
+       reload: "Reload the page",
+       restored: "What you typed was kept: check it, then send your message.",
        tooMany: "Too many messages in a short time. Please wait a few seconds and try again."}
     : {sending: "Envoi…",
        success: "Merci — nous vous recontacterons rapidement.",
        error: "Une erreur est survenue. Réessayez ou écrivez-nous par email.",
        invalid: "Corrigez les champs signalés ci-dessous.",
-       stale: "Cette page semble périmée : rechargez-la, puis renvoyez votre message.",
+       stale: "Cette page est périmée. Rechargez-la : votre saisie est conservée.",
+       reload: "Recharger la page",
+       restored: "Votre saisie a été conservée : vérifiez-la, puis envoyez votre message.",
        tooMany: "Trop d'envois en peu de temps. Attendez quelques secondes et réessayez."};
 
   // One message per field, shown under it and read with it (aria-describedby), until corrected.
@@ -72,6 +76,43 @@
     status.textContent = text;
     status.className = cls;
   }
+
+  // A stale page is reloaded without losing what was typed (REQ-CMP-006): the fields are kept in this
+  // tab's sessionStorage, given back after the reload, then forgotten.
+  var DRAFT = "contact-draft";
+  function saveDraft() {
+    var draft = {};
+    Object.keys(FIELD_ERRORS).forEach(function (name) {
+      if (form.elements[name]) draft[name] = form.elements[name].value;
+    });
+    try { sessionStorage.setItem(DRAFT, JSON.stringify(draft)); } catch (e) { /* storage refused */ }
+  }
+  function restoreDraft() {
+    var draft = null;
+    try {
+      draft = JSON.parse(sessionStorage.getItem(DRAFT) || "null");
+      sessionStorage.removeItem(DRAFT);
+    } catch (e) { draft = null; }
+    if (!draft) return;
+    Object.keys(FIELD_ERRORS).forEach(function (name) {
+      if (form.elements[name] && typeof draft[name] === "string") form.elements[name].value = draft[name];
+    });
+    showStatus(STRINGS.restored, "w3-text-grey");
+  }
+  function showStale() {
+    showStatus(STRINGS.stale + " ", "w3-text-red");
+    var reload = document.createElement("button");
+    reload.type = "button";
+    reload.className = "w3-button w3-small w3-border";
+    reload.textContent = STRINGS.reload;
+    reload.addEventListener("click", function () {
+      saveDraft();
+      location.reload();
+    });
+    status.appendChild(reload);
+    reload.focus();
+  }
+  restoreDraft();
 
   async function postWithRetry(body, opts) {
     // Server rate-limits /contact at 2 req / 6 s per IP; cap attempts at 2.
@@ -141,7 +182,7 @@
         form.elements[shown[0]].focus();
         return showStatus(STRINGS.invalid, "w3-text-red");
       }
-      return showStatus(STRINGS.stale, "w3-text-red");
+      return showStale();
     }
     showStatus(STRINGS.error, "w3-text-red");
   }
