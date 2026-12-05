@@ -74,10 +74,6 @@ not our own code).
 | static files                   | `endpoints.resource/resource-handler`                         | Serves `resources/public/**` with env-aware `Cache-Control` (see Cache-busting).    |
 | `<fallback>`                   | `endpoints.default-handler` + `handler/lang-fallback-handler` | 404 / 500 / not-acceptable / method-not-allowed, language-resolved.                 |
 
-**Agora (`/agora2`)** — static HTML/CSS only, under `resources/public/agora2/{fr,en}/`,
-served by the static-file handler. It is self-contained: every link and asset stays inside
-`agora2/` (or is fully external). It never points at the rest of the site.
-
 Notes:
 - The branded **500 page** is produced by `wrap-exception-handling` (auto-web lib)
   → our `default-handler/exception-response` → `500.html`, and by the same
@@ -152,7 +148,7 @@ not here. Landing's own workflow is `deploy.yml`.
 
 Deployment is Clever Cloud's own build, one Clever app ("Java + JAR") per branch, each redeploying on
 every push of its branch: **`main` → production**, **`la` → la** (local acceptance, the test
-environment; Clever app `app_la, « Hephaistox landing-la »`). Every change goes through `la` first: merge or push work there, let "Commit validation"
+environment; Clever app « Hephaistox landing-la », its address in the GitHub variable `LA_URL`). Every change goes through `la` first: merge or push work there, let "Commit validation"
 pass, test it on the la app, then run the **Deploy** workflow (`deploy.yml`, « Run workflow » in GitHub
 Actions). It fast-forwards `main` to the head of `la`, only if validation succeeded on that commit, `bb vulns` and `bb links` pass on it, and the
 live site still redirects HTTP to HTTPS (Clever's « Force HTTPS » option, set in its console). Nobody
