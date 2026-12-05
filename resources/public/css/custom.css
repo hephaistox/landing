@@ -246,29 +246,13 @@ a.external::after {
 
 .profile-docs__resume {width: 12.5em; max-width: 100%; text-align: center;}
 
-/* Drawn in the text colour, so it reads in light and dark mode alike. */
-.cert-badge {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3em;
-  width: 10em;
-  min-height: 10em;
-  padding: 1em;
-  border: 2px solid currentColor;
-  border-radius: 0.5em;
-  color: inherit;
-  text-align: center;
-  text-decoration: none;
-}
-
-.cert-badge.external::after {position: absolute; top: 0.5em; right: 0.6em;}
-.cert-badge__level {font-size: 2.2em; font-weight: bold; line-height: 1;}
-.cert-badge__name {font-weight: bold;}
-.cert-badge__file {font-size: 0.8em;}
-.cert-badge:hover .cert-badge__name {text-decoration: underline;}
+/* The degree and the certifications: a short list beside the resume, in the text size of the page. */
+.credentials {max-width: 24em;}
+.credentials__title {margin: 0 0 0.4em; font-weight: bold;}
+.credentials ul {margin: 0; padding: 0; list-style: none;}
+.credentials li {margin-bottom: 0.6em; padding-left: 0.6em; border-left: 3px solid currentColor;}
+.credentials__name {font-weight: bold;}
+.credentials__detail {display: block; font-size: 0.85em;}
 
 /* --- the « Printable version » button (js/printable.js), at the end of the footer --- */
 
