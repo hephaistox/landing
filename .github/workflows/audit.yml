@@ -8,7 +8,8 @@ on:
 jobs:
   audit:
     permissions:
-      contents: read
+      # write: the report of a commit of la is published to the « measures » release
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -53,3 +54,14 @@ jobs:
         with:
           name: audit-report-${{ github.sha }}
           path: audit-report.json
+      - name: Publish the report, for the Performances page of this version
+        # build.clj fetches audit-<commit>.json from this release when Clever builds the commit, and
+        # Deploy refuses a commit whose report is missing (REQ-CHD-006). Only la's commits are promoted.
+        if: github.ref == 'refs/heads/la'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp audit-report.json "audit-$GITHUB_SHA.json"
+          gh release view measures >/dev/null 2>&1 || gh release create measures --prerelease \
+            --title "Measures" --notes "Audit report of each commit of la, read by the build (build.clj)."
+          gh release upload measures "audit-$GITHUB_SHA.json" --clobber

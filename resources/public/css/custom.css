@@ -227,6 +227,13 @@ a.external::after {
   white-space: nowrap;
 }
 
+/* --- Performances: the measures of the version (build.clj), scrolled sideways on a narrow screen --- */
+
+.measures {overflow-x: auto;}
+.measures table {border-collapse: collapse; width: 100%;}
+.measures th, .measures td {padding: 0.4em 0.6em; border-bottom: 1px solid currentColor; text-align: left;}
+.measures td:not(:first-child) {white-space: nowrap;}
+
 /* --- who-are-we: the resume and the certifications, side by side --------------------------------- */
 
 .profile-docs {
