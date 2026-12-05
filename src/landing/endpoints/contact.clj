@@ -1,6 +1,7 @@
 (ns landing.endpoints.contact
   "Stores data from contacts"
   (:require
+   [clojure.string                    :as str]
    [landing.clock                     :as clock]
    [landing.db                        :refer [ds execute-query query]]
    [landing.endpoints.api-error       :as api-error]
@@ -78,10 +79,10 @@
   bounds these fields (non-empty company/name/firstname, a well-formed mail, a French phone), and
   reading around it would store values nothing ever checked."
   [req]
-  (let [{:keys [adress lang key]
+  (let [{:keys [check_field adress lang key]
          :as fields}
         (get-in req [:parameters :form])]
-    (if (= "" adress)
+    (if (and (str/blank? check_field) (str/blank? adress))
       (do (store-contact! (or key (str (random-uuid))) fields)
           (response/redirect (confirmation-url lang req)))
       (do (security/event! :honeypot req) (response/bad-request "unexpected")))))
@@ -106,7 +107,13 @@
               :max 100}]]
    [:mail [:and [:string {:max 254}] [:re #"^[^@\s]+@[^@\s]+\.[^@\s]+$"]]]
    [:phone [:re #"^(?:0|\+33)[0-9]{9}$"]]
-   [:adress [:maybe [:string {:max 100}]]]
+   ;; the honeypot (REQ-SWB-017): a field no person sees nor fills. Its name and label mean nothing a
+   ;; browser would autofill: the former one, « adress » labelled « Adresse », could be filled by an
+   ;; address autofill and a real visitor refused. `adress` is still read from pages loaded before.
+   [:check_field {:optional true}
+    [:maybe [:string {:max 100}]]]
+   [:adress {:optional true}
+    [:maybe [:string {:max 100}]]]
    [:key {:optional true}
     [:re #"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"]]
    [:lang {:optional true}
