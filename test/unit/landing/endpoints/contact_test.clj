@@ -30,7 +30,7 @@
    :name "Doe"
    :mail "jane@example.com"
    :phone "0601020304"
-   :adress ""})
+   :check_field ""})
 
 (deftest contact-happy-path-test
   (testing "Valid submission with empty honeypot returns a 302 to /articles/contact-validated"
@@ -103,8 +103,18 @@
   (testing "Malformed mail field is rejected"
     (let [resp (post-form (assoc valid-form :mail "not-an-email"))] (is (= 400 (:status resp)))))
   (testing "Filled honeypot is rejected"
-    (let [resp (post-form (assoc valid-form :adress "spam-bot-text"))]
+    (let [resp (post-form (assoc valid-form :check_field "spam-bot-text"))]
       (is (= 400 (:status resp))))))
+
+(deftest a-page-loaded-before-the-honeypot-was-renamed-still-sends-test
+  (with-redefs [sut/send-email (fn [_])
+                landing.db/execute-query (fn [_ _] nil)]
+    (let [old-page (-> valid-form
+                       (dissoc :check_field)
+                       (assoc :adress ""))]
+      (is (= 302 (:status (post-form old-page))) "its empty adress field is accepted")
+      (is (= 400 (:status (post-form (assoc old-page :adress "bot"))))
+          "filled, it is still a robot"))))
 
 (deftest contact-errors-reveal-nothing-internal-test
   (testing "a 400 names the field in error, and nothing of the schema or of the value received"
@@ -201,7 +211,7 @@
         (is (= 400 (:status resp)))
         (is (re-find #"admin" (slurp (:body resp))))))
     (testing "each field is bounded"
-      (doseq [[field limit] [[:company 100] [:name 100] [:firstname 100] [:adress 100]]]
+      (doseq [[field limit] [[:company 100] [:name 100] [:firstname 100] [:check_field 100]]]
         (is (= 400
                (:status (post-form (assoc valid-form field (apply str (repeat (inc limit) "a"))))))
             (name field)))

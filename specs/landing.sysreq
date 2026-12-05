@@ -48,7 +48,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     depends-on REQ-LND-001
     source "resources/public/js/contact-form.js"
     :: "Paramètres que socle_web.sysreq laisse à l'application (REQ-SWB-018) ; le piège à robots du formulaire
-        (REQ-SWB-017) est son champ caché adress"
+        (REQ-SWB-017) est son champ caché check_field, dont ni le nom ni le libellé n'appellent le remplissage
+        automatique d'un navigateur"
     "La page de contact doit attendre au plus 8 secondes l'envoi du formulaire et ne le retenter qu'une fois avant
      de proposer d'écrire par e-mail."
     priority must

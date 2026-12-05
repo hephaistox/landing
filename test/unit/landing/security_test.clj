@@ -46,7 +46,7 @@
                  :name "D"
                  :mail "j@d.fr"
                  :phone "0601020304"
-                 :adress ""}]
+                 :check_field ""}]
       (is (event-counted? :oversized-request
                           #(h (-> (assoc (mock/request :get "/ping")
                                          :remote-addr
@@ -56,7 +56,7 @@
                           #(h (-> (mock/request :post "/contact")
                                   (mock/header "sec-fetch-site" "cross-site")))))
       (is (event-counted? :invalid-input #(post (assoc valid :mail "x"))))
-      (is (event-counted? :honeypot #(post (assoc valid :adress "bot"))))
+      (is (event-counted? :honeypot #(post (assoc valid :check_field "bot"))))
       (is (event-counted? :rate-limit
                           ;; /ping allows 3 in 7 s per address: the 4th is refused
                           #(let [ip (str "10.8." (rand-int 250) "." (rand-int 250))]

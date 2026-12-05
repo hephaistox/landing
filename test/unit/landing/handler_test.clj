@@ -260,7 +260,7 @@
           (is (str/includes? body "/js/contact-form.js") (str path " references contact-form.js"))
           (is (str/includes? body "id=\"contact-form\"")
               (str path " has the form element the JS hooks into"))
-          (is (str/includes? body "name=\"adress\"")
+          (is (str/includes? body "name=\"check_field\"")
               (str path " keeps the honeypot field the backend checks")))))))
 
 (deftest content-type-test
