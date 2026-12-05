@@ -1,0 +1,7 @@
+;; Links to sites that refuse automated requests, read by `bb links` (scripts/links.bb): url -> why.
+;; They are still requested and reported, not failed on, and are checked by hand (REQ-CHD-010). Keep an
+;; entry only while the site refuses robots; a dead link is fixed, not declared.
+{"https://fr.trustpilot.com/review/rivalis.fr" "Trustpilot's bot protection answers 403"
+ "https://independent.academia.edu/AnthonyCAUMOND" "Academia's bot protection answers 403"
+ "https://www.linkedin.com/in/anthony-caumond-a365b15/" "LinkedIn answers 999 to robots"
+ "https://www.linkedin.com/in/mateuszmazurczak/" "LinkedIn answers 999 to robots"}

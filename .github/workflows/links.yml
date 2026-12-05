@@ -1,0 +1,28 @@
+name: Links
+# Fails when a link to another site does not answer (`bb links`, scripts/links.bb), on every push, so a
+# dead link is seen as soon as it comes in. Deploy runs the same check again on the commit it promotes.
+on:
+  push:
+    branches: '**'
+jobs:
+  links:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Install java
+        # bb resolves the auto-build tooling of bb.edn with the Clojure CLI
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Install clojure tools
+        # Same pin as « Commit validation »
+        uses: DeLaGuardo/setup-clojure@4c7a6f613e5089821bb3bb2a33a3ee115578580d
+        with:
+          cli: 1.12.5.1664
+          bb: 1.13.219
+      - name: Every link to another site answers
+        run: bb links
