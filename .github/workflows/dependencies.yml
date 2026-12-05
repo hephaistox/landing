@@ -1,6 +1,7 @@
 name: Dependencies
-# Fails when a Clojure or npm dependency has a known vulnerability (`bb vulns`, scripts/vulns.bb), on
-# every push, so a vulnerable dependency is seen as soon as it comes in. Deploy runs the same check again
+# Fails when a Clojure or npm dependency has a known vulnerability (`bb vulns`, scripts/vulns.bb), or when
+# auto-build is not pinned on its latest commit (`bb auto-build-pin`, REQ-MNT-001), on every push, so a
+# vulnerable or outdated dependency is seen as soon as it comes in. Deploy runs the same check again
 # on the commit it promotes, against the advisories of that day.
 on:
   push:
@@ -37,3 +38,6 @@ jobs:
           bb: 1.13.219
       - name: Known vulnerabilities
         run: bb vulns
+      - name: auto-build pinned on its latest commit
+        # « Commit validation » is copied from auto-web, which does not check it: landing checks it here
+        run: bb auto-build-pin

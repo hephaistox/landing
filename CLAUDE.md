@@ -138,6 +138,12 @@ accepted after review goes in `vulns-ignore.edn` with its reason. A vulnerable t
 by pinning a fixed version at the top of `deps.edn` (comment there); remove the pin once the library asks
 for as much. Deploy runs `bb vulns` again on the commit it promotes.
 
+The `auto-build` pin of `bb.edn` must be its latest `main` commit: `bb auto-build-pin` checks it (in `bp`
+and in `dependencies.yml`), `bb deps` moves it and upgrades the Clojure dependencies with antq (REQ-MNT-001,
+002). GitHub actions and npm packages are updated by Dependabot (`.github/dependabot.yml`), on `la`: once
+« Commit validation » passes, `dependabot_merge.yml` moves `la` to the validated commit itself, so Deploy
+finds its validation and its measures; production gets it through Deploy like any change.
+
 `links.yml` runs `bb links` (`scripts/links.bb`) on every push: every link to another site that a page, stylesheet
 or script of `resources/public` cites is requested; one that does not answer (after two retries) fails it, a
 permanent redirect is reported. A site that refuses robots (LinkedIn, Trustpilot…) goes in `links-ignore.edn` with
