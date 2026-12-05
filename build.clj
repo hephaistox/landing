@@ -218,9 +218,9 @@
 ;; ********************************************************************************
 
 (def measures-url
-  "Where the Audit workflow publishes the report of each commit: a release of this public repository, read
-  without a token."
-  "https://github.com/hephaistox/landing/releases/download/measures/audit-%s.json")
+  "Where the Audit workflow publishes the report of each commit of la: the `measures` branch of this public
+  repository, read without a token."
+  "https://raw.githubusercontent.com/hephaistox/landing/measures/audit-%s.json")
 
 (defn- build-commit
   "The commit being built: Clever Cloud gives it as `COMMIT_ID`; elsewhere, git's."

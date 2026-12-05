@@ -55,13 +55,20 @@ jobs:
           name: audit-report-${{ github.sha }}
           path: audit-report.json
       - name: Publish the report, for the Performances page of this version
-        # build.clj fetches audit-<commit>.json from this release when Clever builds the commit, and
-        # Deploy refuses a commit whose report is missing (REQ-CHD-006). Only la's commits are promoted.
+        # On the « measures » branch, one file per commit of la: build.clj reads audit-<commit>.json there
+        # (raw.githubusercontent.com, no token) when Clever builds the commit, and Deploy refuses a commit
+        # whose report is missing (REQ-CHD-006). A push made with this token starts no workflow.
         if: github.ref == 'refs/heads/la'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          cp audit-report.json "audit-$GITHUB_SHA.json"
-          gh release view measures >/dev/null 2>&1 || gh release create measures --prerelease \
-            --title "Measures" --notes "Audit report of each commit of la, read by the build (build.clj)."
-          gh release upload measures "audit-$GITHUB_SHA.json" --clobber
+          cp audit-report.json "$RUNNER_TEMP/audit-$GITHUB_SHA.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin measures; then
+            git switch -c measures FETCH_HEAD
+          else
+            git switch --orphan measures
+          fi
+          cp "$RUNNER_TEMP/audit-$GITHUB_SHA.json" .
+          git add "audit-$GITHUB_SHA.json"
+          git commit -m "Mesures de $GITHUB_SHA"
+          git push origin measures

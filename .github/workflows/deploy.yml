@@ -66,10 +66,8 @@ jobs:
         run: bb links
       - name: The head of la has its measures
         # Published by the Audit workflow; the build writes them in the Performances page (REQ-CHD-006)
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view measures --json assets --jq '.assets[].name' | grep -qx "audit-$SHA.json"; then
+          if ! curl -sf -o /dev/null "https://raw.githubusercontent.com/${{ github.repository }}/measures/audit-$SHA.json"; then
             echo "::error::No audit report for $SHA: wait for the Audit workflow of la, then run Deploy again"; exit 1
           fi
       - name: The la app runs the head of la, and its services answer
