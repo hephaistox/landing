@@ -6,7 +6,8 @@ html { scroll-behavior: smooth;}
 :where(html:not([data-theme])) .force-bg {
     color: #FFFFFF !important;
     background-color: #111111 !important;}
-  :where(html:not([data-theme])) input {background-color: #444444 !important;}
+  :where(html:not([data-theme])) input,
+  :where(html:not([data-theme])) textarea {background-color: #444444 !important; color: #FFFFFF;}
   :where(html:not([data-theme])) .fill-bg-color {
     fill: #111111 !important;}}
 /* the same, when the visitor chose dark mode (theme.js) */
@@ -15,7 +16,8 @@ html { scroll-behavior: smooth;}
 :where(html[data-theme="dark"]) .force-bg {
     color: #FFFFFF !important;
     background-color: #111111 !important;}
-:where(html[data-theme="dark"]) input {background-color: #444444 !important;}
+:where(html[data-theme="dark"]) input,
+:where(html[data-theme="dark"]) textarea {background-color: #444444 !important; color: #FFFFFF;}
 :where(html[data-theme="dark"]) .fill-bg-color {
     fill: #111111 !important;}
 
