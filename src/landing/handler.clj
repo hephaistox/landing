@@ -6,6 +6,7 @@
    [landing.endpoints.contact         :refer [contact-route]]
    [landing.endpoints.csp-report      :refer [csp-report-route]]
    [landing.endpoints.default-handler :refer [default-handler not-found-for-lang]]
+   [landing.endpoints.health          :refer [health-route]]
    [landing.endpoints.ping            :refer [ping-route]]
    [landing.endpoints.resource        :refer [resource-handler]]
    [landing.endpoints.swagger         :refer [api-swagger]]
@@ -86,6 +87,7 @@
 (defn router
   []
   (rring/router [(ping-route "/ping")
+                 (health-route "/health")
                  (root-redirect-route "/")
                  (agora2-redirect-route "/agora2")
                  (lang-page-redirect-route "/index.html")

@@ -1,6 +1,7 @@
 (ns landing.endpoints.contact
   "Stores data from contacts"
   (:require
+   [landing.clock                     :as clock]
    [landing.db                        :refer [ds execute-query query]]
    [landing.endpoints.api-error       :as api-error]
    [landing.language                  :as language]
@@ -37,7 +38,7 @@
   "Whether the submission `k` is new, remembering it if so. The contact page sends the same key with
   each attempt of one submission (REQ-CMP-007): an attempt whose earlier twin was stored is not stored
   again. Keys older than `key-lifetime-ms` are forgotten on the way."
-  ([k] (claim-key! k (System/currentTimeMillis)))
+  ([k] (claim-key! k (clock/now-ms)))
   ([k now]
    (let [[before after] (swap-vals!
                          seen-keys

@@ -8,6 +8,8 @@
   behind one address). The fingerprint lacks the TLS fingerprint: TLS ends at the host's proxy."
   (:require
    [auto-web.middleware.rate-limits :as rl]
+   [landing.clock                   :as clock]
+   [landing.config                  :as config]
    [landing.security                :as security]))
 
 (def ^:private second-ms 1000)
@@ -17,6 +19,7 @@
 
 (defn- to [method uri] (fn [req] (and (= method (:request-method req)) (= uri (:uri req)))))
 (def ^:private ping? (to :get "/ping"))
+(def ^:private health? (to :get "/health"))
 (def ^:private contact? (to :post "/contact"))
 (def ^:private csp-report? (to :post "/csp-report"))
 (defn- api-docs? [{:keys [uri]}] (and uri (.startsWith ^String uri "/api")))
@@ -45,6 +48,16 @@
     :window-ms minute-ms
     :max 300
     :match ping?}
+   ;; état de santé (REQ-TST-007): each call opens a database connection and a socket
+   {:name :health
+    :window-ms minute-ms
+    :max 6
+    :match health?}
+   {:name :health-global
+    :scope :global
+    :window-ms minute-ms
+    :max 60
+    :match health?}
    ;; formulaire de contact (REQ-CTC-009): each submission is a row and an e-mail
    {:name :contact
     :window-ms 6000
@@ -106,15 +119,24 @@
   [{:keys [rule global request]}]
   (security/event! :rate-limit request (str (name rule) (when global " (global)"))))
 
+(defn- tuned
+  "`rules` as the environment adjusts them (`LANDING_LIMITS_FACTOR`, `LANDING_LIMITS`, see
+  `landing.config`): the Audit workflow raises them, so its quick page loads are measured, not refused."
+  [rules]
+  (config/tune-rules rules (config/limits-factor) (config/limits-overrides)))
+
 (def by-address
   "Created once: the handler is built again for each request (`landing.web-server/app`), the counts must
   outlive it."
-  (rl/rate-limiter address-rules {:on-refusal refused}))
+  (rl/rate-limiter (tuned address-rules)
+                   {:on-refusal refused
+                    :clock #(clock/now-ms)}))
 
 (def by-fingerprint
-  (rl/rate-limiter fingerprint-rules
+  (rl/rate-limiter (tuned fingerprint-rules)
                    {:source-fn fingerprint
-                    :on-refusal refused}))
+                    :on-refusal refused
+                    :clock #(clock/now-ms)}))
 
 (defn wrap-rate-limits
   [handler]

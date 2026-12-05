@@ -8,6 +8,7 @@
   (:require
    [auto-core.log  :as core-log]
    [clojure.string :as str]
+   [landing.clock  :as clock]
    [landing.mail   :as mail])
   (:import (java.security MessageDigest SecureRandom)))
 
@@ -79,7 +80,7 @@
   operator if the count passes its threshold. `detail`, optional, is cut to one short line."
   ([kind req] (event! kind req nil))
   ([kind req detail]
-   (let [now (System/currentTimeMillis)
+   (let [now (clock/now-ms)
          [_ after] (swap-vals! state record kind now)]
      (core-log/warn (str "security-event kind="
                          (name kind)

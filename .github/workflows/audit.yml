@@ -41,7 +41,9 @@ jobs:
         run: bash clevercloud/build.sh
       - name: Start the site
         run: |
-          LANDING_PORT=8080 java -jar target/landing.jar > landing.log 2>&1 &
+          # Limits raised: the audit loads 20 pages in quick succession from one address, which the
+          # site's rate limits would otherwise slow down and refuse (landing.config)
+          LANDING_PORT=8080 LANDING_LIMITS_FACTOR=100 java -jar target/landing.jar > landing.log 2>&1 &
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8080/ping && exit 0; sleep 1; done
           cat landing.log; exit 1
       - name: Measure the main pages

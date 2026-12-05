@@ -2,7 +2,7 @@ name: Deploy
 # Clever Cloud deploys `main` to production and `la` to the la (local acceptance) app. Every change goes
 # through `la` first, where it is validated and tested; the `promote` job, started by hand (« Run
 # workflow »), then moves main to the head of la — only when « Commit validation » succeeded on that
-# commit, none of its dependencies has a known vulnerability, every link to another site answers, and the live site still forces HTTPS. The push is a fast-forward, so main can only receive what la already holds.
+# commit, none of its dependencies has a known vulnerability, every link to another site answers, la's health is good, and the live site still forces HTTPS. The push is a fast-forward, so main can only receive what la already holds.
 on:
   workflow_dispatch:
   push:
@@ -64,6 +64,17 @@ jobs:
         # Run here, on the very commit promoted: a site cited may have moved or closed since the push
         # (REQ-CHD-010). Sites that refuse robots are declared in links-ignore.edn.
         run: bb links
+      - name: The la app runs the head of la, and its services answer
+        # REQ-CHD-007: production only receives the commit already running on la, if its health is good
+        # there. /health checks the database and the mail server (landing.endpoints.health).
+        run: |
+          la=https://app-la.cleverapps.io
+          health=$(curl -s -w ' %{http_code}' "$la/health")
+          echo "la /health: $health"
+          case "$health" in
+            *' 200') ;;
+            *) echo "::error::la's health is not good: $health"; exit 1 ;;
+          esac
       - name: The site still forces HTTPS
         # Clever Cloud redirects plain HTTP to HTTPS (« Force HTTPS », set in its console). Checked
         # here because that setting lives outside the repository.

@@ -69,6 +69,7 @@ not our own code).
 | `POST /contact`                | `endpoints.contact`                                           | Store contact-form submissions (MySQL). Used by `js/contact-form.js`.               |
 | `POST /csp-report`             | `endpoints.csp-report`                                        | Browsers' CSP violation reports: logged (trimmed) and counted. Rate-limited.        |
 | `GET /ping`                    | `endpoints.ping`                                              | Liveness probe (returns `pong`) for uptime/Clever Cloud monitoring. Rate-limited.   |
+| `GET /health`                  | `endpoints.health`                                            | Database and mail server answer? `ok` / `failed` / `not configured` each; 503 if one failed. Deploy reads la's before promoting. Rate-limited. |
 | `/api`                         | `endpoints.swagger`                                           | Swagger UI + OpenAPI docs (`/contact`, `/ping`). Dev, and where `LANDING_API_DOCS=true` (the la app) only — never prod. |
 | static files                   | `endpoints.resource/resource-handler`                         | Serves `resources/public/**` with env-aware `Cache-Control` (see Cache-busting).    |
 | `<fallback>`                   | `endpoints.default-handler` + `handler/lang-fallback-handler` | 404 / 500 / not-acceptable / method-not-allowed, language-resolved.                 |
@@ -116,6 +117,8 @@ Interactive bits on the static site are **plain JS files under `resources/public
 ## Configuration
 
 - Environment: `LANDING_PORT` for server port
+- Every other setting (database, SMTP, rate limits, timeouts, mail retries) is read from the environment
+  by `landing.config`, whose docstring lists them with their defaults; the clock is `landing.clock/now-ms`
 - `LANDING_API_DOCS=true` serves `/api` (Swagger); set on the la app only, never in production
 - Dev config: `env/dev/`
 - Prod config: `env/prod/`
