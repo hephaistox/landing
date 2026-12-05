@@ -219,6 +219,41 @@ a.external::after {
   white-space: nowrap;
 }
 
+/* --- who-are-we: the resume and the certifications, side by side --------------------------------- */
+
+.profile-docs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5em;
+}
+
+.profile-docs__resume {width: 12.5em; max-width: 100%; text-align: center;}
+
+/* Drawn in the text colour, so it reads in light and dark mode alike. */
+.cert-badge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  width: 10em;
+  min-height: 10em;
+  padding: 1em;
+  border: 2px solid currentColor;
+  border-radius: 0.5em;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.cert-badge.external::after {position: absolute; top: 0.5em; right: 0.6em;}
+.cert-badge__level {font-size: 2.5em; font-weight: bold; line-height: 1;}
+.cert-badge__name {font-weight: bold;}
+.cert-badge:hover .cert-badge__name {text-decoration: underline;}
+
 /* --- the « Printable version » button (js/printable.js), at the end of the footer --- */
 
 .print-toggle {
