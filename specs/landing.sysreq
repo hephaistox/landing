@@ -120,6 +120,16 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      Projets informatique, Réalisations et Contact."
     priority must
 
+  REQ-LND-013 "Sites qui refusent les robots" : ubiquitous
+    depends-on REQ-LND-001
+    source "links-ignore.edn"
+    :: "Paramètre de REQ-CHD-010 du socle. LinkedIn, Trustpilot et Academia répondent 999 ou 403 à toute requête
+        automatique : leurs liens restent demandés et signalés, sans bloquer le déploiement, et sont vérifiés à
+        la main. Un lien mort se corrige, il ne se déclare pas"
+    "Le site doit déclarer, avec leur raison, les liens vers des sites qui refusent les vérifications automatiques,
+     et seulement ceux-là."
+    priority must
+
   REQ-LND-006 "Documentation de l'API hors production" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/handler.clj:api-docs?"
