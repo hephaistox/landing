@@ -9,10 +9,12 @@
    [landing.endpoints.health          :refer [health-route]]
    [landing.endpoints.ping            :refer [ping-route]]
    [landing.endpoints.resource        :refer [resource-handler]]
+   [landing.endpoints.stats           :refer [js-error-route stats-route]]
    [landing.endpoints.swagger         :refer [api-swagger]]
    [landing.language                  :refer [pick-lang]]
    [landing.limits                    :as limits]
    [landing.security                  :as security]
+   [landing.stats                     :as stats]
    [reitit.ring                       :as rring]))
 
 (defn root-redirect-route
@@ -86,6 +88,8 @@
                  (legacy-articles-route "/articles")
                  (contact-route "/contact")
                  (csp-report-route "/csp-report")
+                 (js-error-route "/js-error")
+                 (stats-route "/stats")
                  (when (api-docs? env/env (System/getenv "LANDING_API_DOCS"))
                    (api-swagger "/api"))]))
 
@@ -254,5 +258,7 @@
       wrap-bounded-headers
       ;; every refusal below is recorded as a security event
       security/wrap-security-events
+      ;; counted anonymously, refusals included (landing.stats); what the rate limits refuse is not
+      stats/wrap-stats
       ;; outermost: a source over its limits costs nothing more than counting
       limits/wrap-rate-limits))

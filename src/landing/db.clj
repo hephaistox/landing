@@ -64,7 +64,8 @@
    - be safe to run twice (`IF NOT EXISTS`), since two instances may start at once.
 
   1 creates the contact table. Production has had it for years, so there it does nothing; an empty
-  database (the la app) gets it."
+  database (the la app) gets it. 2 holds the anonymous counts of `landing.stats`, a total per day: no row
+  says anything of a visitor."
   [{:id 1
     :description "Contact form submissions"
     :sql
@@ -76,7 +77,16 @@
       `FIRSTNAME` VARCHAR(255) NOT NULL,
       `MAIL` VARCHAR(255) NOT NULL,
       `PHONE` VARCHAR(20) NOT NULL,
-      KEY `CREATION_IDX` (`CREATION`))"}])
+      KEY `CREATION_IDX` (`CREATION`))"}
+   {:id 2
+    :description "Anonymous daily counts (landing.stats)"
+    :sql
+    "CREATE TABLE IF NOT EXISTS `STATS` (
+      `DAY` DATE NOT NULL,
+      `KIND` VARCHAR(16) NOT NULL,
+      `NAME` VARCHAR(255) NOT NULL,
+      `COUNT` BIGINT NOT NULL,
+      PRIMARY KEY (`DAY`, `KIND`, `NAME`))"}])
 
 (def ^:private version-table
   ["CREATE TABLE IF NOT EXISTS `SCHEMA_VERSION` (
