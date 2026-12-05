@@ -17,6 +17,17 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Cache clojure dependencies
+        # Restored before the first bb or clojure call, so a run does not depend on Maven Central and
+        # GitHub answering (both refused requests with 429 on 2026-12-05)
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gitlibs
+            ~/.deps.clj
+          key: cljdeps-${{ hashFiles('deps.edn', 'bb.edn') }}
+          restore-keys: cljdeps-
       - name: Install java
         uses: actions/setup-java@v5
         with:
@@ -42,12 +53,6 @@ jobs:
           mkdir -p ~/.local/bin
           ln -s "$(which fdfind)" ~/.local/bin/fd
           echo "$HOME/.local/bin" >> $GITHUB_PATH
-      - name: Cache clojure dependencies
-        uses: actions/cache@v6.1.0
-        with:
-          path: /home/runner/.m2/repository
-          key: cljdeps-${{ hashFiles('deps.edn', 'bb.edn', '.github/workflows/commit_validation.yml') }}
-          restore-keys: cljdeps-
       - name: format again to check the code pushed was uptodate
         run: bb format -v
       - name: Write git diff - show what has been changed by zprint
