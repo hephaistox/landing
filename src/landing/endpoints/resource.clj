@@ -5,6 +5,7 @@
   (:require
    [clojure.string                    :as str]
    [env]
+   [landing.availability              :as availability]
    [landing.copyright                 :as copyright]
    [landing.endpoints.cached-response :as cr]
    [landing.published                 :as published]
@@ -54,15 +55,66 @@
                  (cr/prepare (with-copyright-year (base-handler request) (:uri request) year)))
                (fn [request year] [(:uri request) year])))
 
+(def ^:private about-site-re
+  "The Performances page, per language: it carries the vigie's availability, refreshed daily at runtime."
+  #"^/(fr|en)/articles/about-site\.html$")
+
+(defn- about-site-lang
+  "The language of the Performances page at `uri`, or nil when `uri` is not that page."
+  [uri]
+  (second (re-find about-site-re (or uri ""))))
+
+(defn- http-date
+  "`epoch-ms` as an RFC 1123 HTTP date in GMT, for a `Last-Modified` header."
+  [^long epoch-ms]
+  (.format java.time.format.DateTimeFormatter/RFC_1123_DATE_TIME
+           (java.time.ZonedDateTime/ofInstant (java.time.Instant/ofEpochMilli epoch-ms)
+                                              (java.time.ZoneId/of "GMT"))))
+
+(defn- with-last-modified
+  "Set the response's `Last-Modified` to `epoch-ms` (reusing whatever casing the header already has).
+  A daily availability refresh then advances it, so `wrap-not-modified` serves the fresh page once
+  instead of answering `304` with a stale measure. A nil `epoch-ms` leaves the response unchanged."
+  [response epoch-ms]
+  (if epoch-ms
+    (update response :headers
+            (fn [headers]
+              (let [k (or (some (fn [k] (when (= "last-modified" (str/lower-case k)) k)) (keys headers))
+                          "Last-Modified")]
+                (assoc headers k (http-date epoch-ms)))))
+    response))
+
+(def ^:private prepared-about-site
+  "Like `prepared-for-uri`, but for the Performances page: the vigie's latest availability
+  (`landing.availability`) is injected between the page's AVAILABILITY markers, and its version is part
+  of the cache key. A daily refresh bumps the version, so the cached, pre-gzipped page is rebuilt
+  then — and only then, with its `Last-Modified` set to the refresh instant. Before the first refresh
+  the caller falls back to `prepared-for-uri`, i.e. the value injected at build."
+  (cr/cache-fn (fn [request year _version]
+                 (let [lang (about-site-lang (:uri request))
+                       report (availability/current-report)
+                       resp (with-copyright-year (base-handler request) (:uri request) year)]
+                   (cr/prepare (cond-> resp
+                                 (and report lang (string? (:body resp)))
+                                 (-> (update :body #(availability/inject % lang report))
+                                     (with-last-modified (availability/fetched-at)))))))
+               (fn [request year version] [(:uri request) year version])))
+
 (defn- serve-resource
   "Resources from directory `/` with sensible Cache-Control. In :prod, bodies
   (and their gzipped variants) are cached in memory after first read. Returns
   nil when no resource matches — when the file is not one the site publishes
   (`landing.published`) — so the surrounding
-  route chain falls through."
+  route chain falls through.
+
+  The Performances page is served through `prepared-about-site` once the vigie's availability has been
+  read at least once, so a daily refresh shows without a redeploy; until then, and for every other
+  page, through `prepared-for-uri`."
   [request]
   (when (published/published? (:uri request))
-    (when-let [prepared (prepared-for-uri request (copyright/current-year))]
+    (when-let [prepared (if (and (about-site-lang (:uri request)) (availability/current-report))
+                          (prepared-about-site request (copyright/current-year) (availability/version))
+                          (prepared-for-uri request (copyright/current-year)))]
       (-> prepared
           (cr/serve request)
           (rr/header "Access-Control-Allow-Origin" "*")
