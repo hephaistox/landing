@@ -2,6 +2,7 @@
   "Start the landing page backend."
   (:require
    [auto-core.log     :as core-log]
+   [landing.availability]
    [landing.retention]
    [landing.vigie]
    [landing.web-server]
