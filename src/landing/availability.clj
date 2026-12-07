@@ -2,14 +2,14 @@
   "Disponibilité du site, mesurée de l'extérieur par la vigie (hephaistox/vigie) et publiée chaque jour
   dans le dépôt public hephaistox/vigie-mesures.
 
-  Deux usages, un seul rendu :
-  - au build (`build.clj`), le bilan est injecté une fois dans la page Performances (`about-site.html`),
-    entre les marqueurs `<!-- BEGIN:AVAILABILITY -->` / `<!-- END:AVAILABILITY -->`, qui restent en
-    place ;
-  - au runtime, ce namespace relit le bilan une fois par jour et le garde dans un atome. Le handler de
-    ressources (`landing.endpoints.resource`) réinjecte le fragment frais au service, de sorte que la
-    page se met à jour sans redéploiement. Tant que la première relecture n'a pas eu lieu (ou qu'elle
-    échoue), c'est la valeur injectée au build qui reste affichée."
+  Le serveur relit le bilan à son démarrage puis une fois par jour, et le garde dans un atome. Le handler
+  de ressources (`landing.endpoints.resource`) l'injecte au service entre les marqueurs
+  `<!-- BEGIN:AVAILABILITY -->` / `<!-- END:AVAILABILITY -->` de la page Performances (`about-site.html`),
+  de sorte que la page se met à jour sans redéploiement. Tant que la première relecture n'a pas eu lieu
+  (ou qu'elle échoue), la page garde son texte de repli : « pas encore publiée ».
+
+  Le build n'y touche pas : il ne peut pas charger ce namespace, qui dépend de l'application (journal,
+  mount, jsonista), absente du classpath de `clojure -T:build`."
   (:require
    [auto-core.log  :as core-log]
    [clojure.string :as str]
@@ -32,38 +32,52 @@
   continue sans."
   ([] (fetch availability-url))
   ([url]
-   (try
-     (let [resp (.send (-> (HttpClient/newBuilder)
-                           (.connectTimeout (Duration/ofSeconds 5))
-                           .build)
-                       (-> (HttpRequest/newBuilder (URI. url))
-                           (.timeout (Duration/ofSeconds 10))
-                           (.header "User-Agent" "hephaistox-landing (availability)")
-                           .build)
-                       (HttpResponse$BodyHandlers/ofString))]
-       (when (= 200 (.statusCode resp))
-         (json/read-value (.body resp) mapper)))
-     (catch Exception e
-       (core-log/warn (str "availability: not read: " (ex-message e)))
-       nil))))
+   (try (let [resp (.send (-> (HttpClient/newBuilder)
+                              (.connectTimeout (Duration/ofSeconds 5))
+                              .build)
+                          (-> (HttpRequest/newBuilder (URI. url))
+                              (.timeout (Duration/ofSeconds 10))
+                              (.header "User-Agent" "hephaistox-landing (availability)")
+                              .build)
+                          (HttpResponse$BodyHandlers/ofString))]
+          (when (= 200 (.statusCode resp)) (json/read-value (.body resp) mapper)))
+        (catch Exception e (core-log/warn (str "availability: not read: " (ex-message e))) nil))))
 
 ;; ********************************************************************************
 ;; Rendu (partagé entre le build et le runtime : une seule source de vérité)
 ;; ********************************************************************************
 
 (def ^:private months
-  {"fr" ["janvier" "février" "mars" "avril" "mai" "juin" "juillet" "août" "septembre" "octobre"
-         "novembre" "décembre"]
-   "en" ["January" "February" "March" "April" "May" "June" "July" "August" "September" "October"
-         "November" "December"]})
+  {"fr" ["janvier"
+         "février"
+         "mars"
+         "avril"
+         "mai"
+         "juin"
+         "juillet"
+         "août"
+         "septembre"
+         "octobre"
+         "novembre"
+         "décembre"]
+   "en" ["January"
+         "February"
+         "March"
+         "April"
+         "May"
+         "June"
+         "July"
+         "August"
+         "September"
+         "October"
+         "November"
+         "December"]})
 
 (defn- day-text
   [lang iso]
   (let [[_ y m d] (re-find #"^(\d{4})-(\d{2})-(\d{2})" (str iso))
         month (get-in months [lang (dec (parse-long m))])]
-    (if (= "fr" lang)
-      (str (parse-long d) " " month " " y)
-      (str month " " (parse-long d) ", " y))))
+    (if (= "fr" lang) (str (parse-long d) " " month " " y) (str month " " (parse-long d) ", " y))))
 
 (defn availability-html
   "Le HTML de la disponibilité en `lang`, depuis le bilan `report` de la vigie (nil, ou rien de mesuré :
@@ -110,9 +124,7 @@
   [html lang report]
   (str/replace html
                availability-markers
-               (str "$1\n"
-                    (str/re-quote-replacement (availability-html lang report))
-                    "\n$2")))
+               (str "$1\n" (str/re-quote-replacement (availability-html lang report)) "\n$2")))
 
 ;; ********************************************************************************
 ;; État runtime : relecture quotidienne
@@ -122,10 +134,12 @@
   ;; `:report` le dernier bilan lu (nil tant qu'aucune lecture n'a réussi) ; `:version` incrémenté à
   ;; chaque relecture réussie, pour que le cache du handler de ressources sache qu'il doit regénérer ;
   ;; `:fetched-at` l'instant (ms epoch) de cette relecture, pour le `Last-Modified` de la page servie.
-  (atom {:report nil :version 0 :fetched-at nil}))
+  (atom {:report nil
+         :version 0
+         :fetched-at nil}))
 
 (defn current-report
-  "Le dernier bilan relu au runtime, ou nil (le handler retombe alors sur la valeur injectée au build)."
+  "Le dernier bilan relu au runtime, ou nil (la page garde alors son texte de repli)."
   []
   (:report @report-state))
 
@@ -144,15 +158,18 @@
   "Relit le bilan et le publie dans l'état si la lecture a réussi."
   []
   (when-let [report (fetch)]
-    (swap! report-state
-           (fn [s] {:report report :version (inc (:version s)) :fetched-at (System/currentTimeMillis)}))
+    (swap! report-state (fn [s]
+                          {:report report
+                           :version (inc (:version s))
+                           :fetched-at (System/currentTimeMillis)}))
     (core-log/info (str "availability: refreshed (" (:availability report) ")"))))
 
 (defstate refresher
-  :start (doto ^ScheduledExecutorService (Executors/newSingleThreadScheduledExecutor)
-           ;; délai initial 0 : une première lecture dès le démarrage, puis une par jour
-           (.scheduleAtFixedRate ^Runnable #(try (refresh!) (catch Throwable _ nil))
-                                 0
-                                 1
-                                 TimeUnit/DAYS))
-  :stop (some-> ^ScheduledExecutorService refresher .shutdownNow))
+          :start (doto ^ScheduledExecutorService (Executors/newSingleThreadScheduledExecutor)
+                   ;; délai initial 0 : une première lecture dès le démarrage, puis une par jour
+                   (.scheduleAtFixedRate ^Runnable #(try (refresh!) (catch Throwable _ nil))
+                                         0
+                                         1
+                                         TimeUnit/DAYS))
+          :stop (some-> ^ScheduledExecutorService refresher
+                        .shutdownNow))

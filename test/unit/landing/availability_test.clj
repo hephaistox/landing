@@ -30,10 +30,8 @@
 
 (deftest inject-test
   (let [page (str "<section>\n"
-                  "<!-- BEGIN:AVAILABILITY -->\n"
-                  "<p>placeholder</p>\n"
-                  "<!-- END:AVAILABILITY -->\n"
-                  "</section>")
+                  "<!-- BEGIN:AVAILABILITY -->\n" "<p>placeholder</p>\n"
+                  "<!-- END:AVAILABILITY -->\n" "</section>")
         out (sut/inject page "fr" report)]
     (testing "the markers stay, the content between them is replaced"
       (is (str/includes? out "<!-- BEGIN:AVAILABILITY -->"))
@@ -46,7 +44,8 @@
         (is (= 1 (count (re-seq #"98,13 %" twice))))))))
 
 (deftest runtime-state-defaults-test
-  (testing "before any refresh, no report and version 0, so the handler falls back to the build value"
+  (testing
+    "before any refresh, no report and version 0, so the handler falls back to the build value"
     ;; current-report may be non-nil if a refresh already ran in this JVM; assert the shape instead.
     (is (or (nil? (sut/current-report)) (map? (sut/current-report))))
     (is (integer? (sut/version)))))
