@@ -26,6 +26,25 @@
             st (sut/record st :honeypot (+ window max-h 10))]
         (is (= 1 (count (get-in st [:events :honeypot]))))))))
 
+(deftest the-alert-says-the-rule-and-the-concentration-test
+  (let [events (concat (repeat 180
+                               {:source "aaa"
+                                :detail "minute"})
+                       (repeat 15
+                               {:source "bbb"
+                                :detail "ping"})
+                       (for [i (range 6)]
+                         {:source (str "s" i)
+                          :detail "health-global (global)"}))
+        text (sut/message :rate-limit events)]
+    (is (re-find #"^201 événements de sécurité « rate-limit » en 10 minutes \(seuil : 200\)" text))
+    (is (re-find #"minute : 180" text))
+    (is (re-find #"ping : 15" text))
+    (is (re-find #"health-global \(global\) : 6" text))
+    (is (re-find #"180 des 201 d'une même source ; les 21 autres réparties sur 7 source\(s\)" text))
+    (is (not (re-find #"aaa|bbb|s0" text)) "no source named, not even by its hash"))
+  (is (re-find #"toutes d'une même source" (sut/message :honeypot [{:source "x"} {:source "x"}]))))
+
 (defn- event-counted?
   [kind f]
   (let [before (sut/event-count kind)]
