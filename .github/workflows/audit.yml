@@ -44,7 +44,8 @@ jobs:
         run: |
           # Limits raised: the audit loads 20 pages in quick succession from one address, which the
           # site's rate limits would otherwise slow down and refuse (landing.config)
-          LANDING_PORT=8080 LANDING_LIMITS_FACTOR=100 java -jar target/landing.jar > landing.log 2>&1 &
+          # The password of /stats: the end-to-end test of the JavaScript errors reads the counts there
+          LANDING_PORT=8080 LANDING_LIMITS_FACTOR=100 LANDING_STATS_PASSWORD=audit java -jar target/landing.jar > landing.log 2>&1 &
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8080/ping && exit 0; sleep 1; done
           cat landing.log; exit 1
       - name: Measure the main pages
@@ -54,6 +55,10 @@ jobs:
         with:
           name: audit-report-${{ github.sha }}
           path: audit-report.json
+      - name: A JavaScript error in a page is counted
+        # Chrome raises an error in a published page, the site must count it (REQ-JRW-004, #213). Before the
+        # report is published: a commit whose chain is broken gets no measures, and Deploy refuses it.
+        run: LANDING_STATS_PASSWORD=audit node scripts/js-error-e2e.mjs http://localhost:8080 /fr/index.html
       - name: Publish the report, for the Performances page of this version
         # On the « measures » branch, one file per commit of la: build.clj reads audit-<commit>.json there
         # (raw.githubusercontent.com, no token) when Clever builds the commit, and Deploy refuses a commit

@@ -18,7 +18,8 @@
   | `LANDING_STATS_PASSWORD`       | none: no view      | password of the reserved view `/stats`       |
   | `LANDING_VIGIE_TOKEN`          | none: no vigie     | secret the vigie sends (`X-Vigie-Token`)     |
   | `LANDING_VIGIE_WATCH`          | none: not watched  | `true`: alert when the vigie's heartbeat stops (`landing.vigie`) |
-  | `LANDING_VIGIE_SILENCE_MIN`    | 5                  | minutes without a heartbeat before that alert |"
+  | `LANDING_VIGIE_SILENCE_MIN`    | 5                  | minutes without a heartbeat before that alert |
+  | `LANDING_JS_ERROR_MAX_PER_HOUR`| 50                 | JavaScript errors in an hour before a mail (`landing.js-errors`) |"
   (:require
    [auto-core.log  :as core-log]
    [clojure.edn    :as edn]
