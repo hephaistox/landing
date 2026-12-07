@@ -7,11 +7,12 @@
   typed with it does not matter. Without it, the view does not exist (404). A wrong password is a security
   event, and the rate limits bound the attempts."
   (:require
-   [clojure.string   :as str]
-   [jsonista.core    :as json]
-   [landing.config   :as config]
-   [landing.security :as security]
-   [landing.stats    :as stats])
+   [clojure.string    :as str]
+   [jsonista.core     :as json]
+   [landing.config    :as config]
+   [landing.js-errors :as js-errors]
+   [landing.security  :as security]
+   [landing.stats     :as stats])
   (:import (java.nio.charset StandardCharsets)
            (java.security MessageDigest)
            (java.util Base64)))
@@ -38,9 +39,11 @@
         report (when (and body (<= (count body) max-report-chars))
                  (try (json/read-value body) (catch Exception _ nil)))]
     (if (map? report)
-      (do (stats/add! "js-error" (error-name report))
-          {:status 204
-           :headers {}})
+      (let [error (error-name report)]
+        (stats/add! "js-error" error)
+        (js-errors/reported! req error)
+        {:status 204
+         :headers {}})
       {:status 400
        :headers {}})))
 

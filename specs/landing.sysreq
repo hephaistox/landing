@@ -159,6 +159,19 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      mot de passe de la vue réservée."
     priority must
 
+  REQ-LND-016 "Alerte des erreurs JavaScript" : event-driven
+    depends-on REQ-LND-015
+    source "src/landing/js_errors.clj"
+    :: "Une erreur comptée que personne ne regarde ne sert à rien. Un mail par erreur nouvelle (page et message)
+        et par jour, dix au plus par heure ; un mail par heure au plus quand elles sont nombreuses. Une erreur
+        remontée par un robot (un navigateur sans écran : l'Audit, un scanner) ou par la vigie est comptée, sans
+        alerte. L'Audit lève une vraie erreur dans une page publiée et vérifie qu'elle est comptée
+        (scripts/js-error-e2e.mjs), avant de publier les mesures que Deploy exige"
+    "Quand une page remonte une erreur JavaScript jamais vue ce jour-là, ou plus de 50 en une heure
+     (LANDING_JS_ERROR_MAX_PER_HOUR), le site doit envoyer une alerte par e-mail à l'exploitant, qui donne la
+     page, le message et le nombre, rien sur les visiteurs."
+    priority should
+
   REQ-LND-006 "Documentation de l'API hors production" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/handler.clj:api-docs?"

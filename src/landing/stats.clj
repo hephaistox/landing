@@ -155,6 +155,22 @@
          (catch Exception e (core-log/warn (str "stats: not read: " (ex-message e))) {}))
     {}))
 
+(defn stored-count
+  "The count of `[kind name]` the database holds for `day`, 0 when none or without a database."
+  [day kind name]
+  (if db/db-name
+    (try (or (some-> (db/execute-query
+                      db/ds
+                      ["SELECT `COUNT` FROM `STATS` WHERE `DAY` = ? AND `KIND` = ? AND `NAME` = ?"
+                       day
+                       kind
+                       name])
+                     first
+                     :STATS/COUNT)
+             0)
+         (catch Exception e (core-log/warn (str "stats: not read: " (ex-message e))) 0))
+    0))
+
 (defn all-counts
   "What the database holds for the last `days` days, plus what is still in memory."
   [days]
