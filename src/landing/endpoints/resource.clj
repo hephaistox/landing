@@ -77,9 +77,11 @@
   instead of answering `304` with a stale measure. A nil `epoch-ms` leaves the response unchanged."
   [response epoch-ms]
   (if epoch-ms
-    (update response :headers
+    (update response
+            :headers
             (fn [headers]
-              (let [k (or (some (fn [k] (when (= "last-modified" (str/lower-case k)) k)) (keys headers))
+              (let [k (or (some (fn [k] (when (= "last-modified" (str/lower-case k)) k))
+                                (keys headers))
                           "Last-Modified")]
                 (assoc headers k (http-date epoch-ms)))))
     response))
@@ -112,9 +114,10 @@
   page, through `prepared-for-uri`."
   [request]
   (when (published/published? (:uri request))
-    (when-let [prepared (if (and (about-site-lang (:uri request)) (availability/current-report))
-                          (prepared-about-site request (copyright/current-year) (availability/version))
-                          (prepared-for-uri request (copyright/current-year)))]
+    (when-let [prepared
+               (if (and (about-site-lang (:uri request)) (availability/current-report))
+                 (prepared-about-site request (copyright/current-year) (availability/version))
+                 (prepared-for-uri request (copyright/current-year)))]
       (-> prepared
           (cr/serve request)
           (rr/header "Access-Control-Allow-Origin" "*")

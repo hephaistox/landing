@@ -5,8 +5,7 @@
    [clojure.java.io         :as io]
    [clojure.pprint          :as pprint]
    [clojure.string          :as str]
-   [clojure.tools.build.api :as b]
-   [landing.availability    :as availability])
+   [clojure.tools.build.api :as b])
   (:import (java.io File)
            (java.security MessageDigest)))
 
@@ -351,18 +350,6 @@
              (str/join "\n" rows)
              "\n</tbody></table></div>")))))
 
-(defn- inject-availability!
-  "Write the availability between the AVAILABILITY markers of the Performances pages, in `class-dir`
-  only. Fetching and rendering live in `landing.availability`, shared with the runtime daily refresh,
-  so the build-time value and the refreshed one are produced the same way."
-  []
-  (let [report (availability/fetch)]
-    (println "Availability:" (if report (:availability report) "not published"))
-    (doseq [lang ["fr" "en"]
-            :let [f (io/file class-dir "public" lang "articles" "about-site.html")]
-            :when (.exists f)]
-      (spit f (availability/inject (slurp f) lang report)))))
-
 (defn- inject-measures!
   "Write the measures of this commit between the MEASURES markers of the Performances pages, in
   `class-dir` only: the source pages keep the markers."
@@ -390,7 +377,6 @@
     (b/copy-dir {:src-dirs ["resources"]
                  :target-dir class-dir})
     (inject-measures!)
-    (inject-availability!)
     (let [renames (fingerprint-assets! (str class-dir "/public"))]
       (println "Fingerprinted assets:" (count renames)))
     ;; the static files the server may serve, read by `landing.published`: landing's own public/,
