@@ -8,21 +8,61 @@
   {:from "2026-12-05"
    :to "2026-12-05"
    :availability 0.98131
+   :up-minutes 315
    :down-minutes 6
-   :unknown-minutes 1119})
+   :unknown-minutes 1119
+   :days [{:day "2026-12-05"
+           :up 315
+           :down 6
+           :unknown 1119
+           :availability 0.98131}]})
+
+(def ^:private full-report
+  {:from "2026-12-07"
+   :to "2026-12-08"
+   :availability 0.999
+   :up-minutes 2860
+   :down-minutes 3
+   :unknown-minutes 17
+   :days [{:day "2026-12-07"
+           :up 1430
+           :down 0
+           :unknown 10
+           :availability 1.0}
+          {:day "2026-12-08"
+           :up 1430
+           :down 3
+           :unknown 7
+           :availability 0.9979}]})
+
+(deftest coverage-test
+  (is (:complete? (sut/coverage 1425 0 1)) "15 minutes missing a day: complete")
+  (is (not (:complete? (sut/coverage 1424 0 1))) "16: partial")
+  (is (:complete? (sut/coverage 2860 3 2)) "the tolerance is per day")
+  (is (< 0.22 (:ratio (sut/coverage 315 6 1)) 0.23)))
 
 (deftest availability-html-test
-  (testing "fr: percentage with a comma, dated in French, with down and unknown minutes"
+  (testing "partial: the percentage stays, qualified by the share measured, the gap is the vigie's"
     (let [h (sut/availability-html "fr" report)]
       (is (str/includes? h "98,13 %"))
+      (is (str/includes? h "mesuré sur 22 % du temps"))
       (is (str/includes? h "5 décembre 2026"))
       (is (str/includes? h "6 minute(s) d'indisponibilité"))
-      (is (str/includes? h "1119 minute(s) non mesurée(s)"))))
-  (testing "en: percentage with a dot, dated in English"
+      (is (str/includes? h "la vigie"))
+      (is (str/includes? h "partielle : 22 %") "day by day too")
+      (is (not (str/includes? h "non mesurée(s)")) "never read as the site's downtime")))
+  (testing "en"
     (let [h (sut/availability-html "en" report)]
-      (is (str/includes? h "98.13%"))
+      (is (str/includes? h "98.13%</b>, measured over 22% of the time"))
       (is (str/includes? h "December 5, 2026"))
-      (is (str/includes? h "6 minute(s) down"))))
+      (is (str/includes? h "6 minute(s) down"))
+      (is (str/includes? h "partial: 22%"))))
+  (testing "complete: the percentage alone"
+    (let [h (sut/availability-html "fr" full-report)]
+      (is (str/includes? h "<b>99,90 %</b> (3 minute(s)"))
+      (is (not (str/includes? h "mesuré sur")))
+      (is (not (str/includes? h "Mesure partielle")))
+      (is (= 2 (count (re-seq #"complète" h))))))
   (testing "no report: says it is not published yet, never a percentage"
     (is (str/includes? (sut/availability-html "fr" nil) "n'est pas encore publiée"))
     (is (str/includes? (sut/availability-html "en" nil) "not published yet"))
@@ -41,7 +81,7 @@
     (testing "re-injecting replaces again rather than stacking"
       (let [twice (sut/inject out "fr" report)]
         (is (= 1 (count (re-seq #"BEGIN:AVAILABILITY" twice))))
-        (is (= 1 (count (re-seq #"98,13 %" twice))))))))
+        (is (= 1 (count (re-seq #"<table>" twice))))))))
 
 (deftest runtime-state-defaults-test
   (testing
