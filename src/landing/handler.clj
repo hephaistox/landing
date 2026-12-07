@@ -15,6 +15,7 @@
    [landing.limits                    :as limits]
    [landing.security                  :as security]
    [landing.stats                     :as stats]
+   [landing.vigie                     :as vigie]
    [reitit.ring                       :as rring]))
 
 (defn root-redirect-route
@@ -90,6 +91,7 @@
                  (csp-report-route "/csp-report")
                  (js-error-route "/js-error")
                  (stats-route "/stats")
+                 (vigie/heartbeat-route "/vigie")
                  (when (api-docs? env/env (System/getenv "LANDING_API_DOCS"))
                    (api-swagger "/api"))]))
 
