@@ -25,8 +25,8 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     provides FrontalHttps
   }
 
-  externalSystem Gmail
-      :: "SMTP de Gmail (Google, États-Unis) qui achemine la notification d'un nouveau contact ; à remplacer par OVH (#201)" {
+  externalSystem OVH
+      :: "Serveur de mail d'OVH (ssl0.ovh.net, France) qui achemine les notifications et les alertes à l'exploitant" {
     provides EnvoiEmail
   }
 
@@ -133,7 +133,13 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // NIVEAU 2 / 3 — conteneurs et composants
     // ─────────────────────────────────────────────────────────────────────
 
-    container PagesStatiques :: "Pages HTML statiques FR/EN, fragments communs et petits scripts par widget (lang, menu, contact-form, printable, video-consent)"
+    // Pages : resources/public/{fr,en}/**.html. Les fragments communs (resources/fragments/{header,footer,left-menu}.{fr,en}.html)
+    // sont injectés par `bb update-website` entre les marqueurs <!-- BEGIN:NOM --> et <!-- END:NOM --> de chaque page ;
+    // les articles ont leur propre <header>, d'où des marqueurs HEADER seulement dans index.html, 404.html et 500.html.
+    // Chaque widget est un petit fichier JavaScript de resources/public/js/, nommé d'après son rôle, inclus seulement par
+    // les pages qui en ont besoin ; ClojureScript est réservé aux futurs widgets complexes (une build shadow-cljs chacun) :
+    // aujourd'hui shadow-cljs ne lance que les tests.
+    container PagesStatiques :: "Pages HTML statiques FR/EN, fragments communs et petits scripts par widget (lang, menu, contact-form, printable, video-consent, errors)"
         technology "HTML, CSS, JavaScript sans bibliothèque"
         satisfies [REQ-LND-005] {
       requires FormulaireDeContact
@@ -151,17 +157,29 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
         boundedContext ProtectionDuServeur
       }
 
-      component Routage :: "Choix de la langue et redirections (landing.handler, landing.language)"
+      component Routage :: "Choix de la langue et redirections : / vers /<langue>/index.html (cookie, Accept-Language, puis fr), /index.html et /404.html vers leur langue, anciennes adresses /articles/:slug en 301 (landing.handler, landing.language)"
         satisfies [REQ-LND-003] {
         boundedContext LangueEtAdresses
         provides PagesWeb
       }
 
-      component FichiersStatiques :: "Sert les fichiers publiés, compressés et mis en cache en mémoire, année du copyright posée à l'envoi (landing.endpoints.resource, landing.published, landing.copyright)" {
+      // Empreintes (cache-busting), posées par build.clj dans target/classes, jamais dans les sources, en deux passes :
+      // 1. chaque image, police ou icône citée par une page (href/src, résolus contre la page et son <base href>) ou par
+      //    le url() d'une feuille de style reçoit une COPIE nommée d'après son contenu (anthony.f1a83d5d.jpeg) ; l'original
+      //    reste, servi no-cache, pour les adresses que d'autres sites détiennent (/favicon.ico, og:image) ;
+      // 2. chaque CSS ou JS cité par une page est RENOMMÉ d'après son contenu (custom.34f0a84f.css), après réécriture des
+      //    feuilles de style : l'empreinte d'une feuille couvre les noms qu'elle cite.
+      // Les pages sont ensuite réécrites ; seuls les fichiers changés changent d'empreinte. Un fichier à empreinte de
+      // 8 caractères est servi max-age=31536000, immutable ; une page ou un autre fichier cité, no-cache ; le reste,
+      // 10 minutes. build.clj écrit aussi published_files.edn : les seuls fichiers statiques que le serveur sert.
+      component FichiersStatiques :: "Sert les fichiers publiés (published_files.edn), compressés et mis en cache en mémoire, année du copyright posée à l'envoi (landing.endpoints.resource, landing.published, landing.copyright)" {
         boundedContext PagesEtFichiersStatiques
         provides PagesWeb
       }
 
+      // La page 500 vient de wrap-exception-handling (auto-web) → default-handler/exception-response → 500.html, et du même
+      // exception-response en dernier filet dans landing.web-server ; aucun point d'entrée ne sert à la provoquer : le statut,
+      // la page dans la bonne langue et l'absence de détail de l'exception sont vérifiés par default-handler-test.
       component PagesDErreur :: "404, 500, 405, 406 dans la langue du visiteur (landing.endpoints.default-handler)" {
         boundedContext PagesEtFichiersStatiques
       }
@@ -186,6 +204,38 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
         provides Sonde
       }
 
+      component EtatDeSante :: "GET /health : la base et le serveur de mail répondent-ils ? ok, failed ou not configured pour chacun, 503 si l'un a échoué ; Deploy le lit sur la avant de promouvoir (landing.endpoints.health)" {
+        boundedContext ProtectionDuServeur
+      }
+
+      component JournalDeSecurite :: "Événements de sécurité journalisés, comptés, alertés par e-mail au-delà d'un seuil (landing.security) ; limites de débit (landing.limits) ; POST /csp-report, violations de la politique de contenu (landing.endpoints.csp-report)"
+        satisfies [REQ-LND-008, REQ-LND-009, REQ-LND-010, REQ-LND-011] {
+        boundedContext ProtectionDuServeur
+        requires EnvoiEmail
+      }
+
+      component Frequentation :: "Comptes anonymes par jour (landing.stats) ; GET /stats, vue réservée par l'invite de mot de passe du navigateur, 404 sans LANDING_STATS_PASSWORD (landing.endpoints.stats)"
+        satisfies [REQ-LND-015] {
+        boundedContext ProtectionDuServeur
+      }
+
+      component ErreursJavaScript :: "POST /js-error : erreurs remontées par js/errors.js, comptées, alertées par e-mail quand nouvelles ou nombreuses (landing.endpoints.stats, landing.js-errors)"
+        satisfies [REQ-LND-015, REQ-LND-016] {
+        boundedContext ProtectionDuServeur
+        requires EnvoiEmail
+      }
+
+      component Vigie :: "POST /vigie : pouls de la vigie, reconnue à son jeton (X-Vigie-Token) ; alerte quand il se tait, là où LANDING_VIGIE_WATCH=true ; 404 sans jeton (landing.vigie)"
+        satisfies [REQ-LND-017] {
+        boundedContext ProtectionDuServeur
+        requires EnvoiEmail
+      }
+
+      component DocumentationApi :: "/api : Swagger UI et OpenAPI de /contact et /ping, en développement et sur la seulement (LANDING_API_DOCS=true), jamais en production (landing.endpoints.swagger)"
+        satisfies [REQ-LND-006] {
+        boundedContext ProtectionDuServeur
+      }
+
     }
 
     container BaseContacts :: "Base MySQL de l'add-on Clever (offre DEV, sans sauvegarde) ; table CONTACTS, partagée avec les données d'une autre application"
@@ -207,12 +257,45 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     connect ReceptionContact.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
       :: "Jusqu'à 5 reprises (REQ-CTC-008)"
     connect Purge.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
-    connect ReceptionContact.EnvoiEmail -> Gmail.EnvoiEmail over "SMTP STARTTLS :587" async
-      :: "Hors de l'Union européenne : écart à REQ-EXP-001, migration vers OVH (#201)"
+    connect ReceptionContact.EnvoiEmail -> OVH.EnvoiEmail over "SMTP STARTTLS :587" async
+      :: "OVH, en France (REQ-EXP-001)"
     connect Exploitant -> GitHub.Depot over "git" sync
       :: "Pousse sur la ; lance Deploy pour avancer main"
     connect GitHub -> CleverCloud over "webhook" async
       :: "Clever construit (clevercloud/build.sh) et déploie la branche de chaque application à chaque push"
+
+    // ─────────────────────────────────────────────────────────────────────
+    // CHAÎNE DE CONSTRUCTION ET DE DÉPLOIEMENT
+    // ─────────────────────────────────────────────────────────────────────
+    // Construction : Clever lance CC_PRE_BUILD_HOOK=bash clevercloud/build.sh, qui installe la CLI Clojure dans
+    // target-tools/ si elle manque, puis clojure -T:build uber ; clevercloud/jar.json nomme target/landing.jar.
+    // `bb uberjar` construit le même jar en local. Le jar ne contient aucune source de landing (compilée AOT, seul
+    // resources/ est copié) ni aucun ClojureScript : clojurescript, tiré par colossal-squuid d'auto-core, est exclu
+    // dans deps.edn ; .cljs, clj-kondo.exports, cartes de sources et .DS_Store sont exclus de l'archive.
+    //
+    // Chaque change passe par la : poussé sur la, validé par « Commit validation », essayé sur l'application la,
+    // puis promu par le workflow Deploy (lancé à la main), qui avance main sur la tête de la par avance rapide.
+    // Personne ne pousse main à la main : un commit de main absent de la met deploy.yml en rouge.
+    //
+    // Workflows (.github/workflows), à chaque push :
+    //   commit_validation.yml — lint, format, tests clj et cljs ; copié d'auto-web par `bb copy` (ext_src.edn) :
+    //                           le changer dans auto-web, jamais ici. Même chose pour tools/audit.mjs et js/proof.js.
+    //   dependencies.yml      — `bb vulns` : chaque dépendance Maven du jar dans OSV.dev, et npm audit ; une alerte
+    //                           acceptée après examen va dans vulns-ignore.edn avec sa raison ; une dépendance
+    //                           transitive vulnérable se corrige en épinglant une version corrigée en tête de
+    //                           deps.edn (commentée), retirée quand la bibliothèque la demande d'elle-même.
+    //                           `bb auto-build-pin` : auto-build épinglé sur son dernier commit de main.
+    //   links.yml             — `bb links` : chaque lien vers un autre site doit répondre ; un site qui refuse les
+    //                           robots va dans links-ignore.edn avec sa raison, un lien mort se corrige.
+    //   audit.yml             — accessibilité et sobriété des pages principales, et preuve de la chaîne des
+    //                           erreurs JavaScript ; le rapport d'un commit de la est publié sur la branche measures.
+    // Deploy (deploy.yml) refuse un commit sans « Commit validation » réussie, avec une vulnérabilité, un lien mort,
+    // sans mesures, si la ne tourne pas sur ce commit ou que ses services ne répondent pas, ou si le site ne force
+    // plus HTTPS.
+    //
+    // Dépendances : les dépendances Clojure sont montées par `bb deps` (antq, et le pin d'auto-build). Les actions
+    // GitHub et les paquets npm le sont par Dependabot (.github/dependabot.yml), sur la ; quand « Commit validation »
+    // passe, dependabot_merge.yml avance la sur le commit validé ; la production le reçoit par Deploy.
 
     // ─────────────────────────────────────────────────────────────────────
     // DÉPLOIEMENT
@@ -229,7 +312,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       deploy PagesStatiques
     }
 
-    environment la :: "Branche la, recette : application « Hephaistox landing-la », sans base ni compte d'envoi" {
+    environment la :: "Branche la, recette : application « Hephaistox landing-la », sa propre base, le même compte d'envoi que la production ; seule à servir /api (LANDING_API_DOCS=true)" {
       node cleverLa :: "Clever Cloud, Java + JAR" provider "Clever Cloud" region "par" {
         deploy ServeurWeb
       }

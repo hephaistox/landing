@@ -187,7 +187,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     depends-on REQ-LND-001
     source "src/landing/handler.clj:api-docs?"
     :: "Un outil de développement n'est pas livré en production (REQ-LIV-004 du socle) ; la recette garde la
-        documentation de l'API pour la vérifier"
+        documentation de l'API pour la vérifier. Activée par LANDING_API_DOCS=true, posée sur l'application la
+        seulement"
     "Le site doit servir la documentation de son API (/api) seulement en développement et sur l'application de
      recette la, jamais en production."
     priority must
