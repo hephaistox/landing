@@ -164,3 +164,5 @@ live site still redirects HTTP to HTTPS (Clever's « Force HTTPS » option, set 
 pushes `main` by hand; a hand push that is not on `la` turns `deploy.yml` red. `CC_PRE_BUILD_HOOK=bash clevercloud/build.sh` installs
 the Clojure CLI in `target-tools/` when missing, then runs `clojure -T:build uber`. `clevercloud/jar.json` names the jar to start
 (`target/landing.jar`).
+
+All repos are cloned with an ssh key access, not the https version. Even for your temporary repos
