@@ -123,6 +123,9 @@
      (table "Pages consultées" ["Page" "Consultations"] (take 50 (totals counts "view")))
      (table "Sites d'origine" ["Domaine" "Consultations"] (take 50 (totals counts "referrer")))
      (table "Robots" ["Page ou point d'entrée" "Requêtes"] (take 50 (totals counts "bot")))
+     (table "Vigie (surveillance de l'exploitant)"
+            ["Page ou point d'entrée" "Requêtes"]
+            (take 50 (totals counts "vigie")))
      (table "Temps de réponse"
             ["Page ou point d'entrée" "Requêtes" "Temps moyen (ms)"]
             (for [[n c] (take 50 (sort-by (comp - val) reqs))] [n c (quot (get ms n 0) (max 1 c))]))

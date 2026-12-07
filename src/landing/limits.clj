@@ -7,10 +7,12 @@
   may be shared) and the fingerprint (address, browser, language: stricter, it tells apart the people
   behind one address). The fingerprint lacks the TLS fingerprint: TLS ends at the host's proxy."
   (:require
+   [auto-core.log                   :as core-log]
    [auto-web.middleware.rate-limits :as rl]
    [landing.clock                   :as clock]
    [landing.config                  :as config]
-   [landing.security                :as security]))
+   [landing.security                :as security]
+   [landing.vigie                   :as vigie]))
 
 (def ^:private second-ms 1000)
 (def ^:private minute-ms (* 60 second-ms))
@@ -155,8 +157,31 @@
                     :on-refusal refused
                     :clock #(clock/now-ms)}))
 
+(def vigie-rules
+  "The vigie's own limits, in place of the others: it sends about 30 requests a minute, every minute. Far
+  above that, yet a bound: a vigie gone wild must not be able to flood the site."
+  [{:name :vigie-minute
+    :window-ms minute-ms
+    :max 200}
+   {:name :vigie-hour
+    :window-ms hour-ms
+    :max 6000}])
+
+(def by-vigie
+  (rl/rate-limiter (tuned vigie-rules)
+                   {:source-fn (constantly "vigie")
+                    ;; logged, not a security event: it is our own monitor, the alert must not count it
+                    :on-refusal (fn [{:keys [rule]}]
+                                  (core-log/warn (str "rate-limit: vigie refused by " (name rule))))
+                    :clock #(clock/now-ms)}))
+
 (defn wrap-rate-limits
+  "The vigie (`landing.vigie/vigie-request?`) goes through its own limits and is marked
+  `:landing/vigie` for what follows; every other request through the address and fingerprint ones."
   [handler]
-  (-> handler
-      by-fingerprint
-      by-address))
+  (let [others (-> handler
+                   by-fingerprint
+                   by-address)
+        vigie (by-vigie handler)]
+    (fn [req]
+      (if (vigie/vigie-request? req) (vigie (assoc req :landing/vigie true)) (others req)))))
