@@ -8,6 +8,7 @@
   |------------|------------------------------|----------------------------------------------------|
   | `view`     | page                         | pages a person consulted (a 2xx on a page)         |
   | `bot`      | page or entry point          | requests from a robot (by its User-Agent)          |
+  | `vigie`    | page or entry point          | requests from the vigie, the operator's monitor    |
   | `req`      | page or entry point          | every request, robots included                     |
   | `ms`       | page or entry point          | the time they took, in milliseconds (for averages) |
   | `status`   | page or entry point + status | responses by status code                           |
@@ -90,13 +91,17 @@
 
 (defn record!
   "Count one response."
-  [{:keys [uri headers]} status ms]
+  [{:keys [uri headers]
+    :as req}
+   status
+   ms]
   (let [name (counted-name uri)
         robot (bot? (get headers "user-agent"))]
     (add! "req" name)
     (add! "ms" name ms)
     (add! "status" (str name " " status))
     (cond
+      (:landing/vigie req) (add! "vigie" name)
       robot (add! "bot" name)
       (and (page? uri) (<= 200 status 299)) (do (add! "view" name)
                                                 (some->> (referrer-domain (get headers "referer")

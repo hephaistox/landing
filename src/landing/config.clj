@@ -16,7 +16,8 @@
   | `LANDING_MAIL_MAX_RETRIES`     | 5                  | attempts after a failed e-mail               |
   | `LANDING_MAIL_RETRY_BASE_MS`   | 3000               | first delay between them, then doubled       |
   | `LANDING_STATS_PASSWORD`       | none: no view      | password of the reserved view `/stats`       |
-  | `LANDING_VIGIE_URL`            | none: not watched  | heartbeat file of the vigie (`landing.vigie`) |"
+  | `LANDING_VIGIE_URL`            | none: not watched  | heartbeat file of the vigie (`landing.vigie`) |
+  | `LANDING_VIGIE_TOKEN`          | none: no vigie     | secret the vigie sends (`X-Vigie-Token`)     |"
   (:require
    [auto-core.log  :as core-log]
    [clojure.edn    :as edn]

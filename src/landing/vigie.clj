@@ -14,9 +14,23 @@
    [landing.mail   :as mail]
    [mount.core     :refer [defstate]])
   (:import (java.net URI)
+           (java.nio.charset StandardCharsets)
+           (java.security MessageDigest)
            (java.net.http HttpClient HttpRequest HttpResponse$BodyHandlers)
            (java.time Duration)
            (java.util.concurrent Executors ScheduledExecutorService TimeUnit)))
+
+(defn vigie-request?
+  "Whether `req` comes from the vigie: it carries `X-Vigie-Token` equal to `LANDING_VIGIE_TOKEN`, compared in
+  constant time. Only the token says so — the vigie's User-Agent is copied by anyone. Without a token set,
+  no request is the vigie's."
+  [req]
+  (let [expected (config/env-string "LANDING_VIGIE_TOKEN" nil)
+        given (get-in req [:headers "x-vigie-token"])]
+    (boolean (and expected
+                  given
+                  (MessageDigest/isEqual (.getBytes ^String given StandardCharsets/UTF_8)
+                                         (.getBytes ^String expected StandardCharsets/UTF_8))))))
 
 (def period-min 5)
 (def stale-s (* 10 60))
