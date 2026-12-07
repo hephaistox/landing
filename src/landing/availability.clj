@@ -79,41 +79,107 @@
         month (get-in months [lang (dec (parse-long m))])]
     (if (= "fr" lang) (str (parse-long d) " " month " " y) (str month " " (parse-long d) ", " y))))
 
+(def tolerance-min-per-day
+  "Minutes non mesurées par jour tolérées pour dire la mesure complète : un redémarrage de la vigie ne fait
+  pas basculer la journée en partiel."
+  15)
+
+(defn coverage
+  "La part du temps de `days` jours que la vigie a mesurée, et si la mesure est complète (au plus
+  `tolerance-min-per-day` minutes non mesurées par jour)."
+  [up down days]
+  (let [total (* 1440 days)
+        measured (+ (or up 0) (or down 0))]
+    {:ratio (if (pos? total) (/ (double measured) total) 0.0)
+     :complete? (<= (- total measured) (* tolerance-min-per-day days))}))
+
+(defn- number-text
+  [lang x]
+  (str/replace (format "%.2f" (* 100 (double x))) "." (if (= "fr" lang) "," ".")))
+
+(defn- pct-text [lang x] (str (number-text lang x) (if (= "fr" lang) " %" "%")))
+
+(defn- share-text
+  "Une part du temps, arrondie à l'unité : « 62 % »."
+  [lang x]
+  (str (Math/round (* 100 (double x))) (if (= "fr" lang) " %" "%")))
+
+(defn- qualified
+  "Le pourcentage, toujours affiché ; en partiel, qualifié de la part du temps mesurée."
+  [lang availability {:keys [ratio complete?]}]
+  (str "<b>" (pct-text lang availability)
+       "</b>" (when-not complete?
+                (if (= "fr" lang)
+                  (str ", mesuré sur " (share-text lang ratio) " du temps")
+                  (str ", measured over " (share-text lang ratio) " of the time")))))
+
+(defn- days-table
+  [lang days]
+  (let [fr? (= "fr" lang)]
+    (str "<div class=\"measures\"><table>\n<thead><tr><th>"
+         (if fr? "Jour" "Day")
+         "</th><th>"
+         (if fr? "Disponibilité" "Availability")
+         "</th><th>"
+         (if fr? "Indisponible" "Down")
+         "</th><th>"
+         (if fr? "Mesure" "Measurement")
+         "</th></tr></thead>\n<tbody>\n"
+         (str/join "\n"
+                   (for [{:keys [day up down availability]} (reverse days)
+                         :let [c (coverage up down 1)]]
+                     (str "<tr><td>"
+                          (day-text lang day)
+                          "</td><td>"
+                          (if availability (pct-text lang availability) "—")
+                          "</td><td>"
+                          (or down 0)
+                          " min</td><td>"
+                          (if (:complete? c)
+                            (if fr? "complète" "complete")
+                            (str (if fr? "partielle : " "partial: ") (share-text lang (:ratio c))))
+                          "</td></tr>")))
+         "\n</tbody></table></div>")))
+
 (defn availability-html
   "Le HTML de la disponibilité en `lang`, depuis le bilan `report` de la vigie (nil, ou rien de mesuré :
-  dit explicitement)."
-  [lang {:keys [from to availability down-minutes unknown-minutes]}]
-  (let [pct (when availability
-              (str/replace (format "%.2f" (* 100 (double availability)))
-                           "."
-                           (if (= "fr" lang) "," ".")))]
-    (if (= "fr" lang)
-      (if pct
-        (str "<p>Disponibilité mesurée de l'extérieur, une fois par minute, du "
-             (day-text lang from)
-             " au "
-             (day-text lang to)
-             " : <b>"
-             pct
-             " %</b> ("
-             down-minutes
-             " minute(s) d'indisponibilité ; "
-             unknown-minutes
-             " minute(s) non mesurée(s), quand la sonde elle-même était arrêtée).</p>")
-        "<p>La disponibilité, mesurée de l'extérieur une fois par minute, n'est pas encore publiée.</p>")
-      (if pct
-        (str "<p>Availability measured from outside, once a minute, from "
-             (day-text lang from)
-             " to "
-             (day-text lang to)
-             ": <b>"
-             pct
-             "%</b> ("
-             down-minutes
-             " minute(s) down; "
-             unknown-minutes
-             " minute(s) not measured, when the probe itself was stopped).</p>")
-        "<p>The availability, measured from outside once a minute, is not published yet.</p>"))))
+  dit explicitement). Le pourcentage est toujours affiché ; quand la vigie n'a pas mesuré tout le temps
+  (au-delà de la tolérance), il est qualifié de la part mesurée, et le temps non mesuré est dit de la
+  vigie, jamais du site."
+  [lang {:keys [from to availability up-minutes down-minutes unknown-minutes days]}]
+  (let [fr? (= "fr" lang)
+        n-days (max 1 (count days))
+        up (or up-minutes (- (* 1440 n-days) (or down-minutes 0) (or unknown-minutes 0)))
+        c (coverage up down-minutes n-days)]
+    (if-not availability
+      (if fr?
+        "<p>La disponibilité, mesurée de l'extérieur une fois par minute, n'est pas encore publiée.</p>"
+        "<p>The availability, measured from outside once a minute, is not published yet.</p>")
+      (str
+       (if fr?
+         (str
+          "<p>Disponibilité mesurée de l'extérieur, une fois par minute, du " (day-text lang from)
+          " au " (day-text lang to)
+          " : " (qualified lang availability c)
+          " (" down-minutes
+          " minute(s) d'indisponibilité).</p>"
+          (when-not (:complete? c)
+            (str
+             "<p>Mesure partielle : la vigie, qui surveille le site depuis l'extérieur, n'a pas "
+             "tourné pendant " unknown-minutes
+             " minute(s). Ce temps n'est compté ni pour ni contre " "le site.</p>")))
+         (str
+          "<p>Availability measured from outside, once a minute, from " (day-text lang from)
+          " to " (day-text lang to)
+          ": " (qualified lang availability c)
+          " (" down-minutes
+          " minute(s) down).</p>"
+          (when-not (:complete? c)
+            (str
+             "<p>Partial measurement: the vigie, which watches the site from outside, did not run "
+             "for " unknown-minutes
+             " minute(s). That time counts neither for nor against the " "site.</p>"))))
+       (when (seq days) (str "\n" (days-table lang days)))))))
 
 (def ^:private availability-markers
   #"(?s)(<!-- BEGIN:AVAILABILITY -->).*?(<!-- END:AVAILABILITY -->)")
