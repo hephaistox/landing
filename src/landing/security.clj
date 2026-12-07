@@ -61,12 +61,19 @@
   (count (get-in @state [:events kind])))
 
 (defn record
-  "`state` with an event of `kind` at `now`: older events than the kind's window are dropped. Pure."
-  [st kind now]
-  (let [{:keys [window-ms]} (thresholds kind)]
-    (update-in st
-               [:events kind]
-               (fn [ts] (conj (into [] (filter #(< (- now %) window-ms)) ts) now)))))
+  "`state` with an event of `kind` at `now`, from the hashed `source`, about `detail` (the rule or the
+  entry point): older events than the kind's window are dropped. Kept in memory only, for the alert to tell
+  which rule is aimed at and whether one source or many. Pure."
+  ([st kind now] (record st kind now nil nil))
+  ([st kind now source detail]
+   (let [{:keys [window-ms]} (thresholds kind)]
+     (update-in st
+                [:events kind]
+                (fn [es]
+                  (conj (into [] (filter #(< (- now (:t %)) window-ms)) es)
+                        {:t now
+                         :source source
+                         :detail detail}))))))
 
 (defn alert?
   "Whether `state` calls for an alert of `kind` at `now`: past the threshold, and none sent recently."
@@ -76,6 +83,44 @@
     (and (< max (count (get-in st [:events kind])))
          (or (nil? last-alert) (<= alert-every-ms (- now last-alert))))))
 
+(defn message
+  "The alert's text for `events` of `kind`: the rule of the alert and the count measured, the events by
+  rule or entry point, and how concentrated their sources are — counted from the hashes, never naming a
+  source (REQ-SEC-013, REQ-SEC-019)."
+  [kind events]
+  (let [{:keys [max window-ms]} (thresholds kind)
+        n (count events)
+        by-detail (->> events
+                       (map #(or (:detail %) "(sans précision)"))
+                       frequencies
+                       (sort-by (comp - val)))
+        by-source (sort-by - (vals (frequencies (map :source events))))
+        top (or (first by-source) 0)
+        others (rest by-source)]
+    (str
+     n
+     " événements de sécurité « "
+     (name kind)
+     " » en "
+     (quot window-ms 60000)
+     " minutes (seuil : "
+     max
+     ").\n\nPar règle ou point d'entrée :\n"
+     (apply str (for [[d c] (take 10 by-detail)] (str "  - " d " : " c "\n")))
+     (when (< 10 (count by-detail)) (str "  - … et " (- (count by-detail) 10) " autres\n"))
+     "\nSources : "
+     (if (= 1 (count by-source))
+       (str "toutes d'une même source.")
+       (str top
+            " des "
+            n
+            " d'une même source ; les "
+            (reduce + others)
+            " autres réparties sur "
+            (count others)
+            " source(s)."))
+     "\n\nAucune source n'est nommée : elles ne sont comptées que par empreinte, oubliée au redémarrage.\n")))
+
 (defn- one-line [v] (let [s (str/replace (str v) #"[\r\n\t]+" " ")] (subs s 0 (min 200 (count s)))))
 
 (defn event!
@@ -84,11 +129,18 @@
   ([kind req] (event! kind req nil))
   ([kind req detail]
    (let [now (clock/now-ms)
-         [_ after] (swap-vals! state record kind now)]
+         source (source-hash (:remote-addr req))
+         [_ after] (swap-vals! state
+                               record
+                               kind
+                               now
+                               source
+                               (some-> detail
+                                       one-line))]
      (core-log/warn (str "security-event kind="
                          (name kind)
                          " source="
-                         (source-hash (:remote-addr req))
+                         source
                          " method="
                          (some-> (:request-method req)
                                  name)
@@ -97,15 +149,9 @@
                          (when detail (str " detail=" (one-line detail)))))
      (when (alert? after kind now)
        (swap! state assoc-in [:alerted kind] now)
-       (let [n (count (get-in after [:events kind]))
-             {:keys [window-ms]} (thresholds kind)
-             msg (format "%d security events « %s » in the last %d minutes, threshold %d."
-                         n
-                         (name kind)
-                         (quot window-ms 60000)
-                         (:max (thresholds kind)))]
-         (core-log/error (str "security-alert kind=" (name kind) " count=" n))
-         (future (mail/send! (str "Security alert: " (name kind)) msg)))))))
+       (let [events (get-in after [:events kind])]
+         (core-log/error (str "security-alert kind=" (name kind) " count=" (count events)))
+         (future (mail/send! (str "Alerte de sécurité : " (name kind)) (message kind events))))))))
 
 (defn wrap-security-events
   "Record the refusals the guards answer with: oversized request (413, 431). A rate-limit refusal is
