@@ -1,17 +1,15 @@
-{:deps {com.github.hephaistox/auto-build {:git/sha "6cfb1f62cdc187bcba78e12b7a91d8f2e8cdb289"}}
+{:deps {com.github.hephaistox/auto-build {:git/sha "7b23b4d90121df65620782ece6f88092fad94235"}}
  :paths ["scripts"]
  :tasks
  {:requires [[auto-build.os.exit-codes]
              [auto-build.os.exiting :refer [exit]]
              [auto-build.echo :refer [level1-header]]]
   bp {:doc "To fail fast before git pushing a version"
-      :requires [[auto-build.tasks.deps :as td]]
       :task (binding [exit (fn [exit-code & _] (when-not (zero? exit-code) exit-code))]
               (-> (or (do (run 'update-website) nil)
                       (run 'format)
                       (run 'lint)
                       (run 'deps-check)
-                      (td/task level1-header ".")
                       (binding [*command-line-args* (conj *command-line-args* "all")]
                         (run 'clj-test))
                       (binding [*command-line-args* (conj *command-line-args* "all")]

@@ -1,7 +1,7 @@
 name: Dependencies
 # Fails when a Clojure or npm dependency has a known vulnerability (`bb vulns`, scripts/vulns.bb), on every
-# push, so a vulnerable dependency is seen as soon as it comes in; the pins are checked by « Commit
-# validation » (`bb deps-check`, REQ-MNT-001). Deploy runs the same check again
+# push, so a vulnerable dependency is seen as soon as it comes in; the pins are checked towards main by
+# « Dependencies up to date » (`bb deps-check`, REQ-MNT-001, REQ-MNT-011). Deploy runs the vulns check again
 # on the commit it promotes, against the advisories of that day.
 on:
   push:

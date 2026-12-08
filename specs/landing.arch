@@ -284,7 +284,9 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     //                           acceptée après examen va dans vulns-ignore.edn avec sa raison ; une dépendance
     //                           transitive vulnérable se corrige en épinglant une version corrigée en tête de
     //                           deps.edn (commentée), retirée quand la bibliothèque la demande d'elle-même.
-    //                           `bb auto-build-pin` : auto-build épinglé sur son dernier commit de main.
+    //   deps_check.yml        — `bb deps-check`, sur les pull requests vers main et sur main seulement (copié
+    //                           d'auto-build) : pins Hephaistox sur leur main, aucun local, shadow-cljs identique en
+    //                           npm et en Clojure. Sur la et les branches de travail, rien n'est exigé.
     //   links.yml             — `bb links` : chaque lien vers un autre site doit répondre ; un site qui refuse les
     //                           robots va dans links-ignore.edn avec sa raison, un lien mort se corrige.
     //   audit.yml             — accessibilité et sobriété des pages principales, et preuve de la chaîne des
