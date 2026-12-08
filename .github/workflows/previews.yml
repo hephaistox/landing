@@ -21,8 +21,24 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: la
-      - name: Install ImageMagick
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null
+      - name: Install ImageMagick, and Inter as the system font
+        # The pages ask for the system font (system-ui): San Francisco on a Mac or an iPhone, Segoe UI on Windows,
+        # Roboto on Android. Linux has none of them and falls back on DejaVu, wider: Inter, close to San Francisco,
+        # makes the capture look as most visitors see the page.
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick fonts-inter > /dev/null
+          mkdir -p ~/.config/fontconfig
+          cat > ~/.config/fontconfig/fonts.conf <<'XML'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <alias binding="strong"><family>system-ui</family><prefer><family>Inter</family></prefer></alias>
+            <alias binding="strong"><family>sans-serif</family><prefer><family>Inter</family></prefer></alias>
+            <alias binding="strong"><family>ui-sans-serif</family><prefer><family>Inter</family></prefer></alias>
+          </fontconfig>
+          XML
+          fc-cache -f > /dev/null
+          fc-match system-ui
       - name: Capture the home pages of the production site
         run: bash scripts/previews.sh https://hephaistox.fr "$RUNNER_TEMP/previews"
       - name: Compare with the images of la
