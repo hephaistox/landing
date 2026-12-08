@@ -52,12 +52,3 @@
   (setting "LANDING_LIMITS"
            {}
            #(let [m (edn/read-string %)] (if (map? m) m (throw (ex-info "not a map" {}))))))
-
-(defn tune-rules
-  "`rules` with each rule's overrides applied, then every `:max` multiplied by `factor` (at least 1)."
-  [rules factor overrides]
-  (mapv (fn [{:keys [name]
-              :as rule}]
-          (let [rule (merge rule (select-keys (get overrides name) [:max :window-ms]))]
-            (update rule :max #(max 1 (long (Math/round (* factor (double %))))))))
-        rules))
