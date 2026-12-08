@@ -19,6 +19,9 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      # Aligned on the thheller/shadow-cljs jar by `bb deps` (REQ-MNT-010), never upgraded alone
+      - dependency-name: shadow-cljs
     groups:
       npm:
         patterns: ['*']

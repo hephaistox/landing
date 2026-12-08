@@ -1,20 +1,16 @@
-{:deps {com.github.hephaistox/auto-build {:git/sha "501242969ca5a1752a56f63ce147fc850131cc1f"}}
+{:deps {com.github.hephaistox/auto-build {:git/sha "6cfb1f62cdc187bcba78e12b7a91d8f2e8cdb289"}}
  :paths ["scripts"]
  :tasks
  {:requires [[auto-build.os.exit-codes]
              [auto-build.os.exiting :refer [exit]]
              [auto-build.echo :refer [level1-header]]]
-  auto-build-pin {:doc "Check auto-build is pinned on its latest commit (REQ-MNT-001)"
-                  :requires [[auto-build.tasks.maintenance :as maintenance]]
-                  :task (-> (or (maintenance/check-auto-build level1-header ".") 0)
-                            exit)}
   bp {:doc "To fail fast before git pushing a version"
       :requires [[auto-build.tasks.deps :as td]]
       :task (binding [exit (fn [exit-code & _] (when-not (zero? exit-code) exit-code))]
               (-> (or (do (run 'update-website) nil)
                       (run 'format)
                       (run 'lint)
-                      (run 'auto-build-pin)
+                      (run 'deps-check)
                       (td/task level1-header ".")
                       (binding [*command-line-args* (conj *command-line-args* "all")]
                         (run 'clj-test))
@@ -62,6 +58,12 @@
    "Upgrade dependencies: auto-build pin and clojure ones (npm and GitHub actions are left to Dependabot)"
    :requires [[auto-build.tasks.maintenance :as maintenance]]
    :task (-> (maintenance/upgrade level1-header ".")
+             exit)}
+  deps-check
+  {:doc
+   "Check the hephaistox pins are on their main, and shadow-cljs the same in npm (REQ-MNT-001, 010)"
+   :requires [[auto-build.tasks.maintenance :as maintenance]]
+   :task (-> (or (maintenance/check level1-header ".") 0)
              exit)}
   format {:doc "Format source code"
           :requires [[auto-build.tasks.formatting :as task-format]]
