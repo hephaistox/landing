@@ -220,6 +220,19 @@ a.external::after {
   text-decoration: none;
 }
 
+/* A card that leads to another site: its arrow in the bottom right corner, by « Voir le site », not left alone
+   on a line of its own under the text. */
+a.external.w3-card {
+  position: relative;
+}
+
+a.external.w3-card::after {
+  position: absolute;
+  right: 1.2em;
+  bottom: 1.2em;
+  margin: 0;
+}
+
 .ext-note {
   position: absolute;
   width: 1px;
@@ -314,6 +327,16 @@ a.external::after {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
+}
+
+/* On a narrow screen the links go to the next line, whole: a .w3-button hides what overflows it, so a
+   shrunk link lost the end of its name (« Linke », « Faceb »). */
+.social-links {
+  flex-wrap: wrap;
+}
+
+.social-links .social-link {
+  flex: none;
 }
 
 .home p.home-offer__label {
