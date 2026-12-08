@@ -383,6 +383,44 @@
     (testing "the Swagger UI directory keeps its slash"
       (is (not= 301 (:status (h (mock/request :get "/api/api-docs/"))))))))
 
+(deftest app-icons-test
+  ;; REQ-LAN-010 of the socle
+  (let [h (sut/handler)
+        png-size (fn [^bytes b]
+                   (let [i #(bit-and (aget b %) 0xff)
+                         n (fn [o] (reduce (fn [a k] (+ (* a 256) (i (+ o k)))) 0 (range 4)))]
+                     [(n 16) (n 20)]))
+        bytes-of (fn [uri]
+                   (let [{:keys [status body]} (h (mock/request :get uri))]
+                     (is (= 200 status) uri)
+                     (with-open [in (io/input-stream body) out (java.io.ByteArrayOutputStream.)]
+                       (io/copy in out)
+                       (.toByteArray out))))]
+    (testing "every page declares its icons"
+      (doseq [path (concat ["/fr/index.html" "/en/index.html"]
+                           (for [lang ["fr" "en"] slug article-slugs] (str "/" lang "/articles/" slug ".html")))
+              :let [body (body-string (:body (h (mock/request :get path))))]
+              decl ["favicon-16x16.png\" rel=\"icon\" sizes=\"16x16\""
+                    "favicon-32x32.png\" rel=\"icon\" sizes=\"32x32\""
+                    "apple-touch-icon.png\" rel=\"apple-touch-icon\" sizes=\"180x180\""
+                    "manifest.json\" rel=\"manifest\""]]
+        (is (str/includes? body decl) (str path " " decl))))
+    (testing "each icon is served at its size, the home screen ones opaque"
+      (is (seq (bytes-of "/favicon.ico")))
+      (doseq [[uri size opaque?] [["/favicon-16x16.png" [16 16] false]
+                                  ["/favicon-32x32.png" [32 32] false]
+                                  ["/apple-touch-icon.png" [180 180] true]
+                                  ["/icon-192.png" [192 192] true]
+                                  ["/icon-512.png" [512 512] true]]
+              :let [b (bytes-of uri)]]
+        (is (= size (png-size b)) uri)
+        ;; PNG colour type 2: RGB, no alpha
+        (when opaque? (is (= 2 (aget b 25)) (str uri " opaque")))))
+    (testing "the manifest gives the 192 and 512 icons"
+      (let [m (String. ^bytes (bytes-of "/manifest.json") "UTF-8")]
+        (is (str/includes? m "\"/icon-192.png\", \"sizes\": \"192x192\""))
+        (is (str/includes? m "\"/icon-512.png\", \"sizes\": \"512x512\""))))))
+
 (deftest copyright-year-computed-at-delivery-test
   (let [h (sut/handler)]
     (with-redefs [landing.copyright/current-year (constantly 2031)]
