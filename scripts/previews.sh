@@ -26,7 +26,18 @@ for lang in fr en; do
   out="$dir/$lang.png"
   "$chrome" --headless=new --no-sandbox --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 \
     --virtual-time-budget=8000 --screenshot="$out" "$base/$lang/index.html" > /dev/null 2>&1
+  # Chrome writes a PNG barely compressed: ImageMagick, when there, compresses it without loss, then, only if it
+  # is still too heavy, down to 256 colours (a slight grain in the gradients, nothing in the text).
   size=$(wc -c < "$out" | tr -d ' ')
+  if command -v magick > /dev/null; then im=magick; elif command -v convert > /dev/null; then im=convert; else im=""; fi
+  if [ -n "$im" ]; then
+    "$im" "$out" -strip -define png:compression-level=9 "$out"
+    size=$(wc -c < "$out" | tr -d ' ')
+    if [ "$size" -gt "$max_bytes" ]; then
+      "$im" "$out" -strip -colors 256 -define png:compression-level=9 "$out"
+      size=$(wc -c < "$out" | tr -d ' ')
+    fi
+  fi
   if [ "$size" -gt "$max_bytes" ]; then
     echo "$out: $size bytes, more than $max_bytes: some services would not show it" >&2
     exit 1
