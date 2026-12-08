@@ -393,12 +393,15 @@
         bytes-of (fn [uri]
                    (let [{:keys [status body]} (h (mock/request :get uri))]
                      (is (= 200 status) uri)
-                     (with-open [in (io/input-stream body) out (java.io.ByteArrayOutputStream.)]
+                     (with-open [in (io/input-stream body)
+                                 out (java.io.ByteArrayOutputStream.)]
                        (io/copy in out)
                        (.toByteArray out))))]
     (testing "every page declares its icons"
       (doseq [path (concat ["/fr/index.html" "/en/index.html"]
-                           (for [lang ["fr" "en"] slug article-slugs] (str "/" lang "/articles/" slug ".html")))
+                           (for [lang ["fr" "en"]
+                                 slug article-slugs]
+                             (str "/" lang "/articles/" slug ".html")))
               :let [body (body-string (:body (h (mock/request :get path))))]
               decl ["favicon-16x16.png\" rel=\"icon\" sizes=\"16x16\""
                     "favicon-32x32.png\" rel=\"icon\" sizes=\"32x32\""
