@@ -46,6 +46,6 @@ bb copy                # copy the files of ext_src.edn from auto-web and auto-bu
 Every change goes to the ~la~ branch first, then to production through the *Deploy* workflow (see [[file:specs/landing.arch][landing.arch]]).
 
 * LICENCE
-See license information in [[LICENSE.md][Attribution-NonCommercial 4.0 International]]
+See the license in [[LICENSE.md]].
 
 Copyright © 2020-2025 Hephaistox
