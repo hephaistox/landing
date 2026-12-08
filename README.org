@@ -31,6 +31,7 @@ bb lint                # clj-kondo
 bb bp                  # before push: format, lint and all the tests
 bb vulns               # known vulnerabilities of the dependencies
 bb links               # links to other sites
+bb previews            # capture the link previews (og:image) of the published home pages
 
 # Build
 bb uberjar             # target/landing.jar, exactly as Clever Cloud builds it

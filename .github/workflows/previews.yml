@@ -1,0 +1,59 @@
+name: Previews
+# The link previews (og:image) kept up to date (socle REQ-REF-007): each month, the home pages of the production
+# site are captured again (scripts/previews.sh). When a capture differs from the image in the repository by more
+# than 1 % of its pixels (a capture is never byte for byte the same), the new images are proposed to la in a pull
+# request, on the branch previews/update, kept up to date until it is merged.
+#
+# A commit pushed with this workflow's token starts no workflow: merge the pull request in GitHub, which pushes
+# la in your name, so « Commit validation » and the others run on it, then Deploy as for any change.
+on:
+  schedule:
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+jobs:
+  previews:
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout la
+        uses: actions/checkout@v7
+        with:
+          ref: la
+      - name: Install ImageMagick
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null
+      - name: Capture the home pages of the production site
+        run: bash scripts/previews.sh https://hephaistox.fr "$RUNNER_TEMP/previews"
+      - name: Compare with the images of la
+        id: compare
+        run: |
+          changed=""
+          for lang in fr en; do
+            old=resources/public/images/preview/$lang.png
+            new=$RUNNER_TEMP/previews/$lang.png
+            # pixels that differ by more than 5 %, out of 1200 × 630; a different size counts as all of them
+            # (ImageMagick writes « 1234 » or « 1.2e+04 (0.01) »: its first word, read as a number)
+            diff=$(compare -metric AE -fuzz 5% "$old" "$new" null: 2>&1 || true)
+            diff=$(awk -v d="${diff%% *}" 'BEGIN { if (d ~ /^[0-9.e+]+$/) printf "%d", d; else print 756000 }')
+            echo "$lang: $diff pixels differ"
+            if [ "$diff" -gt 7560 ]; then cp "$new" "$old"; changed="$changed $lang"; fi
+          done
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+      - name: Propose the new previews to la
+        if: steps.compare.outputs.changed != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.compare.outputs.changed }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c previews/update
+          git add resources/public/images/preview
+          git commit -m "Aperçu des liens : captures du $(date -u +%Y-%m-%d) ($CHANGED)"
+          git push --force origin previews/update
+          if [ -z "$(gh pr list --head previews/update --base la --state open --json number -q '.[].number')" ]; then
+            gh pr create --base la --head previews/update \
+              --title "Aperçu des liens : nouvelles captures de la page d'accueil" \
+              --body "Les pages d'accueil publiées ont changé depuis les images d'aperçu (og:image) : nouvelles captures ($CHANGED), faites par le workflow Previews (REQ-REF-007 du socle). Les fusionner dans GitHub lance la validation sur la ; puis Deploy."
+          fi

@@ -79,6 +79,9 @@
         :requires [[auto-build.tasks.lint :as task-lint]]
         :task (-> (task-lint/lint level1-header ["src" "test" "scripts"] "." (current-task))
                   exit)}
+  previews {:doc
+            "Capture the link previews (og:image) of the published home pages (scripts/previews.sh)"
+            :task (apply shell "bash scripts/previews.sh" *command-line-args*)}
   prod-local {:doc "Build the jar as Clever Cloud does, then run it locally"
               :task (do (shell "bash clevercloud/build.sh") (shell "java -jar target/landing.jar"))}
   repl {:doc "Clojure repl"
