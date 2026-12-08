@@ -289,6 +289,11 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     //                           robots va dans links-ignore.edn avec sa raison, un lien mort se corrige.
     //   audit.yml             — accessibilité et sobriété des pages principales, et preuve de la chaîne des
     //                           erreurs JavaScript ; le rapport d'un commit de la est publié sur la branche measures.
+    // Chaque mois (et à la demande) :
+    //   previews.yml          — les images d'aperçu des liens (og:image, images/preview/{fr,en}.png, REQ-REF-007 du
+    //                           socle) : `bb previews` capture les pages d'accueil publiées en 1200 × 630 ; si plus de
+    //                           1 % des pixels diffère, une pull request previews/update les propose à la. Ses commits,
+    //                           poussés par le jeton du workflow, ne lancent rien : la fusionner dans GitHub, puis Deploy.
     // Deploy (deploy.yml) refuse un commit sans « Commit validation » réussie, avec une vulnérabilité, un lien mort,
     // sans mesures, si la ne tourne pas sur ce commit ou que ses services ne répondent pas, ou si le site ne force
     // plus HTTPS.
