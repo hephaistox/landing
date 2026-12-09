@@ -8,14 +8,14 @@
            :cljs-deps {:extra-deps {binaryage/devtools {:mvn/version "1.0.7"}
                                     com.github.hephaistox/auto-web-cljc
                                     {:deps/root "auto_web_cljc"
-                                     :git/sha "85e9e86e77c899fe561d7cc25bd6f2d2b8291a32"
+                                     :git/sha "d2415cb878e3113e711f6fe0638aea01db80d459"
                                      :git/url "https://github.com/hephaistox/auto-web"
                                      :hephaistox/dir "../auto_web"
                                      :hephaistox/root "auto_web_cljc"
                                      :hephaistox/url "https://github.com/hephaistox/auto-web"}
                                     com.github.hephaistox/auto-web-cljs
                                     {:deps/root "auto_web_cljs"
-                                     :git/sha "85e9e86e77c899fe561d7cc25bd6f2d2b8291a32"
+                                     :git/sha "d2415cb878e3113e711f6fe0638aea01db80d459"
                                      :git/url "https://github.com/hephaistox/auto-web"
                                      :hephaistox/dir "../auto_web"
                                      :hephaistox/root "auto_web_cljs"
@@ -70,14 +70,14 @@
         {:deps/root "auto_web_clj"
          ;; the server is http-kit: Jetty, pulled by ring/ring, is never used
          :exclusions [org.clojure/clojurescript ring/ring-jetty-adapter]
-         :git/sha "85e9e86e77c899fe561d7cc25bd6f2d2b8291a32"
+         :git/sha "d2415cb878e3113e711f6fe0638aea01db80d459"
          :git/url "https://github.com/hephaistox/auto-web"
          :hephaistox/dir "../auto_web"
          :hephaistox/root "auto_web_clj"
          :hephaistox/url "https://github.com/hephaistox/auto-web"}
         com.github.hephaistox/auto-web-cljc {:deps/root "auto_web_cljc"
                                              :exclusions [org.clojure/clojurescript]
-                                             :git/sha "85e9e86e77c899fe561d7cc25bd6f2d2b8291a32"
+                                             :git/sha "d2415cb878e3113e711f6fe0638aea01db80d459"
                                              :git/url "https://github.com/hephaistox/auto-web"
                                              :hephaistox/dir "../auto_web"
                                              :hephaistox/root "auto_web_cljc"
