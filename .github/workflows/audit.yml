@@ -5,6 +5,8 @@ name: Audit
 on:
   push:
     branches: '**'
+  # Started by « Dependencies » on the upgrade it proposes, as its own pushes start no workflow
+  workflow_dispatch:
 jobs:
   audit:
     permissions:
@@ -63,8 +65,11 @@ jobs:
         # On the « measures » branch, one file per commit of la: build.clj reads audit-<commit>.json there
         # (raw.githubusercontent.com, no token) when Clever builds the commit, and Deploy refuses a commit
         # whose report is missing (REQ-CHD-006). A push made with this token starts no workflow.
-        # la, and Dependabot's branches, whose validated commit becomes the head of la (dependabot_merge.yml)
-        if: github.ref == 'refs/heads/la' || startsWith(github.ref, 'refs/heads/dependabot/')
+        # la, and the branches of the automatic upgrades, whose validated commit becomes the head of la
+        # (dependabot_merge.yml)
+        if: >-
+          github.ref == 'refs/heads/la' || github.ref == 'refs/heads/deps/weekly' ||
+          startsWith(github.ref, 'refs/heads/dependabot/')
         run: |
           cp audit-report.json "$RUNNER_TEMP/audit-$GITHUB_SHA.json"
           git config user.name "github-actions[bot]"

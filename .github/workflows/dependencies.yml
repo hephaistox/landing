@@ -1,30 +1,26 @@
 name: Dependencies
-# Fails when a Clojure or npm dependency has a known vulnerability (`bb vulns`, scripts/vulns.bb), on every
-# push, so a vulnerable dependency is seen as soon as it comes in; the pins are checked towards main by
-# « Dependencies up to date » (`bb deps-check`, REQ-MNT-001, REQ-MNT-011). Deploy runs the vulns check again
-# on the commit it promotes, against the advisories of that day.
+# Once a week, `bb deps` pins the hephaistox dependencies on the latest commit of their main and upgrades the
+# clojure ones with antq; GitHub actions and npm are left to Dependabot (.github/dependabot.yml). Taken from
+# auto-web's, but an application goes through la (socle REQ-MAJ-002, REQ-MAJ-006): the upgrade is proposed to la
+# on the `deps/weekly` branch, then « Commit validation », Audit and Vulnerabilities are started on that branch
+# (a branch pushed by this workflow starts no workflow by itself). dependabot_merge.yml moves la to the upgrade
+# once all three succeeded on it; production only receives it through Deploy.
 on:
-  push:
-    branches: '**'
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
 jobs:
-  vulnerabilities:
+  upgrade:
     permissions:
-      contents: read
+      contents: write
+      pull-requests: write
+      actions: write
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout la
         uses: actions/checkout@v7
-      - name: Cache clojure dependencies
-        # Restored before the first bb or clojure call, so a run does not depend on Maven Central and
-        # GitHub answering (both refused requests with 429 on 2026-12-05)
-        uses: actions/cache@v6.1.0
         with:
-          path: |
-            ~/.m2/repository
-            ~/.gitlibs
-            ~/.deps.clj
-          key: cljdeps-${{ hashFiles('deps.edn', 'bb.edn') }}
-          restore-keys: cljdeps-
+          ref: la
       - name: Install java
         uses: actions/setup-java@v6
         with:
@@ -32,9 +28,43 @@ jobs:
           java-version: '21'
       - name: Install clojure tools
         # Same pin as « Commit validation »
-        uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74
+        uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74 #v13.7.0
         with:
-          cli: 1.12.5.1664
-          bb: 1.13.219
-      - name: Known vulnerabilities
-        run: bb vulns
+          cli: 1.12.8.1686
+          bb: 1.13.230
+          zprint: 1.3.0
+      - name: Setup zprint
+        run: echo "{:search-config? true}" >> ~/.zprintrc
+      - name: Install fd-find
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fd-find
+          mkdir -p ~/.local/bin
+          ln -s "$(which fdfind)" ~/.local/bin/fd
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+      - name: Upgrade dependencies
+        run: bb deps
+      - name: Format the rewritten files
+        run: bb format
+      - name: Propose the upgrade to la
+        id: pr
+        uses: peter-evans/create-pull-request@v8
+        with:
+          base: la
+          branch: deps/weekly
+          delete-branch: true
+          commit-message: 'Dépendances : mise à jour hebdomadaire'
+          title: 'Dépendances : mise à jour hebdomadaire'
+          body: |
+            Proposé par le workflow « Dependencies » (`bb deps`) : dépendances Hephaistox épinglées sur leur main,
+            dépendances clojure mises à jour par antq. « Commit validation », Audit et Vulnerabilities sont lancés
+            sur cette branche ; la est avancé sur ce commit quand les trois réussissent (dependabot_merge.yml),
+            puis Deploy le promeut comme tout autre changement.
+      - name: Run the checks on the proposed commit
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for w in commit_validation.yml audit.yml vulnerabilities.yml; do
+            gh workflow run "$w" --ref deps/weekly -R "$GITHUB_REPOSITORY"
+          done
