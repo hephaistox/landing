@@ -28,12 +28,12 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '21.0.13'
       - name: Install clojure tools
         # Same pin as « Commit validation »
         uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74
         with:
-          cli: 1.12.5.1664
-          bb: 1.13.219
+          cli: 1.12.8.1686
+          bb: 1.13.230
       - name: Every link to another site answers
         run: bb links
