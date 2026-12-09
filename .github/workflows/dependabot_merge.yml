@@ -1,27 +1,31 @@
 name: Dependabot merge
-# A Dependabot pull request, security fix or weekly version update, is merged on `la` as soon as
-# « Commit validation » succeeds on its head commit (REQ-MNT-007, REQ-MNT-009). Production only receives it
-# through Deploy, after it was tested on the la app, like any other change.
+# An automatic upgrade, a Dependabot pull request (security fix or weekly version update) or the weekly upgrade of
+# « Dependencies » (`deps/weekly`), is merged on `la` once « Commit validation », Audit and Vulnerabilities have
+# all succeeded on its head commit (socle REQ-MAJ-005, REQ-MAJ-006). Started when any of them completes: it acts
+# only when the three succeeded. Production only receives it through Deploy, after it was tested on the la app,
+# like any other change.
 on:
   workflow_run:
-    workflows: ['Commit validation']
+    workflows: ['Commit validation', 'Audit', 'Vulnerabilities']
     types: [completed]
 jobs:
   merge:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push' &&
-      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
+      (startsWith(github.event.workflow_run.head_branch, 'dependabot/') ||
+       github.event.workflow_run.head_branch == 'deps/weekly')
     permissions:
       contents: write
       pull-requests: write
+      actions: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Move la to the validated commit of the Dependabot pull request
+      - name: Move la to the validated commit of the upgrade
         # A fast-forward, not a merge or a rebase: la gets the very commit that « Commit validation » and the
         # Audit checked, so Deploy finds its validation and its measures (a commit pushed with this token
         # starts no workflow). When la has moved since, Dependabot is asked to rebase, and its new commit is
@@ -31,14 +35,23 @@ jobs:
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          pr=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$BRANCH" --base la --author 'app/dependabot' --state open \
+          for w in commit_validation.yml audit.yml vulnerabilities.yml; do
+            ok=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$w/runs?head_sha=$SHA" \
+                   --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')
+            if [ "$ok" = "0" ]; then echo "$w has not succeeded on $SHA yet"; exit 0; fi
+          done
+          pr=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$BRANCH" --base la --state open \
                  --json number,headRefOid -q ".[] | select(.headRefOid == \"$SHA\") | .number")
-          if [ -z "$pr" ]; then echo "No open Dependabot pull request on $BRANCH at $SHA"; exit 0; fi
+          if [ -z "$pr" ]; then echo "No open pull request on $BRANCH at $SHA"; exit 0; fi
           git fetch origin la
           if git merge-base --is-ancestor origin/la "$SHA"; then
             # through the API: a git push with this token is refused when the commit changes a workflow
             # (an action update does), moving the ref is not
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/la" -f sha="$SHA" -F force=false
           else
-            gh pr comment "$pr" -R "$GITHUB_REPOSITORY" --body "@dependabot rebase"
+            case "$BRANCH" in
+              dependabot/*) gh pr comment "$pr" -R "$GITHUB_REPOSITORY" --body "@dependabot rebase" ;;
+              *) gh pr comment "$pr" -R "$GITHUB_REPOSITORY" \
+                   --body "la a avancé depuis : relancer « Dependencies » (Run workflow) pour reproposer la mise à jour." ;;
+            esac
           fi

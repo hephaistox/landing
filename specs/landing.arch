@@ -280,7 +280,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // Workflows (.github/workflows), à chaque push :
     //   commit_validation.yml — lint, format, tests clj et cljs ; copié d'auto-web par `bb copy` (ext_src.edn) :
     //                           le changer dans auto-web, jamais ici. Même chose pour tools/audit.mjs et js/proof.js.
-    //   dependencies.yml      — `bb vulns` : chaque dépendance Maven du jar dans OSV.dev, et npm audit ; une alerte
+    //   vulnerabilities.yml   — `bb vulns` (REQ-MAJ-004 du socle) : chaque dépendance Maven du jar dans OSV.dev, et npm audit ; une alerte
     //                           acceptée après examen va dans vulns-ignore.edn avec sa raison ; une dépendance
     //                           transitive vulnérable se corrige en épinglant une version corrigée en tête de
     //                           deps.edn (commentée), retirée quand la bibliothèque la demande d'elle-même.
@@ -291,6 +291,12 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     //                           robots va dans links-ignore.edn avec sa raison, un lien mort se corrige.
     //   audit.yml             — accessibilité et sobriété des pages principales, et preuve de la chaîne des
     //                           erreurs JavaScript ; le rapport d'un commit de la est publié sur la branche measures.
+    // Chaque semaine (et à la demande) :
+    //   dependencies.yml      — `bb deps` (repris d'auto-web, vers la) : pins Hephaistox sur leur main, dépendances
+    //                           clojure à jour ; proposé à la sur deps/weekly, où sont lancés Commit validation, Audit
+    //                           et Vulnerabilities (REQ-MAJ-002, 005 du socle).
+    //   dependabot_merge.yml  — avance la sur une mise à jour automatique (deps/weekly ou Dependabot) quand ces trois
+    //                           contrôles ont réussi sur son commit (REQ-MAJ-006 du socle) ; jamais sur main.
     // Chaque mois (et à la demande) :
     //   previews.yml          — les images d'aperçu des liens (og:image, images/preview/{fr,en}.png, REQ-REF-007 du
     //                           socle) : `bb previews` capture les pages d'accueil publiées en 1200 × 630 ; si plus de
