@@ -204,28 +204,28 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
         provides Sonde
       }
 
-      component EtatDeSante :: "GET /health : la base et le serveur de mail répondent-ils ? ok, failed ou not configured pour chacun, 503 si l'un a échoué ; Deploy le lit sur la avant de promouvoir (landing.endpoints.health)" {
+      component EtatDeSante :: "GET /health : la base et le serveur de mail répondent-ils ? ok, failed ou not configured pour chacun, 503 si l'un a échoué ; Deploy le lit sur la avant de promouvoir (auto-web.ops.health ; landing.endpoints.health donne ses deux services)" {
         boundedContext ProtectionDuServeur
       }
 
-      component JournalDeSecurite :: "Événements de sécurité journalisés, comptés, alertés par e-mail au-delà d'un seuil (landing.security) ; limites de débit (landing.limits) ; POST /csp-report, violations de la politique de contenu (landing.endpoints.csp-report)"
+      component JournalDeSecurite :: "Événements de sécurité journalisés, comptés, alertés par e-mail au-delà d'un seuil (landing.security, ses seuils, sur auto-web.ops.security-events) ; limites de débit (landing.limits, ses règles, sur auto-web.middleware.rate-limits) ; POST /csp-report, violations de la politique de contenu (landing.endpoints.csp-report)"
         satisfies [REQ-LND-008, REQ-LND-009, REQ-LND-010, REQ-LND-011] {
         boundedContext ProtectionDuServeur
         requires EnvoiEmail
       }
 
-      component Frequentation :: "Comptes anonymes par jour (landing.stats) ; GET /stats, vue réservée par l'invite de mot de passe du navigateur, 404 sans LANDING_STATS_PASSWORD (landing.endpoints.stats)"
+      component Frequentation :: "Comptes anonymes par jour (auto-web.ops.stats ; landing.stats nomme les pages et range les comptes dans STATS) ; GET /stats, vue réservée par l'invite de mot de passe du navigateur, 404 sans LANDING_STATS_PASSWORD (auto-web.ops.stats-view, branché par landing.endpoints.stats)"
         satisfies [REQ-LND-015] {
         boundedContext ProtectionDuServeur
       }
 
-      component ErreursJavaScript :: "POST /js-error : erreurs remontées par js/errors.js, comptées, alertées par e-mail quand nouvelles ou nombreuses (landing.endpoints.stats, landing.js-errors)"
+      component ErreursJavaScript :: "POST /js-error : erreurs remontées par js/errors.js, comptées, alertées par e-mail quand nouvelles ou nombreuses (auto-web.ops.js-errors, branché par landing.endpoints.stats et landing.js-errors)"
         satisfies [REQ-LND-015, REQ-LND-016] {
         boundedContext ProtectionDuServeur
         requires EnvoiEmail
       }
 
-      component Vigie :: "POST /vigie : pouls de la vigie, reconnue à son jeton (X-Vigie-Token) ; alerte quand il se tait, là où LANDING_VIGIE_WATCH=true ; 404 sans jeton (landing.vigie)"
+      component Vigie :: "POST /vigie : pouls de la vigie, reconnue à son jeton (X-Vigie-Token) ; alerte quand il se tait, là où LANDING_VIGIE_WATCH=true ; 404 sans jeton (auto-web.ops.vigie, branché par landing.vigie)"
         satisfies [REQ-LND-017] {
         boundedContext ProtectionDuServeur
         requires EnvoiEmail

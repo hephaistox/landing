@@ -10,13 +10,6 @@
    [landing.vigie     :as sut]
    [ring.mock.request :as mock]))
 
-(deftest one-mail-when-it-falls-silent-one-when-it-is-back-test
-  (let [events (->> [false true true true false false]
-                    (reductions (fn [[st _] silent?] (sut/step st silent?)) [{:alerted false} nil])
-                    rest
-                    (map second))]
-    (is (= [nil :down nil nil :up nil] events))))
-
 (defn- with-token
   [f]
   (with-redefs [landing.config/env-string (fn [var default]

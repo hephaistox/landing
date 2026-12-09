@@ -21,34 +21,19 @@
   | `LANDING_VIGIE_SILENCE_MIN`    | 5                  | minutes without a heartbeat before that alert |
   | `LANDING_JS_ERROR_MAX_PER_HOUR`| 50                 | JavaScript errors in an hour before a mail (`landing.js-errors`) |"
   (:require
-   [auto-core.log  :as core-log]
-   [clojure.edn    :as edn]
-   [clojure.string :as str]))
+   [auto-core.env-var :as settings]
+   [clojure.string    :as str]))
 
-(defn setting
-  "The value of the environment variable `var` read by `parse`, else `default`. `env` is the variables
-  map, the process's by default (tests)."
-  ([var default parse] (setting (System/getenv) var default parse))
-  ([env var default parse]
-   (let [raw (get env var)]
-     (if (str/blank? raw)
-       default
-       (try (parse raw)
-            (catch Exception _
-              (core-log/error (str var " does not parse, its default is used"))
-              default))))))
+(def setting
+  "The value of an environment variable, else its default (`auto-core.env-var/setting`)."
+  settings/setting)
 
-(def ^:private parse-double* #(Double/parseDouble (str/trim %)))
-(def ^:private parse-long* #(Long/parseLong (str/trim %)))
+(defn env-string [var default] (settings/setting var default str/trim))
+(defn env-long [var default] (settings/setting var default settings/parse-long*))
 
-(defn env-string [var default] (setting var default str/trim))
-(defn env-long [var default] (setting var default parse-long*))
-
-(defn limits-factor [] (setting "LANDING_LIMITS_FACTOR" 1.0 parse-double*))
+(defn limits-factor [] (settings/setting "LANDING_LIMITS_FACTOR" 1.0 settings/parse-double*))
 
 (defn limits-overrides
   "`{rule-name {:max n :window-ms m}}` read from `LANDING_LIMITS`."
   []
-  (setting "LANDING_LIMITS"
-           {}
-           #(let [m (edn/read-string %)] (if (map? m) m (throw (ex-info "not a map" {}))))))
+  (settings/setting "LANDING_LIMITS" {} settings/parse-edn-map))
