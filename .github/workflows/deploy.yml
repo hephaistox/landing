@@ -55,7 +55,7 @@ jobs:
         uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74
         with:
           cli: 1.12.8.1686
-          bb: 1.13.230
+          bb: 1.13.231
       - name: No dependency of the head of la has a known vulnerability
         # Run here, on the very commit promoted, against today's advisories: one published since the
         # push blocks the promotion too (REQ-SEC-014, REQ-CHD-003).
