@@ -50,12 +50,12 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '21.0.13'
       - name: Install clojure tools
         uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74
         with:
-          cli: 1.12.5.1664
-          bb: 1.13.219
+          cli: 1.12.8.1686
+          bb: 1.13.230
       - name: No dependency of the head of la has a known vulnerability
         # Run here, on the very commit promoted, against today's advisories: one published since the
         # push blocks the promotion too (REQ-SEC-014, REQ-CHD-003).
