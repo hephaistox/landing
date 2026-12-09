@@ -6,6 +6,8 @@
 ;; The site's own addresses (hephaistox.fr) are not: the tests check that its pages exist.
 ;;
 ;; - A failure (error, timeout, status 4xx or 5xx) is retried twice before it counts.
+;; - A 429 (too many requests) is a site limiting robots, not a dead link: it is retried up to 4 times, after
+;;   the delay the site asks for (Retry-After, at most 60 s), else 15, 30 then 45 s. A lasting 429 still fails.
 ;; - A permanent redirect (301, 308) is reported, so the link is updated, but does not fail.
 ;; - A site that refuses automated requests is declared in links-ignore.edn, with its reason: it is still
 ;;   requested and reported, not failed on, and is checked by hand.
@@ -58,8 +60,17 @@
                             "Accept" "text/html,*/*"}})
        (catch Exception e {:status nil :error (or (ex-message e) (str (class e)))})))
 
+(defn retry-delay-ms
+  "How long to wait before attempt `attempt` + 1 after `r`: a 429 waits what the site asks for (Retry-After in
+  seconds, at most 60 s), else 15 s per attempt; any other failure 3 s per attempt."
+  [{:keys [status retry-after]} attempt]
+  (if (= 429 status)
+    (* 1000 (or (some-> retry-after str/trim parse-long (max 1) (min 60)) (* 15 attempt)))
+    (* 3000 attempt)))
+
 (defn check
-  "{:ok? :status :error :moved} for `url`, redirects followed (at most 5), a failure retried twice."
+  "{:ok? :status :error :moved} for `url`, redirects followed (at most 5), a failure retried twice, a 429
+  four times."
   [url]
   (loop [attempt 1]
     (let [r (loop [u url hops 0 moved nil]
@@ -70,10 +81,14 @@
                   (recur (str (.resolve (java.net.URI. u) location))
                          (inc hops)
                          (or moved (when (#{301 308} status) (str (.resolve (java.net.URI. u) location)))))
-                  :else {:ok? (boolean (and status (<= 200 status 299))) :status status :error error :moved moved})))]
-      (if (or (:ok? r) (= 3 attempt))
+                  :else {:ok? (boolean (and status (<= 200 status 299)))
+                         :status status
+                         :error error
+                         :moved moved
+                         :retry-after (get headers "retry-after")})))]
+      (if (or (:ok? r) (<= (if (= 429 (:status r)) 5 3) attempt))
         r
-        (do (Thread/sleep (* 3000 attempt)) (recur (inc attempt)))))))
+        (do (Thread/sleep (retry-delay-ms r attempt)) (recur (inc attempt)))))))
 
 (let [links (cited-links)
       results (doall (pmap (fn [[url files]] (assoc (check url) :url url :files files)) links))
