@@ -25,13 +25,6 @@
      (reset! sut/counts {})
      ~@body))
 
-(deftest bot-test
-  (is (sut/bot? "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"))
-  (is (sut/bot? "curl/8.4.0"))
-  (is (sut/bot? nil) "no User-Agent at all is a robot")
-  (is (not (sut/bot?
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Safari/605.1.15"))))
-
 (deftest counted-name-test
   (is (= "/fr/index.html" (sut/counted-name "/fr/index.html")) "a page is counted under its path")
   (is (= "/contact" (sut/counted-name "/contact")))
@@ -39,16 +32,6 @@
       "what a scanner asks for never becomes a name")
   (is (= "(inconnu)" (sut/counted-name "/fr/nope.html")))
   (is (= "(fichiers)" (sut/counted-name "/favicon.ico"))))
-
-(deftest referrer-domain-test
-  (is (= "google.com"
-         (sut/referrer-domain "https://www.google.com/search?q=hephaistox" "hephaistox.fr")))
-  (is (= "linkedin.com" (sut/referrer-domain "https://linkedin.com/in/someone/" "hephaistox.fr"))
-      "only the domain: the rest of the address can say who the visitor is")
-  (is (nil? (sut/referrer-domain "https://hephaistox.fr/fr/index.html" "hephaistox.fr"))
-      "the site itself")
-  (is (nil? (sut/referrer-domain "https://www.hephaistox.fr/" "hephaistox.fr")))
-  (is (nil? (sut/referrer-domain "android-app://com.google" "hephaistox.fr"))))
 
 (deftest responses-are-counted-test
   (with-clean-counts
@@ -78,12 +61,6 @@
      (testing "nothing that tells a visitor apart"
        (is (not-any? #(re-find #"10\.8\.|Mozilla|Googlebot|search\?q" (str %))
                      (keys @sut/counts)))))))
-
-(deftest a-flood-of-names-stays-bounded-test
-  (with-clean-counts (with-redefs [sut/max-names 3]
-                       (doseq [n ["a" "b" "c" "d" "e"]] (sut/add! "js-error" n))
-                       (is (= 4 (count @sut/counts)) "3 names, then « (autres) »")
-                       (is (= 2 (counted "js-error" "(autres)"))))))
 
 (deftest js-errors-are-counted-test
   (with-clean-counts

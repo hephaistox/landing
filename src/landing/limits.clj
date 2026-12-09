@@ -6,10 +6,12 @@
 
   Landing has no account, so it has two of the socle's three levels: the address (generous, an address
   may be shared) and the fingerprint (address, browser, language: stricter, it tells apart the people
-  behind one address). The fingerprint lacks the TLS fingerprint: TLS ends at the host's proxy."
+  behind one address). The fingerprint lacks the TLS fingerprint: TLS ends at the host's proxy. The vigie goes apart
+  (`auto-web.ops.vigie`)."
   (:require
    [auto-core.log                   :as core-log]
    [auto-web.middleware.rate-limits :as rl]
+   [auto-web.ops.vigie              :as v]
    [landing.clock                   :as clock]
    [landing.config                  :as config]
    [landing.security                :as security]
@@ -130,14 +132,8 @@
                     :clock #(clock/now-ms)}))
 
 (def vigie-rules
-  "The vigie's own limits, in place of the others: it sends about 30 requests a minute, every minute. Far
-  above that, yet a bound: a vigie gone wild must not be able to flood the site."
-  [{:name :vigie-minute
-    :window-ms minute-ms
-    :max 200}
-   {:name :vigie-hour
-    :window-ms hour-ms
-    :max 6000}])
+  "The vigie's own limits, in place of the others (`auto-web.ops.vigie/vigie-rules`)."
+  v/vigie-rules)
 
 (def by-vigie
   (rl/rate-limiter (tuned vigie-rules)
@@ -151,9 +147,10 @@
   "The vigie (`landing.vigie/vigie-request?`) goes through its own limits and is marked
   `:landing/vigie` for what follows; every other request through the address and fingerprint ones."
   [handler]
-  (let [others (-> handler
-                   by-fingerprint
-                   by-address)
-        vigie (by-vigie handler)]
-    (fn [req]
-      (if (vigie/vigie-request? req) (vigie (assoc req :landing/vigie true)) (others req)))))
+  (v/wrap-vigie-apart handler
+                      {:vigie? vigie/vigie-request?
+                       :vigie-limits by-vigie
+                       :others-limits #(-> %
+                                           by-fingerprint
+                                           by-address)
+                       :marker :landing/vigie}))

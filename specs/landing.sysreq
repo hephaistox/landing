@@ -165,7 +165,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     :: "Paramètres de REQ-JRW-005 du socle. Un mail par erreur nouvelle (page et message) et par jour, dix au
         plus par heure ; un mail par heure au plus quand elles sont nombreuses. Un robot se reconnaît à son
         User-Agent (un navigateur sans écran : l'Audit, un scanner). L'Audit lève une vraie erreur dans une page
-        publiée et vérifie qu'elle est comptée (scripts/js-error-e2e.mjs), avant de publier les mesures que
+        publiée et vérifie qu'elle est comptée (tools/js-error-e2e.mjs, copié d'auto-web), avant de publier les mesures que
         Deploy exige"
     "Quand une page remonte une erreur JavaScript jamais vue ce jour-là, ou plus de 50 en une heure
      (LANDING_JS_ERROR_MAX_PER_HOUR), le site doit envoyer une alerte par e-mail à l'exploitant, qui donne la

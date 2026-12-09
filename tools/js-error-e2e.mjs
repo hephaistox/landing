@@ -1,8 +1,10 @@
-// End-to-end proof of the JavaScript error chain (REQ-JRW-004, issue #213): a real Chrome opens a published
-// page, an error is raised in it, and the site's counter of that page's errors must count it. Run by the
-// Audit workflow against the jar it built; the error is raised by this test, so no test page is published.
+// End-to-end proof of the JavaScript error chain (socle REQ-JRW-004, REQ-JRW-005): a real Chrome opens a
+// published page, an error is raised in it, and the site's counter of that page's errors must count it. Copied
+// into an application by its ext_src.edn, run by its Audit workflow against the jar it built; the error is raised
+// by this test, so no test page is published. STATS_PASSWORD is the password of the reserved view of the counts
+// (auto-web.ops.stats-view).
 //
-//   LANDING_STATS_PASSWORD=… node scripts/js-error-e2e.mjs http://localhost:8080 /fr/index.html
+//   STATS_PASSWORD=… node tools/js-error-e2e.mjs http://localhost:8080 /fr/index.html
 //
 // The error is raised from a timer, as a script's own error would be, so `js/errors.js` sees it through the
 // window's `error` event and sends it to POST /js-error. The counts are then read from GET /stats?format=json.
@@ -13,9 +15,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const [, , baseUrl, page] = process.argv;
-const password = process.env.LANDING_STATS_PASSWORD;
+const password = process.env.STATS_PASSWORD;
 if (!baseUrl || !page || !password) {
-  console.error("usage: LANDING_STATS_PASSWORD=… node scripts/js-error-e2e.mjs <baseUrl> <page>");
+  console.error("usage: STATS_PASSWORD=… node tools/js-error-e2e.mjs <baseUrl> <page>");
   process.exit(2);
 }
 const marker = `e2e-${process.env.GITHUB_SHA || Date.now()}`;
