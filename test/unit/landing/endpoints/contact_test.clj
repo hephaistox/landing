@@ -107,6 +107,14 @@
     (let [resp (post-form (assoc valid-form :name ""))] (is (= 400 (:status resp)))))
   (testing "Empty phone field is rejected"
     (let [resp (post-form (assoc valid-form :phone ""))] (is (= 400 (:status resp)))))
+  (testing "REQ-CTC-003 A phone is French, or international with its country code"
+    (with-redefs [sut/send-email (fn [& _])
+                  sut/send-acknowledgment (fn [& _])
+                  landing.db/execute-query (fn [_ _] nil)]
+      (doseq [phone ["+33601020304" "+442071234567" "+14155550123"]]
+        (is (= 302 (:status (post-form (assoc valid-form :phone phone)))) phone)))
+    (doseq [phone ["0601 02 03 04" "601020304" "+0601020304" "+33" "+3360102030405060708"]]
+      (is (= 400 (:status (post-form (assoc valid-form :phone phone)))) phone)))
   (testing "Malformed mail field is rejected"
     (let [resp (post-form (assoc valid-form :mail "not-an-email"))] (is (= 400 (:status resp)))))
   (testing "Filled honeypot is rejected"
