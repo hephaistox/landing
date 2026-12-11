@@ -3,7 +3,6 @@
    [landing.endpoints.api-error       :as api-error]
    [muuntaja.core                     :as m]
    [reitit.ring.coercion              :as coercion]
-   [reitit.ring.middleware.multipart  :as multipart]
    [reitit.ring.middleware.muuntaja   :as muuntaja]
    [reitit.ring.middleware.parameters :as parameters]
    [reitit.swagger                    :as swagger]
@@ -26,9 +25,7 @@
                              ;; coercing response bodys
                              coercion/coerce-response-middleware
                              ;; coercing request parameters
-                             coercion/coerce-request-middleware
-                             ;; multipart
-                             multipart/multipart-middleware]}
+                             coercion/coerce-request-middleware]}
    ["/swagger.json"
     {:get (swagger/create-swagger-handler)
      :no-doc true}]

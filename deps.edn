@@ -8,14 +8,14 @@
            :cljs-deps {:extra-deps {binaryage/devtools {:mvn/version "1.0.7"}
                                     com.github.hephaistox/auto-web-cljc
                                     {:deps/root "auto_web_cljc"
-                                     :git/sha "77a505174b28c3c1ad47300baec0ea476e61e238"
+                                     :git/sha "24e9e6497f01e568a5a0d9eb18ff67e57726e20c"
                                      :git/url "https://github.com/hephaistox/auto-web"
                                      :hephaistox/dir "../auto_web"
                                      :hephaistox/root "auto_web_cljc"
                                      :hephaistox/url "https://github.com/hephaistox/auto-web"}
                                     com.github.hephaistox/auto-web-cljs
                                     {:deps/root "auto_web_cljs"
-                                     :git/sha "77a505174b28c3c1ad47300baec0ea476e61e238"
+                                     :git/sha "24e9e6497f01e568a5a0d9eb18ff67e57726e20c"
                                      :git/url "https://github.com/hephaistox/auto-web"
                                      :hephaistox/dir "../auto_web"
                                      :hephaistox/root "auto_web_cljs"
@@ -54,37 +54,55 @@
            :build {:deps {io.github.clojure/tools.build
                           {:git/sha "aef6defb060f73940d283e521b1379c05f414265"}}
                    :ns-default build}}
- :deps {;; Versions fixing known vulnerabilities of transitive dependencies (`bb vulns`), above those the
-        ;; libraries ask for. Remove a pin once the library that pulls it asks for as much.
-        com.fasterxml.jackson.core/jackson-annotations {:mvn/version "2.22"}
-        com.fasterxml.jackson.core/jackson-core {:mvn/version "2.22.3"}
-        com.fasterxml.jackson.core/jackson-databind {:mvn/version "2.22.3"}
-        com.fasterxml.jackson.datatype/jackson-datatype-jsr310 {:mvn/version "2.22.3"}
-        com.sun.mail/jakarta.mail {:mvn/version "1.6.8"}
-        org.apache.logging.log4j/log4j-api {:mvn/version "2.26.1"}
-        org.apache.logging.log4j/log4j-core {:mvn/version "2.26.1"}
-        org.apache.logging.log4j/log4j-slf4j2-impl {:mvn/version "2.26.1"}
-        com.brunobonacci/safely {:mvn/version "1.0.0"}
-        com.draines/postal {:mvn/version "2.0.5"}
-        com.github.hephaistox/auto-web-clj
-        {:deps/root "auto_web_clj"
-         ;; the server is http-kit: Jetty, pulled by ring/ring, is never used
-         :exclusions [org.clojure/clojurescript ring/ring-jetty-adapter]
-         :git/sha "77a505174b28c3c1ad47300baec0ea476e61e238"
-         :git/url "https://github.com/hephaistox/auto-web"
-         :hephaistox/dir "../auto_web"
-         :hephaistox/root "auto_web_clj"
-         :hephaistox/url "https://github.com/hephaistox/auto-web"}
-        com.github.hephaistox/auto-web-cljc {:deps/root "auto_web_cljc"
-                                             :exclusions [org.clojure/clojurescript]
-                                             :git/sha "77a505174b28c3c1ad47300baec0ea476e61e238"
-                                             :git/url "https://github.com/hephaistox/auto-web"
-                                             :hephaistox/dir "../auto_web"
-                                             :hephaistox/root "auto_web_cljc"
-                                             :hephaistox/url
-                                             "https://github.com/hephaistox/auto-web"}
-        com.github.seancorfield/next.jdbc {:mvn/version "1.3.1118"}
-        com.mysql/mysql-connector-j {:mvn/version "26.7.0"}}
+ :deps
+ {;; Versions fixing known vulnerabilities of transitive dependencies (`bb vulns`), above those the
+  ;; libraries ask for. Remove a pin once the library that pulls it asks for as much.
+  com.fasterxml.jackson.core/jackson-annotations {:mvn/version "2.22"}
+  com.fasterxml.jackson.core/jackson-core {:mvn/version "2.22.3"}
+  com.fasterxml.jackson.core/jackson-databind {:mvn/version "2.22.3"}
+  com.fasterxml.jackson.datatype/jackson-datatype-jsr310 {:mvn/version "2.22.3"}
+  com.sun.mail/jakarta.mail {:mvn/version "1.6.8"}
+  org.apache.logging.log4j/log4j-api {:mvn/version "2.26.1"}
+  org.apache.logging.log4j/log4j-core {:mvn/version "2.26.1"}
+  org.apache.logging.log4j/log4j-slf4j2-impl {:mvn/version "2.26.1"}
+  com.brunobonacci/safely {:mvn/version "1.0.0"}
+  com.draines/postal {:mvn/version "2.0.5"}
+  com.github.hephaistox/auto-web-clj {:deps/root "auto_web_clj"
+                                      ;; http-kit serves: Jetty and the servlet adapter of ring/ring are never
+                                      ;; used, nor ring-devel nor an HTTP client (REQ-LIV-003)
+                                      :exclusions [org.clojure/clojurescript
+                                                   ring/ring-jetty-adapter
+                                                   ring/ring-devel
+                                                   org.ring-clojure/ring-jakarta-servlet
+                                                   clj-http/clj-http]
+                                      :git/sha "24e9e6497f01e568a5a0d9eb18ff67e57726e20c"
+                                      :git/url "https://github.com/hephaistox/auto-web"
+                                      :hephaistox/dir "../auto_web"
+                                      :hephaistox/root "auto_web_clj"
+                                      :hephaistox/url "https://github.com/hephaistox/auto-web"}
+  com.github.hephaistox/auto-web-cljc {:deps/root "auto_web_cljc"
+                                       ;; websockets, the router's browser side and other schema libraries,
+                                       ;; test and pretty-printing tools: unused (REQ-LIV-003)
+                                       :exclusions [org.clojure/clojurescript
+                                                    com.taoensso/sente
+                                                    metosin/reitit-frontend
+                                                    metosin/reitit-dev
+                                                    metosin/reitit-spec
+                                                    metosin/reitit-schema
+                                                    metosin/reitit-http
+                                                    metosin/reitit-interceptors
+                                                    metosin/reitit-sieppari
+                                                    metosin/spec-tools
+                                                    lambdaisland/deep-diff
+                                                    org.clojure/test.check
+                                                    fipp/fipp]
+                                       :git/sha "24e9e6497f01e568a5a0d9eb18ff67e57726e20c"
+                                       :git/url "https://github.com/hephaistox/auto-web"
+                                       :hephaistox/dir "../auto_web"
+                                       :hephaistox/root "auto_web_cljc"
+                                       :hephaistox/url "https://github.com/hephaistox/auto-web"}
+  com.github.seancorfield/next.jdbc {:mvn/version "1.3.1118"}
+  com.mysql/mysql-connector-j {:mvn/version "26.7.0"}}
  ;; Maven Central through Google's mirror, which limits robots far less (Central answers 429 to the CI and
  ;; to Clever's builds), and Central itself as a fallback when the mirror misses an artifact (#226)
  :mvn/repos {"central" {:url "https://maven-central.storage-download.googleapis.com/maven2/"}
