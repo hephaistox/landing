@@ -9,8 +9,10 @@ laisse à l'application, dérogations, et ce qui est propre au contact.
   JavaScript (016), vigie (017).
 - Dérogations (LND) : liseurs d'écran (002, REQ-WAC-005), base sans sauvegarde (014, REQ-EXP-004 et 005), vue
   réservée par mot de passe (018, REQ-SEC-020), journaux de l'hébergeur (019, REQ-JRN-008), compte d'envoi commun
-  à la et à la production (020, REQ-TST-001 et 003), clé d'envoi en mémoire (021, REQ-CMP-001), la déployée
-  avant la fin des tests (022, REQ-CHD-002).
+  à la et à la production (020, REQ-TST-001 et 003), état d'exploitation en mémoire (021, REQ-CMP-001 et 008), la
+  déployée avant la fin des tests (022, REQ-CHD-002), adresses de l'hébergeur dans l'historique du dépôt (023,
+  REQ-SEC-021), brouillon du formulaire dans le stockage de session (024, REQ-TRC-001), lectures des journaux non
+  tracées (025, REQ-JRN-007).
 - Contact (CTC) : 001 à 003, 006 à 009, 011, 013, 014.
 
 Identifiants réservés, jamais réattribués : REQ-CTC-004, 005, 010, 012 ; REQ-LNG, REQ-STA, REQ-PRO, REQ-MEP,
@@ -27,6 +29,7 @@ REQ-DIA. Les REQ-MNT cités par bb.edn, deps_check.yml et dependabot.yml sont ce
 | /js-error | REQ-LND-015, 016 ; socle : REQ-JRW-004, 005 |
 | /stats | REQ-LND-015, 018 ; socle : REQ-JRN-012 |
 | /vigie | REQ-LND-017 ; socle : REQ-EXP-010, 011 |
+| /version | socle : REQ-CHD-007, 013 (lu par Deploy) |
 | /api (Swagger) | REQ-LND-006 : développement et la seulement |
 
 ## Tests
@@ -34,6 +37,4 @@ Les tests sont dans test/unit/landing/**. Sans test automatique : REQ-LND-005 (r
 le JavaScript des pages n'est pas testé) et REQ-CTC-014 (accusé de réception : seul son plafond par adresse l'est).
 
 ## Écarts ouverts
-- REQ-CHD-009 du socle : main refuse toute mise à jour (règle de branche « Main ») hormis celle du job promote
-  de Deploy, qui pousse avec une clé de déploiement ; à constater à la première promotion.
 - REQ-CHD-002 du socle : dérogation REQ-LND-022, à lever par #225 et #226.
