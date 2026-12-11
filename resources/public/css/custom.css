@@ -215,6 +215,9 @@ p a.w3-button, li a.w3-button, p a.review-link, li a.w3-bar-item {text-decoratio
 /* --- external links: an arrow, and a text read by screen readers ----------- */
 
 a.external::after {
+  /* The second declaration hides the arrow from screen readers, which read the text instead; a browser that
+     does not know its syntax keeps the first. */
+  content: "\2197";
   content: "\2197" / "";
   display: inline-block;
   margin-left: 0.15em;
@@ -317,6 +320,13 @@ a.external.w3-card::after {
   white-space: nowrap;
 }
 
+/* The bar of the language links and of the display mode list lets their focus outline show whole: w3 cuts
+   what leaves a bar, its clearfix already holds the floats (REQ-AFF-009). */
+#header .w3-bar,
+#main-header .w3-bar {
+  overflow: visible;
+}
+
 /* Without JavaScript, « Open the menu » goes to #menu-sidebar. */
 #menu-sidebar:target {
   display: block;
@@ -343,6 +353,34 @@ a.external.w3-card::after {
 
 .home p.home-offer__label {
   margin: 0;
+}
+
+/* --- narrow screens (REQ-AFF-007): a button wraps its text instead of cutting it (w3 keeps it on one line
+   and hides what overflows) --- */
+
+.w3-button {
+  white-space: normal;
+}
+
+/* The place of a third-party video (js/video-consent.js): 16:9, taller when the text of its button needs it. */
+.video-slot {
+  display: grid;
+}
+
+.video-slot::before {
+  content: "";
+  padding-bottom: 56.25%;
+}
+
+.video-slot::before,
+.video-slot > * {
+  grid-area: 1 / 1;
+}
+
+.video-slot iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 /* --- font sizes follow the browser's setting (REQ-AFF-012) ------------------------------------
