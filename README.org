@@ -1,18 +1,14 @@
-# caumond-resume
+# landing
 
 [[https://github.com/hephaistox/landing/actions/workflows/commit_validation.yml][https://github.com/hephaistox/landing/actions/workflows/commit_validation.yml/badge.svg]]
 
 [[https://github.com/hephaistox/hephaistox/wiki][https://img.shields.io/badge/wiki-hephaistox-blue.svg]] [[https://github.com/hephaistox/landing/discussions][https://img.shields.io/badge/discussions-blue.svg]]
 
 * Goal
-This is the [[Hephaistox][www.hephaistox.fr]] website.
-
-* Status
-** Landing
-This website serve hephaistox landing.
+This is the [[https://hephaistox.fr][hephaistox.fr]] website: the offers of Hephaistox, in French and English, and a contact form.
 
 * Specifications
-What the site must do and how it is built: [[file:specs/landing.prd][landing.prd]], [[file:specs/landing.sysreq][landing.sysreq]] and [[file:specs/landing.arch][landing.arch]] (pages, cache-busting, build and deployment chain), on top of the shared [[file:socle][socle]]. Hosting and data: [[file:EXPLOITATION.md][EXPLOITATION.md]]. Tests: [[file:TESTING.org][TESTING.org]]. Settings: docstring of ~landing.config~.
+What the site must do and how it is built: [[file:specs/landing.prd][landing.prd]], [[file:specs/landing.sysreq][landing.sysreq]] and [[file:specs/landing.arch][landing.arch]] (pages, cache-busting, build and deployment chain), on top of the shared [[file:socle][socle]]. What landing does not meet yet: [[file:specs/sysreq-gaps.report][sysreq-gaps.report]]. Hosting and data: [[file:EXPLOITATION.md][EXPLOITATION.md]]. Delivered fonts and images: [[file:ASSETS.md][ASSETS.md]]. Tests: [[file:TESTING.org][TESTING.org]]. Settings: docstring of ~landing.config~.
 
 * Commands
 All through Babashka.
@@ -39,13 +35,15 @@ bb prod-local          # same build, then run the jar locally
 
 # Maintenance
 bb clean               # remove build artifacts
-bb deps                # upgrade Clojure and npm dependencies, and the auto-build pin
+bb deps                # pin the hephaistox dependencies on their main and upgrade the Clojure ones (npm: Dependabot)
 bb copy                # copy the files of ext_src.edn from auto-web and auto-build
 #+END_SRC
 
-Every change goes to the ~la~ branch first, then to production through the *Deploy* workflow (see [[file:specs/landing.arch][landing.arch]]).
+The shell that runs these commands must not hold the production settings (~MYSQL_ADDON_*~, ~SMTP_*~): a test or a local jar started with them writes to the production database.
+
+Two environments, each a branch: ~main~ is production, ~la~ (local acceptance) is its copy, with its own database. Every change goes to ~la~ first, pull requests included (never to ~main~), then to production through the *Deploy* workflow (see [[file:specs/landing.arch][landing.arch]]). The la app is switched off when unused; a deployment starts it again.
 
 * LICENCE
 See the license in [[LICENSE.md]].
 
-Copyright © 2020-2025 Hephaistox
+Copyright © 2020-2026 Hephaistox

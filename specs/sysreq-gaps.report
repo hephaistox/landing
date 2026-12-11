@@ -1,40 +1,39 @@
-# Relevé des exigences de landing — 4 décembre 2026
+# Exigences de landing : couverture et écarts
 
-Fichier : specs/landing.sysreq.
-- Adoption du socle et paramètres (LND-001 à 006) : conformité, dérogation aux tests de liseurs d'écran,
-  langues (fr, en ; fr par défaut), sonde /ping (pong, 3 en 7 s par IP), envoi du formulaire (8 s, une
-  reprise), documentation de l'API hors production.
-- Contact (CTC) : 8 exigences tirées du code.
+Fichier : specs/landing.sysreq. Il ne répète pas le socle (REQ-LND-001) : conformité, paramètres que le socle
+laisse à l'application, dérogations, et ce qui est propre au contact.
 
-Le fichier ne répète pas le socle (REQ-LND-001). Identifiants retirés, jamais réattribués :
-- redits par le socle : CTC-004, CTC-012, STA-001 à 007, STA-011 à 013, PRO-001 à 006, MEP-001 à 005 ;
-- passés au socle : LNG-001 à 008 et STA-008 à 014 (REQ-LAN-001 à 009 de socle_web.sysreq), PRO-007 et 008
-  (REQ-EXP-009 de socle_commun.sysreq), CTC-005 et 010 (REQ-SWB-017 et 018 de socle_web.sysreq) ;
-- supprimés avec leur code : DIA-001 à 006 (page de diagnostic, /check-url, /w3c-validate).
+- Paramètres (LND) : langues (003), sonde (004), envoi du formulaire (005), documentation de l'API (006), durée
+  d'une requête (007), bornes des entrées (008), politique de contenu (009), seuils d'alerte (010), limites de
+  débit (011), pages principales (012), sites qui refusent les robots (013), fréquentation (015), erreurs
+  JavaScript (016), vigie (017).
+- Dérogations (LND) : liseurs d'écran (002, REQ-WAC-005), base sans sauvegarde (014, REQ-EXP-004 et 005), vue
+  réservée par mot de passe (018, REQ-SEC-020), journaux de l'hébergeur (019, REQ-JRN-008), compte d'envoi commun
+  à la et à la production (020, REQ-TST-001 et 003), clé d'envoi en mémoire (021, REQ-CMP-001), la déployée
+  avant la fin des tests (022, REQ-CHD-002).
+- Contact (CTC) : 001 à 003, 006 à 009, 011, 013, 014.
+
+Identifiants réservés, jamais réattribués : REQ-CTC-004, 005, 010, 012 ; REQ-LNG, REQ-STA, REQ-PRO, REQ-MEP,
+REQ-DIA. Les REQ-MNT cités par bb.edn, deps_check.yml et dependabot.yml sont ceux d'auto-build.
 
 ## Couverture des points d'entrée
 | Point d'entrée | Exigences |
 |---|---|
-| /, /index.html, /404.html, /articles/<nom>, fichiers statiques, pages d'erreur | socle : REQ-LAN-001 à 009 ; landing : REQ-LND-003 |
+| /, /index.html, /404.html, /articles/<nom>, fichiers statiques, pages d'erreur, autres noms du site | socle : REQ-LAN-001 à 009 ; landing : REQ-LND-003 |
 | /ping | socle : REQ-EXP-009 ; landing : REQ-LND-004 |
-| /contact | REQ-CTC-*, REQ-LND-005 ; socle : REQ-SWB-016 à 018 |
-| /api (Swagger) | REQ-LND-006 : développement et recette la seulement |
-| /agora2 | aucune — Agora est un projet à part (hephaistox/agora) depuis le 5 décembre 2026 |
+| /health | socle : REQ-TST-007 ; limites : REQ-LND-011 |
+| /contact | REQ-CTC-*, REQ-LND-005, 007, 008 ; socle : REQ-SWB-016 à 018 |
+| /csp-report | REQ-LND-009 ; socle : REQ-JRW-002 |
+| /js-error | REQ-LND-015, 016 ; socle : REQ-JRW-004, 005 |
+| /stats | REQ-LND-015, 018 ; socle : REQ-JRN-012 |
+| /vigie | REQ-LND-017 ; socle : REQ-EXP-010, 011 |
+| /api (Swagger) | REQ-LND-006 : développement et la seulement |
 
 ## Tests
-Chaque exigence de landing a un test dans test/unit/landing/**, sauf REQ-LND-005 (reprise de l'envoi par la
-page) : le JavaScript des pages n'est pas testé automatiquement.
+Les tests sont dans test/unit/landing/**. Sans test automatique : REQ-LND-005 (reprise de l'envoi par la page,
+le JavaScript des pages n'est pas testé) et REQ-CTC-014 (accusé de réception : seul son plafond par adresse l'est).
 
-## Qualité
-Exigences : 14 (8 tirées du code, 6 d'adoption et de paramètres)
-Avec source : 14/14 · Avec justification (::) : 14/14 · Marques UNCLEAR : 0
-
-## Écarts relevés en lisant le code
-- La notification d'un contact passe par Gmail, hors UE : migration vers OVH (#201).
-- REQ-CTC-008 : l'enregistrement est retenté dans le fil de la requête (jusqu'à ~1 min d'attente pour
-  le visiteur si la base est indisponible) ; à revoir avec REQ-EXP-006 du socle.
-- Les limites de débit sont par adresse IP et sur une seule fenêtre ; US-009 (#172) demande des fenêtres
-  multiples, globales, avec ralentissement avant refus (REQ-SEC-007, REQ-SEC-017 du socle).
-- La politique de sécurité du contenu n'est qu'observée (#178).
-- La base de production n'est pas sauvegardée (offre DEV, EXPLOITATION.md, REQ-EXP-004 du socle).
-- La disponibilité n'est pas encore mesurée par un service externe (REQ-EXP-003, REQ-EXP-008).
+## Écarts ouverts
+- REQ-CHD-009 du socle : main refuse toute mise à jour (règle de branche « Main ») hormis celle du job promote
+  de Deploy, qui pousse avec une clé de déploiement ; à constater à la première promotion.
+- REQ-CHD-002 du socle : dérogation REQ-LND-022, à lever par #225 et #226.
