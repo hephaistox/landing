@@ -4,6 +4,7 @@
    [clojure.string    :as str]
    [clojure.test      :refer [deftest is testing]]
    [env]
+   [landing.config]
    [landing.copyright]
    [landing.handler   :as sut]
    [ring.mock.request :as mock]))
@@ -613,6 +614,14 @@
   ;; REQ-CHD-007, REQ-CHD-013
   (let [resp ((sut/handler) (assoc (mock/request :get "/version") :remote-addr "10.6.0.2"))]
     (is (= 200 (:status resp)))
-    (is (re-matches #"\{\"commit\":\"[0-9a-z]*\",\"api-docs\":(true|false),\"clock\":\"system\"\}"
-                    (:body resp)))
-    (is (= "no-store" (get-in resp [:headers "Cache-Control"])))))
+    (is
+     (re-matches
+      #"\{\"commit\":\"[0-9a-z]*\",\"api-docs\":(true|false),\"clock\":\"system\",\"limits\":\"(set|default)\",\"alert-thresholds\":\"(set|default)\"\}"
+      (:body resp)))
+    (is (= "no-store" (get-in resp [:headers "Cache-Control"]))))
+  (testing "whether the production limits are set at the host, never their values (REQ-SEC-021)"
+    (with-redefs [landing.config/limits-overrides (constantly {:contact {:max 3}})]
+      (let [body (:body ((sut/handler)
+                         (assoc (mock/request :get "/version") :remote-addr "10.6.0.3")))]
+        (is (str/includes? body "\"limits\":\"set\""))
+        (is (not (str/includes? body ":max")))))))

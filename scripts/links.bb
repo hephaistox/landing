@@ -3,7 +3,8 @@
 ;;
 ;; Every address to another site that a page, stylesheet or script of resources/public cites — `href`,
 ;; `src`, `action`, `content` or `data-*` attribute, CSS `url()`, structured data (JSON-LD) — is requested (GET, redirects followed).
-;; The site's own addresses (hephaistox.fr) are not: the tests check that its pages exist.
+;; So is every address the server itself reads at runtime, by default (`server-files`): the availability
+;; measures. The site's own addresses (hephaistox.fr) are not: the tests check that its pages exist.
 ;;
 ;; - A failure (error, timeout, status 4xx or 5xx) is retried twice before it counts.
 ;; - A 429 (too many requests) is a site limiting robots, not a dead link: it is retried up to 4 times, after
@@ -29,6 +30,10 @@
 
 (defn- host [url] (.getHost (java.net.URI. url)))
 
+(def server-files
+  "Sources of the server whose addresses to other sites it reads at runtime: each is checked too."
+  ["src/landing/availability.clj"])
+
 (defn cited-links
   "{url #{file ...}} of the addresses to other sites the deployed files cite, fragment dropped."
   []
@@ -47,7 +52,12 @@
                                   (mapcat #(re-seq (patterns "js") %)
                                           (re-seq #"(?s)<script type=\"application/ld\+json\">.*?</script>"
                                                   text))))))))
-          (sorted-map)
+          (reduce (fn [acc f]
+                    (reduce (fn [acc [_ url]] (update acc url (fnil conj (sorted-set)) f))
+                            acc
+                            (re-seq #"\"(https://[^\"\s]+)\"" (slurp f))))
+                  (sorted-map)
+                  server-files)
           (fs/glob "resources/public" "**.{html,css,js}")))
 
 (defn- get-once
