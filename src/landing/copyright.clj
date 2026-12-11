@@ -1,20 +1,24 @@
 (ns landing.copyright
-  "The year of each page's « Hephaistox © <year> » mention, computed when the page is sent.
+  "The year of each page's copyright mention, computed when the page is sent.
 
   The pages are static files: the year written in them is only the year of their last edit. The
   server rewrites the content of `<span class=\"copyright-year\">` with the current year in every
   HTML page it sends, and never lets a page cached before the 1st of January pass as unchanged
   after it (see `last-modified`)."
   (:require
-   [clojure.string :as str])
-  (:import (java.time LocalDate ZoneId ZonedDateTime)
+   [clojure.string :as str]
+   [landing.clock  :as clock])
+  (:import (java.time Instant ZoneId ZonedDateTime)
            (java.time.format DateTimeFormatter)))
 
 (def ^:private zone
   "The year changes at midnight in France, where the publisher is."
   (ZoneId/of "Europe/Paris"))
 
-(defn current-year [] (.getYear (LocalDate/now zone)))
+(defn current-year
+  "The year it is in France, by the site's clock (`landing.clock`, REQ-TST-005)."
+  []
+  (.getYear (.atZone (Instant/ofEpochMilli (clock/now-ms)) zone)))
 
 (defn stamp
   "`html` with the content of each `copyright-year` span replaced by `year`."

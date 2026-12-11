@@ -7,15 +7,18 @@
    [auto-core.log      :as core-log]
    [auto-web.ops.stats :as st]
    [landing.clock      :as clock]
+   [landing.config     :as config]
    [landing.db         :as db]
    [landing.published  :as published]
+   [landing.vigie-id   :as vigie-id]
    [mount.core         :refer [defstate]]
    [next.jdbc          :as jdbc])
   (:import (java.util.concurrent Executors ScheduledExecutorService TimeUnit)))
 
 (def entry-points
   "The entry points counted under their own name."
-  #{"/" "/contact" "/ping" "/health" "/csp-report" "/js-error" "/stats" "/api"})
+  #{"/" "/contact" "/ping" "/health" "/csp-report" "/js-error" "/version" "/stats" "/vigie" "/api"
+    "/fr" "/en"})
 
 (def bot? st/bot?)
 (def referrer-domain st/referrer-domain)
@@ -43,21 +46,21 @@
   ([kind name n] (st/add! counts (clock/now-ms) kind name n)))
 
 (defn record!
-  "Count one response; the vigie's requests are marked `:landing/vigie` (`landing.limits`)."
+  "Count one response; the vigie's requests are those that carry its token (`landing.vigie-id`)."
   [req status ms]
   (st/record! counts
               (clock/now-ms)
               {:counted-name counted-name
                :page? page?
-               :monitor? :landing/vigie}
+               :monitor? vigie-id/vigie-request?}
               req
               status
               ms))
 
 (defn wrap-stats
-  "Count every response but those of the reserved view itself."
+  "Count every response (REQ-JRN-002): the reserved view's own and the rate limits' refusals too."
   [handler]
-  (st/wrap-stats handler record! #(= "/stats" (:uri %))))
+  (st/wrap-stats handler record! (constantly false)))
 
 ;; ********************************************************************************
 ;; Stored counts
@@ -116,9 +119,9 @@
 (defstate flush-schedule
           :start (doto ^ScheduledExecutorService (Executors/newSingleThreadScheduledExecutor)
                    (.scheduleAtFixedRate ^Runnable #(try (flush!) (catch Throwable _ nil))
-                                         1
-                                         1
-                                         TimeUnit/MINUTES))
+                                         (config/env-long "LANDING_STATS_FLUSH_S" 60)
+                                         (config/env-long "LANDING_STATS_FLUSH_S" 60)
+                                         TimeUnit/SECONDS))
           :stop (do (some-> ^ScheduledExecutorService flush-schedule
                             .shutdownNow)
                     (flush!)))

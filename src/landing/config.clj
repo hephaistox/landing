@@ -33,6 +33,7 @@
 
 (defn env-string [var default] (settings/setting var default str/trim))
 (defn env-long [var default] (settings/setting var default settings/parse-long*))
+(defn env-double [var default] (settings/setting var default settings/parse-double*))
 
 (defn limits-factor [] (settings/setting "LANDING_LIMITS_FACTOR" 1.0 settings/parse-double*))
 

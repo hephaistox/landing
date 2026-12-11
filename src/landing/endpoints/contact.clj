@@ -1,20 +1,26 @@
 (ns landing.endpoints.contact
   "Stores data from contacts"
   (:require
+   [auto-core.log                     :as core-log]
    [clojure.string                    :as str]
    [landing.clock                     :as clock]
-   [landing.db                        :refer [ds execute-query query]]
+   [landing.config                    :as config]
+   [landing.db                        :as    db
+                                      :refer [ds execute-query query]]
    [landing.endpoints.api-error       :as api-error]
    [landing.language                  :as language]
    [landing.mail                      :as mail]
    [landing.security                  :as security]
+   [mount.core                        :refer [defstate]]
    [muuntaja.core                     :as m]
    [reitit.coercion.malli             :as rcm]
    [reitit.ring.coercion              :as rcoercion]
    [reitit.ring.middleware.muuntaja   :as muuntaja]
    [reitit.ring.middleware.parameters :as parameters]
    [ring.middleware.keyword-params    :refer [wrap-keyword-params]]
-   [ring.util.response                :as response]))
+   [ring.util.response                :as response])
+  (:import (java.security MessageDigest SecureRandom)
+           (java.util.concurrent Executors ScheduledExecutorService TimeUnit)))
 
 (defn send-email
   "Notify the operator of a new contact (REQ-CTC-006); only this notification is retried (REQ-CTC-008).
@@ -44,16 +50,30 @@
 
 (def ^:private acknowledgment-interval-ms
   "An address receives at most one acknowledgment in this time: a form filled again and again with
-  someone's address sends them one message, not a flood."
-  (* 24 60 60 1000))
+  someone's address sends them one message, not a flood. 24 hours, or `LANDING_ACK_INTERVAL_MIN`."
+  (* 60000 (config/env-long "LANDING_ACK_INTERVAL_MIN" (* 24 60))))
 
 (defonce ^:private acknowledged (atom {}))
 
+(defonce ^:private acknowledged-salt
+  (let [b (byte-array 16)]
+    (.nextBytes (SecureRandom.) b)
+    b))
+
+(defn address-hash
+  "A salted SHA-256 of `address`, case ignored: what the ceiling of the acknowledgments keeps of an
+  address (REQ-SEC-019), never the address itself. The salt dies with the process."
+  [address]
+  (let [d (MessageDigest/getInstance "SHA-256")]
+    (.update d ^bytes acknowledged-salt)
+    (.update d (.getBytes (str/lower-case address) "UTF-8"))
+    (apply str (map #(format "%02x" %) (take 12 (.digest d))))))
+
 (defn claim-acknowledgment!
-  "Whether `address` may receive an acknowledgment now, remembering it if so."
+  "Whether `address` may receive an acknowledgment now, remembering it — hashed — if so."
   ([address] (claim-acknowledgment! address (clock/now-ms)))
   ([address now]
-   (let [k (str/lower-case address)
+   (let [k (address-hash address)
          [before after]
          (swap-vals!
           acknowledged
@@ -79,8 +99,9 @@
 
 (def ^:private key-lifetime-ms
   "How long a submission key is remembered: far longer than the contact page's attempts (two, within
-  about 17 seconds), so a retry of a request that did reach the server is recognised."
-  (* 60 60 1000))
+  about 17 seconds), so a retry of a request that did reach the server is recognised. One hour, or
+  `LANDING_CONTACT_KEY_LIFETIME_MIN`."
+  (* 60000 (config/env-long "LANDING_CONTACT_KEY_LIFETIME_MIN" 60)))
 
 (defonce ^:private seen-keys (atom {}))
 
@@ -103,29 +124,82 @@
   [k]
   (swap! seen-keys dissoc k))
 
+(defn notification-body
+  "The text of the notification of one submission."
+  [{:keys [company name firstname mail phone message]}]
+  (format
+   "Nouveau contact\nEntreprise: %s\nName: %s\nFirstname: %s\nMail: %s\nPhone: %s\n\nMessage:\n%s"
+   company
+   name
+   firstname
+   mail
+   phone
+   (if (str/blank? message) "(aucun)" message)))
+
+(defn notify!
+  "Notify the operator of the submission `fields` stored under the key `k`, and mark it notified once the
+  mail server took the message. Left unmarked otherwise, for `replay-notifications!`."
+  [k fields]
+  (when (send-email (notification-body fields) (:mail fields))
+    (try (execute-query ds (db/notified-query k))
+         (catch Exception e
+           (core-log/error (str "Contact: notified, not marked so: " (.getName (class e))))))))
+
 (defn store-contact!
   "Store one submission, once, then notify. The INSERT is not idempotent: it is not replayed here
   (REQ-EXP-006); the page's own retry, carrying the same key, is. The notification is sent only once
   the submission is stored (REQ-CMP-009), and only the notification is retried."
   [k fields]
   (when (claim-key! k)
-    (try (execute-query ds
-                        (apply query
-                               ((juxt :company :name :firstname :mail :phone :message) fields)))
+    (try (execute-query
+          ds
+          (apply query (conj ((juxt :company :name :firstname :mail :phone :message) fields) k)))
          (catch Exception e (release-key! k) (throw e)))
-    (let [{:keys [company name firstname mail phone lang message]} fields]
-      (future (send-acknowledgment mail (or lang "fr")))
-      (future
-       (send-email
-        (format
-         "Nouveau contact\nEntreprise: %s\nName: %s\nFirstname: %s\nMail: %s\nPhone: %s\n\nMessage:\n%s"
-         company
-         name
-         firstname
-         mail
-         phone
-         (if (str/blank? message) "(aucun)" message))
-        mail)))))
+    (future (send-acknowledgment (:mail fields) (or (:lang fields) "fr")))
+    (future (notify! k fields))))
+
+(def ^:private replay-after-ms
+  "A submission is notified again only this long after it was stored: the attempts of its first
+  notification (about a minute and a half) are over. 10 minutes, or `LANDING_NOTIFY_REPLAY_AFTER_MIN`."
+  (* 60000 (config/env-long "LANDING_NOTIFY_REPLAY_AFTER_MIN" 10)))
+
+(defn replay-notifications!
+  "Notify the operator of the submissions stored whose notification did not leave: the server was
+  stopped before it did, or the mail server refused every attempt (REQ-CMP-009). Run at start, then
+  regularly. Two instances that run it together may each send it: a submission told twice, never
+  untold. Without a database there is nothing to replay. Never throws."
+  []
+  (when db/db-name
+    (try (doseq [row (execute-query ds (db/unnotified-query (- (clock/now-ms) replay-after-ms)))
+                 :let [{:CONTACTS/keys [SUBMISSION_KEY COMPANY NAME FIRSTNAME MAIL PHONE MESSAGE]}
+                       row]]
+           (notify! SUBMISSION_KEY
+                    {:company COMPANY
+                     :name NAME
+                     :firstname FIRSTNAME
+                     :mail MAIL
+                     :phone PHONE
+                     :message MESSAGE}))
+         (catch Exception e
+           (core-log/error (str "Contact: notifications not replayed: " (.getName (class e))))))))
+
+(defstate notification-replay
+          :start (when db/db-name
+                   (doto ^ScheduledExecutorService (Executors/newSingleThreadScheduledExecutor)
+                     (.scheduleAtFixedRate ^Runnable replay-notifications!
+                                           1
+                                           (config/env-long "LANDING_NOTIFY_REPLAY_PERIOD_MIN" 60)
+                                           TimeUnit/MINUTES)))
+          :stop (some-> ^ScheduledExecutorService notification-replay
+                        .shutdownNow))
+
+(defn content-key
+  "The key of a submission that carries none — a form posted without JavaScript: drawn from what it
+  says, so the same form posted twice within `key-lifetime-ms` is one submission (REQ-CMP-007)."
+  [fields]
+  (str (java.util.UUID/nameUUIDFromBytes
+        (.getBytes (pr-str ((juxt :company :name :firstname :mail :phone :message) fields))
+                   "UTF-8"))))
 
 (defn contact-handler
   "Handle a server side request for contact.
@@ -138,7 +212,7 @@
          :as fields}
         (get-in req [:parameters :form])]
     (if (and (str/blank? check_field) (str/blank? adress))
-      (do (store-contact! (or key (str (random-uuid))) fields)
+      (do (store-contact! (or key (content-key fields)) fields)
           (response/redirect (confirmation-url lang req)))
       (do (security/event! :honeypot req) (response/bad-request "unexpected")))))
 
@@ -168,8 +242,7 @@
    [:message {:optional true}
     [:maybe [:string {:max 2000}]]]
    ;; the honeypot (REQ-SWB-017): a field no person sees nor fills. Its name and label mean nothing a
-   ;; browser would autofill: the former one, « adress » labelled « Adresse », could be filled by an
-   ;; address autofill and a real visitor refused. `adress` is still read from pages loaded before.
+   ;; browser would autofill. `adress` is the name a page kept open by a visitor may still send.
    [:check_field {:optional true}
     [:maybe [:string {:max 100}]]]
    [:adress {:optional true}

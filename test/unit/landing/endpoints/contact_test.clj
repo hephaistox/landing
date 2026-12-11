@@ -1,7 +1,7 @@
 (ns landing.endpoints.contact-test
   (:require
    [clojure.string            :as str]
-   [clojure.test              :refer [deftest is testing]]
+   [clojure.test              :refer [deftest is testing use-fixtures]]
    [landing.clock]
    [landing.db]
    [landing.endpoints.contact :as sut]
@@ -9,7 +9,12 @@
    [landing.mail]
    [ring.mock.request         :as mock]))
 
+;; a form without a key is recognised by what it says: each test starts with no submission remembered
+(use-fixtures :each (fn [f] (reset! @#'sut/seen-keys {}) (f)))
+
 (def ^:private fake-ip-counter (atom 0))
+
+(defn- insert? [q] (boolean (re-find #"^INSERT" (first q))))
 
 (defn- fresh-ip
   "Each call returns a unique IP so the contact rate limiter (2 req/6 s)
@@ -74,25 +79,30 @@
 (deftest contact-sql-is-parameterized-test
   (testing "the INSERT binds every value — a quote stays inside its parameter, never in the SQL"
     (with-redefs [landing.clock/now-ms (constantly 1764936000000)]
-      (let [[sql & params]
-            (landing.db/query "O'Brien & Co" "D'Arcy" "Jean" "a@b.co" "0601020304" "Bonjour'); --")]
+      (let [[sql & params] (landing.db/query "O'Brien & Co"
+                                             "D'Arcy" "Jean"
+                                             "a@b.co" "0601020304"
+                                             "Bonjour'); --" "k1")]
         (is (not (re-find #"O'Brien" sql)) "no field is concatenated into the statement")
-        (is (= 7 (count (re-seq #"\?" sql))) "one placeholder per field, and one for the date")
+        (is (= 8 (count (re-seq #"\?" sql)))
+            "one placeholder per field, one for the date, one for the key")
         (is (= [(java.sql.Timestamp. 1764936000000)
                 "O'Brien & Co"
                 "D'Arcy"
                 "Jean"
                 "a@b.co"
                 "0601020304"
-                "Bonjour'); --"]
+                "Bonjour'); --"
+                "k1"]
                params)
-            "the date stored is the site's clock")))))
+            "the date stored is the site's clock")
+        (is (re-find #"`NOTIFIED`" sql) "stored as not yet notified")))))
 
 (deftest contact-stores-the-validated-values-test
   (testing "the row inserted is the coerced form, so a quote is stored as data and nothing else"
     (let [executed (atom nil)]
       (with-redefs [sut/send-email (fn [& _])
-                    landing.db/execute-query (fn [_ q] (reset! executed q))]
+                    landing.db/execute-query (fn [_ q] (when (insert? q) (reset! executed q)))]
         (post-form (assoc valid-form :company "O'Brien'); DROP TABLE CONTACTS--"))
         (Thread/sleep 100)
         (is (= "O'Brien'); DROP TABLE CONTACTS--" (nth @executed 2))
@@ -171,7 +181,7 @@
         emails (atom 0)
         k (str (random-uuid))]
     (with-redefs [sut/send-email (fn [& _] (swap! emails inc))
-                  landing.db/execute-query (fn [_ _] (swap! stored inc))]
+                  landing.db/execute-query (fn [_ q] (when (insert? q) (swap! stored inc)))]
       (testing "the retry of an answered attempt, same key, is not stored nor notified again"
         (is (= 302 (:status (post-form (assoc valid-form :key k)))))
         (is (= 302 (:status (post-form (assoc valid-form :key k))))
@@ -182,10 +192,12 @@
       (testing "another submission, another key, is stored"
         (post-form (assoc valid-form :key (str (random-uuid))))
         (is (= 2 @stored)))
-      (testing "without a key (no JavaScript), each post is a submission"
-        (post-form valid-form)
-        (post-form valid-form)
-        (is (= 4 @stored)))
+      (testing "without a key (no JavaScript), the same form posted twice is one submission"
+        (post-form (assoc valid-form :message "une question"))
+        (post-form (assoc valid-form :message "une question"))
+        (is (= 3 @stored))
+        (post-form (assoc valid-form :message "une autre question"))
+        (is (= 4 @stored) "another message is another submission"))
       (testing "a malformed key is refused"
         (is (= 400 (:status (post-form (assoc valid-form :key "x';--")))))))))
 
@@ -194,8 +206,10 @@
         emails (atom 0)
         k (str (random-uuid))]
     (with-redefs [sut/send-email (fn [& _] (swap! emails inc))
-                  landing.db/execute-query
-                  (fn [_ _] (swap! attempts inc) (throw (java.sql.SQLException. "db down")))]
+                  landing.db/execute-query (fn [_ q]
+                                             (when (insert? q)
+                                               (swap! attempts inc)
+                                               (throw (java.sql.SQLException. "db down"))))]
       (testing "a failed insert is tried once, answers 500 at once, and sends no e-mail"
         (let [t0 (System/currentTimeMillis)
               resp (post-form (assoc valid-form :key k))]
@@ -205,7 +219,7 @@
           (is (= 1 @attempts))
           (is (zero? @emails)))))
     (with-redefs [sut/send-email (fn [& _] (swap! emails inc))
-                  landing.db/execute-query (fn [_ _] (swap! attempts inc))]
+                  landing.db/execute-query (fn [_ q] (when (insert? q) (swap! attempts inc)))]
       (testing "the page's retry, same key, is then stored"
         (is (= 302 (:status (post-form (assoc valid-form :key k)))))
         (Thread/sleep 100)
@@ -260,3 +274,85 @@
     (with-redefs [landing.mail/send! (fn [& a] (reset! args (vec a)))]
       (sut/send-email "body" "jane@example.com")
       (is (= ["New contact" "body" "jane@example.com"] @args)))))
+
+(deftest a-notification-that-did-not-leave-is-replayed-test
+  ;; REQ-CMP-009
+  (let [queries (atom [])
+        k (str (random-uuid))]
+    (testing "a submission is marked notified only once the mail server took the notification"
+      (with-redefs [sut/send-email (fn [& _] nil)
+                    sut/send-acknowledgment (fn [& _])
+                    landing.db/execute-query (fn [_ q] (swap! queries conj q) nil)]
+        (post-form (assoc valid-form :key k))
+        (Thread/sleep 100)
+        (is (= [true] (map insert? @queries)) "the mail did not leave: stored, not marked")
+        (is (= k (last (first @queries))) "stored under its key"))
+      (reset! queries [])
+      (with-redefs [sut/send-email (fn [& _] true)
+                    sut/send-acknowledgment (fn [& _])
+                    landing.db/execute-query (fn [_ q] (swap! queries conj q) nil)]
+        (post-form (assoc valid-form :key (str (random-uuid))))
+        (Thread/sleep 100)
+        (is (= [true false] (map insert? @queries)))
+        (is (re-find #"^UPDATE `CONTACTS` SET `NOTIFIED` = 1" (first (second @queries))))))
+    (testing "the replay notifies what was left, and marks it"
+      (let [sent (atom [])
+            marked (atom [])]
+        (with-redefs [landing.db/db-name "test"
+                      landing.clock/now-ms (constantly 1764936000000)
+                      sut/send-email (fn [body reply-to] (swap! sent conj [body reply-to]) true)
+                      landing.db/execute-query
+                      (fn [_ [sql & params]]
+                        (if (re-find #"^SELECT" sql)
+                          (do (is
+                               (= [(java.sql.Timestamp. (- 1764936000000 (* 10 60 1000)))] params)
+                               "only what was stored long enough ago for its attempts to be over")
+                              [#:CONTACTS{:SUBMISSION_KEY k
+                                          :COMPANY "Acme"
+                                          :NAME "Doe"
+                                          :FIRSTNAME "Jane"
+                                          :MAIL "jane@example.com"
+                                          :PHONE "0601020304"
+                                          :MESSAGE nil}])
+                          (swap! marked conj params)))]
+          (sut/replay-notifications!)
+          (is (= 1 (count @sent)))
+          (is (re-find #"Entreprise: Acme" (ffirst @sent)))
+          (is (= "jane@example.com" (second (first @sent))) "a reply still goes to the visitor")
+          (is (= [[k]] @marked)))))
+    (testing "the replay never throws"
+      (with-redefs [landing.db/db-name "test"
+                    landing.db/execute-query (fn [& _] (throw (java.sql.SQLException. "down")))]
+        (is (do (sut/replay-notifications!) true))))))
+
+(deftest the-acknowledgment-ceiling-keeps-no-address-test
+  ;; REQ-SEC-019
+  (let [address (str "hash-" (random-uuid) "@example.com")]
+    (sut/claim-acknowledgment! address)
+    (is (not-any? #(str/includes? (str %) "example.com") (keys @@#'sut/acknowledged)))
+    (is (contains? @@#'sut/acknowledged (sut/address-hash (str/upper-case address))))))
+
+(deftest a-form-refused-without-javascript-gets-a-page-test
+  ;; REQ-SOB-001
+  (let [post (fn [accept lang]
+               ((handler/handler)
+                (-> (mock/request :post "/contact")
+                    (mock/header "content-type" "application/x-www-form-urlencoded")
+                    (mock/header "accept" accept)
+                    (mock/header "accept-language" lang)
+                    (assoc :remote-addr (fresh-ip))
+                    (mock/body (assoc valid-form :mail "nope" :phone "12")))))]
+    (testing "a browser showing the answer gets a page naming the fields, in its language"
+      (let [resp (post "text/html,application/xhtml+xml" "fr")
+            body (str (:body resp))]
+        (is (= 400 (:status resp)))
+        (is (re-find #"text/html" (get-in resp [:headers "Content-Type"])))
+        (is (str/includes? body "<li>E-mail</li>"))
+        (is (str/includes? body "<li>Téléphone</li>"))
+        (is (str/includes? body "href=\"/fr/articles/contacts.html\""))
+        (is (not (str/includes? body "nope")) "nothing received is echoed"))
+      (is (str/includes? (str (:body (post "text/html" "en"))) "<li>Phone</li>")))
+    (testing "the contact page's script still gets the fields as JSON"
+      (let [resp (post "*/*" "fr")]
+        (is (= 400 (:status resp)))
+        (is (re-find #"\"fields\"" (slurp (:body resp))))))))

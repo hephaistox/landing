@@ -63,10 +63,29 @@
       (is (not (str/includes? h "mesuré sur")))
       (is (not (str/includes? h "Mesure partielle")))
       (is (= 2 (count (re-seq #"complète" h))))))
-  (testing "no report: says it is not published yet, never a percentage"
+  (testing "no report: says it is not published yet, never a measure, only the target"
     (is (str/includes? (sut/availability-html "fr" nil) "n'est pas encore publiée"))
     (is (str/includes? (sut/availability-html "en" nil) "not published yet"))
-    (is (not (str/includes? (sut/availability-html "fr" nil) "%")))))
+    (is (= ["99,50 %"] (re-seq #"[0-9,]+ %" (sut/availability-html "fr" nil)))))
+  (testing "the target is published, and a value under it is told as a commitment not met"
+    (is (str/includes? (sut/availability-html "fr" report) "Engagement non atteint"))
+    (is (str/includes? (sut/availability-html "fr" report) "99,50 %"))
+    (is (str/includes? (sut/availability-html "en" report) "Commitment not met"))
+    (is (str/includes? (sut/availability-html "fr" full-report) "atteint sur cette période"))
+    (is (not (str/includes? (sut/availability-html "fr" full-report) "non atteint")))))
+
+(deftest a-failed-read-is-retried-test
+  ;; REQ-EXP-006
+  (let [reads (atom 0)
+        slept (atom [])]
+    (with-redefs [sut/fetch (fn [] (when (< 2 (swap! reads inc)) report))]
+      (is (sut/refresh-with-retries! 5 1000 #(swap! slept conj %)))
+      (is (= 3 @reads))
+      (is (= [1000 2000] @slept) "the wait doubles"))
+    (reset! slept [])
+    (with-redefs [sut/fetch (constantly nil)]
+      (is (nil? (sut/refresh-with-retries! 3 1000 #(swap! slept conj %))))
+      (is (= [1000 2000 4000] @slept) "bounded: the next daily read takes over"))))
 
 (deftest inject-test
   (let [page (str "<section>\n"

@@ -58,6 +58,16 @@
        (is (= 2 (counted "status" "/fr/index.html 200")))
        (is (= 1 (counted "status" "(inconnu) 404")))
        (is (contains? @sut/counts [today "ms" "/fr/index.html"])))
+     (testing "what the rate limits refuse is counted too (REQ-JRN-002)"
+       (let [ip (fresh-ip)]
+         (dotimes [_ 4] (h (assoc (mock/request :get "/ping") :remote-addr ip)))
+         (is (= 4 (counted "req" "/ping")))
+         (is (= 1 (counted "status" "/ping 429")))))
+     (testing "the vigie's heartbeat and the reserved view are counted under their name"
+       (h (assoc (mock/request :post "/vigie") :remote-addr (fresh-ip)))
+       (h (assoc (mock/request :get "/stats") :remote-addr (fresh-ip)))
+       (is (= 1 (counted "req" "/vigie")))
+       (is (= 1 (counted "req" "/stats"))))
      (testing "nothing that tells a visitor apart"
        (is (not-any? #(re-find #"10\.8\.|Mozilla|Googlebot|search\?q" (str %))
                      (keys @sut/counts)))))))

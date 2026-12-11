@@ -19,7 +19,8 @@
   network in clear.
 
   `connectTimeout` (2 s) and `socketTimeout` (3 s) bound a call to the database: a request that
-  writes to it ends within 5 seconds, 7 with the slow-down near a rate limit (2 s at most), before the
+  writes to it ends within 5 seconds, 7 with the slow-down near a rate limit (2 s at most, all limiters
+  together), where the server interrupts it anyway (`landing.handler/wrap-request-timeout`), before the
   contact page gives up waiting (8 s, REQ-LND-007). Both are settings (`landing.config`).
 
   The host is `MYSQL_ADDON_HOST`, which Clever sets; without it, the name Clever gives its add-ons."
@@ -40,18 +41,38 @@
   `[sql & params]`. Every value is **bound**, never concatenated into the SQL: these fields come
   straight from a public form, and this database is shared with another application's data, so a
   quote escaping its value would reach far beyond the CONTACTS table. The date stored is the site's clock
-  (`landing.clock`), not the database's."
-  ([company name firstname mail phone] (query company name firstname mail phone nil))
+  (`landing.clock`), not the database's.
+
+  The row is stored as not yet notified (`NOTIFIED` 0) under its submission key `k`: the notification is
+  sent next, and marks it (`notified-query`). A row left at 0 — the server stopped first, or the mail
+  server refused every attempt — is notified later (`unnotified-query`, REQ-CMP-009)."
+  ([company name firstname mail phone] (query company name firstname mail phone nil nil))
   ([company name firstname mail phone message]
-   ["INSERT INTO `CONTACTS`(`CREATION`, `COMPANY`, `NAME`, `FIRSTNAME`, `MAIL`, `PHONE`, `MESSAGE`)
-    VALUES (?, ?, ?, ?, ?, ?, ?)"
+   (query company name firstname mail phone message nil))
+  ([company name firstname mail phone message k]
+   ["INSERT INTO `CONTACTS`(`CREATION`, `COMPANY`, `NAME`, `FIRSTNAME`, `MAIL`, `PHONE`, `MESSAGE`,
+                           `NOTIFIED`, `SUBMISSION_KEY`)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)"
     (java.sql.Timestamp. (clock/now-ms))
     company
     name
     firstname
     mail
     phone
-    message]))
+    message
+    k]))
+
+(defn notified-query
+  "Mark as notified the submission stored under the key `k`."
+  [k]
+  ["UPDATE `CONTACTS` SET `NOTIFIED` = 1 WHERE `SUBMISSION_KEY` = ? AND `NOTIFIED` = 0" k])
+
+(defn unnotified-query
+  "The submissions stored before `before-ms` (the site's clock) whose notification did not leave."
+  [before-ms]
+  ["SELECT `SUBMISSION_KEY`, `COMPANY`, `NAME`, `FIRSTNAME`, `MAIL`, `PHONE`, `MESSAGE` FROM `CONTACTS`
+    WHERE `NOTIFIED` = 0 AND `SUBMISSION_KEY` IS NOT NULL AND `CREATION` < ? ORDER BY `CREATION` LIMIT 50"
+   (java.sql.Timestamp. before-ms)])
 
 (defn execute-query
   [ds query]
@@ -68,7 +89,9 @@
   1 creates the contact table. Production has had it for years, so there it does nothing; an empty
   database (the la app) gets it. 2 holds the anonymous counts of `landing.stats`, a total per day: no row
   says anything of a visitor. 3 adds the message a visitor may write; it may be empty, so the previous
-  version, which does not write it, keeps working."
+  version, which does not write it, keeps working. 4 and 5 let a notification that did not leave be sent
+  later (REQ-CMP-009): whether a submission was notified, 1 by default so the rows of the previous version,
+  which notifies without marking, are never notified twice; and the key it was sent under."
   [{:id 1
     :description "Contact form submissions"
     :sql
@@ -95,6 +118,14 @@
     :sql "ALTER TABLE `CONTACTS` ADD COLUMN `MESSAGE` TEXT NULL"
     ;; MySQL has no `ADD COLUMN IF NOT EXISTS`: a second run is told the column exists (1060), which
     ;; is what it wanted
+    :already-done-codes #{1060}}
+   {:id 4
+    :description "Whether the operator was notified of a contact submission"
+    :sql "ALTER TABLE `CONTACTS` ADD COLUMN `NOTIFIED` TINYINT NOT NULL DEFAULT 1"
+    :already-done-codes #{1060}}
+   {:id 5
+    :description "The key a contact submission was sent under"
+    :sql "ALTER TABLE `CONTACTS` ADD COLUMN `SUBMISSION_KEY` CHAR(36) NULL"
     :already-done-codes #{1060}}])
 
 (def ^:private version-table
