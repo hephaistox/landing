@@ -136,7 +136,7 @@
 
 (defn- drop-unnamed-originals!
   "Delete the original of each fingerprinted image, font or icon that no published text still names: the
-  pages now cite its copy, and the original would be delivered for nothing (REQ-LIV-002). One that an
+  pages cite its copy, and the original would be delivered for nothing (REQ-LIV-002). One that an
   absolute address still names (`og:image`, the manifest, the sitemap) or that browsers ask for by
   themselves (`kept-originals`) stays."
   [^File public leaves]
