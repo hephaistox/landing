@@ -320,8 +320,10 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     //                           1 % des pixels diffère, une pull request previews/update les propose à la. Ses commits,
     //                           poussés par le jeton du workflow, ne lancent rien : la fusionner dans GitHub, puis Deploy.
     // Deploy (deploy.yml) refuse un commit sans « Commit validation » réussie, avec une vulnérabilité, un lien mort,
-    // sans mesures, si la ne tourne pas sur ce commit ou que ses services ne répondent pas, ou si le site ne force
-    // plus HTTPS.
+    // sans mesures, si la ne tourne pas sur ce commit (/version) ou que ses services ne répondent pas, si main a
+    // perdu sa règle de branche, si la production sert la documentation de l'API, a une horloge décalée ou n'a pas
+    // ses limites et seuils réglés (/version), ou si le site ne force plus HTTPS. Une fois main avancée, il attend que
+    // la production tourne sur le commit promu.
     //
     // Dépendances : les dépendances Clojure sont montées par `bb deps` (antq, et le pin d'auto-build). Les actions
     // GitHub et les paquets npm le sont par Dependabot (.github/dependabot.yml), sur la ; quand « Commit validation »,

@@ -2,7 +2,11 @@ name: Deploy
 # Clever Cloud deploys `main` to production and `la` to the la (local acceptance) app. Every change goes
 # through `la` first, where it is validated and tested; the `promote` job, started by hand (« Run
 # workflow »), then moves main to the head of la — only when « Commit validation » succeeded on that
-# commit, none of its dependencies has a known vulnerability, every link to another site answers, its measures are published, la's health is good, and the live site still forces HTTPS. The push is a fast-forward, so main can only receive what la already holds.
+# commit, none of its dependencies has a known vulnerability, every link to another site answers, its
+# measures are published, the la app runs that very commit with its services answering, the settings kept
+# outside the repository are those expected (main's branch rule, production's settings, HTTPS forced), and
+# the push is a fast-forward, so main can only receive what la already holds. It then waits until production
+# runs the commit promoted.
 on:
   workflow_dispatch:
   push:
@@ -75,17 +79,53 @@ jobs:
           fi
       - name: The la app runs the head of la, and its services answer
         # REQ-CHD-007: production only receives the commit already running on la, if its health is good
-        # there. /health checks the database and the mail server (landing.endpoints.health).
+        # there. /version names the commit the jar was built from; /health checks the database and the mail
+        # server (landing.endpoints.health).
         run: |
           # the address of the la app is a repository variable, not written here
           la="${{ vars.LA_URL }}"
           [ -n "$la" ] || { echo "::error::The repository variable LA_URL is not set"; exit 1; }
+          running=$(curl -s "$la/version" | jq -r '.commit // empty' 2>/dev/null)
+          echo "la runs: ${running:-nothing known}"
+          if [ "$running" != "$SHA" ]; then
+            echo "::error::la runs ${running:-an unknown commit}, not $SHA, the head of la: wait for its deployment (or switch it on), then run Deploy again"; exit 1
+          fi
           health=$(curl -s -w ' %{http_code}' "$la/health")
           echo "la /health: $health"
           case "$health" in
             *' 200') ;;
             *) echo "::error::la's health is not good: $health"; exit 1 ;;
           esac
+      - name: main is protected by its branch rule
+        # REQ-CHD-009, REQ-CHD-013: the ruleset « Main » lives in GitHub's settings, outside the repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rules=$(gh api "repos/${{ github.repository }}/rules/branches/main" --jq '[.[].type] | sort | join(" ")')
+          echo "Rules of main: $rules"
+          for rule in deletion non_fast_forward update; do
+            case " $rules " in
+              *" $rule "*) ;;
+              *) echo "::error::main has no « $rule » rule: restore the ruleset « Main »"; exit 1 ;;
+            esac
+          done
+      - name: Production's settings are those of production
+        # REQ-CHD-013, REQ-LND-006, REQ-SEC-021: set in Clever's console, outside the repository. No API
+        # documentation, the system's clock, the rate limits and security thresholds of production set.
+        # A production that does not serve /version yet (404) is only checked for the API documentation.
+        run: |
+          api=$(curl -s -o /dev/null -w '%{http_code}' https://hephaistox.fr/api/swagger.json)
+          echo "https://hephaistox.fr/api/swagger.json: $api"
+          [ "$api" = "404" ] || { echo "::error::production serves the API documentation (LANDING_API_DOCS)"; exit 1; }
+          version=$(curl -s -w '\n%{http_code}' https://hephaistox.fr/version)
+          code=$(echo "$version" | tail -n1)
+          body=$(echo "$version" | sed '$d')
+          echo "production /version: $code $body"
+          if [ "$code" = "200" ]; then
+            [ "$(echo "$body" | jq -r .clock)" = "system" ] || { echo "::error::production's clock is shifted (LANDING_CLOCK_OFFSET_MS)"; exit 1; }
+            [ "$(echo "$body" | jq -r .limits)" = "set" ] || { echo "::error::production's rate limits are not set (LANDING_LIMITS)"; exit 1; }
+            [ "$(echo "$body" | jq -r '."alert-thresholds"')" = "set" ] || { echo "::error::production's security thresholds are not set (LANDING_ALERT_THRESHOLDS)"; exit 1; }
+          fi
       - name: The site still forces HTTPS
         # Clever Cloud redirects plain HTTP to HTTPS (« Force HTTPS », set in its console). Checked
         # here because that setting lives outside the repository.
@@ -100,6 +140,16 @@ jobs:
         run: |
           echo "OLD_MAIN=$(git rev-parse origin/main)" >> "$GITHUB_ENV"
           git push origin "$SHA:refs/heads/main"
+      - name: Production runs the commit promoted
+        # REQ-CHD-001, REQ-CHD-007: Clever builds and deploys main; this says it did, from the branch
+        # expected. Up to 20 minutes, then a failure: main has moved, production has not.
+        run: |
+          for i in $(seq 40); do
+            running=$(curl -s https://hephaistox.fr/version | jq -r '.commit // empty' 2>/dev/null)
+            [ "$running" = "$SHA" ] && { echo "Production runs $SHA"; exit 0; }
+            sleep 30
+          done
+          echo "::error::production still runs ${running:-an unknown commit}, not $SHA: see Clever's deployment logs"; exit 1
       - name: Close the issues these commits close
         # Closed here, each with the commit that closes it, whether or not GitHub closes them itself on
         # the push: an issue already closed is left alone.
