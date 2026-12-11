@@ -130,6 +130,25 @@
       (spit (io/file public css) updated))
     renames))
 
+(def kept-originals
+  "Files a browser asks for at their own address, whatever the pages cite."
+  #{"favicon.ico" "apple-touch-icon.png"})
+
+(defn- drop-unnamed-originals!
+  "Delete the original of each fingerprinted image, font or icon that no published text still names: the
+  pages now cite its copy, and the original would be delivered for nothing (REQ-LIV-002). One that an
+  absolute address still names (`og:image`, the manifest, the sitemap) or that browsers ask for by
+  themselves (`kept-originals`) stays."
+  [^File public leaves]
+  (let [texts (for [^File f (file-seq public)
+                    :when (and (.isFile f) (re-find #"\.(html|css|js|json|xml|txt)$" (.getName f)))]
+                (slurp f))]
+    (doseq
+      [[original copy] leaves
+       :let [named? (fn [path] (some #(str/includes? % path) texts))]
+       :when (and (not= original copy) (not (kept-originals original)) (not (named? original)))]
+      (io/delete-file (io/file public original)))))
+
 (defn- fingerprint-assets!
   "Fingerprint the images, fonts, icons, CSS and JS under `public-dir` that a page or a stylesheet
   references, and rewrite the pages. Returns the rename map
@@ -162,6 +181,7 @@
             :let [updated (rewrite-page html page renames)]
             :when (not= html updated)]
       (spit (io/file public page) updated))
+    (drop-unnamed-originals! public leaves)
     renames))
 
 ;; ---------------------------------------------------------------------------
@@ -176,19 +196,35 @@
   "Entries without which the jar does not run or serves nothing."
   ["landing/server__init.class"
    "published_files.edn"
+   "commit.txt"
    "public/fr/index.html"
    "public/en/index.html"
    "log4j2.properties"])
 
+(def unused-libraries
+  "Libraries the dependencies would bring and no namespace of the server asks for (REQ-LIV-003): an HTTP
+  client, websockets, development middleware (code reloading, stack traces in pages), the browser side
+  and the other schema libraries of the router (not `reitit/spec` nor `reitit/interceptor`, which
+  are part of reitit-core), test and pretty-printing tools. They are excluded in
+  `deps.edn`; one that comes back, through a new dependency, stops the build."
+  #"^(clj_http|org/apache/http|taoensso/sente|ns_tracker|clj_stacktrace|ring/middleware/(reload|stacktrace|lint)|reitit/(frontend|dev|coercion/(spec|schema)|http|interceptor/sieppari)|spec_tools|schema|lambdaisland/deep_diff|expound|puget|fipp|clojure/test/check|clojure/tools/namespace|leiningen)(/|\.clj)")
+
 (def jar-must-not-contain
-  "Patterns of entries the jar must never carry: landing's sources, ClojureScript and its compiler,
-  linter configuration, source maps, Finder files, office documents."
+  "Patterns of entries the jar must never carry: landing's sources, the fragments its pages are built
+  from, ClojureScript and its compiler, linter configuration, source maps, Finder files, office
+  documents, the Java sources, protocol files and READMEs libraries ship, a test, an unused library."
   {"a source of landing" #"^(landing|env)/.*\.clj[sc]?$"
+   "a build fragment" #"^fragments/"
    "ClojureScript" #"\.cljs$|^cljs/core\.|^goog/|^com/google/javascript/"
    "linter configuration" #"clj-kondo\.exports/"
    "a source map" #"\.map$"
    "a Finder file" #"(^|/)\.DS_Store$"
-   "an office document" #"\.(docx?|xlsx?|pptx?|odt)$"})
+   "an office document" #"\.(docx?|xlsx?|pptx?|odt)$"
+   "a Java source" #"\.java$"
+   "a protocol file" #"\.proto$"
+   "a library's documentation" #"(?i)(^|/)(README|CONTRIBUTING|CHANGELOG|CHANGES)(\.[a-z]+)?$"
+   "a test" #"_test\.clj[sc]?$"
+   "an unused library" unused-libraries})
 
 (defn jar-problems
   "What is wrong with a jar whose entry names are `entries`: missing entries, forbidden ones."
@@ -231,16 +267,27 @@
            (catch Exception _ nil))))
 
 (defn- fetch-measures
-  "The audit report of `commit`, or nil when it is not published (yet): the build goes on without it."
+  "The audit report of `commit`, or nil when it is not published (yet): the build goes on without it. A
+  refusal that may pass (429, 5xx, a network error) is tried again, 3 times in all, 5 then 10 s apart
+  (REQ-CHD-011); a report that does not exist (404) is not."
   [commit]
-  (try (let [c (doto ^java.net.HttpURLConnection
-                     (.openConnection (java.net.URL. (format measures-url commit)))
-                 (.setConnectTimeout 5000)
-                 (.setReadTimeout 10000)
-                 (.setInstanceFollowRedirects true))]
-         (when (= 200 (.getResponseCode c))
-           (json/read-str (slurp (.getInputStream c)) :key-fn keyword)))
-       (catch Exception e (println "No measures for" commit ":" (ex-message e)) nil)))
+  (loop [attempt 1]
+    (let [result (try (let [c (doto ^java.net.HttpURLConnection
+                                    (.openConnection (java.net.URL. (format measures-url commit)))
+                                (.setConnectTimeout 5000)
+                                (.setReadTimeout 10000)
+                                (.setInstanceFollowRedirects true))
+                            status (.getResponseCode c)]
+                        (cond
+                          (= 200 status) (json/read-str (slurp (.getInputStream c)) :key-fn keyword)
+                          (or (= 429 status) (<= 500 status)) ::retry
+                          :else nil))
+                      (catch Exception e
+                        (println "Measures of" commit "not read:" (ex-message e))
+                        ::retry))]
+      (if (and (= ::retry result) (< attempt 3))
+        (do (Thread/sleep (long (* attempt 5000))) (recur (inc attempt)))
+        (when-not (= ::retry result) result)))))
 
 (def ^:private page-names
   {"fr" {"index" "Accueil"
@@ -373,9 +420,13 @@
   (clean nil)
   (let [basis (b/create-basis {:project "deps.edn"
                                :aliases [:env-prod]})]
-    ;; resources only: the code is AOT-compiled below, its sources are not delivered (REQ-LIV-001)
+    ;; resources only: the code is AOT-compiled below, its sources are not delivered (REQ-LIV-001),
+    ;; nor the fragments `bb update-website` builds the pages from
     (b/copy-dir {:src-dirs ["resources"]
                  :target-dir class-dir})
+    (b/delete {:path (str class-dir "/fragments")})
+    ;; the commit this jar is, which `/version` tells (REQ-CHD-007)
+    (spit (io/file class-dir "commit.txt") (or (build-commit) "unknown"))
     (inject-measures!)
     (let [renames (fingerprint-assets! (str class-dir "/public"))]
       (println "Fingerprinted assets:" (count renames)))
@@ -395,8 +446,14 @@
              :basis basis
              :main 'landing.server
              ;; of no use to a JVM server (REQ-LIV-001, REQ-LIV-003): the ClojureScript side of
-             ;; libraries, linter configuration they ship, source maps, Finder files
-             :exclude
-             [".*\\.cljs$" ".*clj-kondo\\.exports/.*" "(?i)(^|.*/)\\.DS_Store$" ".*\\.map$"]})
+             ;; libraries, linter configuration they ship, source maps, Finder files, Java sources,
+             ;; protocol files and the libraries' own documentation
+             :exclude [".*\\.cljs$"
+                       ".*clj-kondo\\.exports/.*"
+                       "(?i)(^|.*/)\\.DS_Store$"
+                       ".*\\.map$"
+                       ".*\\.java$"
+                       ".*\\.proto$"
+                       "(?i)(^|.*/)(README|CONTRIBUTING|CHANGELOG|CHANGES)(\\.[a-z]+)?$"]})
     (check-jar! uber-file)
     (println "Jar built:" uber-file)))

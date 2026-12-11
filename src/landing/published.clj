@@ -20,10 +20,12 @@
 (def ^:private dev-root (io/file "resources/public"))
 
 (defn- in-dev-root?
+  "Whether `uri` names a file under `dev-root`; a URI that is no path of the site (`//host`) names none."
   [uri]
-  (let [f (io/file dev-root (subs uri 1))
-        root (.getCanonicalPath dev-root)]
-    (and (.isFile f) (str/starts-with? (.getCanonicalPath f) (str root File/separator)))))
+  (try (let [f (io/file dev-root (subs uri 1))
+             root (.getCanonicalPath dev-root)]
+         (and (.isFile f) (str/starts-with? (.getCanonicalPath f) (str root File/separator))))
+       (catch Exception _ false)))
 
 (defn published?
   "Does the site publish the file at `uri`?"
