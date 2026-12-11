@@ -60,7 +60,13 @@
                   #"data-video-consent data-src=\"https://www\.youtube-nocookie\.com/embed/([\w-]+)"
                   html)]
     (is (str/includes? html (str "href=\"https://www.youtube.com/watch?v=" id "\""))
-        (str (.getPath f) ": a plain link leads to the video the button loads (REQ-SOB-001)"))))
+        (str (.getPath f) ": a plain link leads to the video the button loads (REQ-SOB-001)"))
+    (is
+     (re-find (re-pattern
+               (str "class=\"video-slot\" hidden data-video-consent data-src=\"[^\"]*/embed/" id))
+              html)
+     (str (.getPath f)
+          ": hidden until its script shows it: without JavaScript its button would do nothing"))))
 
 (deftest usable-with-a-keyboard-test
   (doseq [f (pages)

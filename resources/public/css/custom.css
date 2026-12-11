@@ -383,6 +383,11 @@ a.external.w3-card::after {
   border: 0;
 }
 
+/* without JavaScript the place stays hidden: its button would do nothing */
+.video-slot[hidden] {
+  display: none;
+}
+
 /* --- font sizes follow the browser's setting (REQ-AFF-012) ------------------------------------
    w3_schools.css sizes text in px, which ignores the font size a visitor sets in the browser. The
    same sizes in rem: identical at the default 16px, and they grow with the visitor's setting. */

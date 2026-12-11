@@ -404,10 +404,10 @@
              ;; a region that scrolls on a narrow screen: reachable from the keyboard, and named
              "<div class=\"measures\" tabindex=\"0\" role=\"region\" aria-label=\""
              (if (= "fr" lang) "Mesures par page" "Measures per page")
-             "\"><table>\n<thead><tr>"
-             (str/join (map #(str "<th scope=\"col\">" (format %1 %2) "</th>")
-                            head
-                            ["" pageKb jsKb ecoindex (or usedCodePct 70) ""]))
+             "\"><table>\n<thead><tr>" (str/join (map
+                                                  #(str "<th scope=\"col\">" (format %1 %2) "</th>")
+                                                  head
+                                                  ["" pageKb jsKb ecoindex (or usedCodePct 70) ""]))
              "</tr></thead>\n<tbody>\n" (str/join "\n" rows)
              "\n</tbody></table></div>"
              (when-let [{:keys [pages widths results]} (:accessibility report)]
