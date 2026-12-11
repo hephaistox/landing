@@ -39,6 +39,8 @@ le JavaScript des pages n'est pas testé) et REQ-CTC-014 (accusé de réception 
 ## Écarts ouverts
 - REQ-CHD-002 du socle : dérogation REQ-LND-022, à lever par #225 et #226. Tant que la est construite par
   l'hébergeur avant que l'Audit publie ses mesures, la page Performances de la ne les montre pas.
+- REQ-AFF-001 et REQ-SOB-001 du socle : sans JavaScript, le choix du mode d'affichage n'est pas proposé ; le site
+  suit le mode de l'appareil (déclaré sur la page Performances).
 - REQ-SOB-004 du socle : 27 à 33 % du CSS et du JavaScript chargés servent sur chaque page principale (mesure de
   l'Audit, publiée sur la page Performances), pour 70 % visés. W3.CSS, chargé en entier, en est la cause
   principale : le réduire aux règles que le site utilise, comme les icônes.
