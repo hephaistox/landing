@@ -12,7 +12,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       actions: read
       issues: write
     concurrency:
@@ -24,6 +24,9 @@ jobs:
         with:
           ref: la
           fetch-depth: 0
+          # main refuses every update (ruleset « Main », « Restrict updates ») except from a deploy key:
+          # this job pushes with that key, and nobody else can move main
+          ssh-key: ${{ secrets.PROMOTE_DEPLOY_KEY }}
       - name: Cache clojure dependencies
         # Restored before the first bb or clojure call, so a run does not depend on Maven Central and
         # GitHub answering (both refused requests with 429 on 2026-12-05)
@@ -98,8 +101,8 @@ jobs:
           echo "OLD_MAIN=$(git rev-parse origin/main)" >> "$GITHUB_ENV"
           git push origin "$SHA:refs/heads/main"
       - name: Close the issues these commits close
-        # GitHub ignores « Closes #n » in commits that a workflow pushes with its own token: they are
-        # closed here, each with the commit that closes it.
+        # Closed here, each with the commit that closes it, whether or not GitHub closes them itself on
+        # the push: an issue already closed is left alone.
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -113,7 +116,8 @@ jobs:
               done
 
   main-came-through-la:
-    # A push made by « promote » does not start this workflow: this job only sees pushes made by hand.
+    # Runs on every push to main: the one made by « promote » (with the deploy key) passes, since it is the
+    # head of la; any other push is refused by the ruleset before it gets here.
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
