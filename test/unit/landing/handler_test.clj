@@ -216,9 +216,12 @@
     (testing "HTML gets a short Cache-Control"
       (let [resp (h (mock/request :get "/fr/index.html"))]
         (is (= "no-cache" (get-in resp [:headers "Cache-Control"])))))
-    (testing "Other files get the default Cache-Control"
-      (let [resp (h (mock/request :get "/robots.txt"))]
-        (is (= "public, max-age=600" (get-in resp [:headers "Cache-Control"])))))))
+    (testing
+      "Every file under a stable name is revalidated: the next page gets the new one (REQ-DEP-001)"
+      (doseq [uri ["/robots.txt" "/manifest.json" "/cv_caumond.pdf" "/sitemap.xml" "/favicon.ico"]]
+        (let [resp (h (mock/request :get uri))]
+          (is (= 200 (:status resp)) uri)
+          (is (= "no-cache" (get-in resp [:headers "Cache-Control"])) uri))))))
 
 (deftest seo-artifacts-test
   (let [h (sut/handler)]
