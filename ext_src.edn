@@ -2,5 +2,6 @@
  com.github.hephaistox/auto-web {:files [".github/workflows/commit_validation.yml"
                                          "tools/audit.mjs"
                                          "tools/js-error-e2e.mjs"
+                                         "scripts/ci-tools.sh"
                                          ["auto_web_clj/resources/auto_web/js/proof.js"
                                           "resources/public/js/proof.js"]]}}

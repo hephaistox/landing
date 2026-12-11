@@ -12,14 +12,14 @@ jobs:
     permissions:
       # write: the report of a commit of la is published to the « measures » release
       contents: write
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Cache clojure dependencies
         # Restored before the first bb or clojure call, so a run does not depend on Maven Central and
         # GitHub answering: both refuse robots with 429 at times
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.m2/repository
@@ -28,18 +28,25 @@ jobs:
           key: cljdeps-${{ hashFiles('deps.edn', 'bb.edn') }}
           restore-keys: cljdeps-
       - name: Install java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
           java-version: '21.0.13'
       - name: Install clojure tools
         # Same pin as « Commit validation »
-        uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74
+        uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74 # v13.7.0
         with:
           cli: 1.12.8.1686
           bb: 1.13.231
+      - name: Install node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.0'
       - name: Install axe-core
         run: npm ci
+      - name: Install Chrome
+        # at the version scripts/ci-tools.sh fixes, not the runner's (socle REQ-CHD-012)
+        run: bash scripts/ci-tools.sh chrome
       - name: Build the jar as Clever Cloud does
         run: bash clevercloud/build.sh
       - name: Start the site
@@ -53,7 +60,7 @@ jobs:
       - name: Measure the main pages
         run: node tools/audit.mjs audit.json audit-report.json
       - name: Keep the report with the run
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: audit-report-${{ github.sha }}
           path: audit-report.json

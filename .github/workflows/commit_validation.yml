@@ -19,18 +19,18 @@ jobs:
        contents: read
     strategy:
       matrix:
-        os: [ubuntu-latest]
+        os: [ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref }}
           fetch-depth: 0
       - name: Cache clojure dependencies
         # Restored before the first bb or clojure call, so a run does not depend on Maven Central and
         # GitHub answering: both refuse robots with 429 at times
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.m2/repository
@@ -39,7 +39,7 @@ jobs:
           key: cljdeps-${{ hashFiles('deps.edn', 'bb.edn') }}
           restore-keys: cljdeps-
       - name: Install java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
            distribution: 'temurin'
            # A fixed version, as every tool of the chain (socle REQ-CHD-012)
@@ -56,13 +56,9 @@ jobs:
         run: bb lint -v
       - name: Setup zprint
         run: echo "{:search-config? true}" >> ~/.zprintrc
-      - name: Install fd-find
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fd-find
-          mkdir -p ~/.local/bin
-          ln -s "$(which fdfind)" ~/.local/bin/fd
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
+      - name: Install fd
+        # at the version scripts/ci-tools.sh fixes (socle REQ-CHD-012)
+        run: bash scripts/ci-tools.sh fd
       - name: format again to check the code pushed was uptodate
         run: bb format -v
       - name: Write git diff - show what has been changed by zprint
@@ -74,6 +70,13 @@ jobs:
           fail-if-not-clean: true
           request-changes-if-not-clean: false
           push-if-not-clean: false
+      - name: Install node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.0'
+      - name: Install the npm packages at the versions of package-lock.json
+        # npx would otherwise fetch the latest shadow-cljs, not the one fixed (socle REQ-CHD-012)
+        run: npm ci
       - name: test
         # A dependency source that refuses a download (429) or does not answer is tried again, 30 then 60 s
         # later; a failing test is not (socle REQ-CHD-011)
