@@ -131,7 +131,7 @@
   "Handle a server side request for contact.
 
   Reads the **coerced** `:parameters :form`, not the raw `:params`: the route's malli schema is what
-  bounds these fields (non-empty company/name/firstname, a well-formed mail, a French phone), and
+  bounds these fields (non-empty company/name/firstname, a well-formed mail, a French or international phone), and
   reading around it would store values nothing ever checked."
   [req]
   (let [{:keys [check_field adress lang key]
@@ -161,7 +161,9 @@
     [:string {:min 1
               :max 100}]]
    [:mail [:and [:string {:max 254}] [:re #"^[^@\s]+@[^@\s]+\.[^@\s]+$"]]]
-   [:phone [:re #"^(?:0|\+33)[0-9]{9}$"]]
+   ;; a French number, or any country's in international form (E.164: + and up to 15 digits): the site
+   ;; is also read abroad (REQ-LND-003)
+   [:phone [:re #"^(?:0[0-9]{9}|\+[1-9][0-9]{6,14})$"]]
    ;; optional: a visitor may only want to be called back
    [:message {:optional true}
     [:maybe [:string {:max 2000}]]]
