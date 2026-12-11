@@ -59,7 +59,7 @@
              exit)}
   deps-check
   {:doc
-   "Check the hephaistox pins are on their main, and shadow-cljs the same in npm (REQ-MNT-001, 010)"
+   "Check the hephaistox pins are on their main, and shadow-cljs the same in npm (REQ-MNT-001, 010 of auto-build)"
    :requires [[auto-build.tasks.maintenance :as maintenance]]
    :task (-> (or (maintenance/check level1-header ".") 0)
              exit)}
