@@ -7,6 +7,9 @@
 * Goal
 This is the [[https://hephaistox.fr][hephaistox.fr]] website: the offers of Hephaistox, in French and English, and a contact form.
 
+* Private repository
+This repository is private: it was public for a while by mistake, and must stay private. Nothing in it is meant to be read outside Hephaistox; the site itself is what is public.
+
 * Specifications
 What the site must do and how it is built: [[file:specs/landing.prd][landing.prd]], [[file:specs/landing.sysreq][landing.sysreq]] and [[file:specs/landing.arch][landing.arch]] (pages, cache-busting, build and deployment chain), on top of the shared [[file:socle][socle]]. What landing does not meet yet: [[file:specs/sysreq-gaps.report][sysreq-gaps.report]]. Hosting and data: [[file:EXPLOITATION.md][EXPLOITATION.md]]. Delivered fonts and images: [[file:ASSETS.md][ASSETS.md]]. Tests: [[file:TESTING.org][TESTING.org]]. Settings: docstring of ~landing.config~.
 
