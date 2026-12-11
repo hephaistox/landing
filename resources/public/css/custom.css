@@ -103,7 +103,9 @@ html { scroll-behavior: smooth;}
 #menu-sidebar .w3-bar-item i {
   margin-right: 6px;
   color: #f44336;}
+/* The hovered link keeps the text colour of the panel: w3 would turn it black, unreadable on the dark panel. */
 #menu-sidebar .w3-bar-item:hover {
+  color: inherit !important;
   background-color: rgba(244, 67, 54, 0.08) !important;
   border-left-color: rgba(244, 67, 54, 0.5);}
 #menu-sidebar .w3-bar-item[aria-current="page"] {

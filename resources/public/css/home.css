@@ -410,18 +410,20 @@
   transform: translateX(3px);
 }
 
+/* The chevron is the whole link: its opacity, heartbeat included (0.85 at its lowest), keeps it above 3:1 on
+   every band, in both modes (REQ-ACC-002). */
 .home-next {
   display: block;
   width: fit-content;
   margin: 1.6em auto 0;
   color: inherit;
   font-size: 1.8em;
-  opacity: 0.4;
+  opacity: 0.7;
   transition: opacity 0.2s;
 }
 
 .home-next:hover {
-  opacity: 0.8;
+  opacity: 1;
 }
 
 /* --- Small screens ---------------------------------------------------- */
