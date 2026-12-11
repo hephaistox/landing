@@ -43,6 +43,8 @@ def subset_css(name):
     # woff2 only: every browser the site supports reads it
     text = re.sub(r'(src: url\("\.\./webfonts/[^"]+\.woff2"\) format\("woff2"\)), url\("[^"]+\.ttf"\) format\("truetype"\);',
                   r"\1;", text)
+    # a font that comes after the first display never replaces the one shown (REQ-AFF-014): the pages preload it
+    text = text.replace("font-display: block", "font-display: optional")
     open(f"{DST}/css/{name}", "w", encoding="utf-8").write(text)
     return cps
 

@@ -276,7 +276,7 @@
 
 .home-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -424,6 +424,16 @@
 
 .home-next:hover {
   opacity: 1;
+}
+
+/* --- Reading width (REQ-ACC-019) ---------------------------------------
+   The running text stays under 80 characters a line: 52ch, a letter being narrower on average than the 0
+   that `ch` measures. */
+
+.home-offer__lead,
+.home-about p,
+.home-about li {
+  max-width: 52ch;
 }
 
 /* --- Small screens ---------------------------------------------------- */

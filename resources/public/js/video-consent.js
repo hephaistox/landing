@@ -1,5 +1,7 @@
 // Loads a third-party video only when the visitor asks for it: until the click, the page
-// contacts no video provider. Each placeholder carries the iframe source in data-src.
+// contacts no video provider. Each placeholder carries the iframe source in data-src and its title in
+// data-title. The player takes the place of the button and its keyboard focus (REQ-AFF-009); its size
+// comes from css/custom.css (.video-slot).
 (function () {
   document.querySelectorAll('[data-video-consent]').forEach(function (box) {
     box.querySelector('button').addEventListener('click', function () {
@@ -9,9 +11,8 @@
       iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
       iframe.allowFullscreen = true;
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-      iframe.className = 'w3-border-0';
-      iframe.style.cssText = 'height:100%;left:0;position:absolute;top:0;width:100%;';
       box.replaceChildren(iframe);
+      iframe.focus();
     });
   });
 })();

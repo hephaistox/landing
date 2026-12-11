@@ -102,6 +102,32 @@
         (is (and (re-find #"\bwidth=\"\d+\"" img) (re-find #"\bheight=\"\d+\"" img))
             (str img " reserves its place before it loads"))))))
 
+(deftest icon-fonts-never-replace-a-displayed-text-test
+  (doseq [font ["solid" "brands"]]
+    (is (re-find #"font-display: optional"
+                 (slurp (str "resources/public/fontawesome/css/" font ".css")))
+        (str font ": a font that comes late is not swapped in (REQ-AFF-014)")))
+  (doseq [f (pages)
+          :let [path (.getPath f)]
+          :when (str/starts-with? path "resources/public/")
+          :let [html (slurp f)
+                icons (map second (re-seq #"<i class=\"([^\"]*\bfa\b[^\"]*)\"" html))]
+          [font used?] {"fa-brands-400" (some #(str/includes? % "fa-brands") icons)
+                        "fa-solid-900" (some #(not (str/includes? % "fa-brands")) icons)}
+          :when used?]
+    (is (re-find (re-pattern
+                  (str "<link href=\"[./]*fontawesome/webfonts/"
+                       font
+                       "\\.woff2\" rel=\"preload\" as=\"font\" type=\"font/woff2\" crossorigin>"))
+                 html)
+        (str path " preloads " font ", the font of its icons"))))
+
+(deftest links-open-in-the-page-or-a-new-tab-test
+  (doseq [f (pages)
+          target (map second (re-seq #"\starget=\"([^\"]*)\"" (slurp f)))]
+    (is (= "_blank" target)
+        (str (.getPath f) ": the only target is a new tab, which the link announces"))))
+
 (deftest font-sizes-follow-the-browser-test
   (doseq [css ["resources/public/css/custom.css"
                "resources/public/css/home.css"
