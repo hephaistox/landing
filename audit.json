@@ -1,8 +1,21 @@
 {
   "baseUrl": "http://localhost:8080",
   "pages": ["/fr/index.html", "/fr/articles/rivalis.html", "/fr/articles/projets.html",
-            "/fr/articles/realisations.html", "/fr/articles/contacts.html",
+            "/fr/articles/realisations.html", "/fr/articles/contacts.html", "/fr/articles/about-site.html",
             "/en/index.html", "/en/articles/rivalis.html", "/en/articles/projets.html",
-            "/en/articles/realisations.html", "/en/articles/contacts.html"],
-  "thresholds": {"pageKb": 500, "jsKb": 50, "ecoindex": "B"}
+            "/en/articles/realisations.html", "/en/articles/contacts.html", "/en/articles/about-site.html"],
+  "a11yPages": ["/en/404.html", "/en/500.html", "/en/articles/about-site.html",
+                "/en/articles/accessibility.html", "/en/articles/contact-validated.html",
+                "/en/articles/contacts.html", "/en/articles/disclaimer.html", "/en/articles/hephaistox.html",
+                "/en/articles/legal-notice.html", "/en/articles/privacy.html", "/en/articles/projets.html",
+                "/en/articles/publications.html", "/en/articles/realisations.html",
+                "/en/articles/rivalis.html", "/en/articles/who-are-we.html", "/en/index.html", "/fr/404.html",
+                "/fr/500.html", "/fr/articles/about-site.html", "/fr/articles/accessibility.html",
+                "/fr/articles/contact-validated.html", "/fr/articles/contacts.html",
+                "/fr/articles/disclaimer.html", "/fr/articles/hephaistox.html",
+                "/fr/articles/legal-notice.html", "/fr/articles/privacy.html", "/fr/articles/projets.html",
+                "/fr/articles/publications.html", "/fr/articles/realisations.html",
+                "/fr/articles/rivalis.html", "/fr/articles/who-are-we.html", "/fr/index.html"],
+  "a11yWidths": [1366, 320],
+  "thresholds": {"pageKb": 500, "jsKb": 50, "ecoindex": "B", "usedCodePct": 70}
 }
