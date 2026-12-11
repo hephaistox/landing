@@ -56,3 +56,12 @@
              ", package.json asks for "
              wanted
              ": refresh assets/fontawesome and run scripts/fa_subset.py (ASSETS.md)"))))
+
+(deftest every-page-is-checked-for-accessibility-test
+  ;; REQ-ACC-001: the Audit runs axe-core on every published page, not on the main pages only
+  (let [listed (set (get (json/read-value (slurp "audit.json")) "a11yPages"))]
+    (doseq [^java.io.File f (files public)
+            :let [p (path f)]
+            :when (str/ends-with? p ".html")]
+      (is (listed (str "/" p))
+          (str "/" p " is published and audit.json's a11yPages does not list it")))))

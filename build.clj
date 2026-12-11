@@ -294,12 +294,14 @@
          "rivalis" "Conseil aux TPE"
          "projets" "Projets informatique"
          "realisations" "Réalisations"
-         "contacts" "Contact"}
+         "contacts" "Contact"
+         "about-site" "Performances"}
    "en" {"index" "Home"
          "rivalis" "Small business coaching"
          "projets" "IT projects"
          "realisations" "Achievements"
-         "contacts" "Contact"}})
+         "contacts" "Contact"
+         "about-site" "Performance"}})
 
 (def ^:private texts
   {"fr"
@@ -309,7 +311,10 @@
            "Poids (seuil %s Ko)"
            "JavaScript (seuil %s Ko)"
            "EcoIndex (seuil %s)"
+           "Code utile, CSS / JavaScript (seuil %s %%)"
            "Défauts d'accessibilité, clair / sombre (seuil 0)"]
+    :all-pages
+    "Contrôle d'accessibilité de toutes les pages du site (%s), en mode clair et en mode sombre, à %s pixels de large : %s défaut(s)."
     :missing
     "Les mesures de cette version ne sont pas encore publiées : la chaîne de déploiement les ajoute à la version suivante."
     :months ["janvier"
@@ -331,7 +336,10 @@
            "Weight (threshold %s KB)"
            "JavaScript (threshold %s KB)"
            "EcoIndex (threshold %s)"
+           "Code used, CSS / JavaScript (threshold %s%%)"
            "Accessibility defects, light / dark (threshold 0)"]
+    :all-pages
+    "Accessibility check of every page of the site (%s), in light and dark mode, %s pixels wide: %s defect(s)."
     :missing
     "The measures of this version are not published yet: the deployment chain adds them to the next version."
     :months ["January"
@@ -356,10 +364,10 @@
 (defn measures-html
   "The HTML of the measures in `lang`, from the audit `report` (nil: not published)."
   [lang commit report]
-  (let [{:keys [intro head missing]} (texts lang)]
+  (let [{:keys [intro head missing all-pages]} (texts lang)]
     (if-not report
       (str "<p>" missing "</p>")
-      (let [{:keys [pageKb jsKb ecoindex]} (:thresholds report)
+      (let [{:keys [pageKb jsKb ecoindex usedCodePct]} (:thresholds report)
             by-page (group-by :page (:results report))
             rows (for [page (distinct (map :page (:results report)))
                        :let [results (by-page page)]
@@ -382,6 +390,10 @@
                         (get-in s [:ecoindex :score])
                         ")</td>"
                         "<td>"
+                        (if-let [{:keys [total css js]} (:usedCode s)]
+                          (str total (if (= "fr" lang) " % (" "% (") css " / " js ")")
+                          "–")
+                        "</td><td>"
                         (get-in light [:accessibility :defects])
                         " / "
                         (get-in dark [:accessibility :defects])
@@ -389,13 +401,26 @@
         (str "<p>"
              (format intro (subs commit 0 7) (day-text lang (:date report)))
              "</p>\n"
-             "<div class=\"measures\"><table>\n<thead><tr>"
+             ;; a region that scrolls on a narrow screen: reachable from the keyboard, and named
+             "<div class=\"measures\" tabindex=\"0\" role=\"region\" aria-label=\""
+             (if (= "fr" lang) "Mesures par page" "Measures per page")
+             "\"><table>\n<thead><tr>"
              (str/join (map #(str "<th scope=\"col\">" (format %1 %2) "</th>")
                             head
-                            ["" pageKb jsKb ecoindex ""]))
-             "</tr></thead>\n<tbody>\n"
-             (str/join "\n" rows)
-             "\n</tbody></table></div>")))))
+                            ["" pageKb jsKb ecoindex (or usedCodePct 70) ""]))
+             "</tr></thead>\n<tbody>\n" (str/join "\n" rows)
+             "\n</tbody></table></div>"
+             (when-let [{:keys [pages widths results]} (:accessibility report)]
+               (when (pos? (or pages 0))
+                 (str "\n<p>"
+                      (format all-pages
+                              pages
+                              (str/join (if (= "fr" lang) " et " " and ") widths)
+                              ;; the main pages at their first width are measured above, not again
+                              (reduce +
+                                      (map #(get-in % [:accessibility :defects] 0)
+                                           (concat results (:results report)))))
+                      "</p>"))))))))
 
 (defn- inject-measures!
   "Write the measures of this commit between the MEASURES markers of the Performances pages, in

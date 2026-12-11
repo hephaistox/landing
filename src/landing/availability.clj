@@ -129,7 +129,10 @@
 (defn- days-table
   [lang days]
   (let [fr? (= "fr" lang)]
-    (str "<div class=\"measures\"><table>\n<thead><tr><th>"
+    ;; a region that scrolls on a narrow screen: reachable from the keyboard, and named (REQ-ACC-001)
+    (str "<div class=\"measures\" tabindex=\"0\" role=\"region\" aria-label=\""
+         (if fr? "Disponibilité par jour" "Availability per day")
+         "\"><table>\n<thead><tr><th>"
          (if fr? "Jour" "Day")
          "</th><th>"
          (if fr? "Disponibilité" "Availability")

@@ -126,9 +126,11 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     depends-on REQ-LND-001
     source "audit.json"
     :: "Paramètre de REQ-CHD-004, REQ-CHD-005 et REQ-SOB-001 à 005 du socle : les pages par lesquelles passe un
-        visiteur qui juge Hephaistox puis prend contact. Elles sont mesurées à chaque version (workflow Audit)"
+        visiteur qui juge Hephaistox puis prend contact, et la page Performances, qui tient elle-même les seuils
+        qu'elle publie (REQ-PRF-008). Elles sont mesurées à chaque version (workflow Audit) ; toutes les pages du
+        site passent en plus le contrôle d'accessibilité, à 1366 et 320 pixels de large (audit.json)"
     "Le site doit retenir comme pages principales, en français et en anglais, l'accueil, Conseil aux TPE (rivalis),
-     Projets informatique, Réalisations et Contact."
+     Projets informatique, Réalisations, Contact et Performances."
     priority must
 
   REQ-LND-013 "Sites qui refusent les robots" : ubiquitous
@@ -265,8 +267,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-022 "Dérogation à REQ-CHD-002 : la déployée sans attendre les tests" : ubiquitous
     depends-on REQ-LND-001
     source ".github/workflows/deploy.yml"
-    :: "Écarte REQ-CHD-002 (socle_commun.sysreq) pour la seulement : l'hébergeur construit et déploie la branche la
-        dès qu'elle est poussée, avant la fin de « Commit validation ». La production, elle, ne reçoit un commit
+    :: "Écarte REQ-CHD-002 (socle_commun.sysreq), et REQ-CHD-010 de même, pour la seulement : l'hébergeur construit
+        et déploie la branche la dès qu'elle est poussée, avant la fin de « Commit validation » et de Links. La production, elle, ne reçoit un commit
         que par Deploy, qui exige cette validation. À lever quand le jar construit et contrôlé par la chaîne sera
         celui qui est déployé (issues #225 et #226)"
     "Le site doit n'exiger la réussite des tests qu'avant la production, tant que l'hébergeur déploie la à chaque
