@@ -5,11 +5,17 @@
 //
 // audit.json: {"baseUrl": "http://localhost:8080",
 //              "pages": ["/fr/index.html", ...],                 the main pages, declared in the .sysreq
-//              "thresholds": {"pageKb": 500, "jsKb": 50, "ecoindex": "B"}}
+//              "a11yPages": ["/fr/index.html", ...],             every page, for accessibility only (optional)
+//              "a11yWidths": [1366, 320],                        the widths they are checked at (optional)
+//              "thresholds": {"pageKb": 500, "jsKb": 50, "ecoindex": "B", "usedCodePct": 70}}
 //
-// Each page is opened in headless Chrome, in light then dark mode, scrolled to its end, then measured:
+// Each main page is opened in headless Chrome, in light then dark mode, scrolled to its end, then measured:
 //   - accessibility: axe-core (WCAG 2.2 A and AA rules), defects counted by impact and by WCAG level;
-//   - sobriety: bytes transferred, JavaScript transferred, requests, DOM elements, EcoIndex score and grade.
+//   - sobriety: bytes transferred, JavaScript transferred, requests, DOM elements, EcoIndex score and grade,
+//     and the share of the CSS and JavaScript the page loads that it uses (socle REQ-SOB-004), by Chrome's
+//     coverage, measured in light mode on loading and scrolling.
+// Each page of a11yPages is then checked by axe-core alone, in both modes, at each width of a11yWidths
+// (socle REQ-ACC-001): the main pages at 1366 px are not checked twice.
 // The report gives each measure with its threshold and the date. It records, it does not judge: the exit
 // code is 0 unless --fail-on-threshold is given. Needs Node 22+ and Chrome ($CHROME, or the usual places),
 // and axe-core installed (npm i -D axe-core).
@@ -21,7 +27,7 @@ import { join } from "node:path";
 
 const [, , configFile, reportFile, ...flags] = process.argv;
 const config = JSON.parse(readFileSync(configFile, "utf8"));
-const thresholds = Object.assign({ pageKb: 500, jsKb: 50, ecoindex: "B" }, config.thresholds || {});
+const thresholds = Object.assign({ pageKb: 500, jsKb: 50, ecoindex: "B", usedCodePct: 70 }, config.thresholds || {});
 const axeSource = readFileSync(createRequire(join(process.cwd(), "package.json")).resolve("axe-core/axe.min.js"), "utf8");
 
 // EcoIndex (ecoindex.fr): DOM elements, requests and kilobytes placed among the quantiles of the HTTP Archive.
@@ -56,9 +62,13 @@ await new Promise(r => (ws.onopen = r));
 let id = 0;
 const pending = new Map();
 let net = null;
+const sheets = new Map(); // styleSheetId -> length, of the page loaded
+const scripts = new Map(); // scriptId -> {url, length}, of the page loaded
 ws.onmessage = e => {
   const m = JSON.parse(e.data);
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m.result ?? { error: m.error }); pending.delete(m.id); }
+  if (m.method === "CSS.styleSheetAdded") sheets.set(m.params.header.styleSheetId, m.params.header.length);
+  if (m.method === "Debugger.scriptParsed") scripts.set(m.params.scriptId, { url: m.params.url, length: m.params.length });
   if (!net) return;
   if (m.method === "Network.responseReceived") net.types.set(m.params.requestId, m.params.type);
   if (m.method === "Network.loadingFinished") {
@@ -75,39 +85,110 @@ await send("Network.setCacheDisabled", { cacheDisabled: true });
 await send("Page.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
 
+async function axeDefects() {
+  await evaluate(axeSource);
+  const axe = await evaluate(`axe.run(document, {runOnly: {type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]}})
+    .then(r => r.violations.map(v => ({id: v.id, impact: v.impact, level: v.tags.some(t => /^wcag2\\d?a$/.test(t)) ? "A" : "AA", nodes: v.nodes.length})))`);
+  const byImpact = {}, byLevel = {};
+  for (const v of axe || []) { byImpact[v.impact] = (byImpact[v.impact] || 0) + v.nodes; byLevel[v.level] = (byLevel[v.level] || 0) + v.nodes; }
+  return { defects: (axe || []).reduce((n, v) => n + v.nodes, 0), byImpact, byLevel, rules: axe || [] };
+}
+
+// Bytes of `length` a list of [start, end) ranges covers, without counting an overlap twice.
+function covered(length, ranges) {
+  const used = new Uint8Array(length);
+  for (const [start, end, on] of ranges) used.fill(on ? 1 : 0, Math.max(0, start), Math.min(length, end));
+  return used.reduce((n, b) => n + b, 0);
+}
+
+// Share of the CSS and JavaScript loaded from the site that the page used, in % (socle REQ-SOB-004). JavaScript
+// block coverage lists each function's ranges, outer before inner: painted in that order, a range never run
+// (count 0) clears what its function marked. Scripts evaluated here (no address) are not the page's.
+async function usedCode() {
+  const css = (await send("CSS.stopRuleUsageTracking")).ruleUsage || [];
+  const js = (await send("Profiler.takePreciseCoverage")).result || [];
+  await send("Profiler.stopPreciseCoverage");
+  let cssTotal = 0, cssUsed = 0, jsTotal = 0, jsUsed = 0;
+  for (const [id, length] of sheets) {
+    cssTotal += length;
+    cssUsed += covered(length, css.filter(u => u.styleSheetId === id && u.used).map(u => [u.startOffset, u.endOffset, true]));
+  }
+  for (const s of js) {
+    const script = scripts.get(s.scriptId);
+    if (!script || !script.url.startsWith(config.baseUrl)) continue;
+    jsTotal += script.length;
+    jsUsed += covered(script.length, s.functions.flatMap(f => f.ranges.map(r => [r.startOffset, r.endOffset, r.count > 0])));
+  }
+  const pct = (used, total) => (total ? Math.round((100 * used) / total) : 100);
+  return { css: pct(cssUsed, cssTotal), js: pct(jsUsed, jsTotal), total: pct(cssUsed + jsUsed, cssTotal + jsTotal),
+    cssKb: Math.round(cssTotal / 1024), jsKb: Math.round(jsTotal / 1024) };
+}
+
+await send("DOM.enable");
+await send("CSS.enable");
+await send("Debugger.enable");
+await send("Profiler.enable");
+
 const results = [];
 for (const mode of ["light", "dark"]) {
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: mode }] });
   for (const page of config.pages) {
     net = { requests: 0, bytes: 0, js: 0, types: new Map() };
+    sheets.clear(); scripts.clear();
+    if (mode === "light") {
+      await send("CSS.startRuleUsageTracking");
+      await send("Profiler.startPreciseCoverage", { callCount: true, detailed: true });
+    }
     await send("Page.navigate", { url: config.baseUrl + page });
     await sleep(1500);
     await evaluate("window.scrollTo(0, document.body.scrollHeight)");
     await sleep(1000);
+    const code = mode === "light" ? await usedCode() : null;
     const dom = await evaluate("document.querySelectorAll('*').length - document.querySelectorAll('svg *').length");
     const kb = net.bytes / 1024;
-    await evaluate(axeSource);
-    const axe = await evaluate(`axe.run(document, {runOnly: {type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]}})
-      .then(r => r.violations.map(v => ({id: v.id, impact: v.impact, level: v.tags.some(t => /^wcag2\\d?a$/.test(t)) ? "A" : "AA", nodes: v.nodes.length})))`);
-    const byImpact = {}, byLevel = {};
-    for (const v of axe || []) { byImpact[v.impact] = (byImpact[v.impact] || 0) + v.nodes; byLevel[v.level] = (byLevel[v.level] || 0) + v.nodes; }
+    const accessibility = await axeDefects();
     const eco = ecoindex(dom, net.requests, kb);
     const r = {
-      page, mode,
-      accessibility: { defects: (axe || []).reduce((n, v) => n + v.nodes, 0), byImpact, byLevel, rules: axe || [] },
-      sobriety: { kb: Math.round(kb), jsKb: Math.round(net.js / 1024), requests: net.requests, dom, ecoindex: eco },
+      page, mode, accessibility,
+      sobriety: { kb: Math.round(kb), jsKb: Math.round(net.js / 1024), requests: net.requests, dom, ecoindex: eco,
+        ...(code ? { usedCode: code } : {}) },
     };
-    r.pass = { accessibility: r.accessibility.defects === 0, pageKb: kb < thresholds.pageKb,
-      jsKb: net.js / 1024 < thresholds.jsKb, ecoindex: gradeOk(eco.grade, thresholds.ecoindex) };
+    r.pass = { accessibility: accessibility.defects === 0, pageKb: kb < thresholds.pageKb,
+      jsKb: net.js / 1024 < thresholds.jsKb, ecoindex: gradeOk(eco.grade, thresholds.ecoindex),
+      ...(code ? { usedCode: code.total >= thresholds.usedCodePct } : {}) };
     results.push(r);
-    console.log(`${mode.padEnd(5)} ${page}: ${r.accessibility.defects} a11y defects, ${r.sobriety.kb} KB, JS ${r.sobriety.jsKb} KB, ` +
-      `${net.requests} req, ${dom} elements, EcoIndex ${eco.score} (${eco.grade})`);
+    console.log(`${mode.padEnd(5)} ${page}: ${accessibility.defects} a11y defects, ${r.sobriety.kb} KB, JS ${r.sobriety.jsKb} KB, ` +
+      `${net.requests} req, ${dom} elements, EcoIndex ${eco.score} (${eco.grade})` +
+      (code ? `, code used ${code.total} % (CSS ${code.css} %, JS ${code.js} %)` : ""));
   }
+}
+net = null;
+
+const a11y = [];
+const widths = config.a11yWidths || [1366];
+for (const width of widths) {
+  await send("Emulation.setDeviceMetricsOverride", { width, height: 768, deviceScaleFactor: 1, mobile: width < 600 });
+  for (const mode of ["light", "dark"]) {
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: mode }] });
+    for (const page of config.a11yPages || []) {
+      if (width === 1366 && config.pages.includes(page)) continue;
+      await send("Page.navigate", { url: config.baseUrl + page });
+      await sleep(1000);
+      const accessibility = await axeDefects();
+      a11y.push({ page, mode, width, accessibility, pass: accessibility.defects === 0 });
+      if (accessibility.defects) console.log(`${mode.padEnd(5)} ${width}px ${page}: ${accessibility.defects} a11y defects`);
+    }
+  }
+}
+if (config.a11yPages) {
+  console.log(`${config.a11yPages.length} pages checked at ${widths.join(" and ")} px: ` +
+    `${a11y.reduce((n, r) => n + r.accessibility.defects, 0)} a11y defects`);
 }
 chrome.kill();
 
 const report = { date: new Date().toISOString(), commit: process.env.GITHUB_SHA || null, baseUrl: config.baseUrl, thresholds, results,
-  allPass: results.every(r => Object.values(r.pass).every(Boolean)) };
+  accessibility: { pages: (config.a11yPages || []).length, widths, results: a11y },
+  allPass: results.every(r => Object.values(r.pass).every(Boolean)) && a11y.every(r => r.pass) };
 writeFileSync(reportFile, JSON.stringify(report, null, 2) + "\n");
 console.log(report.allPass ? "Every threshold is met" : "Some thresholds are not met: see " + reportFile);
 process.exit(flags.includes("--fail-on-threshold") && !report.allPass ? 1 : 0);
