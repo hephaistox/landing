@@ -68,7 +68,7 @@ Expected log: =Webserver started on http://localhost:8081= (env var must overrid
 - [ ] Submit → status "Envoi…" then "Merci — nous vous recontacterons rapidement." (green)
 - [ ] Submit button disabled while in-flight, re-enabled after
 - [ ] Form fields cleared after success
-- [ ] Backend log shows ~Nouveau contact ...~
+- [ ] The operator receives the notification e-mail, and the address typed the acknowledgement; the row in ~CONTACTS~ is marked notified
 
 ** C2. EN page
 - [ ] Repeat C1 from =/en/articles/contacts.html=; status text is in English

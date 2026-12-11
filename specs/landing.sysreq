@@ -49,7 +49,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     source "resources/public/js/contact-form.js"
     :: "Paramètres que socle_web.sysreq laisse à l'application (REQ-SWB-018) ; le piège à robots du formulaire
         (REQ-SWB-017) est son champ caché check_field, dont ni le nom ni le libellé n'appellent le remplissage
-        automatique d'un navigateur"
+        automatique d'un navigateur. Le serveur passe à la page ses réglages (landing.page-settings) :
+        LANDING_CONTACT_TIMEOUT_MS, LANDING_CONTACT_RETRIES, LANDING_CONTACT_RETRY_DELAY_MS"
     "La page de contact doit attendre au plus 8 secondes l'envoi du formulaire et ne le retenter qu'une fois avant
      de proposer d'écrire par e-mail."
     priority must
@@ -69,7 +70,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     source "src/landing/handler.clj:wrap-bounded-headers"
     :: "Paramètres de REQ-SEC-004 et REQ-SEC-006 du socle. Le formulaire de contact est la seule entrée qui porte
         des données ; 254 caractères est l'adresse la plus longue que transporte SMTP, 15 chiffres le numéro de
-        téléphone le plus long (E.164)"
+        téléphone le plus long (E.164) : des normes. Les autres bornes sont réglables (landing.config)"
     "Si une requête a un corps de plus de 1 Mo, une ligne d'en-tête de plus de 8 Ko ou des en-têtes de plus de 16 Ko
      en tout, ou si une demande de contact a un champ inconnu, une entreprise, un nom ou un prénom de plus de 100
      caractères, un e-mail de plus de 254 ou un message de plus de 2 000, alors le site doit la refuser sans la
@@ -134,8 +135,9 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     depends-on REQ-LND-001
     source "links-ignore.edn"
     :: "Paramètre de REQ-CHD-010 du socle. LinkedIn, Trustpilot et Academia répondent 999 ou 403 à toute requête
-        automatique : leurs liens restent demandés et signalés, sans bloquer le déploiement, et sont vérifiés à
-        la main. Un lien mort se corrige, il ne se déclare pas"
+        automatique ; le site du Défenseur des droits répond depuis la France mais laisse expirer la connexion
+        des machines de GitHub : leurs liens restent demandés et signalés, sans bloquer le déploiement, et sont
+        vérifiés à la main. Un lien mort se corrige, il ne se déclare pas"
     "Le site doit déclarer, avec leur raison, les liens vers des sites qui refusent les vérifications automatiques,
      et seulement ceux-là."
     priority must
@@ -143,10 +145,11 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-014 "Dérogation à REQ-EXP-004 : base des contacts sans sauvegarde" : ubiquitous
     depends-on REQ-LND-001
     source "EXPLOITATION.md"
-    :: "Dérogation à REQ-EXP-004 et REQ-EXP-005 du socle, décidée par l'exploitant le 5 décembre 2026. La seule
-        donnée de landing est la demande de contact, et sa trace de référence est l'e-mail de notification que
-        reçoit l'exploitant ; la base ne sert qu'à ne pas perdre une demande quand l'envoi de l'e-mail échoue.
-        Sans sauvegarde, aucune copie ne survit à l'effacement d'une demande"
+    :: "Dérogation à REQ-EXP-004 et REQ-EXP-005 du socle, décidée par l'exploitant. La seule donnée de landing
+        est la demande de contact, et sa trace de référence est l'e-mail de notification que reçoit
+        l'exploitant ; la base ne sert qu'à ne pas perdre une demande quand l'envoi de l'e-mail échoue, et à la
+        rejouer. Cet e-mail reprend tous les champs de la demande : effacer une demande, c'est effacer sa ligne
+        en base et cet e-mail dans la boîte de l'exploitant ; aucune sauvegarde n'en garde d'autre copie"
     "Le site doit enregistrer chaque demande de contact en base avant d'en envoyer la notification, sans
      sauvegarder cette base."
     priority must
@@ -157,7 +160,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     :: "Paramètres de REQ-JRN-002, REQ-JRN-012 et REQ-JRW-001 à 004 du socle. Des totaux par jour (UTC) en base,
         ajoutés chaque minute : ni adresse, ni identifiant, ni cookie. Les noms comptés sont les pages publiées,
         les points d'entrée et quelques groupes, pour que les adresses demandées par un scanner ne remplissent
-        pas la table. Un robot se reconnaît à son User-Agent. Une page remonte au plus 3 erreurs JavaScript. La
+        pas la table. Un robot se reconnaît à son User-Agent. Une page remonte au plus 3 erreurs JavaScript
+        (LANDING_JS_ERRORS_PER_PAGE). La
         vue réservée demande un mot de passe par l'invite du navigateur, qu'un gestionnaire de mots de passe
         retient"
     "Le site doit compter chaque jour, sans rien qui distingue un visiteur, les consultations de chaque page,
@@ -170,7 +174,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     depends-on REQ-LND-015
     source "src/landing/js_errors.clj"
     :: "Paramètres de REQ-JRW-005 du socle. Un mail par erreur nouvelle (page et message) et par jour, dix au
-        plus par heure ; un mail par heure au plus quand elles sont nombreuses. Un robot se reconnaît à son
+        plus par heure (LANDING_JS_ERROR_MAX_NEW, LANDING_JS_ERROR_WINDOW_MIN) ; un mail par heure au plus
+        quand elles sont nombreuses. Un robot se reconnaît à son
         User-Agent (un navigateur sans écran : l'Audit, un scanner). L'Audit lève une vraie erreur dans une page
         publiée et vérifie qu'elle est comptée (tools/js-error-e2e.mjs, copié d'auto-web), avant de publier les mesures que
         Deploy exige"
@@ -219,7 +224,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     :: "Écarte REQ-JRN-008 (socle_commun.sysreq), qui veut des journaux qu'aucun utilisateur ni traitement ne
         peut modifier avant leur terme. Raison : les journaux de landing sont ceux de l'hébergeur, gardés 7 jours,
         dont la documentation ne dit pas comment ils sont protégés ; en tenir une copie infalsifiable ailleurs
-        est disproportionné pour un site sans compte. Décidé par l'exploitant le 5 décembre 2026"
+        est disproportionné pour un site sans compte. Décidé par l'exploitant"
     "Le site doit écrire ses journaux chez son hébergeur, sans en tenir d'autre copie."
     priority must
 
@@ -235,15 +240,26 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     "Le site doit envoyer depuis la les mêmes e-mails que depuis la production, avec le même compte d'envoi."
     priority must
 
-  REQ-LND-021 "Dérogation à REQ-CMP-001 : clé d'envoi gardée en mémoire" : ubiquitous
+  REQ-LND-021 "Dérogation à REQ-CMP-001 et REQ-CMP-008 : état d'exploitation gardé en mémoire" : ubiquitous
     depends-on REQ-LND-001
-    source "src/landing/endpoints/contact.clj:claim-key!"
-    :: "Écarte REQ-CMP-001 (socle_commun.sysreq) pour la clé qui reconnaît une demande renvoyée (REQ-CTC-013),
-        et borne d'autant REQ-CMP-007 : un redémarrage, ou une seconde instance pendant un déploiement, entre
-        deux tentatives d'un même envoi, enregistre la demande deux fois. Raison : les deux tentatives tiennent en
-        17 secondes, un doublon se voit à la lecture et ne coûte qu'une ligne et un e-mail ; une table de clés
-        en base ne se justifie pas"
-    "Le site doit garder en mémoire, et non en base, les clés des demandes de contact déjà enregistrées."
+    source "src/landing/endpoints/contact.clj, src/landing/limits.clj, src/landing/security.clj, src/landing/vigie.clj, src/landing/stats.clj, src/landing/js_errors.clj"
+    :: "Écarte REQ-CMP-001 et REQ-CMP-008 (socle_commun.sysreq) pour un état qui ne sert qu'à l'exploitation et
+        que perdre ne fait perdre aucune donnée : les clés qui reconnaissent une demande renvoyée (une heure,
+        REQ-CTC-013), le plafond des accusés de réception (24 heures, un hachage de l'adresse e-mail), les
+        compteurs des limites de débit, les événements de sécurité et l'heure de la dernière alerte, le dernier
+        pouls de la vigie, les erreurs JavaScript déjà signalées et les comptes de fréquentation de la minute en
+        cours. Un redémarrage les remet à zéro : les limites repartent, une minute de comptes est perdue, une
+        demande renvoyée entre deux tentatives est enregistrée deux fois (ce qui borne d'autant REQ-CMP-007).
+        Pendant un déploiement, deux instances tournent quelques minutes, chacune avec son état : une alerte de
+        sécurité ou JavaScript, ou un accusé, peut partir deux fois, et l'instance qui ne reçoit pas le pouls
+        de la vigie peut signaler son silence à tort. La demande de contact, elle, est en base : enregistrée
+        « non notifiée », marquée une fois la notification partie et rejouée sinon, elle ne se perd pas.
+        Raison : un doublon ou une fausse alerte se voit à la lecture et ne coûte qu'un e-mail ; des tables et
+        un verrou en base pour cet état ne se justifient pas pour un site d'une personne. Décidé par
+        l'exploitant"
+    "Le site doit garder en mémoire, et non en base, son état d'exploitation (clés d'envoi, plafond des accusés,
+     limites de débit, événements de sécurité, pouls de la vigie, erreurs JavaScript signalées, comptes de la
+     minute en cours), et peut en produire les effets deux fois tant que deux instances tournent."
     priority must
 
   REQ-LND-022 "Dérogation à REQ-CHD-002 : la déployée sans attendre les tests" : ubiquitous
@@ -255,6 +271,43 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         celui qui est déployé (issues #225 et #226)"
     "Le site doit n'exiger la réussite des tests qu'avant la production, tant que l'hébergeur déploie la à chaque
      push."
+    priority must
+
+  REQ-LND-023 "Dérogation à REQ-SEC-021 : adresses de l'hébergeur dans l'historique du dépôt" : ubiquitous
+    depends-on REQ-LND-001
+    source "EXPLOITATION.md"
+    :: "Écarte REQ-SEC-021 (socle_commun.sysreq) pour l'historique seulement : d'anciens commits du dépôt public
+        citent encore l'adresse d'une application chez l'hébergeur. L'arbre courant n'en contient aucune, ni
+        limite ni seuil de production (LANDING_LIMITS et LANDING_ALERT_THRESHOLDS sont réglés chez
+        l'hébergeur). Raison : une adresse d'application ne donne aucun accès, l'historique a déjà été réécrit
+        une fois, et le réécrire encore obligerait à réinitialiser chaque copie du dépôt sans effacer les
+        copies que GitHub garde des demandes de fusion. Décidé par l'exploitant"
+    "Le site doit tenir hors de l'arbre courant de son dépôt les valeurs que vise REQ-SEC-021, sans réécrire
+     l'historique qui en contient encore."
+    priority should
+
+  REQ-LND-024 "Dérogation à REQ-TRC-001 : brouillon du formulaire de contact dans le stockage de session" : ubiquitous
+    depends-on REQ-LND-001, REQ-LND-005
+    source "resources/public/js/contact-form.js"
+    :: "Écarte REQ-TRC-001 (socle_web.sysreq) pour une seule donnée : le brouillon du formulaire de contact
+        (contact-draft), déposé dans le stockage de session du navigateur quand le visiteur recharge une page
+        périmée pour envoyer sa demande (REQ-CMP-006), rendu puis effacé au chargement qui suit, et en tout cas
+        à la fermeture de l'onglet. Il ne quitte jamais l'appareil et ne sert qu'au service que le visiteur
+        demande. La politique
+        de confidentialité et la page Performances le nomment. Décidé par l'exploitant"
+    "Le site doit ne déposer, en plus des traceurs de REQ-TRC-001, que le brouillon du formulaire de contact, dans
+     le stockage de session, le temps du rechargement d'une page périmée."
+    priority must
+
+  REQ-LND-025 "Dérogation à REQ-JRN-007 : lectures des journaux non tracées" : ubiquitous
+    depends-on REQ-LND-001, REQ-LND-019
+    source "EXPLOITATION.md"
+    :: "Écarte REQ-JRN-007 (socle_commun.sysreq) pour sa seconde moitié : la lecture des journaux est réservée aux
+        membres de l'organisation chez l'hébergeur (l'exploitant seul), mais l'hébergeur ne trace pas chaque
+        lecture. Raison : les journaux sont ceux de l'hébergeur (REQ-LND-019), gardés 7 jours, ne contiennent
+        aucun contenu de demande (REQ-JRN-004), et une seule personne peut les lire"
+    "Le site doit réserver la lecture de ses journaux aux membres de son organisation chez l'hébergeur, sans
+     tracer chaque lecture."
     priority must
 }
 
