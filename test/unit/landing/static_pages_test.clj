@@ -43,6 +43,25 @@
           "on screen too, where the printable mode uses it")
       (is (re-find #"<script src=\"[./]*js/printable\.js\"" html) "offers the printable mode"))))
 
+(deftest every-page-offers-the-display-mode-test
+  (doseq [f (pages)
+          :let [path (.getPath f)]
+          :when (str/starts-with? path "resources/public/")
+          :let [html (slurp f)]]
+    (testing path
+      (is (re-find #"<script src=\"/js/theme\.js\"" html) "loads the choice of the display mode")
+      (is (re-find #"\sdata-lang=\"|<main\b|role=\"main\"" html)
+          "has a place for it: the language links, else the start of the content (REQ-AFF-001)"))))
+
+(deftest a-video-is-reachable-without-javascript-test
+  (doseq [f (pages)
+          :let [html (slurp f)]
+          [_ id] (re-seq
+                  #"data-video-consent data-src=\"https://www\.youtube-nocookie\.com/embed/([\w-]+)"
+                  html)]
+    (is (str/includes? html (str "href=\"https://www.youtube.com/watch?v=" id "\""))
+        (str (.getPath f) ": a plain link leads to the video the button loads (REQ-SOB-001)"))))
+
 (deftest usable-with-a-keyboard-test
   (doseq [f (pages)
           :let [path (.getPath f)]

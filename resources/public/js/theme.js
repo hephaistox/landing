@@ -15,10 +15,10 @@
     }
   }
 
-  // The choice sits next to the language links: a list of three, automatic first.
+  // The choice sits next to the language links, or before the content of a page without them: a list of
+  // three, automatic first.
   document.addEventListener("DOMContentLoaded", function () {
     var langs = document.querySelectorAll("a[data-lang]");
-    if (!langs.length) return;
     var fr = document.documentElement.lang === "fr";
     var labels = fr ? ["Mode d'affichage", "Automatique", "Clair", "Sombre"]
                     : ["Display mode", "Automatic", "Light", "Dark"];
@@ -34,6 +34,9 @@
     select.value = m ? m[1] : "auto";
     select.addEventListener("change", function () { choose(select.value); });
     var last = langs[langs.length - 1];
-    last.parentNode.insertBefore(select, last.nextSibling);
+    var main = document.querySelector("main, [role=main]");
+    if (last) last.parentNode.insertBefore(select, last.nextSibling);
+    else if (main) main.parentNode.insertBefore(select, main);
+    else document.body.appendChild(select);
   });
 })();
