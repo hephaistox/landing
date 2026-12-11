@@ -1,7 +1,4 @@
-(ns env
-  "Environment development"
-  #_(:require
-     [ring.middleware.reload :refer [wrap-reload]]))
+(ns env "Environment development")
 
 (def env :dev)
 
@@ -14,7 +11,5 @@
    "true"])
 
 (def env-dep-middlewares
-  "wrap-reload is removed from the list as my current workflow is to cider-ns-refresh."
-  [#_[wrap-reload {:dirs "src"}]])
-
-
+  "Middlewares added in development only: none, the code is reloaded from the REPL."
+  [])
