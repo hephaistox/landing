@@ -1,9 +1,8 @@
-// Site vitrine Hephaistox (landing) — le produit : offre, contact, entretien du site.
-// FEAT-019 à FEAT-022 décrivent ce que le site offre aujourd'hui (status delivered), tiré des pages et du code.
+// Site vitrine Hephaistox (landing) — le produit : offre, contact.
 // La conformité au socle (socle/socle_commun.sysreq, socle/socle_web.sysreq) est requise et n'est pas répétée ici :
-// les écarts relevés par l'audit du 2026-12-03 (specs/audit-socle.md) sont suivis par les issues GitHub du label
-// « socle » (US-n = issue #(163+n)) ; FEAT-001 à FEAT-018, qui les regroupaient, ne sont plus dans ce fichier
-// (historique git). Une exigence que landing ne tiendra pas devient une dérogation dans landing.sysreq.
+// ce fichier ne porte que ce qui est propre à landing. Un écart au socle est suivi par une issue GitHub du label
+// « socle » ; une exigence que landing ne tient pas est une dérogation dans landing.sysreq.
+// Identifiants réservés, à ne pas attribuer : FEAT-001 à 018, FEAT-023, FEAT-024.
 
 product "Site vitrine Hephaistox" {
 
@@ -95,26 +94,6 @@ product "Site vitrine Hephaistox" {
     }
   }
 
-  job "Entretenir le site sans y passer de temps" {
-    persona "Exploitant"
-    statement "When je dois publier une page, corriger un texte ou vérifier le site,
-               I want to modifier un fichier et voir tout de suite ce qui est cassé,
-               so I can me consacrer à mes clients plutôt qu'au site."
-    type functional
-    importance important
-    satisfaction underserved
-    desired-outcomes {
-      "Minimiser le temps pour publier ou corriger une page" {
-        importance high
-        current-satisfaction medium
-      }
-      "Minimiser le temps pour savoir qu'un lien ou une page est cassé" {
-        importance high
-        current-satisfaction medium
-      }
-    }
-  }
-
   goal "Recevoir des demandes de contact qualifiées" {
     statement "Le site produit des demandes de contact exploitables, sans perte ni spam"
     horizon long-term
@@ -122,7 +101,8 @@ product "Site vitrine Hephaistox" {
     metric {
       indicator "Demandes de contact enregistrées par mois, hors spam"
       target "À fixer (voir l'open-question « Objectif de demandes de contact »)"
-      measurement "Décompte mensuel de la table CONTACTS — aucune mesure d'audience, le site n'a pas de pisteur"
+      measurement "Décompte mensuel de la table CONTACTS, rapporté aux consultations de la page Contact que le site
+                   compte lui-même, par jour et sans rien qui distingue un visiteur (REQ-LND-015) ; aucun pisteur"
     }
   }
 
@@ -139,7 +119,7 @@ product "Site vitrine Hephaistox" {
 
   feature FEAT-020 "Preuves : réalisations, publications, parcours" {
     summary "Les pages Réalisations, Publications et Qui sommes-nous montrent les sites livrés, les travaux de
-             recherche opérationnelle et le parcours des associés"
+             recherche opérationnelle et le parcours de son fondateur"
     persona "Visiteur"
     value-proposition "La compétence se vérifie sur pièces, pas sur promesse"
     priority must
@@ -149,17 +129,15 @@ product "Site vitrine Hephaistox" {
   }
 
   feature FEAT-021 "Formulaire de contact" {
-    summary "Un formulaire court (entreprise, nom, prénom, e-mail, téléphone) enregistre la demande, prévient
-             l'exploitant et confirme l'envoi"
+    summary "Un formulaire court (entreprise, nom, prénom, e-mail, téléphone français ou étranger, et un message
+             si le visiteur veut en écrire un) enregistre la demande, prévient l'exploitant, confirme l'envoi à
+             l'écran et en accuse réception par e-mail"
     persona "Visiteur"
     value-proposition "Prendre contact en une minute, sans compte et sans chercher d'adresse"
     priority must
     status delivered
     addresses "Prendre contact sans friction"
     advances "Recevoir des demandes de contact qualifiées"
-    non-goals {
-      "Joindre un fichier ou décrire le projet en détail — l'échange direct s'en charge"
-    }
   }
 
   feature FEAT-022 "Site bilingue" {
@@ -172,11 +150,6 @@ product "Site vitrine Hephaistox" {
     addresses "Juger si Hephaistox peut résoudre mon problème"
     advances "Recevoir des demandes de contact qualifiées"
   }
-
-  // FEAT-023 retiré : Agora devient un projet à part.
-
-  // FEAT-024 retiré : la page de diagnostic est supprimée.
-
 
   journey "Du bouche-à-oreille au contact" for "Visiteur" {
     trigger "On lui a cité Hephaistox, ou il a trouvé le site par une recherche"
@@ -198,7 +171,8 @@ product "Site vitrine Hephaistox" {
         emotional-tone anxious
       }
       "Envoie sa demande" {
-        system-response "Enregistre la demande, prévient l'exploitant et affiche la confirmation"
+        system-response "Enregistre la demande, prévient l'exploitant, affiche la confirmation et envoie un accusé
+                         de réception à son adresse"
         channel web
         emotional-tone delighted
       }
@@ -217,9 +191,12 @@ product "Site vitrine Hephaistox" {
 
   open-question "Dérogations à déclarer" {
     question "Quelles exigences landing ne tiendra pas, et lesquelles deviennent des dérogations plutôt que des stories ?"
-    context "Déjà tranchés : jeton anti-falsification (socle amendé, REQ-SWB-016), liseurs d'écran (REQ-LND-002) ;
-             Gmail remplacé par OVH (#201). Restent : JavaScript de la page de diagnostic (REQ-SOB-003), preuve de calcul
-             pour un simple formulaire (REQ-SEC-018)."
+    context "Déclarées dans landing.sysreq : liseurs d'écran (REQ-LND-002), base sans sauvegarde (REQ-LND-014), vue
+             réservée par mot de passe (REQ-LND-018), journaux de l'hébergeur (REQ-LND-019), compte d'envoi commun à
+             la et à la production (REQ-LND-020), clé d'envoi gardée en mémoire (REQ-LND-021), la déployée avant la
+             fin des tests (REQ-LND-022). Sans objet : la preuve de calcul est en place (REQ-LND-011), les
+             notifications partent d'un serveur en France (OVH), le site n'a pas de page de diagnostic. Reste à
+             décider : lever REQ-LND-022 par les issues #225 et #226."
     owner "Exploitant"
     deadline 2027-01-15
     status open
@@ -228,7 +205,8 @@ product "Site vitrine Hephaistox" {
   open-question "Objectif de demandes de contact" {
     question "Combien de demandes de contact par mois le site doit-il produire, et à partir de quel volume
               faut-il travailler le contenu ?"
-    context "Le site ne mesure pas l'audience, par choix ; seul le nombre de demandes est connu."
+    context "Le site compte les consultations de chaque page, sans distinguer les visiteurs (REQ-LND-015) : le
+             nombre de demandes se rapporte aux consultations de la page Contact, pas à des visiteurs uniques."
     owner "Exploitant"
     deadline 2027-03-31
     status open

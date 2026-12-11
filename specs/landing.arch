@@ -1,12 +1,12 @@
 // =============================================================================
 // Landing — architecture du site hephaistox.fr (.arch)
-// Relevée dans le code le 4 décembre 2026 : src/landing/**, resources/public, build.clj,
-// clevercloud/, .github/workflows, EXPLOITATION.md. Décrit ce qui tourne, pas une cible.
+// Tirée du code : src/landing/**, resources/public, build.clj, clevercloud/, .github/workflows,
+// EXPLOITATION.md. Décrit ce qui tourne, pas une cible.
 //
 //   niveau 1 — visiteur, exploitant, et les systèmes extérieurs (hébergeur, e-mail, YouTube, GitHub)
 //   niveau 2 — les pages statiques, le serveur web, la base MySQL
 //   niveau 3 — les composants du serveur, chacun rattaché aux exigences de landing.sysreq
-//   déploiement — production (main) et recette la (la), chez Clever Cloud à Paris
+//   déploiement — production (branche main) et la (branche la), chez Clever Cloud à Paris
 // =============================================================================
 
 architecture Landing :: "Site vitrine Hephaistox — architecture" {
@@ -26,7 +26,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
   }
 
   externalSystem OVH
-      :: "Serveur de mail d'OVH (ssl0.ovh.net, France) qui achemine les notifications et les alertes à l'exploitant" {
+      :: "Serveur de mail d'OVH (ssl0.ovh.net, France) qui achemine les notifications et les alertes à l'exploitant, et l'accusé de réception au visiteur" {
     provides EnvoiEmail
   }
 
@@ -44,8 +44,11 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
   // LE SYSTÈME
   // ═══════════════════════════════════════════════════════════════════════
 
+  // Portées par le site entier ou par sa chaîne plutôt que par un composant : la conformité et ses dérogations
+  // (REQ-LND-001, 002, 019, 020, 022), les pages principales que mesure l'Audit (REQ-LND-012, audit.json) et les
+  // sites déclarés à `bb links` (REQ-LND-013, links-ignore.edn).
   system Landing :: "Site hephaistox.fr : pages FR/EN et formulaire de contact"
-        satisfies [REQ-LND-001] {
+        satisfies [REQ-LND-001, REQ-LND-002, REQ-LND-012, REQ-LND-013, REQ-LND-019, REQ-LND-020, REQ-LND-022] {
 
     boundedContext LangueEtAdresses         :: "Langue du visiteur, redirections, une adresse par page"
     boundedContext Contact                  :: "Demandes de contact : validation, enregistrement, notification, effacement"
@@ -64,8 +67,12 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       2: required string name      :: "non vide"
       3: required string firstname :: "non vide"
       4: required string mail      :: "nom@domaine.extension"
-      5: required string phone     :: "0 ou +33 suivi de 9 chiffres"
-      6: optional string adress    :: "piège à robots : doit rester vide (REQ-SWB-017)"
+      5: required string phone     :: "0 et 9 chiffres, ou + suivi de l'indicatif du pays et du numéro (7 à 15 chiffres)"
+      6: optional string message   :: "2 000 caractères au plus"
+      7: optional string check_field :: "piège à robots : doit rester vide (REQ-SWB-017, REQ-LND-005)"
+      8: optional string adress    :: "nom du piège dans les pages déjà chargées par un navigateur : lu de la même façon"
+      9: optional string key       :: "clé de l'envoi, la même à chaque tentative (REQ-CTC-013)"
+      10: optional Langue lang     :: "langue de la page d'où part le formulaire"
     }
 
     struct ContactEnregistre :: "Ligne de la table CONTACTS" {
@@ -75,6 +82,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       4: required string   firstname
       5: required string   mail
       6: required string   phone
+      7: optional string   message
     }
 
     exception DemandeInvalide :: "Champs refusés, nommés sans autre détail (socle)" {
@@ -97,7 +105,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     }
 
     interface FormulaireDeContact :: "POST /contact"
-        satisfies [REQ-CTC-001, REQ-CTC-002, REQ-CTC-003, REQ-CTC-009] {
+        satisfies [REQ-CTC-001, REQ-CTC-002, REQ-CTC-003, REQ-CTC-009, REQ-CTC-013] {
       envoyer(1: required DemandeDeContact demande) returns Url
         throws (DemandeInvalide, TropDeDemandes, EcritureRefusee)
         :: "Enregistre la demande et renvoie l'adresse de la page de confirmation"
@@ -108,9 +116,11 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       safe ping() returns string throws (TropDeDemandes) :: "Répond pong"
     }
 
-    interface Stockage :: "Accès à la table CONTACTS" {
+    interface Stockage :: "Accès aux tables CONTACTS et STATS" {
       inserer(1: required ContactEnregistre contact) returns void
       purger() returns int :: "Efface les demandes de plus de trois ans ; renvoie le nombre effacé"
+      compter(1: required string jour, 2: required string sorte, 3: required string nom, 4: required int nombre) returns void
+        :: "Ajoute au total du jour (UTC) d'un nom compté ; aucune ligne ne dit rien d'un visiteur"
     }
 
     interface EnvoiEmail :: "SMTP en TLS" {
@@ -133,7 +143,10 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // NIVEAU 2 / 3 — conteneurs et composants
     // ─────────────────────────────────────────────────────────────────────
 
-    // Pages : resources/public/{fr,en}/**.html. Les fragments communs (resources/fragments/{header,footer,left-menu}.{fr,en}.html)
+    // Pages : resources/public/{fr,en}/**.html. Chaque page est écrite une fois par langue, dans deux fichiers
+    // distincts : la duplication du corps des pages entre langues est voulue. La factoriser casserait les outils HTML
+    // (chaque dossier de langue est un site lisible tel quel), et le contenu peut différer d'une langue à l'autre.
+    // Seuls l'en-tête, le pied de page et le menu ont une source unique. Les fragments communs (resources/fragments/{header,footer,left-menu}.{fr,en}.html)
     // sont injectés par `bb update-website` entre les marqueurs <!-- BEGIN:NOM --> et <!-- END:NOM --> de chaque page ;
     // les articles ont leur propre <header>, d'où des marqueurs HEADER seulement dans index.html, 404.html et 500.html.
     // Chaque widget est un petit fichier JavaScript de resources/public/js/, nommé d'après son rôle, inclus seulement par
@@ -157,7 +170,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
         boundedContext ProtectionDuServeur
       }
 
-      component Routage :: "Choix de la langue et redirections : / vers /<langue>/index.html (cookie, Accept-Language, puis fr), /index.html et /404.html vers leur langue, anciennes adresses /articles/:slug en 301 (landing.handler, landing.language)"
+      component Routage :: "Choix de la langue et redirections : / vers /<langue>/index.html (cookie, Accept-Language, puis fr), /index.html et /404.html vers leur langue, anciennes adresses /articles/:slug en 301, barre oblique finale retirée en 301, autres noms du site (www.hephaistox.fr, hephaistox.com, caumond.fr, caumond.com et leurs www) redirigés en 301 vers hephaistox.fr, paramètres conservés (landing.handler, landing.language)"
         satisfies [REQ-LND-003] {
         boundedContext LangueEtAdresses
         provides PagesWeb
@@ -184,8 +197,8 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
         boundedContext PagesEtFichiersStatiques
       }
 
-      component ReceptionContact :: "Valide, enregistre et notifie une demande de contact (landing.endpoints.contact)"
-        satisfies [REQ-CTC-001, REQ-CTC-002, REQ-CTC-003, REQ-CTC-006, REQ-CTC-007, REQ-CTC-008, REQ-CTC-009] {
+      component ReceptionContact :: "Valide une demande de contact, l'enregistre une seule fois, puis prévient l'exploitant et accuse réception au visiteur (landing.endpoints.contact, landing.mail)"
+        satisfies [REQ-CTC-001, REQ-CTC-002, REQ-CTC-003, REQ-CTC-006, REQ-CTC-007, REQ-CTC-008, REQ-CTC-009, REQ-CTC-013, REQ-CTC-014, REQ-LND-007, REQ-LND-021] {
         boundedContext Contact
         provides FormulaireDeContact
         requires Stockage
@@ -215,8 +228,9 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       }
 
       component Frequentation :: "Comptes anonymes par jour (auto-web.ops.stats ; landing.stats nomme les pages et range les comptes dans STATS) ; GET /stats, vue réservée par l'invite de mot de passe du navigateur, 404 sans LANDING_STATS_PASSWORD (auto-web.ops.stats-view, branché par landing.endpoints.stats)"
-        satisfies [REQ-LND-015] {
+        satisfies [REQ-LND-015, REQ-LND-018] {
         boundedContext ProtectionDuServeur
+        requires Stockage
       }
 
       component ErreursJavaScript :: "POST /js-error : erreurs remontées par js/errors.js, comptées, alertées par e-mail quand nouvelles ou nombreuses (auto-web.ops.js-errors, branché par landing.endpoints.stats et landing.js-errors)"
@@ -238,8 +252,9 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
 
     }
 
-    container BaseContacts :: "Base MySQL de l'add-on Clever (offre DEV, sans sauvegarde) ; table CONTACTS, partagée avec les données d'une autre application"
-        technology "MySQL, connexion TLS obligatoire" {
+    container BaseContacts :: "Base MySQL de l'add-on Clever (offre DEV, sans sauvegarde) ; tables CONTACTS (demandes de contact) et STATS (comptes anonymes par jour), créées et changées par les migrations de landing.db ; en production, partagée avec les données d'une autre application"
+        technology "MySQL, connexion TLS obligatoire"
+        satisfies [REQ-LND-014] {
       provides Stockage
     }
 
@@ -255,10 +270,12 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     connect PagesStatiques.LecteurVideo -> YouTube.LecteurVideo over "HTTPS iframe" sync
       :: "Seulement après un clic du visiteur (socle)"
     connect ReceptionContact.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
-      :: "Jusqu'à 5 reprises (REQ-CTC-008)"
+      :: "Sans reprise par le serveur : 2 s de connexion, 3 s d'échange (REQ-LND-007) ; c'est la page qui retente, avec la même clé (REQ-CTC-013)"
     connect Purge.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
+    connect Frequentation.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
+      :: "Totaux ajoutés chaque minute (REQ-LND-015)"
     connect ReceptionContact.EnvoiEmail -> OVH.EnvoiEmail over "SMTP STARTTLS :587" async
-      :: "OVH, en France (REQ-EXP-001)"
+      :: "OVH, en France (REQ-EXP-001) ; jusqu'à 5 reprises, à intervalle croissant (REQ-CTC-008)"
     connect Exploitant -> GitHub.Depot over "git" sync
       :: "Pousse sur la ; lance Deploy pour avancer main"
     connect GitHub -> CleverCloud over "webhook" async
@@ -307,8 +324,9 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // plus HTTPS.
     //
     // Dépendances : les dépendances Clojure sont montées par `bb deps` (antq, et le pin d'auto-build). Les actions
-    // GitHub et les paquets npm le sont par Dependabot (.github/dependabot.yml), sur la ; quand « Commit validation »
-    // passe, dependabot_merge.yml avance la sur le commit validé ; la production le reçoit par Deploy.
+    // GitHub et les paquets npm le sont par Dependabot (.github/dependabot.yml), sur la ; quand « Commit validation »,
+    // Audit et Vulnerabilities ont réussi tous les trois sur son commit, dependabot_merge.yml avance la sur ce commit,
+    // par avance rapide ; la production le reçoit par Deploy.
 
     // ─────────────────────────────────────────────────────────────────────
     // DÉPLOIEMENT
@@ -325,9 +343,13 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       deploy PagesStatiques
     }
 
-    environment la :: "Branche la, recette : application « Hephaistox landing-la », sa propre base, le même compte d'envoi que la production ; seule à servir /api (LANDING_API_DOCS=true)" {
+    environment la :: "Branche la (local acceptance) : application « Hephaistox landing-la », copie de la production avec sa propre base et ses propres réglages, le même compte d'envoi (REQ-LND-020) ; seule à servir /api (LANDING_API_DOCS=true). Éteinte quand elle ne sert pas : un déploiement la rallume" {
       node cleverLa :: "Clever Cloud, Java + JAR" provider "Clever Cloud" region "par" {
         deploy ServeurWeb
+        resource landingLaDb :: "Add-on « Hephaistox landing-la DB », offre DEV MySQL, sans sauvegarde ; tables créées au démarrage, aucune donnée réelle"
+            instantiates BaseContacts technology "Clever Cloud MySQL (DEV)" tenancy dedicated {
+          stores ContactEnregistre
+        }
       }
       deploy PagesStatiques
     }

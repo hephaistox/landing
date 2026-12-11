@@ -68,10 +68,12 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     depends-on REQ-LND-001
     source "src/landing/handler.clj:wrap-bounded-headers"
     :: "Paramètres de REQ-SEC-004 et REQ-SEC-006 du socle. Le formulaire de contact est la seule entrée qui porte
-        des données ; 254 caractères est l'adresse la plus longue que transporte SMTP"
+        des données ; 254 caractères est l'adresse la plus longue que transporte SMTP, 15 chiffres le numéro de
+        téléphone le plus long (E.164)"
     "Si une requête a un corps de plus de 1 Mo, une ligne d'en-tête de plus de 8 Ko ou des en-têtes de plus de 16 Ko
      en tout, ou si une demande de contact a un champ inconnu, une entreprise, un nom ou un prénom de plus de 100
-     caractères ou un e-mail de plus de 254, alors le site doit la refuser sans la traiter."
+     caractères, un e-mail de plus de 254 ou un message de plus de 2 000, alors le site doit la refuser sans la
+     traiter."
     priority must
 
   REQ-LND-009 "Politique de sécurité du contenu" : ubiquitous
@@ -89,10 +91,11 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     source "src/landing/security.clj:thresholds"
     :: "Paramètres de REQ-SEC-013 et REQ-JRN-011 du socle. Les seuils sont bien au-dessus de ce que causent les
         visiteurs et les robots ordinaires : une alerte signale une attaque. Une alerte par heure et par sorte au
-        plus, pour qu'une attaque qui dure n'envoie pas des centaines d'e-mails"
+        plus, pour qu'une attaque qui dure n'envoie pas des centaines d'e-mails. Réglables par
+        LANDING_ALERT_THRESHOLDS (REQ-TST-006)"
     "Quand, en 10 minutes, le site compte plus de 200 refus de débit, 100 entrées refusées par un schéma, 20 champs
-     pièges remplis, 20 écritures d'un autre site, 50 requêtes trop grosses ou 100 violations de la politique de
-     sécurité du contenu, le site doit envoyer une alerte par e-mail à l'exploitant, au plus une par heure et par
+     pièges remplis, 20 écritures d'un autre site, 50 requêtes trop grosses, 100 violations de la politique de
+     sécurité du contenu ou 10 mots de passe refusés à la vue réservée, le site doit envoyer une alerte par e-mail à l'exploitant, au plus une par heure et par
      sorte d'événement."
     priority must
 
@@ -107,10 +110,14 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     "Si une adresse, une empreinte ou l'ensemble des visiteurs dépasse l'une des limites en vigueur, alors le site
      doit refuser les requêtes suivantes en indiquant quand réessayer. Sans configuration, les limites sont celles du
      code : une adresse, 100 requêtes par seconde, 1 500 par minute, 15 000 par heure, 100 000 par jour ; une
-     empreinte, 50 par seconde, 300 par minute, 3 000 par heure, 20 000 par jour ; une adresse, 10 demandes de
-     contact par heure, 20 par jour, 20 rapports de violation de CSP par minute, 60 requêtes par minute à la
-     documentation de l'API ; en tout, 100 demandes de contact par heure, 300 interrogations de la sonde par minute,
-     2 000 rapports de violation par heure. En production et en recette, les limites en vigueur sont fixées par la
+     empreinte, 50 par seconde, 300 par minute, 3 000 par heure, 20 000 par jour ; une adresse, 2 demandes de
+     contact en 6 secondes (REQ-CTC-009), 10 par heure, 20 par jour, 3 interrogations de la sonde en 7 secondes
+     (REQ-LND-004), 6 lectures de l'état de santé par minute, 10 erreurs JavaScript remontées par minute, 10
+     demandes de la vue réservée par minute, 20 rapports de violation de CSP par minute, 60 requêtes par minute à
+     la documentation de l'API ; en tout, 100 demandes de contact par heure, 300 interrogations de la sonde par
+     minute, 60 lectures de l'état de santé par minute, 1 000 erreurs JavaScript par heure, 2 000 rapports de
+     violation par heure ; la vigie reconnue, 200 requêtes par minute et 6 000 par heure (REQ-LND-017). En
+     production et sur la, les limites en vigueur sont fixées par la
      configuration de l'hébergeur (LANDING_LIMITS) et ne sont pas publiées."
     priority must
 
@@ -133,7 +140,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      et seulement ceux-là."
     priority must
 
-  REQ-LND-014 "Base des contacts sans sauvegarde" : ubiquitous
+  REQ-LND-014 "Dérogation à REQ-EXP-004 : base des contacts sans sauvegarde" : ubiquitous
     depends-on REQ-LND-001
     source "EXPLOITATION.md"
     :: "Dérogation à REQ-EXP-004 et REQ-EXP-005 du socle, décidée par l'exploitant le 5 décembre 2026. La seule
@@ -186,23 +193,77 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-006 "Documentation de l'API hors production" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/handler.clj:api-docs?"
-    :: "Un outil de développement n'est pas livré en production (REQ-LIV-004 du socle) ; la recette garde la
+    :: "Un outil de développement n'est pas livré en production (REQ-LIV-004 du socle) ; la garde la
         documentation de l'API pour la vérifier. Activée par LANDING_API_DOCS=true, posée sur l'application la
         seulement"
-    "Le site doit servir la documentation de son API (/api) seulement en développement et sur l'application de
-     recette la, jamais en production."
+    "Le site doit servir la documentation de son API (/api) seulement en développement et sur l'application la,
+     jamais en production."
+    priority must
+
+  REQ-LND-018 "Dérogation à REQ-SEC-020 : vue réservée ouverte par un mot de passe" : ubiquitous
+    depends-on REQ-LND-001, REQ-LND-015
+    source "src/landing/endpoints/stats.clj"
+    :: "Écarte REQ-SEC-020 (socle_commun.sysreq), qui réserve les fonctions d'exploitation aux utilisateurs
+        connectés d'une liste, sans mot de passe. Raison : landing n'a pas de compte, et en créer pour sa seule
+        fonction d'exploitation, la vue des comptes de fréquentation, serait disproportionné. À la place : un
+        mot de passe fixé par configuration (LANDING_STATS_PASSWORD), demandé par l'invite du navigateur ; sans
+        lui la vue n'existe pas (404) ; les essais sont bornés (REQ-LND-011) et un mot de passe refusé est un
+        événement de sécurité (REQ-LND-010)"
+    "Le site doit réserver la vue des comptes de fréquentation à qui en donne le mot de passe, en lieu et place
+     de la connexion d'un exploitant habilité de REQ-SEC-020."
+    priority must
+
+  REQ-LND-019 "Dérogation à REQ-JRN-008 : journaux gardés par l'hébergeur seul" : ubiquitous
+    depends-on REQ-LND-001
+    source "EXPLOITATION.md"
+    :: "Écarte REQ-JRN-008 (socle_commun.sysreq), qui veut des journaux qu'aucun utilisateur ni traitement ne
+        peut modifier avant leur terme. Raison : les journaux de landing sont ceux de l'hébergeur, gardés 7 jours,
+        dont la documentation ne dit pas comment ils sont protégés ; en tenir une copie infalsifiable ailleurs
+        est disproportionné pour un site sans compte. Décidé par l'exploitant le 5 décembre 2026"
+    "Le site doit écrire ses journaux chez son hébergeur, sans en tenir d'autre copie."
+    priority must
+
+  REQ-LND-020 "Dérogation à REQ-TST-001 et REQ-TST-003 : la envoie avec le compte de la production" : ubiquitous
+    depends-on REQ-LND-001
+    source "EXPLOITATION.md"
+    :: "Écarte, pour l'envoi d'e-mails seulement, REQ-TST-001 (aucun secret partagé avec la production) et
+        REQ-TST-003 (aucun envoi hors d'une liste de destinataires de test). Raison : la a sa propre application,
+        sa propre base et ses propres réglages, mais un second compte d'envoi ne se justifie pas pour un site
+        d'une personne ; essayer le formulaire sur la, c'est vérifier que l'e-mail part vraiment. La notification
+        va à l'exploitant ; l'accusé de réception (REQ-CTC-014) va à l'adresse saisie : sur la, on ne saisit
+        que la sienne"
+    "Le site doit envoyer depuis la les mêmes e-mails que depuis la production, avec le même compte d'envoi."
+    priority must
+
+  REQ-LND-021 "Dérogation à REQ-CMP-001 : clé d'envoi gardée en mémoire" : ubiquitous
+    depends-on REQ-LND-001
+    source "src/landing/endpoints/contact.clj:claim-key!"
+    :: "Écarte REQ-CMP-001 (socle_commun.sysreq) pour la clé qui reconnaît une demande renvoyée (REQ-CTC-013),
+        et borne d'autant REQ-CMP-007 : un redémarrage, ou une seconde instance pendant un déploiement, entre
+        deux tentatives d'un même envoi, enregistre la demande deux fois. Raison : les deux tentatives tiennent en
+        17 secondes, un doublon se voit à la lecture et ne coûte qu'une ligne et un e-mail ; une table de clés
+        en base ne se justifie pas"
+    "Le site doit garder en mémoire, et non en base, les clés des demandes de contact déjà enregistrées."
+    priority must
+
+  REQ-LND-022 "Dérogation à REQ-CHD-002 : la déployée sans attendre les tests" : ubiquitous
+    depends-on REQ-LND-001
+    source ".github/workflows/deploy.yml"
+    :: "Écarte REQ-CHD-002 (socle_commun.sysreq) pour la seulement : l'hébergeur construit et déploie la branche la
+        dès qu'elle est poussée, avant la fin de « Commit validation ». La production, elle, ne reçoit un commit
+        que par Deploy, qui exige cette validation. À lever quand le jar construit et contrôlé par la chaîne sera
+        celui qui est déployé (issues #225 et #226)"
+    "Le site doit n'exiger la réussite des tests qu'avant la production, tant que l'hébergeur déploie la à chaque
+     push."
     priority must
 }
 
 // -----------------------------------------------------------------------------
-// Exigences tirées du code (relevé du 4 décembre 2026, specy:sysreq-extract-from-code).
-// Elles disent ce que le site fait aujourd'hui ; `source` nomme le code qui le montre. Elles ne répètent pas le
-// socle (REQ-LND-001) : n'y figure que ce qui est propre à landing, et les paramètres que le socle laisse à
-// l'application (débits, reprises, durée de conservation).
-// Contexte : Contact (CTC). Diagnostic (DIA-001 à 006) retiré avec la page de diagnostic.
-// Passés au socle (REQ-LAN de socle_web.sysreq, REQ-EXP-009 de socle_commun.sysreq), donc
-// retirés : LNG-001 à 008, STA-001 à 014, PRO-007 et 008, CTC-005 et 010 (REQ-SWB-017 et 018) ;
-// non réattribués.
+// Contact (CTC) : ce que le site fait d'une demande de contact ; `source` nomme le code qui le montre.
+// Ces exigences ne répètent pas le socle (REQ-LND-001) : n'y figure que ce qui est propre à landing, et les
+// paramètres que le socle laisse à l'application (débits, reprises, durée de conservation).
+// Identifiants réservés, à ne pas attribuer : REQ-CTC-004, 005, 010, 012 ; REQ-LNG-001 à 008 ; REQ-STA-001 à 014 ;
+// REQ-PRO-001 à 008 ; REQ-MEP-001 à 005 ; REQ-DIA-001 à 006.
 // -----------------------------------------------------------------------------
 
 requirements "Contact" scoped-to Contact {
@@ -212,7 +273,7 @@ requirements "Contact" scoped-to Contact {
     source "src/landing/endpoints/contact.clj:contact-handler"
     :: "Une demande de contact est la seule donnée que le site recueille ; elle doit survivre à l'envoi"
     "Quand un visiteur envoie le formulaire de contact valide, le site doit enregistrer sa demande avec la date
-     d'envoi, l'entreprise, le nom, le prénom, l'e-mail et le téléphone."
+     d'envoi, l'entreprise, le nom, le prénom, l'e-mail, le téléphone et le message s'il en a écrit un."
     priority must
 
   REQ-CTC-002 "Confirmation de l'envoi" : event-driven
@@ -225,24 +286,27 @@ requirements "Contact" scoped-to Contact {
 
   REQ-CTC-003 "Champs du formulaire" : unwanted
     source "src/landing/endpoints/contact.clj:contact-route"
-    :: "Une demande inexploitable ne doit pas être stockée"
-    "Si l'entreprise, le nom ou le prénom est vide, si l'e-mail n'a pas la forme nom@domaine.extension, ou si le
-     téléphone n'est pas 0 ou +33 suivi de 9 chiffres, alors le site doit refuser la demande en nommant les champs
-     en cause, sans rien enregistrer."
+    :: "Une demande inexploitable ne doit pas être stockée. Le site se lit aussi à l'étranger (REQ-LND-003) : un
+        numéro s'écrit à la française, ou avec l'indicatif de son pays (E.164). Le message est facultatif : un
+        visiteur peut vouloir seulement être rappelé"
+    "Si l'entreprise, le nom ou le prénom est vide, si l'e-mail n'a pas la forme nom@domaine.extension, si le
+     téléphone n'est ni 0 suivi de 9 chiffres ni + suivi d'un indicatif de pays et d'un numéro, de 7 à 15 chiffres
+     en tout, ou si le message dépasse 2 000 caractères, alors le site doit refuser la demande en nommant les
+     champs en cause, sans rien enregistrer."
     priority must
 
   REQ-CTC-006 "Notification d'une nouvelle demande" : event-driven
     depends-on REQ-CTC-001
     source "src/landing/endpoints/contact.clj:send-email"
     :: "L'exploitant doit être prévenu sans consulter la base"
-    "Quand un visiteur envoie une demande de contact valide, le site doit envoyer à l'exploitant un e-mail
-     « New contact » qui en reprend tous les champs."
+    "Quand une demande de contact est enregistrée, le site doit envoyer à l'exploitant un e-mail « New contact »
+     qui en reprend tous les champs, message compris, et dont la réponse va au visiteur."
     priority must
 
   REQ-CTC-007 "Notification sans compte d'envoi" : unwanted
     depends-on REQ-CTC-006
     source "src/landing/endpoints/contact.clj:send-email"
-    :: "La demande est déjà enregistrée ; la recette n'a pas de compte d'envoi"
+    :: "La demande est déjà enregistrée ; le développement n'a pas de compte d'envoi"
     "Si aucun compte d'envoi d'e-mail n'est configuré, alors le site doit journaliser que la notification n'est
      pas partie, sans faire échouer la demande."
     priority must
@@ -252,23 +316,23 @@ requirements "Contact" scoped-to Contact {
     source "src/landing/endpoints/contact.clj:send-email"
     :: "Un serveur d'e-mail momentanément indisponible ne doit pas faire manquer une demande. L'enregistrement,
         lui, n'est pas rejoué par le serveur (REQ-EXP-006 du socle) : c'est la page qui le retente, avec la même clé
-        (REQ-CTC-012)"
+        (REQ-CTC-013)"
     "Si la notification d'une demande échoue, alors le site doit la retenter jusqu'à 5 fois, à un intervalle
      croissant d'environ 3 secondes de base."
     priority must
 
   REQ-CTC-009 "Débit des envois" : unwanted
-    source "src/landing/endpoints/contact.clj:rate-limiter"
+    source "src/landing/limits.clj:address-rules"
     :: "Un robot ne doit pas remplir la base ni la boîte de l'exploitant"
     "Si une même adresse IP envoie plus de 2 demandes de contact en 6 secondes, alors le site doit refuser les
      suivantes comme trop nombreuses, et la page dire au visiteur d'attendre avant de réessayer."
     priority must
 
-  REQ-CTC-012 "Une demande enregistrée une seule fois" : event-driven
+  REQ-CTC-013 "Une demande enregistrée une seule fois" : event-driven
     depends-on REQ-CTC-001, REQ-CTC-006
     source "src/landing/endpoints/contact.clj:store-contact!"
     :: "Paramètre de REQ-CMP-007 du socle : la page retente un envoi dont elle n'a pas reçu la réponse, et cet envoi
-        a pu aboutir. La clé est gardée une heure, en mémoire ; un redémarrage entre deux tentatives l'oublie"
+        a pu aboutir. La clé est gardée une heure, en mémoire (REQ-LND-021)"
     "Quand la page de contact renvoie une demande avec la clé d'un envoi déjà enregistré dans l'heure, le site doit
      lui confirmer l'envoi sans enregistrer la demande une seconde fois ni renvoyer la notification."
     priority must
@@ -276,9 +340,22 @@ requirements "Contact" scoped-to Contact {
   REQ-CTC-011 "Effacement au bout de trois ans" : event-driven
     depends-on REQ-CTC-001
     source "src/landing/retention.clj:purge-schedule"
-    :: "La politique de confidentialité promet cette durée, recommandée par la CNIL pour les prospects"
+    :: "La politique de confidentialité promet cette durée, recommandée par la CNIL pour les prospects. La date est
+        celle de l'horloge du site (REQ-TST-005), la durée se règle par LANDING_CONTACT_RETENTION_YEARS"
     "Quand le serveur démarre, puis toutes les 24 heures, le site doit effacer les demandes de contact envoyées il
      y a plus de trois ans."
     priority must
+
+  REQ-CTC-014 "Accusé de réception au visiteur" : event-driven
+    depends-on REQ-CTC-001
+    source "src/landing/endpoints/contact.clj:send-acknowledgment"
+    :: "Paramètre de REQ-SWB-019 du socle. Le visiteur garde une trace de sa demande et peut la compléter en
+        répondant. Le texte est fixe : rien de ce
+        que porte le formulaire n'y est recopié, pour qu'il ne serve pas à écrire à quelqu'un d'autre ; un par
+        adresse et par 24 heures, pour qu'un formulaire rempli en boucle avec l'adresse d'un tiers ne l'inonde pas"
+    "Quand une demande de contact est enregistrée, le site doit envoyer à l'adresse e-mail donnée un accusé de
+     réception au texte fixe, dans la langue de la page d'où part le formulaire, dont la réponse va à l'exploitant,
+     au plus une fois par adresse et par 24 heures."
+    priority should
 
 }
