@@ -29,7 +29,7 @@ jobs:
           fetch-depth: 0
       - name: Cache clojure dependencies
         # Restored before the first bb or clojure call, so a run does not depend on Maven Central and
-        # GitHub answering (both refused requests with 429 on 2026-12-05)
+        # GitHub answering: both refuse robots with 429 at times
         uses: actions/cache@v6.1.0
         with:
           path: |
