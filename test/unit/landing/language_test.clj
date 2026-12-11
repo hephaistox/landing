@@ -23,6 +23,16 @@
   (testing "First supported language in Accept-Language wins"
     (is (= "en" (sut/accept-lang (req {"accept-language" "en-US,en;q=0.9,fr;q=0.8"}))))
     (is (= "fr" (sut/accept-lang (req {"accept-language" "fr-FR,fr;q=0.9"})))))
+  (testing "Only the language of a range counts, never its region (REQ-LAN-001)"
+    (is (= "en" (sut/accept-lang (req {"accept-language" "de-FR,en;q=0.8"}))))
+    (is (= "en" (sut/accept-lang (req {"accept-language" "en-FR"}))))
+    (is (= "fr" (sut/accept-lang (req {"accept-language" "fr-CA"}))))
+    (is (nil? (sut/accept-lang (req {"accept-language" "de-FR"})))))
+  (testing "Weights order the ranges, and a range of weight 0 is refused"
+    (is (= "fr" (sut/accept-lang (req {"accept-language" "en;q=0.5, fr;q=0.9"}))))
+    (is (= "en" (sut/accept-lang (req {"accept-language" "fr;q=0, en;q=0.1"}))))
+    (is (= "fr" (sut/accept-lang (req {"accept-language" "FR ; Q=0.7 , en;q=0.7"}))))
+    (is (nil? (sut/accept-lang (req {"accept-language" "fr;q=abc"})))))
   (testing "Unsupported languages fall through to nil"
     (is (nil? (sut/accept-lang (req {"accept-language" "de-DE,de"}))))
     (is (nil? (sut/accept-lang (req {}))))))
