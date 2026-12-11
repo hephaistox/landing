@@ -72,6 +72,13 @@
   [req]
   (when-let [lang (second (re-find #"^/(fr|en)/" (str (:uri req))))] (not-found-for-lang req lang)))
 
+(defn lang-home-route
+  "Redirect (301) the bare address of a language, `/fr` or `/en`, to its home page."
+  [lang]
+  [(str "/" lang)
+   {:get {:handler (constantly {:status 301
+                                :headers {"Location" (str "/" lang "/index.html")}})}}])
+
 (defn api-docs?
   "Whether the Swagger UI and OpenAPI docs are served: always in development, elsewhere only where
   `LANDING_API_DOCS` is `true` — the la acceptance app sets it, production does not (US-001,
@@ -86,6 +93,8 @@
                  (root-redirect-route "/")
                  (lang-page-redirect-route "/index.html")
                  (lang-page-redirect-route "/404.html")
+                 (lang-home-route "fr")
+                 (lang-home-route "en")
                  (legacy-articles-route "/articles")
                  (contact-route "/contact")
                  (csp-report-route "/csp-report")
@@ -217,38 +226,66 @@
   #{"www.hephaistox.fr" "hephaistox.com" "www.hephaistox.com" "caumond.fr" "www.caumond.fr"
     "caumond.com" "www.caumond.com"})
 
+(def ^:private site-path-re
+  "Shape a path must have to be echoed into a `Location` header (REQ-SWB-011, REQ-LAN-005): one leading
+  slash, then segments of letters, digits, `.`, `_` and `-`. Every address of the site has it. A path
+  starting with `//` would be read by a browser as another site's address, and a `%` sequence is nothing
+  a page of the site is named with: neither is ever redirected."
+  #"^/(?:[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*/?)?$")
+
+(def ^:private query-re
+  "Shape a query string must have to follow a redirect: what a form or a campaign link writes."
+  #"^[A-Za-z0-9._~&=%+-]*$")
+
+(defn- redirect-query
+  "`?` and the query string of `req` when it may follow a redirect (`query-re`), else nothing."
+  [{:keys [query-string]}]
+  (when (and (seq query-string) (re-matches query-re query-string)) (str "?" query-string)))
+
+(defn- lang-home
+  "The home page of the language a path names alone (`/fr`, `/en/`), else nil."
+  [uri]
+  (when-let [lang (second (re-matches #"/(fr|en)/?" (str uri)))] (str "/" lang "/index.html")))
+
 (defn wrap-canonical-host
   "Redirect (301) a read sent to one of `alias-hosts` to the same page on `canonical-host`, over HTTPS,
-  query string kept. Another method is served where it arrived: a redirect would lose its body."
+  query string kept. Only a path of the site's shape (`site-path-re`) is redirected: any other is
+  answered « page not found » where it arrived. Another method is served where it arrived: a redirect
+  would lose its body."
   [handler]
   (fn [req]
     (let [host (some-> (get-in req [:headers "host"])
                        str/lower-case
                        (str/replace #":\d+$" ""))]
       (if (and (contains? alias-hosts host) (#{:get :head} (:request-method req)))
-        {:status 301
-         :headers {"Location" (cond-> (str "https://" canonical-host (:uri req))
-                                (:query-string req) (str "?" (:query-string req)))}}
+        (if (re-matches site-path-re (str (:uri req)))
+          {:status 301
+           :headers {"Location" (str "https://" canonical-host (:uri req) (redirect-query req))}}
+          (not-found-for-lang req (pick-lang req)))
         (handler req)))))
 
 (defn wrap-strip-trailing-slash
   "Give each page a single address: a read whose URI ends with a slash (except the root `/`) is
   redirected (301) to the slash-less form, query string kept, which is also the form each page's
-  `<link rel=canonical>` names. Another method is routed as if the slash were absent, a redirect
-  would lose its body. The Swagger UI is exempt — it is served from the *directory* path
+  `<link rel=canonical>` names; `/fr/` and `/en/` go to the home page of their language. Only a path of
+  the site's shape (`site-path-re`) is redirected: any other is answered « page not found », so the
+  redirect never leads out of the site. Another method is routed as if the slash were absent, a
+  redirect would lose its body. The Swagger UI is exempt — it is served from the *directory* path
   `/api/api-docs/`, whose trailing slash is significant (stripping it 404s the docs)."
   [handler]
   (fn [req]
-    (let [uri (:uri req)]
+    (let [uri (str (:uri req))]
       (if (and (> (count uri) 1)
                (str/ends-with? uri "/")
                (not (str/starts-with? uri "/api/api-docs")))
-        (let [stripped (str/replace uri #"/+$" "")]
-          (if (#{:get :head} (:request-method req))
-            {:status 301
-             :headers {"Location" (cond-> stripped
-                                    (:query-string req) (str "?" (:query-string req)))}}
-            (handler (assoc req :uri stripped))))
+        (cond
+          (not (#{:get :head} (:request-method req))) (handler
+                                                       (assoc req :uri (str/replace uri #"/+$" "")))
+          (re-matches site-path-re uri)
+          {:status 301
+           :headers {"Location" (str (or (lang-home uri) (subs uri 0 (dec (count uri))))
+                                     (redirect-query req))}}
+          :else (not-found-for-lang req (pick-lang req)))
         (handler req)))))
 
 (def max-headers-bytes
@@ -273,9 +310,6 @@
   (-> (rring/ring-handler (router)
                           (rring/routes resource-handler lang-fallback-handler default-handler)
                           {})
-      ;; above the router so every response carries them — a static asset, a redirect and a 404
-      ;; included
-      wrap-security-headers
       ;; before any route: a write sent in clear is refused, never processed
       wrap-refuse-plain-http-writes
       ;; a write another site's page made the browser send is refused, never processed
@@ -290,5 +324,7 @@
       security/wrap-security-events
       ;; counted anonymously, refusals included (landing.stats); what the rate limits refuse is not
       stats/wrap-stats
-      ;; outermost: a source over its limits costs nothing more than counting
-      limits/wrap-rate-limits))
+      ;; a source over its limits costs nothing more than counting
+      limits/wrap-rate-limits
+      ;; outermost, so every response carries them: a page, a redirect to the canonical host, a refusal
+      wrap-security-headers))

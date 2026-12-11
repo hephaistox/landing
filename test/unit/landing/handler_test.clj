@@ -386,6 +386,62 @@
     (testing "the Swagger UI directory keeps its slash"
       (is (not= 301 (:status (h (mock/request :get "/api/api-docs/"))))))))
 
+(deftest redirects-stay-on-the-site-test
+  ;; REQ-SWB-011, REQ-LAN-005 of the socle
+  (let [h (sut/handler)
+        get-uri (fn [uri] (h (assoc (mock/request :get "/") :uri uri)))]
+    (testing "a path a browser would read as another site is not redirected"
+      (doseq [uri ["//example.org/" "///example.org/" "/fr//example.org/" "/\\example.org/"]]
+        (let [resp (get-uri uri)]
+          (is (= 404 (:status resp)) uri)
+          (is (nil? (get-in resp [:headers "Location"])) uri))))
+    (testing "an encoded sequence is not echoed into Location"
+      (doseq [uri ["/fr/foo%0d%0aX-Inj:1/" "/%2f%2fexample.org/" "/fr/a%20b/"]]
+        (let [resp (get-uri uri)]
+          (is (= 404 (:status resp)) uri)
+          (is (nil? (get-in resp [:headers "Location"])) uri))))
+    (testing "a query string outside the closed list does not follow the redirect"
+      (let [resp (h (assoc (mock/request :get "/") :uri "/fr/index.html/" :query-string "a=<b>"))]
+        (is (= "/fr/index.html" (get-in resp [:headers "Location"])))))
+    (testing "the bare address of a language leads to its home page"
+      (doseq [[uri home] [["/fr/" "/fr/index.html"]
+                          ["/en/" "/en/index.html"]
+                          ["/fr" "/fr/index.html"]
+                          ["/en" "/en/index.html"]]]
+        (let [resp (get-uri uri)]
+          (is (= 301 (:status resp)) uri)
+          (is (= home (get-in resp [:headers "Location"])) uri))))
+    (testing "another name of the site redirects a path of the site only"
+      (let [alias (fn [uri]
+                    (h (-> (assoc (mock/request :get "/") :uri uri)
+                           (mock/header "host" "www.hephaistox.fr"))))]
+        (is (= "https://hephaistox.fr/fr/index.html"
+               (get-in (alias "/fr/index.html") [:headers "Location"])))
+        (is (= 404 (:status (alias "/fr/foo%0d%0aX-Inj:1"))))
+        (is (nil? (get-in (alias "//example.org") [:headers "Location"])))))))
+
+(deftest security-headers-on-every-response-test
+  ;; REQ-SWB-002 of the socle
+  (with-redefs [env/env :prod]
+    (let [h (sut/handler)
+          secured? (fn [resp]
+                     (and (= "max-age=31536000"
+                             (get-in resp [:headers "Strict-Transport-Security"]))
+                          (= "nosniff" (get-in resp [:headers "X-Content-Type-Options"]))
+                          (get-in resp [:headers "Content-Security-Policy"])))]
+      (testing "the redirect of another name of the site"
+        (doseq [host sut/alias-hosts]
+          (let [resp (h (mock/header (mock/request :get "/fr/index.html") "host" host))]
+            (is (= 301 (:status resp)) host)
+            (is (secured? resp) host))))
+      (testing "the redirect that drops a trailing slash"
+        (is (secured? (h (mock/request :get "/fr/index.html/")))))
+      (testing "a refusal"
+        (is (secured? (h (mock/header (mock/request :post "/contact") "x-forwarded-proto" "http"))))
+        (is (secured? (h (mock/header (mock/request :get "/ping")
+                                      "x-big"
+                                      (apply str (repeat (inc sut/max-headers-bytes) "a"))))))))))
+
 (deftest app-icons-test
   ;; REQ-LAN-010 of the socle
   (let [h (sut/handler)
