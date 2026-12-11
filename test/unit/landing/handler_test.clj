@@ -113,7 +113,10 @@
       (is (str/includes? policy "object-src 'none'")))
     (testing "unused browser features are off"
       (is (str/includes? (get headers "Permissions-Policy") "camera=()"))
-      (is (str/includes? (get headers "Permissions-Policy") "geolocation=()")))))
+      (is (str/includes? (get headers "Permissions-Policy") "geolocation=()"))
+      (is (= "DENY" (get headers "X-Frame-Options"))
+          "REQ-SWB-007, as strict as frame-ancestors 'none'")
+      (is (str/includes? (get headers "Content-Security-Policy") "frame-ancestors 'none'")))))
 
 (deftest lang-fallback-handler-test
   (testing "Missing /fr/... returns a real 404 in French"

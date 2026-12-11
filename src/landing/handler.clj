@@ -100,7 +100,8 @@
   widenings:
    - `frame-src` the video provider's no-cookie domain, the only frame a page opens, on the visitor's
      click (`video-consent.js`).
-   - `frame-ancestors 'none'` — nobody frames us, which is `X-Frame-Options` for modern browsers.
+   - `frame-ancestors 'none'` — nobody frames us, not even our own pages; `X-Frame-Options: DENY` says
+     the same to a browser that does not read it (REQ-SWB-007).
   No inline script, no `eval`, no inline style: the handlers live in `/js/*.js`, the layout the pages
   carried in `style=` attributes in `css/inline.css` (REQ-SWB-005). A script may still set a style
   through the DOM (`element.style`), which the policy does not govern. Violations are sent to
@@ -145,7 +146,7 @@
                       (cond-> (assoc h
                                      "X-Content-Type-Options" "nosniff"
                                      "Referrer-Policy" "strict-origin-when-cross-origin"
-                                     "X-Frame-Options" "SAMEORIGIN"
+                                     "X-Frame-Options" "DENY"
                                      "Content-Security-Policy" content-security-policy
                                      "Reporting-Endpoints" "csp=\"/csp-report\""
                                      "Permissions-Policy" permissions-policy)
