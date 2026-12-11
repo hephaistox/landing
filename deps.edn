@@ -8,14 +8,14 @@
            :cljs-deps {:extra-deps {binaryage/devtools {:mvn/version "1.0.7"}
                                     com.github.hephaistox/auto-web-cljc
                                     {:deps/root "auto_web_cljc"
-                                     :git/sha "24e9e6497f01e568a5a0d9eb18ff67e57726e20c"
+                                     :git/sha "417545eb55f5989fe72407da75e356dff1d566bd"
                                      :git/url "https://github.com/hephaistox/auto-web"
                                      :hephaistox/dir "../auto_web"
                                      :hephaistox/root "auto_web_cljc"
                                      :hephaistox/url "https://github.com/hephaistox/auto-web"}
                                     com.github.hephaistox/auto-web-cljs
                                     {:deps/root "auto_web_cljs"
-                                     :git/sha "24e9e6497f01e568a5a0d9eb18ff67e57726e20c"
+                                     :git/sha "417545eb55f5989fe72407da75e356dff1d566bd"
                                      :git/url "https://github.com/hephaistox/auto-web"
                                      :hephaistox/dir "../auto_web"
                                      :hephaistox/root "auto_web_cljs"
@@ -31,15 +31,6 @@
                                     superstructor/re-frame-fetch-fx {:mvn/version "0.4.0"}
                                     thheller/shadow-cljs {:mvn/version "3.5.15"}}
                        :extra-paths ["src" "test/unit"]}
-           :codox {:exec-args
-                   {:description "`landing` is the Hephaistox public website"
-                    :doc-paths ["docs/codox"]
-                    :metadata {:doc/format :markdown}
-                    :name "landing"
-                    :source-uri
-                    "https://github.com/hephaistox/landing/blob/{version}/{filepath}#L{line}"}
-                   :exec-fn codox.main/generate-docs
-                   :extra-deps {codox/codox {:mvn/version "0.10.8"}}}
            :env-dev {:extra-paths ["env/dev"]}
            :env-prod {:exec-fn landing.server/-main
                       :extra-paths ["env/prod"]}
@@ -75,7 +66,7 @@
                                                    ring/ring-devel
                                                    org.ring-clojure/ring-jakarta-servlet
                                                    clj-http/clj-http]
-                                      :git/sha "24e9e6497f01e568a5a0d9eb18ff67e57726e20c"
+                                      :git/sha "417545eb55f5989fe72407da75e356dff1d566bd"
                                       :git/url "https://github.com/hephaistox/auto-web"
                                       :hephaistox/dir "../auto_web"
                                       :hephaistox/root "auto_web_clj"
@@ -96,7 +87,7 @@
                                                     lambdaisland/deep-diff
                                                     org.clojure/test.check
                                                     fipp/fipp]
-                                       :git/sha "24e9e6497f01e568a5a0d9eb18ff67e57726e20c"
+                                       :git/sha "417545eb55f5989fe72407da75e356dff1d566bd"
                                        :git/url "https://github.com/hephaistox/auto-web"
                                        :hephaistox/dir "../auto_web"
                                        :hephaistox/root "auto_web_cljc"
