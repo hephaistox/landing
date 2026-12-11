@@ -221,26 +221,35 @@
   silently as reitit does by default."
   (rcm/create (assoc rcm/default-options :strip-extra-keys false)))
 
+(def field-max-chars
+  "The longest company, name and first name: 100 characters, or `LANDING_FIELD_MAX_CHARS`."
+  (config/env-long "LANDING_FIELD_MAX_CHARS" 100))
+
+(def message-max-chars
+  "The longest message: 2 000 characters, or `LANDING_MESSAGE_MAX_CHARS`."
+  (config/env-long "LANDING_MESSAGE_MAX_CHARS" 2000))
+
 (def form-schema
   "Every field bounded (REQ-SEC-006), and no other field accepted: the map is closed. 254 characters is
-  the longest address SMTP carries."
+  the longest address SMTP carries, and 15 digits the longest number E.164 allows: standards, not
+  settings."
   [:map {:closed true}
    [:company
     [:string {:min 1
-              :max 100}]]
+              :max field-max-chars}]]
    [:name
     [:string {:min 1
-              :max 100}]]
+              :max field-max-chars}]]
    [:firstname
     [:string {:min 1
-              :max 100}]]
+              :max field-max-chars}]]
    [:mail [:and [:string {:max 254}] [:re #"^[^@\s]+@[^@\s]+\.[^@\s]+$"]]]
    ;; a French number, or any country's in international form (E.164: + and up to 15 digits): the site
    ;; is also read abroad (REQ-LND-003)
    [:phone [:re #"^(?:0[0-9]{9}|\+[1-9][0-9]{6,14})$"]]
    ;; optional: a visitor may only want to be called back
    [:message {:optional true}
-    [:maybe [:string {:max 2000}]]]
+    [:maybe [:string {:max message-max-chars}]]]
    ;; the honeypot (REQ-SWB-017): a field no person sees nor fills. Its name and label mean nothing a
    ;; browser would autofill. `adress` is the name a page kept open by a visitor may still send.
    [:check_field {:optional true}

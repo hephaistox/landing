@@ -14,6 +14,7 @@
    [landing.endpoints.api-error       :refer [without-message]]
    [landing.endpoints.cached-response :as cr]
    [landing.language                  :as lang]
+   [landing.page-settings             :as page-settings]
    [reitit.ring                       :as rring]))
 
 ;; ---------------------------------------------------------------------------
@@ -22,12 +23,13 @@
 
 (defn- build-error-response
   "Construct a *prepared* error response for the given status and language, its copyright mention
-  set to `year`."
+  set to `year` and the settings of its scripts written in."
   [status lang filename fallback-html year]
   (cr/prepare {:status status
                :headers {"Content-Type" "text/html; charset=utf-8"}
                :body (or (some-> (io/resource (str "public/" lang "/" filename))
                                  slurp
+                                 page-settings/stamp
                                  (copyright/stamp year))
                          fallback-html)}))
 

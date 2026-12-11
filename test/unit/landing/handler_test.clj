@@ -216,6 +216,9 @@
     (testing "HTML gets a short Cache-Control"
       (let [resp (h (mock/request :get "/fr/index.html"))]
         (is (= "no-cache" (get-in resp [:headers "Cache-Control"])))))
+    (testing "A page carries the settings of its scripts (REQ-TST-006)"
+      (let [body (slurp (:body (h (mock/request :get "/fr/articles/contacts.html"))))]
+        (is (str/includes? body "<meta name=\"landing-settings\" content=\"contact-timeout-ms="))))
     (testing
       "Every file under a stable name is revalidated: the next page gets the new one (REQ-DEP-001)"
       (doseq [uri ["/robots.txt" "/manifest.json" "/cv_caumond.pdf" "/sitemap.xml" "/favicon.ico"]]

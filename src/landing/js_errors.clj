@@ -13,8 +13,20 @@
 
 (defn max-per-hour [] (config/env-long "LANDING_JS_ERROR_MAX_PER_HOUR" 50))
 
+(defn window-ms
+  "The span of the « many errors » count: an hour, or `LANDING_JS_ERROR_WINDOW_MIN` minutes."
+  []
+  (* 60000 (config/env-long "LANDING_JS_ERROR_WINDOW_MIN" 60)))
+
+(defn max-new-per-hour
+  "« New error » alerts in that span at most: 10, or `LANDING_JS_ERROR_MAX_NEW`."
+  []
+  (config/env-long "LANDING_JS_ERROR_MAX_NEW" 10))
+
 (defonce watcher
   (js/watcher {:max-per-hour #(max-per-hour)
+               :window-ms #(window-ms)
+               :max-new-per-hour #(max-new-per-hour)
                :counted-today? (fn [day error] (pos? (stats/stored-count day "js-error" error)))
                :alert! (fn [subject text] (mail/send! subject text))
                :monitor? vigie-id/vigie-request?
