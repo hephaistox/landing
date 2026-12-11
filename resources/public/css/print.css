@@ -107,3 +107,11 @@ html.printable body .print-exit {
   font: inherit;
   cursor: pointer;
 }
+
+/* Printed from the printable layout, the leave button is not printed either (REQ-IMP-003): same
+   selector as the rule above, later in the file, so this one wins on paper. */
+@media print {
+  html.printable body .print-exit {
+    display: none !important;
+  }
+}
