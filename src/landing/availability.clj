@@ -2,7 +2,8 @@
   "Disponibilité du site, mesurée de l'extérieur par la vigie (hephaistox/vigie) et publiée chaque jour
   dans le dépôt public hephaistox/vigie-mesures.
 
-  Le serveur relit le bilan à son démarrage puis une fois par jour, et le garde dans un atome. Le handler
+  Le serveur relit le bilan à son démarrage puis une fois par jour, et le garde dans un atome ; une lecture
+  qui échoue est reprise, à intervalle croissant (REQ-EXP-006). Le handler
   de ressources (`landing.endpoints.resource`) l'injecte au service entre les marqueurs
   `<!-- BEGIN:AVAILABILITY -->` / `<!-- END:AVAILABILITY -->` de la page Performances (`about-site.html`),
   de sorte que la page se met à jour sans redéploiement. Tant que la première relecture n'a pas eu lieu
@@ -14,6 +15,8 @@
    [auto-core.log  :as core-log]
    [clojure.string :as str]
    [jsonista.core  :as json]
+   [landing.clock  :as clock]
+   [landing.config :as config]
    [mount.core     :refer [defstate]])
   (:import (java.net URI)
            (java.net.http HttpClient HttpRequest HttpResponse$BodyHandlers)
@@ -22,8 +25,13 @@
 
 (def availability-url
   "Où la vigie publie chaque jour la disponibilité du site qu'elle mesure de l'extérieur : un dépôt
-  public, lu sans jeton."
-  "https://raw.githubusercontent.com/hephaistox/vigie-mesures/main/availability.json")
+  public, lu sans jeton. `LANDING_AVAILABILITY_URL` en donne une autre (REQ-TST-004 : la ou un test y met
+  une source simulée, ou en panne)."
+  (config/env-string
+   "LANDING_AVAILABILITY_URL"
+   "https://raw.githubusercontent.com/hephaistox/vigie-mesures/main/availability.json"))
+
+(def target "La disponibilité visée sur un mois (REQ-EXP-003 du socle)." 0.995)
 
 (def ^:private mapper (json/object-mapper {:decode-key-fn true}))
 
@@ -33,15 +41,20 @@
   ([] (fetch availability-url))
   ([url]
    (try (let [resp (.send (-> (HttpClient/newBuilder)
-                              (.connectTimeout (Duration/ofSeconds 5))
+                              (.connectTimeout
+                               (Duration/ofMillis
+                                (config/env-long "LANDING_AVAILABILITY_CONNECT_TIMEOUT_MS" 5000)))
                               .build)
                           (-> (HttpRequest/newBuilder (URI. url))
-                              (.timeout (Duration/ofSeconds 10))
+                              (.timeout (Duration/ofMillis
+                                         (config/env-long "LANDING_AVAILABILITY_TIMEOUT_MS" 10000)))
                               (.header "User-Agent" "hephaistox-landing (availability)")
                               .build)
                           (HttpResponse$BodyHandlers/ofString))]
           (when (= 200 (.statusCode resp)) (json/read-value (.body resp) mapper)))
-        (catch Exception e (core-log/warn (str "availability: not read: " (ex-message e))) nil))))
+        (catch Exception e
+          (core-log/warn (str "availability: not read: " (.getName (class e))))
+          nil))))
 
 ;; ********************************************************************************
 ;; Rendu (partagé entre le build et le runtime : une seule source de vérité)
@@ -141,11 +154,31 @@
                           "</td></tr>")))
          "\n</tbody></table></div>")))
 
+(defn- target-text
+  "L'objectif, et s'il est tenu sur la période mesurée (REQ-PRF-004, REQ-PRF-006) : une valeur sous
+  l'objectif est dite engagement non atteint, avec ce qui est fait pour y remédier."
+  [lang availability]
+  (let [fr? (= "fr" lang)
+        goal (pct-text lang target)]
+    (if (< availability target)
+      (if fr?
+        (str
+         "<p><b>Engagement non atteint</b> : l'objectif est de " goal
+         " par mois. La vigie alerte l'exploitant à chaque interruption ; il en cherche la cause et "
+         "la corrige.</p>")
+        (str
+         "<p><b>Commitment not met</b>: the target is " goal
+         " per month. The vigie alerts the operator at each interruption; he looks for its cause and "
+         "fixes it.</p>"))
+      (if fr?
+        (str "<p>Objectif : " goal " par mois, atteint sur cette période.</p>")
+        (str "<p>Target: " goal " per month, met over this period.</p>")))))
+
 (defn availability-html
   "Le HTML de la disponibilité en `lang`, depuis le bilan `report` de la vigie (nil, ou rien de mesuré :
-  dit explicitement). Le pourcentage est toujours affiché ; quand la vigie n'a pas mesuré tout le temps
-  (au-delà de la tolérance), il est qualifié de la part mesurée, et le temps non mesuré est dit de la
-  vigie, jamais du site."
+  dit explicitement). Le pourcentage est toujours affiché, avec l'objectif et s'il est tenu ; quand la
+  vigie n'a pas mesuré tout le temps (au-delà de la tolérance), il est qualifié de la part mesurée, et le
+  temps non mesuré est dit de la vigie, jamais du site."
   [lang {:keys [from to availability up-minutes down-minutes unknown-minutes days]}]
   (let [fr? (= "fr" lang)
         n-days (max 1 (count days))
@@ -153,8 +186,15 @@
         c (coverage up down-minutes n-days)]
     (if-not availability
       (if fr?
-        "<p>La disponibilité, mesurée de l'extérieur une fois par minute, n'est pas encore publiée.</p>"
-        "<p>The availability, measured from outside once a minute, is not published yet.</p>")
+        (str
+         "<p>La disponibilité, mesurée de l'extérieur une fois par minute, n'est pas encore publiée. "
+         "Objectif : "
+         (pct-text lang target)
+         " par mois.</p>")
+        (str
+         "<p>The availability, measured from outside once a minute, is not published yet. Target: "
+         (pct-text lang target)
+         " per month.</p>"))
       (str
        (if fr?
          (str
@@ -179,6 +219,7 @@
              "<p>Partial measurement: the vigie, which watches the site from outside, did not run "
              "for " unknown-minutes
              " minute(s). That time counts neither for nor against the " "site.</p>"))))
+       (target-text lang availability)
        (when (seq days) (str "\n" (days-table lang days)))))))
 
 (def ^:private availability-markers
@@ -221,21 +262,38 @@
   (:fetched-at @report-state))
 
 (defn refresh!
-  "Relit le bilan et le publie dans l'état si la lecture a réussi."
+  "Relit le bilan et le publie dans l'état si la lecture a réussi ; dit si elle a réussi."
   []
   (when-let [report (fetch)]
     (swap! report-state (fn [s]
                           {:report report
                            :version (inc (:version s))
-                           :fetched-at (System/currentTimeMillis)}))
-    (core-log/info (str "availability: refreshed (" (:availability report) ")"))))
+                           :fetched-at (clock/now-ms)}))
+    (core-log/info (str "availability: refreshed (" (:availability report) ")"))
+    true))
+
+(defn refresh-with-retries!
+  "`refresh!`, repris tant qu'il échoue : `retries` fois au plus, après une attente qui double à chaque
+  fois à partir de `base-ms` (REQ-EXP-006). Une panne passagère de la source au démarrage ne laisse pas la
+  page un jour entier sans mesure. `sleep` attend un nombre de millisecondes (tests)."
+  ([]
+   (refresh-with-retries! (config/env-long "LANDING_AVAILABILITY_MAX_RETRIES" 5)
+                          (config/env-long "LANDING_AVAILABILITY_RETRY_BASE_MS" 60000)
+                          #(Thread/sleep (long %))))
+  ([retries base-ms sleep]
+   (loop [attempt 0]
+     (or (refresh!)
+         (when (< attempt retries)
+           (sleep (* base-ms (bit-shift-left 1 attempt)))
+           (recur (inc attempt)))))))
 
 (defstate refresher
           :start (doto ^ScheduledExecutorService (Executors/newSingleThreadScheduledExecutor)
                    ;; délai initial 0 : une première lecture dès le démarrage, puis une par jour
-                   (.scheduleAtFixedRate ^Runnable #(try (refresh!) (catch Throwable _ nil))
-                                         0
-                                         1
-                                         TimeUnit/DAYS))
+                   (.scheduleAtFixedRate
+                    ^Runnable #(try (refresh-with-retries!) (catch Throwable _ nil))
+                    0
+                    (config/env-long "LANDING_AVAILABILITY_PERIOD_MIN" (* 24 60))
+                    TimeUnit/MINUTES))
           :stop (some-> ^ScheduledExecutorService refresher
                         .shutdownNow))

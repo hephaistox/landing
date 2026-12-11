@@ -13,15 +13,13 @@
    [landing.config     :as config]
    [landing.mail       :as mail]
    [landing.security   :as security]
+   [landing.vigie-id   :as vigie-id]
    [mount.core         :refer [defstate]])
   (:import (java.util.concurrent Executors ScheduledExecutorService TimeUnit)))
 
-(defn- token [] (config/env-string "LANDING_VIGIE_TOKEN" nil))
+(def ^:private token vigie-id/token)
 
-(defn vigie-request?
-  "Whether `req` carries the vigie's token."
-  [req]
-  (v/vigie-request? req (token)))
+(def vigie-request? "Whether a request carries the vigie's token." vigie-id/vigie-request?)
 
 (defn silence-ms
   "How long without a heartbeat before the operator is alerted."
@@ -70,8 +68,8 @@
                    (doto ^ScheduledExecutorService (Executors/newSingleThreadScheduledExecutor)
                      (.scheduleAtFixedRate ^Runnable
                                            #(try (check! (clock/now-ms)) (catch Throwable _ nil))
-                                           1
-                                           1
-                                           TimeUnit/MINUTES)))
+                                           (config/env-long "LANDING_VIGIE_CHECK_S" 60)
+                                           (config/env-long "LANDING_VIGIE_CHECK_S" 60)
+                                           TimeUnit/SECONDS)))
           :stop (some-> ^ScheduledExecutorService watch
                         .shutdownNow))

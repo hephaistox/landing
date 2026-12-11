@@ -570,3 +570,43 @@
     (testing "the canonical host must be the one the pages name"
       (is (str/includes? (slurp (io/file "resources/public/fr/index.html"))
                          (str "https://" sut/canonical-host "/"))))))
+
+(deftest a-request-is-interrupted-past-its-maximum-test
+  ;; REQ-SEC-008, REQ-LND-007
+  (testing "a handler that lasts is interrupted, and the client told when to come back"
+    (let [interrupted (promise)
+          h (sut/wrap-request-timeout
+             (fn [_]
+               (try (Thread/sleep 5000)
+                    {:status 200}
+                    (catch InterruptedException _ (deliver interrupted true) {:status 200})))
+             50)
+          t0 (System/currentTimeMillis)
+          resp (h (mock/request :get "/ping"))]
+      (is (= 503 (:status resp)))
+      (is (get-in resp [:headers "Retry-After"]))
+      (is (< (- (System/currentTimeMillis) t0) 1000))
+      (is (deref interrupted 1000 false) "the work itself is stopped")))
+  (testing "a handler in time is served as it answered, its exception thrown as it was"
+    (is (= {:status 204} ((sut/wrap-request-timeout (constantly {:status 204}) 1000) {})))
+    (is (thrown-with-msg?
+         IllegalStateException
+         #"boom"
+         ((sut/wrap-request-timeout (fn [_] (throw (IllegalStateException. "boom"))) 1000) {}))))
+  (testing "the maximum ends before the contact page gives up waiting"
+    (is (< (sut/request-timeout-ms) 8000))))
+
+(deftest head-of-the-redirects-test
+  (let [h (sut/handler)]
+    (doseq [uri ["/" "/index.html" "/fr" "/en"]]
+      (let [resp (h (assoc (mock/request :head uri) :remote-addr "10.6.0.1"))]
+        (is (#{301 302} (:status resp)) uri)
+        (is (get-in resp [:headers "Location"]) uri)))))
+
+(deftest what-runs-here-test
+  ;; REQ-CHD-007, REQ-CHD-013
+  (let [resp ((sut/handler) (assoc (mock/request :get "/version") :remote-addr "10.6.0.2"))]
+    (is (= 200 (:status resp)))
+    (is (re-matches #"\{\"commit\":\"[0-9a-z]*\",\"api-docs\":(true|false),\"clock\":\"system\"\}"
+                    (:body resp)))
+    (is (= "no-store" (get-in resp [:headers "Cache-Control"])))))

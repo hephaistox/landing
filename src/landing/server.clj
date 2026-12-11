@@ -3,6 +3,7 @@
   (:require
    [auto-core.log     :as core-log]
    [landing.availability]
+   [landing.endpoints.contact]
    [landing.retention]
    [landing.vigie]
    [landing.web-server]

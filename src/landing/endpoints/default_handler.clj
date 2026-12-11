@@ -11,6 +11,7 @@
    [auto-core.log                     :as core-log]
    [clojure.java.io                   :as io]
    [landing.copyright                 :as copyright]
+   [landing.endpoints.api-error       :refer [without-message]]
    [landing.endpoints.cached-response :as cr]
    [landing.language                  :as lang]
    [reitit.ring                       :as rring]))
@@ -63,7 +64,7 @@
   "Log the exception server-side and return the static `/<lang>/500.html` page
   with a 500 status. Never echoes exception details to the client."
   [req e]
-  (core-log/error-exception e "Unhandled exception while serving request")
+  (core-log/error-exception (without-message e) "Unhandled exception while serving request")
   (static-error-response req
                          500
                          "500.html"

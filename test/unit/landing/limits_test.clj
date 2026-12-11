@@ -3,6 +3,7 @@
    [clojure.test      :refer [deftest is testing]]
    [landing.clock     :as clock]
    [landing.handler   :as handler]
+   [landing.limits    :as sut]
    [ring.mock.request :as mock]))
 
 (defn- fresh-ip [] (str "10.6." (rand-int 250) "." (rand-int 250)))
@@ -38,3 +39,30 @@
       (swap! now + 8000)
       (is (= 200 (:status (ping)))
           "7 s later on the site's clock, the window has passed: no waiting in tests"))))
+
+(deftest every-entry-point-declares-its-capacity-test
+  ;; REQ-SEC-016, REQ-SEC-015
+  (let [global (filter #(= :global (:scope %)) sut/address-rules)
+        covers? (fn [method uri]
+                  (some #((or (:match %) (constantly true))
+                           {:request-method method
+                            :uri uri})
+                        global))]
+    (doseq [[method uri] [[:get "/fr/index.html"]
+                          [:get "/css/custom.css"]
+                          [:get "/ping"]
+                          [:get "/health"]
+                          [:get "/stats"]
+                          [:get "/version"]
+                          [:post "/contact"]
+                          [:post "/csp-report"]
+                          [:post "/js-error"]
+                          [:post "/vigie"]
+                          [:get "/api/api-docs/"]]]
+      (is (covers? method uri) (str method " " uri)))
+    (testing "the password of the reserved view has a ceiling all sources together"
+      (is (some #(and (= :stats-global (:name %))
+                      ((:match %)
+                       {:request-method :get
+                        :uri "/stats"}))
+                global)))))
