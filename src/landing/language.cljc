@@ -44,8 +44,6 @@
 
 (def ^:private cookie-re (re-pattern (str "(?i)\\blang=(?:%3A|:)?(" lang-alt ")\\b")))
 
-(def ^:private accept-re (re-pattern (str "(?i)\\b(" lang-alt ")\\b")))
-
 (defn- header
   "Case-insensitive lookup of a Ring header."
   [req header-name]
@@ -60,14 +58,34 @@
           second
           str/lower-case))
 
+(defn- parse-q
+  "The weight of an `Accept-Language` range: its `q` parameter, 1 without one, 0 when unreadable."
+  [params]
+  (if-let [q (some #(second (re-matches #"(?i)\s*q\s*=(.*)" %)) params)]
+    (or (some-> (re-matches #"[0-9]+(?:\.[0-9]*)?" (str/trim q))
+                #?(:clj Double/parseDouble
+                   :cljs js/parseFloat))
+        0.0)
+    1.0))
+
 (defn accept-lang
-  "Pick the first supported language from `Accept-Language`."
+  "The supported language `Accept-Language` prefers: its ranges by decreasing weight (`q`), in their
+  order when weights are equal, a range refused with `q=0` left out. Only the language of a range is
+  compared, never its region: `de-FR` asks for German, not French."
   [req]
   (some->> (header req "accept-language")
-           (re-seq accept-re)
-           first
-           second
-           str/lower-case))
+           (#(str/split % #","))
+           (keep (fn [range]
+                   (let [[tag & params] (str/split range #";")
+                         lang (some-> tag
+                                      str/trim
+                                      str/lower-case
+                                      (str/split #"-")
+                                      first)
+                         q (parse-q params)]
+                     (when (and (contains? supported-langs lang) (pos? q)) [lang q]))))
+           (sort-by (comp - second))
+           ffirst))
 
 (defn pick-lang
   "Resolve a request's language: cookie → Accept-Language → `default-lang`."
