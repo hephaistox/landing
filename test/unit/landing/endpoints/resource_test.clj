@@ -33,9 +33,9 @@
   (testing "HTML must revalidate every time, in any env"
     (doseq [e [:prod :dev]]
       (with-redefs [env/env e] (is (= "no-cache" (#'sut/cache-control "/fr/index.html"))))))
-  (testing "Default cache for everything else"
-    (is (= "public, max-age=600" (#'sut/cache-control "/robots.txt")))
-    (is (= "public, max-age=600" (#'sut/cache-control nil)))))
+  (testing "Any other file under a stable name revalidates too (REQ-DEP-001)"
+    (doseq [uri ["/robots.txt" "/manifest.json" "/cv_caumond.pdf" nil]]
+      (is (= "no-cache" (#'sut/cache-control uri)) (str uri)))))
 
 (def ^:private byte-array-class (Class/forName "[B"))
 
