@@ -8,6 +8,7 @@
    [landing.availability              :as availability]
    [landing.copyright                 :as copyright]
    [landing.endpoints.cached-response :as cr]
+   [landing.page-settings             :as page-settings]
    [landing.published                 :as published]
    [reitit.ring                       :as rring]
    [ring.middleware.not-modified      :refer [wrap-not-modified]]
@@ -34,12 +35,13 @@
 (def ^:private base-handler (rring/create-resource-handler {:path "/"}))
 
 (defn- with-copyright-year
-  "An HTML page with its copyright year set to `year`, and a `Last-Modified` no older than the
-  start of that year; any other response unchanged."
+  "An HTML page with its copyright year set to `year`, the settings of its scripts
+  (`landing.page-settings`), and a `Last-Modified` no older than the start of that year; any other
+  response unchanged."
   [response uri year]
   (if (and response (str/ends-with? (or uri "") ".html"))
     (-> response
-        (update :body #(copyright/stamp (slurp %) year))
+        (update :body #(copyright/stamp (page-settings/stamp (slurp %)) year))
         (update :headers
                 (fn [headers]
                   (let [k (or (some (fn [k] (when (= "last-modified" (str/lower-case k)) k))

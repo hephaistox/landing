@@ -116,10 +116,18 @@
   }
   restoreDraft();
 
-  async function postWithRetry(body, opts) {
-    // Server rate-limits /contact at 2 req / 6 s per IP; cap attempts at 2.
-    var retries = (opts && opts.retries) || 1;
-    var timeoutMs = (opts && opts.timeoutMs) || 8000;
+  // Set by the server in <meta name="landing-settings"> (REQ-TST-006); these defaults otherwise.
+  function setting(name, fallback) {
+    var meta = document.querySelector('meta[name="landing-settings"]');
+    var m = meta && new RegExp("(?:^|;\\s*)" + name + "=(\\d+)").exec(meta.content);
+    return m ? Number(m[1]) : fallback;
+  }
+
+  async function postWithRetry(body) {
+    // Server rate-limits /contact at 2 req / 6 s per IP: 2 attempts at most by default.
+    var retries = setting("contact-retries", 1);
+    var timeoutMs = setting("contact-timeout-ms", 8000);
+    var delayMs = setting("contact-retry-delay-ms", 300);
     for (var attempt = 0; attempt <= retries; attempt++) {
       var ctrl = new AbortController();
       var t = setTimeout(function () { ctrl.abort(); }, timeoutMs);
@@ -142,7 +150,7 @@
         clearTimeout(t);
         if (attempt === retries) throw e;
       }
-      await new Promise(function (r) { setTimeout(r, 300 * Math.pow(2, attempt)); });
+      await new Promise(function (r) { setTimeout(r, delayMs * Math.pow(2, attempt)); });
     }
   }
 
