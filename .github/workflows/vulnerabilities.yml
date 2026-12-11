@@ -1,24 +1,30 @@
 name: Vulnerabilities
-# Fails when a Clojure or npm dependency has a known vulnerability (`bb vulns`, scripts/vulns.bb), on every
-# push, so a vulnerable dependency is seen as soon as it comes in (socle REQ-MAJ-004); the pins are checked
+# Fails when a Clojure dependency of the jar or an npm package has a known vulnerability (`bb vulns`,
+# scripts/vulns.bb; those of the tools are reported as warnings), on every push and every morning, so a
+# vulnerable dependency is seen as soon as it comes in or is found (socle REQ-MAJ-004); a failure on la
+# starts « Dependencies », which proposes the upgrade (REQ-MAJ-003); the pins are checked
 # towards main by « Dependencies up to date » (`bb deps-check`). Deploy runs the vulns check again on the commit
 # it promotes, against the advisories of that day. Started by « Dependencies » on the upgrade it proposes.
 on:
   push:
     branches: '**'
+  # every morning too, on the default branch (la): an advisory published since the last push is seen
+  schedule:
+    - cron: '0 4 * * *'
   workflow_dispatch:
 jobs:
   vulnerabilities:
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+      actions: write
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Cache clojure dependencies
         # Restored before the first bb or clojure call, so a run does not depend on Maven Central and
         # GitHub answering: both refuse robots with 429 at times
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.m2/repository
@@ -27,15 +33,26 @@ jobs:
           key: cljdeps-${{ hashFiles('deps.edn', 'bb.edn') }}
           restore-keys: cljdeps-
       - name: Install java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
           java-version: '21.0.13'
       - name: Install clojure tools
         # Same pin as « Commit validation »
-        uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74
+        uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74 # v13.7.0
         with:
           cli: 1.12.8.1686
           bb: 1.13.231
+      - name: Install node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.0'
       - name: Known vulnerabilities
         run: bb vulns
+      - name: Propose a fixed version to la
+        # REQ-MAJ-003: npm and the GitHub actions get theirs from Dependabot; the Clojure dependencies from
+        # « Dependencies », which upgrades them all and proposes the result to la.
+        if: failure() && (github.event_name == 'schedule' || github.ref == 'refs/heads/la')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run dependencies.yml --ref la -R "$GITHUB_REPOSITORY"

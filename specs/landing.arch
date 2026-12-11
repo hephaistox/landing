@@ -325,10 +325,21 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // ses limites et seuils réglés (/version), ou si le site ne force plus HTTPS. Une fois main avancée, il attend que
     // la production tourne sur le commit promu.
     //
-    // Dépendances : les dépendances Clojure sont montées par `bb deps` (antq, et le pin d'auto-build). Les actions
-    // GitHub et les paquets npm le sont par Dependabot (.github/dependabot.yml), sur la ; quand « Commit validation »,
-    // Audit et Vulnerabilities ont réussi tous les trois sur son commit, dependabot_merge.yml avance la sur ce commit,
-    // par avance rapide ; la production le reçoit par Deploy.
+    // Dépendances : les dépendances Clojure sont montées chaque semaine par « Dependencies » (`bb deps` : antq, et le
+    // pin d'auto-build), qui rafraîchit aussi les fichiers copiés d'auto-web et d'auto-build (`bb copy`) ; ce qui
+    // change dans .github/workflows, que son jeton ne peut pas pousser, est cité dans sa pull request, à reporter à la
+    // main. Les actions GitHub et les paquets npm, Font Awesome compris, le sont par Dependabot (.github/dependabot.yml),
+    // sur la, branche par défaut du dépôt, où vont aussi ses correctifs de sécurité. Vulnerabilities tourne à chaque
+    // push et chaque matin : une faille dans le jar lance « Dependencies ». Quand « Commit validation », Audit et
+    // Vulnerabilities ont réussi tous les trois sur son commit, dependabot_merge.yml avance la sur ce commit, par
+    // avance rapide ; la production le reçoit par Deploy.
+    //
+    // Outils de la chaîne : chacun à une version fixée dans le dépôt — actions à un commit, image ubuntu-24.04, Java,
+    // CLI Clojure, bb et outils par setup-clojure, Node par setup-node, paquets npm par package-lock.json (npm ci),
+    // fd, Chrome, ImageMagick et Inter par scripts/ci-tools.sh (contrôlés par leur SHA-256). Chez l'hébergeur,
+    // clevercloud/build.sh installe la même CLI Clojure et refuse un autre Java que 21. Téléchargements repris :
+    // Maven par son miroir puis Central, npm (.npmrc), ci-tools.sh, OSV.dev (vulns.bb), le rapport de mesures
+    // (build.clj), et la commande entière quand une source refuse (Commit validation, build.sh).
 
     // ─────────────────────────────────────────────────────────────────────
     // DÉPLOIEMENT

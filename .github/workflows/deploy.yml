@@ -14,7 +14,7 @@ on:
 jobs:
   promote:
     if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       actions: read
@@ -24,7 +24,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: la
           fetch-depth: 0
@@ -34,7 +34,7 @@ jobs:
       - name: Cache clojure dependencies
         # Restored before the first bb or clojure call, so a run does not depend on Maven Central and
         # GitHub answering: both refuse robots with 429 at times
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.m2/repository
@@ -54,12 +54,12 @@ jobs:
             echo "::error::« Commit validation » has not succeeded on $sha, the head of la"; exit 1
           fi
       - name: Install java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
           java-version: '21.0.13'
       - name: Install clojure tools
-        uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74
+        uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74 # v13.7.0
         with:
           cli: 1.12.8.1686
           bb: 1.13.231
@@ -169,12 +169,12 @@ jobs:
     # Runs on every push to main: the one made by « promote » (with the deploy key) passes, since it is the
     # head of la; any other push is refused by the ruleset before it gets here.
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: The new head of main is already on la
