@@ -14,7 +14,7 @@
   font-family: 'Font Awesome 6 Free';
   font-style: normal;
   font-weight: 900;
-  font-display: block;
+  font-display: optional;
   src: url("../webfonts/fa-solid-900.woff2") format("woff2"); }
 
 .fas,
