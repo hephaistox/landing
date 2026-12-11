@@ -87,6 +87,12 @@
       (is (every? (fn [[a b]] (<= b (inc a))) (partition 2 1 levels)) "no heading level skipped")
       (is (not (re-find #"<i class=\"(?:fa|icon)[^\"]*\"(?![^>]*aria-hidden)" html))
           "icons are hidden from screen readers, their meaning carried by text")
+      (doseq [svg (re-seq #"<svg\b[^>]*>" html)]
+        (is (re-find #"aria-hidden=\"true\"|aria-label=\"[^\"]+\"|aria-labelledby=\"[^\"]+\"" svg)
+            (str svg " is hidden from screen readers, or has a name")))
+      (doseq [nav (re-seq #"<nav\b[^>]*>" html)]
+        (is (re-find #"aria-label=\"[^\"]+\"" nav)
+            (str nav " has a name that tells it from the others")))
       (doseq [[_ tag attrs inner] (re-seq #"(?s)<(a|button)\b([^>]*)>(.*?)</\1>" html)]
         (is (not (str/blank? (accessible-name attrs inner))) (str "<" tag attrs "> has a name"))))))
 
