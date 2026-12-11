@@ -8,7 +8,8 @@
    [landing.clock          :as clock]
    [landing.config         :as config]
    [landing.mail           :as mail]
-   [landing.stats          :as stats]))
+   [landing.stats          :as stats]
+   [landing.vigie-id       :as vigie-id]))
 
 (defn max-per-hour [] (config/env-long "LANDING_JS_ERROR_MAX_PER_HOUR" 50))
 
@@ -16,7 +17,7 @@
   (js/watcher {:max-per-hour #(max-per-hour)
                :counted-today? (fn [day error] (pos? (stats/stored-count day "js-error" error)))
                :alert! (fn [subject text] (mail/send! subject text))
-               :monitor? :landing/vigie
+               :monitor? vigie-id/vigie-request?
                :clock #(clock/now-ms)
                :signature "hephaistox.fr"}))
 

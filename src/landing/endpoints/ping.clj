@@ -1,10 +1,10 @@
 (ns landing.endpoints.ping
   "Simple ping endpoint returning pong"
   (:require
-   [muuntaja.core                    :as m]
-   [reitit.ring.middleware.exception :as exception]
-   [reitit.ring.middleware.muuntaja  :as muuntaja]
-   [ring.util.response               :as rr]))
+   [landing.endpoints.api-error     :as api-error]
+   [muuntaja.core                   :as m]
+   [reitit.ring.middleware.muuntaja :as muuntaja]
+   [ring.util.response              :as rr]))
 
 (def ping-handler
   "Returns pong message"
@@ -24,7 +24,7 @@
                         muuntaja/format-negotiate-middleware
                         ;; encoding response body
                         muuntaja/format-response-middleware
-                        ;; exception handling
-                        exception/exception-middleware
+                        ;; exception handling: nothing of the server in the answer (REQ-SEC-011)
+                        api-error/exception-middleware
                         ;; decoding request body
                         muuntaja/format-request-middleware]}])

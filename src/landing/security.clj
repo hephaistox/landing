@@ -5,7 +5,8 @@
    [auto-web.ops.security-events :as sec]
    [landing.clock                :as clock]
    [landing.config               :as config]
-   [landing.mail                 :as mail]))
+   [landing.mail                 :as mail]
+   [landing.stats                :as stats]))
 
 (def default-thresholds
   "Events of a kind over `window-ms` beyond which the operator is alerted (REQ-LND-010). Set well above
@@ -17,6 +18,9 @@
    :honeypot {:max 20
               :window-ms (* 10 60 1000)}
    :cross-site-write {:max 20
+                      :window-ms (* 10 60 1000)}
+   ;; a write sent in clear: the host redirects HTTP to HTTPS, a browser never sends one
+   :plain-http-write {:max 20
                       :window-ms (* 10 60 1000)}
    :oversized-request {:max 50
                        :window-ms (* 10 60 1000)}
@@ -38,9 +42,15 @@
   "The thresholds in force: `default-thresholds` as `LANDING_ALERT_THRESHOLDS` adjusts them (REQ-TST-006)."
   (tuned default-thresholds (config/alert-thresholds-overrides)))
 
+(defn alert-every-ms
+  "At most one alert of a kind in this time: `LANDING_ALERT_EVERY_MIN` minutes, 60 by default (REQ-TST-006)."
+  []
+  (* 60000 (config/env-long "LANDING_ALERT_EVERY_MIN" 60)))
+
 (defonce tracker
   (sec/tracker {:thresholds thresholds
                 :clock #(clock/now-ms)
+                :alert-every-ms (alert-every-ms)
                 :alert! (fn [subject text] (mail/send! subject text))}))
 
 (defn source-hash [ip] (sec/source-hash tracker ip))
@@ -48,9 +58,11 @@
 
 (defn event!
   "Log a security event of `kind` (a key of `thresholds`) caused by `req`, count it, and alert the
-  operator if the count passes its threshold."
-  ([kind req] (sec/event! tracker kind req nil))
-  ([kind req detail] (sec/event! tracker kind req detail)))
+  operator if the count passes its threshold. `detail` names a rule or a field, never what a request
+  carries (REQ-JRN-004). The event also adds to the day's counts, which the reserved view shows
+  (REQ-JRN-012): the log itself is kept 7 days by the host."
+  ([kind req] (event! kind req nil))
+  ([kind req detail] (stats/add! "security" (name kind)) (sec/event! tracker kind req detail)))
 
 (defn wrap-security-events
   "Record the refusals the guards answer with: oversized request (413, 431). A rate-limit refusal is

@@ -1,8 +1,10 @@
 (ns landing.handler
   "Handler turns an http http-request into a response"
   (:require
+   [auto-core.log                     :as core-log]
    [clojure.string                    :as str]
    [env]
+   [landing.config                    :as config]
    [landing.endpoints.contact         :refer [contact-route]]
    [landing.endpoints.csp-report      :refer [csp-report-route]]
    [landing.endpoints.default-handler :refer [default-handler not-found-for-lang]]
@@ -11,6 +13,7 @@
    [landing.endpoints.resource        :refer [resource-handler]]
    [landing.endpoints.stats           :refer [js-error-route stats-route]]
    [landing.endpoints.swagger         :refer [api-swagger]]
+   [landing.endpoints.version         :as version]
    [landing.language                  :refer [pick-lang]]
    [landing.limits                    :as limits]
    [landing.security                  :as security]
@@ -22,17 +25,21 @@
   "Redirect `/` to the language-specific static index page.
   Honors `lang` cookie, then `Accept-Language`, then defaults to `fr`."
   [prefix]
-  [prefix {:get {:handler (fn [req]
-                            {:status 302
-                             :headers {"Location" (str "/" (pick-lang req) "/index.html")}})}}])
+  (let [redirect (fn [req]
+                   {:status 302
+                    :headers {"Location" (str "/" (pick-lang req) "/index.html")}})]
+    [prefix {:get {:handler redirect}
+             :head {:handler redirect}}]))
 
 (defn lang-page-redirect-route
   "Redirect a top-level static page (e.g. `/index.html`, `/404.html`) to its
   language-prefixed location."
   [path]
-  [path {:get {:handler (fn [req]
-                          {:status 302
-                           :headers {"Location" (str "/" (pick-lang req) path)}})}}])
+  (let [redirect (fn [req]
+                   {:status 302
+                    :headers {"Location" (str "/" (pick-lang req) path)}})]
+    [path {:get {:handler redirect}
+           :head {:handler redirect}}]))
 
 (def ^:private legacy-slug-re
   "Shape a legacy article slug must have to be echoed into a `Location` header: letters, digits, and
@@ -75,21 +82,21 @@
 (defn lang-home-route
   "Redirect (301) the bare address of a language, `/fr` or `/en`, to its home page."
   [lang]
-  [(str "/" lang)
-   {:get {:handler (constantly {:status 301
-                                :headers {"Location" (str "/" lang "/index.html")}})}}])
+  (let [redirect (constantly {:status 301
+                              :headers {"Location" (str "/" lang "/index.html")}})]
+    [(str "/" lang)
+     {:get {:handler redirect}
+      :head {:handler redirect}}]))
 
-(defn api-docs?
-  "Whether the Swagger UI and OpenAPI docs are served: always in development, elsewhere only where
-  `LANDING_API_DOCS` is `true` — the la acceptance app sets it, production does not (US-001,
-  REQ-LIV-004 of the socle: a development tool is not delivered to production)."
-  [env api-docs-var]
-  (or (= :dev env) (= "true" api-docs-var)))
+(def api-docs?
+  "Whether the API documentation is served (`landing.endpoints.version`)."
+  version/api-docs?)
 
 (defn router
   []
   (rring/router [(ping-route "/ping")
                  (health-route "/health")
+                 (version/version-route "/version")
                  (root-redirect-route "/")
                  (lang-page-redirect-route "/index.html")
                  (lang-page-redirect-route "/404.html")
@@ -177,9 +184,10 @@
   (fn [req]
     (if (and (= "http" (get-in req [:headers "x-forwarded-proto"]))
              (not (safe-methods (:request-method req))))
-      {:status 403
-       :headers {"Content-Type" "text/plain; charset=utf-8"}
-       :body "HTTPS required"}
+      (do (security/event! :plain-http-write req)
+          {:status 403
+           :headers {"Content-Type" "text/plain; charset=utf-8"}
+           :body "HTTPS required"})
       (handler req))))
 
 (defn cross-site?
@@ -209,7 +217,7 @@
   [handler]
   (fn [req]
     (if (and (not (safe-methods (:request-method req))) (cross-site? req))
-      (do (security/event! :cross-site-write req (str "origin " (get-in req [:headers "origin"])))
+      (do (security/event! :cross-site-write req)
           {:status 403
            :headers {"Content-Type" "text/plain; charset=utf-8"}
            :body "Cross-site request refused"})
@@ -289,9 +297,10 @@
         (handler req)))))
 
 (def max-headers-bytes
-  "The most a request's headers may weigh, names and values together (REQ-SEC-006). The server bounds each
-  header line (8 KB) and the body (1 MB, `landing.web-server`); this bounds their sum."
-  (* 16 1024))
+  "The most a request's headers may weigh, names and values together (REQ-SEC-006): 16 KB, or
+  `LANDING_MAX_HEADERS_BYTES`. The server bounds each header line (8 KB) and the body (1 MB,
+  `landing.web-server`); this bounds their sum."
+  (config/env-long "LANDING_MAX_HEADERS_BYTES" (* 16 1024)))
 
 (defn wrap-bounded-headers
   "Refuse (431) a request whose headers together weigh more than `max-headers-bytes`, before anything
@@ -304,6 +313,38 @@
        :headers {"Content-Type" "text/plain; charset=utf-8"}
        :body "Request headers too large"}
       (handler req))))
+
+(defn request-timeout-ms
+  "The longest a request may take (REQ-SEC-008, REQ-LND-007): 7 seconds, or `LANDING_REQUEST_TIMEOUT_MS`.
+  It covers the slow-down near a rate limit (2 s at most, `landing.limits`) and the database (5 s at most,
+  `landing.db`), and ends before the contact page gives up waiting (8 s)."
+  []
+  (config/env-long "LANDING_REQUEST_TIMEOUT_MS" 7000))
+
+(defn wrap-request-timeout
+  "Interrupt a request that lasts longer than `timeout-ms` and answer 503, with when to come back: the
+  thread that serves it is interrupted, so a wait or a call to the database ends there. An exception of
+  the handler is thrown again as it was."
+  ([handler] (wrap-request-timeout handler (request-timeout-ms)))
+  ([handler timeout-ms]
+   (fn [req]
+     (let [work (future (try {:response (handler req)} (catch Throwable t {:thrown t})))
+           {:keys [response thrown]
+            :as done}
+           (deref work timeout-ms nil)]
+       (cond
+         (nil? done) (do (future-cancel work)
+                         (core-log/error (str "Request interrupted after " timeout-ms
+                                              " ms: " (some-> (:request-method req)
+                                                              name)
+                                              " " (stats/counted-name (:uri req))))
+                         {:status 503
+                          :headers {"Content-Type" "text/plain; charset=utf-8"
+                                    "Retry-After" "10"
+                                    "Cache-Control" "no-store"}
+                          :body "The server took too long to answer"})
+         thrown (throw thrown)
+         :else response)))))
 
 (defn handler
   []
@@ -322,9 +363,11 @@
       wrap-bounded-headers
       ;; every refusal below is recorded as a security event
       security/wrap-security-events
-      ;; counted anonymously, refusals included (landing.stats); what the rate limits refuse is not
-      stats/wrap-stats
       ;; a source over its limits costs nothing more than counting
       limits/wrap-rate-limits
+      ;; no request lasts longer than its maximum, the wait near a rate limit included
+      wrap-request-timeout
+      ;; counted anonymously, every refusal included, those of the rate limits too (landing.stats)
+      stats/wrap-stats
       ;; outermost, so every response carries them: a page, a redirect to the canonical host, a refusal
       wrap-security-headers))

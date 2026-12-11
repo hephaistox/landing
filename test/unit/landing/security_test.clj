@@ -1,10 +1,13 @@
 (ns landing.security-test
   (:require
    [clojure.test      :refer [deftest is]]
+   [landing.clock]
    [landing.endpoints.contact]
    [landing.handler   :as handler]
    [landing.mail      :as mail]
    [landing.security  :as sut]
+   [landing.stats     :as stats]
+   [landing.web-server]
    [ring.mock.request :as mock]))
 
 ;; the hash, the threshold and the alert's text are tested with `auto-web.ops.security-events`
@@ -50,9 +53,51 @@
                           #(h (-> (mock/request :post "/contact")
                                   (mock/header "sec-fetch-site" "cross-site")))))
       (is (event-counted? :invalid-input #(post (assoc valid :mail "x"))))
+      (is (event-counted? :plain-http-write
+                          #(h (-> (mock/request :post "/contact")
+                                  (mock/header "x-forwarded-proto" "http")))))
+      (is (event-counted? :invalid-input
+                          #(h (-> (mock/request :post "/csp-report")
+                                  (assoc :remote-addr (str "10.9.1." (rand-int 250)))
+                                  (mock/body "{\"hello\":1}")))))
+      (is (event-counted? :invalid-input
+                          #(h (-> (mock/request :post "/js-error")
+                                  (assoc :remote-addr (str "10.9.2." (rand-int 250)))
+                                  (mock/body
+                                   "{\"page\":\"/fr/index.html\",\"message\":\"x\",\"more\":1}")))))
       (is (event-counted? :honeypot #(post (assoc valid :check_field "bot"))))
       (is (event-counted? :rate-limit
                           ;; /ping allows 3 in 7 s per address: the 4th is refused
                           #(let [ip (str "10.8." (rand-int 250) "." (rand-int 250))]
                              (dotimes [_ 4]
                                (h (assoc (mock/request :get "/ping") :remote-addr ip)))))))))
+
+(deftest a-request-the-server-refused-for-its-size-is-an-event-test
+  (is (event-counted? :oversized-request
+                      #(landing.web-server/server-event! "httpkit.server.status.413")))
+  (is (event-counted? :oversized-request
+                      #(landing.web-server/server-event! "httpkit.server.status.414")))
+  (is (not (event-counted? :oversized-request
+                           #(landing.web-server/server-event! "httpkit.server.status.404")))))
+
+(deftest events-are-counted-for-the-reserved-view-test
+  ;; REQ-JRN-012
+  (let [day (stats/day (landing.clock/now-ms))
+        before (get @stats/counts [day "security" "honeypot"] 0)]
+    (sut/event! :honeypot
+                {:request-method :post
+                 :uri "/contact"})
+    (is (= (inc before) (get @stats/counts [day "security" "honeypot"])))))
+
+(deftest an-event-logs-nothing-a-request-carries-test
+  ;; REQ-JRN-004: the Origin of a cross-site write is not written
+  (let [details (atom [])]
+    (with-redefs [sut/event! (fn [kind & args]
+                               (when (= :cross-site-write kind)
+                                 (swap! details conj (vec (rest args)))))]
+      ((handler/handler)
+       (-> (mock/request :post "/contact")
+           (assoc :remote-addr (str "10.9.3." (rand-int 250)))
+           (mock/header "origin" "https://evil.example")
+           (mock/header "sec-fetch-site" "cross-site"))))
+    (is (= [[]] @details))))

@@ -11,13 +11,24 @@
    [landing.config          :as config]
    [landing.js-errors       :as js-errors]
    [landing.security        :as security]
-   [landing.stats           :as stats]))
+   [landing.stats           :as stats]
+   [malli.core              :as m]))
 
 ;; ********************************************************************************
 ;; JavaScript errors
 ;; ********************************************************************************
 
-(def max-report-chars 2048)
+(def max-report-chars
+  "A report is a path and a message of 200 characters at most (`LANDING_JS_ERROR_MAX_CHARS`)."
+  (config/env-long "LANDING_JS_ERROR_MAX_CHARS" 2048))
+
+(def report-schema
+  "What `js/errors.js` sends, and nothing else (REQ-SEC-004): the page's path and the error's message."
+  [:map {:closed true}
+   ["page"
+    [:string {:min 1
+              :max 300}]]
+   ["message" [:string {:max 1000}]]])
 
 (defn error-name
   "The counter of a reported error: its page, as counted, and its message, on one line, cut short."
@@ -30,14 +41,15 @@
                      slurp)
         report (when (and body (<= (count body) max-report-chars))
                  (try (json/read-value body) (catch Exception _ nil)))]
-    (if (map? report)
+    (if (m/validate report-schema report)
       (let [error (error-name report)]
         (stats/add! "js-error" error)
         (js-errors/reported! req error)
         {:status 204
          :headers {}})
-      {:status 400
-       :headers {}})))
+      (do (security/event! :invalid-input req "js-error")
+          {:status 400
+           :headers {}}))))
 
 (defn js-error-route
   [prefix]
