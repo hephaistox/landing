@@ -11,6 +11,9 @@
   | `SMTP_USER`, `SMTP_PASSWORD`   | none: no e-mail    | its account                                  |
   | `LANDING_LIMITS_FACTOR`        | 1                  | multiplies every rate limit                  |
   | `LANDING_LIMITS`               | none               | EDN, per rule: `{:contact {:max 5}}`          |
+  | `LANDING_ALERT_THRESHOLDS`     | none               | EDN, per kind of security event: `{:honeypot {:max 5}}` (`landing.security`) |
+  | `LANDING_CONTACT_RETENTION_YEARS`| 3                | years a contact request is kept (`landing.retention`) |
+  | `LANDING_API_DOCS`             | none: no docs      | `true`: serve the API documentation, on the la app only (`landing.handler`) |
   | `LANDING_DB_CONNECT_TIMEOUT_MS`| 2000               | connecting to the database                   |
   | `LANDING_DB_SOCKET_TIMEOUT_MS` | 3000               | waiting for its answer                       |
   | `LANDING_MAIL_MAX_RETRIES`     | 5                  | attempts after a failed e-mail               |
@@ -37,3 +40,8 @@
   "`{rule-name {:max n :window-ms m}}` read from `LANDING_LIMITS`."
   []
   (settings/setting "LANDING_LIMITS" {} settings/parse-edn-map))
+
+(defn alert-thresholds-overrides
+  "`{kind {:max n :window-ms m}}` read from `LANDING_ALERT_THRESHOLDS`."
+  []
+  (settings/setting "LANDING_ALERT_THRESHOLDS" {} settings/parse-edn-map))

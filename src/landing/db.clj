@@ -38,8 +38,8 @@
 (defn query
   "The INSERT storing one contact-form submission, as a `next.jdbc` parameterized statement —
   `[sql & params]`. Every value is **bound**, never concatenated into the SQL: these fields come
-  straight from a public form, and this database also holds the Agora accounts, so a quote escaping
-  its value would reach far beyond the CONTACTS table. The date stored is the site's clock
+  straight from a public form, and this database is shared with another application's data, so a
+  quote escaping its value would reach far beyond the CONTACTS table. The date stored is the site's clock
   (`landing.clock`), not the database's."
   ([company name firstname mail phone] (query company name firstname mail phone nil))
   ([company name firstname mail phone message]

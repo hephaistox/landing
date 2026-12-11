@@ -11,6 +11,13 @@
 
 (deftest thresholds-are-landings-test
   (is (= 20 (get-in sut/thresholds [:honeypot :max])))
+  (is (= {:max 2
+          :window-ms 600000}
+         (:honeypot (sut/tuned sut/default-thresholds
+                               {:honeypot {:max 2}
+                                :unknown {:max 1}})))
+      "REQ-TST-006 a setting changes one value of one kind")
+  (is (not (contains? (sut/tuned sut/default-thresholds {:unknown {:max 1}}) :unknown)))
   (is (re-matches #"[0-9a-f]{12}" (sut/source-hash "203.0.113.7")) "never in clear"))
 
 (defn- event-counted?

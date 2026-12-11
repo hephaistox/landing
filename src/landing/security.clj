@@ -4,9 +4,10 @@
   (:require
    [auto-web.ops.security-events :as sec]
    [landing.clock                :as clock]
+   [landing.config               :as config]
    [landing.mail                 :as mail]))
 
-(def thresholds
+(def default-thresholds
   "Events of a kind over `window-ms` beyond which the operator is alerted (REQ-LND-010). Set well above
   what visitors and ordinary robots cause: an alert means an attack, not noise."
   {:rate-limit {:max 200
@@ -24,6 +25,18 @@
    ;; a wrong password on the reserved view of the counts: the operator mistypes it once or twice
    :stats-auth {:max 10
                 :window-ms (* 10 60 1000)}})
+
+(defn tuned
+  "`defaults` as `overrides` adjust them, kind by kind: `{:honeypot {:max 2}}` changes that maximum and
+  nothing else. A kind `defaults` does not have is ignored: a threshold is not invented by a setting."
+  [defaults overrides]
+  (reduce-kv (fn [m kind v] (if (and (contains? m kind) (map? v)) (update m kind merge v) m))
+             defaults
+             overrides))
+
+(def thresholds
+  "The thresholds in force: `default-thresholds` as `LANDING_ALERT_THRESHOLDS` adjusts them (REQ-TST-006)."
+  (tuned default-thresholds (config/alert-thresholds-overrides)))
 
 (defonce tracker
   (sec/tracker {:thresholds thresholds

@@ -1,7 +1,8 @@
 (ns landing.endpoints.health
   "The site's real health (REQ-TST-007, `auto-web.ops.health`): `/ping` says the server answers, `/health`
   says whether the services it needs answer too — the database and the mail server. Deploy reads it on the
-  la app before promoting a commit (REQ-CHD-007). The la app has no mail server: `not configured`."
+  la app before promoting a commit (REQ-CHD-007). A service
+  without its settings (development) is `not configured`."
   (:require
    [auto-web.ops.health :as health]
    [clojure.string      :as str]
