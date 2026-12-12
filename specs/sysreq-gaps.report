@@ -44,3 +44,8 @@ le JavaScript des pages n'est pas testé) et REQ-CTC-014 (accusé de réception 
 - REQ-SOB-004 du socle : 27 à 33 % du CSS et du JavaScript chargés servent sur chaque page principale (mesure de
   l'Audit, publiée sur la page Performances), pour 70 % visés. W3.CSS, chargé en entier, en est la cause
   principale : le réduire aux règles que le site utilise, comme les icônes.
+- Exigences du socle que rien ne constate encore (#258) : chez l'hébergeur et hors du dépôt, REQ-TST-002 (contenu
+  de la base de la), REQ-CMP-002 (bascule d'instance sans interruption), REQ-JRN-005 (conservation réelle des
+  journaux), REQ-EXP-001 (zone et serveur de mail réels), REQ-EXP-008 (la vigie, dans son dépôt), REQ-CHD-001 et
+  REQ-CHD-008 (branche et déclencheur de chaque application) ; dans un navigateur, REQ-AFF-012 (200 %),
+  REQ-ACC-013 (espacements) et REQ-WAC-004 (couleurs imposées) ne sont contrôlés qu'automatiquement.
