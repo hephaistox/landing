@@ -311,6 +311,22 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     "Le site doit réserver la lecture de ses journaux aux membres de son organisation chez l'hébergeur, sans
      tracer chaque lecture."
     priority must
+
+  REQ-LND-026 "Dérogation aux constats du socle : ce qui ne se vérifie que chez l'hébergeur ou dans un navigateur" : ubiquitous
+    depends-on REQ-LND-001
+    source "specs/sysreq-gaps.report"
+    :: "Décidée par l'exploitant. Ni le dépôt ni la chaîne de déploiement ne constatent ces exigences du socle,
+        qui restent dues. Chez l'hébergeur ou hors du dépôt : REQ-TST-002 (contenu de la base de la),
+        REQ-CMP-002 (bascule d'instance sans interruption), REQ-JRN-005 (conservation réelle des journaux),
+        REQ-EXP-001 (zone et serveur de mail réels), REQ-EXP-008 (la vigie, dans son dépôt), REQ-CHD-001 et
+        REQ-CHD-008 (branche et déclencheur de chaque application). Dans un navigateur : REQ-AFF-012 (rendu à
+        200 %), REQ-ACC-013 (espacements) et REQ-WAC-004 (couleurs imposées), que seul le contrôle automatique
+        des pages regarde. Raison : ces constats se font à la main, dans la console de l'hébergeur ou page par
+        page, et les refaire à chaque version est disproportionné pour un site tenu par une seule personne. À
+        lever par le relevé de l'issue #258"
+    "Le site doit tenir pour non constatées, et non pour satisfaites, les exigences du socle qui ne se vérifient
+     que chez son hébergeur ou à la main dans un navigateur, tant que leur relevé n'est pas fait."
+    priority must
 }
 
 // -----------------------------------------------------------------------------
