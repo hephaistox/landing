@@ -7,7 +7,7 @@
   "version": "1.0.0",
   "author": "Hephaistox <info@hephaistox.fr>",
   "devDependencies": {
-    "@fortawesome/fontawesome-free": "6.7.2",
+    "@fortawesome/fontawesome-free": "7.3.1",
     "axe-core": "^4.14.1",
     "shadow-cljs": "^3.5.15"
   }
