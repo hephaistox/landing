@@ -95,6 +95,7 @@ html { scroll-behavior: smooth;}
 :where(html[data-theme="light"]) #menu-sidebar .menu-section {
     color: #5c636d;}
 #menu-sidebar .w3-bar-item {
+  overflow-wrap: anywhere;
   margin: 2px 0;
   padding: 8px 12px;
   border-left: 3px solid transparent;
@@ -446,3 +447,10 @@ img {
 @media print {.theme-choice {display: none !important;}}
 html.printable .theme-choice {display: none !important;}
 .cf-message {resize: vertical; min-height: 6em;}
+
+/* --- enlarged text, wider spacing (REQ-AFF-012, REQ-ACC-013) ----------------------------------
+   A word longer than its line is cut rather than pushed out of the screen: a visitor who doubles the text
+   size or widens the spacing of letters keeps every word in view, on the narrowest screens too. */
+body {
+  overflow-wrap: break-word;
+}
