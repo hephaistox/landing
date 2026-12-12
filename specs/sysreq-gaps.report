@@ -12,7 +12,7 @@ laisse à l'application, dérogations, et ce qui est propre au contact.
   à la et à la production (020, REQ-TST-001 et 003), état d'exploitation en mémoire (021, REQ-CMP-001 et 008), la
   déployée avant la fin des tests (022, REQ-CHD-002), adresses de l'hébergeur dans l'historique du dépôt (023,
   REQ-SEC-021), brouillon du formulaire dans le stockage de session (024, REQ-TRC-001), lectures des journaux non
-  tracées (025, REQ-JRN-007).
+  tracées (025, REQ-JRN-007), constats non faits chez l'hébergeur et dans un navigateur (026).
 - Contact (CTC) : 001 à 003, 006 à 009, 011, 013, 014.
 
 Identifiants réservés, jamais réattribués : REQ-CTC-004, 005, 010, 012 ; REQ-LNG, REQ-STA, REQ-PRO, REQ-MEP,
@@ -44,8 +44,4 @@ le JavaScript des pages n'est pas testé) et REQ-CTC-014 (accusé de réception 
 - REQ-SOB-004 du socle : 27 à 33 % du CSS et du JavaScript chargés servent sur chaque page principale (mesure de
   l'Audit, publiée sur la page Performances), pour 70 % visés. W3.CSS, chargé en entier, en est la cause
   principale : le réduire aux règles que le site utilise, comme les icônes.
-- Exigences du socle que rien ne constate encore (#258) : chez l'hébergeur et hors du dépôt, REQ-TST-002 (contenu
-  de la base de la), REQ-CMP-002 (bascule d'instance sans interruption), REQ-JRN-005 (conservation réelle des
-  journaux), REQ-EXP-001 (zone et serveur de mail réels), REQ-EXP-008 (la vigie, dans son dépôt), REQ-CHD-001 et
-  REQ-CHD-008 (branche et déclencheur de chaque application) ; dans un navigateur, REQ-AFF-012 (200 %),
-  REQ-ACC-013 (espacements) et REQ-WAC-004 (couleurs imposées) ne sont contrôlés qu'automatiquement.
+- Constats non faits chez l'hébergeur et dans un navigateur : dérogation REQ-LND-026, à lever par #258.
