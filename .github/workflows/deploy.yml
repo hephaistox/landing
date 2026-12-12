@@ -85,7 +85,7 @@ jobs:
           # the address of the la app is a repository variable, not written here
           la="${{ vars.LA_URL }}"
           [ -n "$la" ] || { echo "::error::The repository variable LA_URL is not set"; exit 1; }
-          running=$(curl -s "$la/version" | jq -r '.commit // empty' 2>/dev/null)
+          running=$(curl -s "$la/version" | jq -r '.commit // empty' 2>/dev/null || true)
           echo "la runs: ${running:-nothing known}"
           if [ "$running" != "$SHA" ]; then
             echo "::error::la runs ${running:-an unknown commit}, not $SHA, the head of la: wait for its deployment (or switch it on), then run Deploy again"; exit 1
@@ -145,7 +145,8 @@ jobs:
         # expected. Up to 20 minutes, then a failure: main has moved, production has not.
         run: |
           for i in $(seq 40); do
-            running=$(curl -s https://hephaistox.fr/version | jq -r '.commit // empty' 2>/dev/null)
+            # `|| true`: until the new version answers, /version is a 404 page, which jq refuses
+            running=$(curl -s https://hephaistox.fr/version | jq -r '.commit // empty' 2>/dev/null || true)
             [ "$running" = "$SHA" ] && { echo "Production runs $SHA"; exit 0; }
             sleep 30
           done
