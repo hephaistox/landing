@@ -283,7 +283,7 @@ Chemins relatifs à `/Users/anthonycaumond/Dev/prod/hephaistox/landing/`.
 
 ## Remarques sans effet sur un verdict
 
-- REQ-LEG-002 : le siège est à Vichy et le RCS indiqué est Clermont-Ferrand ; à vérifier sur l'extrait Kbis (hors référentiel).
+- REQ-LEG-002 : le siège est à Vichy ; SIRET (999 469 349 00024) et RCS (Cusset) mis à jour le 14 décembre 2026 (#266).
 - REQ-LEG-008 : ordre « Hephaistox © 2026 » ; année lue sur l'horloge système, pas sur `landing.clock`.
 - REQ-PRF : la phrase « État au 11 décembre 2026 » est écrite à la main dans `about-site.html` (les mesures, elles, sont injectées par `build.clj:353-367` et `availability.clj`).
 - REQ-REF-002 : titre « Contacts » commun aux deux langues.
