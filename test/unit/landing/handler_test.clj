@@ -25,6 +25,10 @@
     :else (str body)))
 
 (deftest root-redirect-test
+  (testing "a cache keeps one redirection per language"
+    (is (= "Accept-Language, Cookie"
+           (-> (get-route (sut/root-redirect-route "/") {})
+               (get-in [:headers "Vary"])))))
   (testing "defaults to French when no cookie nor Accept-Language"
     (is (= "/fr/index.html"
            (-> (get-route (sut/root-redirect-route "/") {})

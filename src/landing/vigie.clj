@@ -8,13 +8,14 @@
   development receive no heartbeat. A heartbeat without the token is refused (404) and counted as a
   security event."
   (:require
-   [auto-web.ops.vigie :as v]
-   [landing.clock      :as clock]
-   [landing.config     :as config]
-   [landing.mail       :as mail]
-   [landing.security   :as security]
-   [landing.vigie-id   :as vigie-id]
-   [mount.core         :refer [defstate]])
+   [auto-web.ops.vigie                :as v]
+   [landing.clock                     :as clock]
+   [landing.config                    :as config]
+   [landing.endpoints.default-handler :as default-handler]
+   [landing.mail                      :as mail]
+   [landing.security                  :as security]
+   [landing.vigie-id                  :as vigie-id]
+   [mount.core                        :refer [defstate]])
   (:import (java.util.concurrent Executors ScheduledExecutorService TimeUnit)))
 
 (def ^:private token vigie-id/token)
@@ -38,6 +39,7 @@
   (v/heartbeat-handler {:token #(token)
                         :clock #(clock/now-ms)
                         :last-beat last-beat
+                        :not-found #(default-handler/not-found %)
                         :on-invalid
                         #(security/event! :invalid-input % "pouls de la vigie sans jeton valide")}))
 

@@ -8,6 +8,7 @@
   The helpers (`default-lang`, `supported-langs`, `pick-lang`, …) are used by handlers that build
   URL paths or pick a static file under `resources/public/<lang>/`."
   (:require
+   [auto-web.lang  :as lang]
    [clojure.string :as str]))
 
 (def languages
@@ -58,36 +59,25 @@
           second
           str/lower-case))
 
-(defn- parse-q
-  "The weight of an `Accept-Language` range: its `q` parameter, 1 without one, 0 when unreadable."
-  [params]
-  (if-let [q (some #(second (re-matches #"(?i)\s*q\s*=(.*)" %)) params)]
-    (or (some-> (re-matches #"[0-9]+(?:\.[0-9]*)?" (str/trim q))
-                #?(:clj Double/parseDouble
-                   :cljs js/parseFloat))
-        0.0)
-    1.0))
+(def ^:private lang-ids
+  "The supported codes as auto-web's language keywords."
+  (mapv keyword languages))
 
 (defn accept-lang
-  "The supported language `Accept-Language` prefers: its ranges by decreasing weight (`q`), in their
-  order when weights are equal, a range refused with `q=0` left out. Only the language of a range is
-  compared, never its region: `de-FR` asks for German, not French."
+  "The supported language `Accept-Language` prefers, by auto-web's rule (`auto-web.lang/accepted-lang`): by
+  decreasing weight (`q`), in their order when weights are equal, a range refused with `q=0` left out. Only the
+  language of a range is compared, never its region: `de-FR` asks for German, not French."
   [req]
-  (some->> (header req "accept-language")
-           (#(str/split % #","))
-           (keep (fn [range]
-                   (let [[tag & params] (str/split range #";")
-                         lang (some-> tag
-                                      str/trim
-                                      str/lower-case
-                                      (str/split #"-")
-                                      first)
-                         q (parse-q params)]
-                     (when (and (contains? supported-langs lang) (pos? q)) [lang q]))))
-           (sort-by (comp - second))
-           ffirst))
+  (some-> (header req "accept-language")
+          lang/into-languages
+          (lang/accepted-lang lang-ids)
+          name))
 
 (defn pick-lang
-  "Resolve a request's language: cookie → Accept-Language → `default-lang`."
+  "Resolve a request's language: cookie → Accept-Language → `default-lang` (`auto-web.lang/preferred-lang`)."
   [req]
-  (or (cookie-lang req) (accept-lang req) default-lang))
+  (name (lang/preferred-lang (some-> (cookie-lang req)
+                                     keyword)
+                             (header req "accept-language")
+                             lang-ids
+                             (keyword default-lang))))

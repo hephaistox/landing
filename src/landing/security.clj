@@ -51,7 +51,8 @@
   (sec/tracker {:thresholds thresholds
                 :clock #(clock/now-ms)
                 :alert-every-ms (alert-every-ms)
-                :alert! (fn [subject text] (mail/send! subject text))}))
+                :alert! (fn [subject text] (mail/send! subject text))
+                :on-event! stats/record-security!}))
 
 (defn source-hash [ip] (sec/source-hash tracker ip))
 (defn event-count [kind] (sec/event-count tracker kind))
@@ -59,10 +60,10 @@
 (defn event!
   "Log a security event of `kind` (a key of `thresholds`) caused by `req`, count it, and alert the
   operator if the count passes its threshold. `detail` names a rule or a field, never what a request
-  carries (REQ-JRN-004). The event also adds to the day's counts, which the reserved view shows
-  (REQ-JRN-012): the log itself is kept 7 days by the host."
+  carries (REQ-JRN-004). The event also adds to the day's counts, by kind and by page or entry point, which
+  the reserved view shows (REQ-JRN-012): the log itself is kept 7 days by the host."
   ([kind req] (event! kind req nil))
-  ([kind req detail] (stats/add! "security" (name kind)) (sec/event! tracker kind req detail)))
+  ([kind req detail] (sec/event! tracker kind req detail)))
 
 (defn wrap-security-events
   "Record the refusals the guards answer with: oversized request (413, 431). A rate-limit refusal is

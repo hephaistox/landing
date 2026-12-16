@@ -46,7 +46,9 @@
                            (copyright/current-year))
       (cr/serve req)))
 
-(defn- static-404-response
+(defn not-found
+  "The page « not found » of the site, in the visitor's language: what an address the site does not serve
+  gets, an entry point refusing to say it exists included (the reserved view, the vigie's heartbeat)."
   [req]
   (static-error-response req 404 "404.html" "<!doctype html><title>404</title><h1>Not found</h1>"))
 
@@ -130,6 +132,6 @@
 ;; ---------------------------------------------------------------------------
 
 (def default-handler
-  (rring/create-default-handler {:not-found static-404-response
+  (rring/create-default-handler {:not-found not-found
                                  :not-acceptable not-acceptable-response
                                  :method-not-allowed method-not-allowed-response}))

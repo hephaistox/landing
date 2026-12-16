@@ -8,14 +8,14 @@
            :cljs-deps {:extra-deps {binaryage/devtools {:mvn/version "1.0.7"}
                                     com.github.hephaistox/auto-web-cljc
                                     {:deps/root "auto_web_cljc"
-                                     :git/sha "c5b99bd731e4be89fcbcab5823619ff265dbdbc5"
+                                     :git/sha "f85dd76856f69cf47ff28cdd1cac02fd902fafeb"
                                      :git/url "https://github.com/hephaistox/auto-web"
                                      :hephaistox/dir "../auto_web"
                                      :hephaistox/root "auto_web_cljc"
                                      :hephaistox/url "https://github.com/hephaistox/auto-web"}
                                     com.github.hephaistox/auto-web-cljs
                                     {:deps/root "auto_web_cljs"
-                                     :git/sha "c5b99bd731e4be89fcbcab5823619ff265dbdbc5"
+                                     :git/sha "f85dd76856f69cf47ff28cdd1cac02fd902fafeb"
                                      :git/url "https://github.com/hephaistox/auto-web"
                                      :hephaistox/dir "../auto_web"
                                      :hephaistox/root "auto_web_cljs"
@@ -59,35 +59,13 @@
   com.brunobonacci/safely {:mvn/version "1.0.0"}
   com.draines/postal {:mvn/version "2.0.5"}
   com.github.hephaistox/auto-web-clj {:deps/root "auto_web_clj"
-                                      ;; http-kit serves: Jetty and the servlet adapter of ring/ring are never
-                                      ;; used, nor ring-devel nor an HTTP client (REQ-LIV-003)
-                                      :exclusions [org.clojure/clojurescript
-                                                   ring/ring-jetty-adapter
-                                                   ring/ring-devel
-                                                   org.ring-clojure/ring-jakarta-servlet
-                                                   clj-http/clj-http]
-                                      :git/sha "c5b99bd731e4be89fcbcab5823619ff265dbdbc5"
+                                      :git/sha "f85dd76856f69cf47ff28cdd1cac02fd902fafeb"
                                       :git/url "https://github.com/hephaistox/auto-web"
                                       :hephaistox/dir "../auto_web"
                                       :hephaistox/root "auto_web_clj"
                                       :hephaistox/url "https://github.com/hephaistox/auto-web"}
   com.github.hephaistox/auto-web-cljc {:deps/root "auto_web_cljc"
-                                       ;; websockets, the router's browser side and other schema libraries,
-                                       ;; test and pretty-printing tools: unused (REQ-LIV-003)
-                                       :exclusions [org.clojure/clojurescript
-                                                    com.taoensso/sente
-                                                    metosin/reitit-frontend
-                                                    metosin/reitit-dev
-                                                    metosin/reitit-spec
-                                                    metosin/reitit-schema
-                                                    metosin/reitit-http
-                                                    metosin/reitit-interceptors
-                                                    metosin/reitit-sieppari
-                                                    metosin/spec-tools
-                                                    lambdaisland/deep-diff
-                                                    org.clojure/test.check
-                                                    fipp/fipp]
-                                       :git/sha "c5b99bd731e4be89fcbcab5823619ff265dbdbc5"
+                                       :git/sha "f85dd76856f69cf47ff28cdd1cac02fd902fafeb"
                                        :git/url "https://github.com/hephaistox/auto-web"
                                        :hephaistox/dir "../auto_web"
                                        :hephaistox/root "auto_web_cljc"

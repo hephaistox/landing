@@ -168,7 +168,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         retient"
     "Le site doit compter chaque jour, sans rien qui distingue un visiteur, les consultations de chaque page,
      les requêtes, codes et temps de réponse de chaque page et point d'entrée, le domaine des sites d'origine,
-     les robots à part et les erreurs JavaScript remontées par les pages, et ne les montrer qu'à qui donne le
+     les sites d'origine de chaque page, les événements de sécurité de chaque page et point d'entrée, les robots
+     à part et les erreurs JavaScript remontées par les pages, et ne les montrer qu'à qui donne le
      mot de passe de la vue réservée."
     priority must
 
