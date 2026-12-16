@@ -152,7 +152,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // Chaque widget est un petit fichier JavaScript de resources/public/js/, nommé d'après son rôle, inclus seulement par
     // les pages qui en ont besoin ; ClojureScript est réservé aux futurs widgets complexes (une build shadow-cljs chacun) :
     // aujourd'hui shadow-cljs ne lance que les tests.
-    container PagesStatiques :: "Pages HTML statiques FR/EN, fragments communs et petits scripts par widget (lang, menu, contact-form, printable, video-consent, errors)"
+    container PagesStatiques :: "Pages HTML statiques FR/EN, fragments communs et petits scripts par widget (lang, menu, contact-form, printable, video-consent, copy-mail, errors)"
         technology "HTML, CSS, JavaScript sans bibliothèque"
         satisfies [REQ-LND-005] {
       requires FormulaireDeContact
