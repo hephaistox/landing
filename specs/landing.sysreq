@@ -130,7 +130,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         qu'elle publie (REQ-PRF-008). Elles sont mesurées à chaque version (workflow Audit) ; toutes les pages du
         site passent en plus le contrôle d'accessibilité, à 1366 et 320 pixels de large (audit.json)"
     "Le site doit retenir comme pages principales, en français et en anglais, l'accueil, Conseil aux TPE (rivalis),
-     Projets informatique, Réalisations, Contact et Performances."
+     Projets informatiques, Réalisations, Contact et Performances."
     priority must
 
   REQ-LND-013 "Sites qui refusent les robots" : ubiquitous

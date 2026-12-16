@@ -292,7 +292,7 @@
 (def ^:private page-names
   {"fr" {"index" "Accueil"
          "rivalis" "Conseil aux TPE"
-         "projets" "Projets informatique"
+         "projets" "Projets informatiques"
          "realisations" "Réalisations"
          "contacts" "Contact"
          "about-site" "Performances"}

@@ -454,3 +454,18 @@ html.printable .theme-choice {display: none !important;}
 body {
   overflow-wrap: break-word;
 }
+
+/* --- the « Copy address » button beside an e-mail address (js/copy-mail.js) --- */
+
+.copy-mail {
+  margin-left: 0.3em;
+  padding: 0.1em 0.6em;
+  border: 1px solid currentColor;
+  border-radius: 0.3em;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+.mail-address {user-select: all; overflow-wrap: anywhere;}
