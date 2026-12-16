@@ -77,6 +77,9 @@
 .fa-arrow-right {
   --fa: "\f061";
 }
+.fa-circle-exclamation {
+  --fa: "\f06a";
+}
 .fa-calendar-days {
   --fa: "\f073";
 }
@@ -85,6 +88,9 @@
 }
 .fa-gears {
   --fa: "\f085";
+}
+.fa-users {
+  --fa: "\f0c0";
 }
 .fa-bars {
   --fa: "\f0c9";
@@ -113,6 +119,9 @@
 .fa-industry {
   --fa: "\f275";
 }
+.fa-universal-access {
+  --fa: "\f29a";
+}
 .fa-handshake {
   --fa: "\f2b5";
 }
@@ -127,6 +136,9 @@
 }
 .fa-route {
   --fa: "\f4d7";
+}
+.fa-user-shield {
+  --fa: "\f505";
 }
 .fa-user-tie {
   --fa: "\f508";
