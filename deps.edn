@@ -8,14 +8,14 @@
            :cljs-deps {:extra-deps {binaryage/devtools {:mvn/version "1.0.7"}
                                     com.github.hephaistox/auto-web-cljc
                                     {:deps/root "auto_web_cljc"
-                                     :git/sha "c5b99bd731e4be89fcbcab5823619ff265dbdbc5"
+                                     :git/sha "d7e1d8c210311adc8723848855348e7bbf6e8a18"
                                      :git/url "https://github.com/hephaistox/auto-web"
                                      :hephaistox/dir "../auto_web"
                                      :hephaistox/root "auto_web_cljc"
                                      :hephaistox/url "https://github.com/hephaistox/auto-web"}
                                     com.github.hephaistox/auto-web-cljs
                                     {:deps/root "auto_web_cljs"
-                                     :git/sha "c5b99bd731e4be89fcbcab5823619ff265dbdbc5"
+                                     :git/sha "d7e1d8c210311adc8723848855348e7bbf6e8a18"
                                      :git/url "https://github.com/hephaistox/auto-web"
                                      :hephaistox/dir "../auto_web"
                                      :hephaistox/root "auto_web_cljs"
@@ -66,7 +66,7 @@
                                                    ring/ring-devel
                                                    org.ring-clojure/ring-jakarta-servlet
                                                    clj-http/clj-http]
-                                      :git/sha "c5b99bd731e4be89fcbcab5823619ff265dbdbc5"
+                                      :git/sha "d7e1d8c210311adc8723848855348e7bbf6e8a18"
                                       :git/url "https://github.com/hephaistox/auto-web"
                                       :hephaistox/dir "../auto_web"
                                       :hephaistox/root "auto_web_clj"
@@ -87,7 +87,7 @@
                                                     lambdaisland/deep-diff
                                                     org.clojure/test.check
                                                     fipp/fipp]
-                                       :git/sha "c5b99bd731e4be89fcbcab5823619ff265dbdbc5"
+                                       :git/sha "d7e1d8c210311adc8723848855348e7bbf6e8a18"
                                        :git/url "https://github.com/hephaistox/auto-web"
                                        :hephaistox/dir "../auto_web"
                                        :hephaistox/root "auto_web_cljc"
