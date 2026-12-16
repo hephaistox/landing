@@ -93,7 +93,24 @@
                                        :hephaistox/root "auto_web_cljc"
                                        :hephaistox/url "https://github.com/hephaistox/auto-web"}
   com.github.seancorfield/next.jdbc {:mvn/version "1.3.1118"}
-  com.mysql/mysql-connector-j {:mvn/version "26.7.0"}}
+  com.mysql/mysql-connector-j {:mvn/version "26.7.0"}
+  ;; What landing's own code uses, declared here rather than received from auto-web (REQ-LIV-003)
+  http-kit/http-kit {:mvn/version "2.9.0"}
+  metosin/jsonista {:mvn/version "1.0.2"}
+  ;; its pretty-printer and its generators are development tools (REQ-LIV-003)
+  metosin/malli {:exclusions [fipp/fipp org.clojure/test.check]
+                 :mvn/version "0.20.4"}
+  metosin/muuntaja {:mvn/version "0.6.12"}
+  metosin/reitit-core {:mvn/version "0.11.0"}
+  metosin/reitit-malli {:mvn/version "0.11.0"}
+  ;; another schema library and a test tool, unused (REQ-LIV-003)
+  metosin/reitit-middleware {:exclusions [lambdaisland/deep-diff metosin/spec-tools]
+                             :mvn/version "0.11.0"}
+  metosin/reitit-ring {:mvn/version "0.11.0"}
+  metosin/reitit-swagger {:mvn/version "0.11.0"}
+  metosin/reitit-swagger-ui {:mvn/version "0.11.0"}
+  mount/mount {:mvn/version "0.1.24"}
+  ring/ring-core {:mvn/version "1.15.6"}}
  ;; Maven Central through Google's mirror, which limits robots far less (Central answers 429 to the CI and
  ;; to Clever's builds), and Central itself as a fallback when the mirror misses an artifact (#226)
  :mvn/repos {"central" {:url "https://maven-central.storage-download.googleapis.com/maven2/"}
