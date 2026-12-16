@@ -57,6 +57,12 @@
               status
               ms))
 
+(defn record-security!
+  "Count a security event of `kind` caused by `req`: by kind, and by page or entry point (REQ-JRN-012). The
+  tracker of `landing.security` calls it for each event."
+  [kind req]
+  (st/record-security! counts (clock/now-ms) {:counted-name counted-name} kind req))
+
 (defn wrap-stats
   "Count every response (REQ-JRN-002): the reserved view's own and the rate limits' refusals too."
   [handler]

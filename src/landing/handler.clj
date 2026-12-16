@@ -21,13 +21,20 @@
    [landing.vigie                     :as vigie]
    [reitit.ring                       :as rring]))
 
+(def ^:private varies-with-visitor
+  "The header of a response that depends on the visitor's language, so that a cache keeps one per language
+  (auto-web's `lang-redirect` says the same)."
+  {"Vary" "Accept-Language, Cookie"})
+
 (defn root-redirect-route
   "Redirect `/` to the language-specific static index page.
   Honors `lang` cookie, then `Accept-Language`, then defaults to `fr`."
   [prefix]
   (let [redirect (fn [req]
                    {:status 302
-                    :headers {"Location" (str "/" (pick-lang req) "/index.html")}})]
+                    :headers (assoc varies-with-visitor
+                                    "Location"
+                                    (str "/" (pick-lang req) "/index.html"))})]
     [prefix {:get {:handler redirect}
              :head {:handler redirect}}]))
 
@@ -37,7 +44,8 @@
   [path]
   (let [redirect (fn [req]
                    {:status 302
-                    :headers {"Location" (str "/" (pick-lang req) path)}})]
+                    :headers
+                    (assoc varies-with-visitor "Location" (str "/" (pick-lang req) path))})]
     [path {:get {:handler redirect}
            :head {:handler redirect}}]))
 
@@ -63,12 +71,13 @@
                      (let [slug (str (:slug path-params))]
                        (if (re-matches legacy-slug-re slug)
                          {:status 301
-                          :headers {"Location" (str "/"
-                                                    (pick-lang req)
-                                                    "/articles/"
-                                                    slug
-                                                    (when-not (str/ends-with? slug ".html")
-                                                      ".html"))}}
+                          :headers (assoc varies-with-visitor
+                                          "Location"
+                                          (str "/"
+                                               (pick-lang req)
+                                               "/articles/"
+                                               slug
+                                               (when-not (str/ends-with? slug ".html") ".html")))}
                          (not-found-for-lang req (pick-lang req)))))}}])
 
 (defn lang-fallback-handler
