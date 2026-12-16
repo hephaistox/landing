@@ -5,14 +5,15 @@
   The view's password is `LANDING_STATS_PASSWORD`, set on the host; without it, the view does not exist
   (404). A wrong password is a security event, and the rate limits bound the attempts."
   (:require
-   [auto-web.ops.js-errors  :as js]
-   [auto-web.ops.stats-view :as view]
-   [jsonista.core           :as json]
-   [landing.config          :as config]
-   [landing.js-errors       :as js-errors]
-   [landing.security        :as security]
-   [landing.stats           :as stats]
-   [malli.core              :as m]))
+   [auto-web.ops.js-errors            :as js]
+   [auto-web.ops.stats-view           :as view]
+   [jsonista.core                     :as json]
+   [landing.config                    :as config]
+   [landing.endpoints.default-handler :as default-handler]
+   [landing.js-errors                 :as js-errors]
+   [landing.security                  :as security]
+   [landing.stats                     :as stats]
+   [malli.core                        :as m]))
 
 ;; ********************************************************************************
 ;; JavaScript errors
@@ -64,6 +65,7 @@
   (view/handler {:password #(config/env-string "LANDING_STATS_PASSWORD" nil)
                  :counts #(stats/all-counts %)
                  :on-bad-password #(security/event! :stats-auth %)
+                 :not-found #(default-handler/not-found %)
                  :realm "Hephaistox"}))
 
 (defn stats-route

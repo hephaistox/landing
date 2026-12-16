@@ -83,11 +83,14 @@
 (deftest events-are-counted-for-the-reserved-view-test
   ;; REQ-JRN-012
   (let [day (stats/day (landing.clock/now-ms))
-        before (get @stats/counts [day "security" "honeypot"] 0)]
+        before (get @stats/counts [day "security" "honeypot"] 0)
+        before-entry (get @stats/counts [day "security-entry" "/contact — honeypot"] 0)]
     (sut/event! :honeypot
                 {:request-method :post
                  :uri "/contact"})
-    (is (= (inc before) (get @stats/counts [day "security" "honeypot"])))))
+    (is (= (inc before) (get @stats/counts [day "security" "honeypot"])))
+    (is (= (inc before-entry) (get @stats/counts [day "security-entry" "/contact — honeypot"]))
+        "and by entry point")))
 
 (deftest an-event-logs-nothing-a-request-carries-test
   ;; REQ-JRN-004: the Origin of a cross-site write is not written
