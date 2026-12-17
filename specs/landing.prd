@@ -2,6 +2,9 @@
 // La conformité au socle (socle/socle_commun.sysreq, socle/socle_web.sysreq) est requise et n'est pas répétée ici :
 // ce fichier ne porte que ce qui est propre à landing. Un écart au socle est suivi par une issue GitHub du label
 // « socle » ; une exigence que landing ne tient pas est une dérogation dans landing.sysreq.
+// Pas de landing.domain, et c'est voulu : le site n'a pas de domaine métier, seulement des pages et un formulaire dont
+// la demande est une donnée plate, décrite dans landing.arch (DemandeDeContact, ContactEnregistre) et contrainte par
+// REQ-CTC-003. Un modèle de domaine ne ferait que la répéter.
 // Identifiants réservés, à ne pas attribuer : FEAT-001 à 018, FEAT-023, FEAT-024.
 
 product "Site vitrine Hephaistox" {
@@ -194,9 +197,10 @@ product "Site vitrine Hephaistox" {
     context "Déclarées dans landing.sysreq : liseurs d'écran (REQ-LND-002), base sans sauvegarde (REQ-LND-014), vue
              réservée par mot de passe (REQ-LND-018), journaux de l'hébergeur (REQ-LND-019), compte d'envoi commun à
              la et à la production (REQ-LND-020), clé d'envoi gardée en mémoire (REQ-LND-021), la déployée avant la
-             fin des tests (REQ-LND-022). Sans objet : la preuve de calcul est en place (REQ-LND-011), les
-             notifications partent d'un serveur en France (OVH), le site n'a pas de page de diagnostic. Reste à
-             décider : lever REQ-LND-022 par les issues #225 et #226."
+             fin des tests (REQ-LND-022), adresses de l'hébergeur dans l'historique du dépôt (REQ-LND-023), brouillon du
+             formulaire en stockage de session (REQ-LND-024), lectures des journaux non tracées (REQ-LND-025), constats
+             faits à la main (REQ-LND-026). Sans objet : la preuve de calcul est en place (REQ-LND-011), les
+             notifications partent d'un serveur en France (OVH), le site n'a pas de page de diagnostic."
     owner "Exploitant"
     deadline 2027-01-15
     status open

@@ -1,5 +1,5 @@
 (ns landing.config
-  "The settings the site reads from its environment (REQ-TST-004, REQ-TST-006): external services,
+  "The settings the site reads from its environment (socle:REQ-TST-004, socle:REQ-TST-006): external services,
   limits, delays and number of attempts, so the la app and the tests set them without changing the
   code. Each has a default, the production value; a value that does not parse is logged and replaced
   by its default, never fatal.

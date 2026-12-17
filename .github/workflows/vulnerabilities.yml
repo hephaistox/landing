@@ -1,8 +1,8 @@
 name: Vulnerabilities
 # Fails when a Clojure dependency of the jar or an npm package has a known vulnerability (`bb vulns`,
 # scripts/vulns.bb; those of the tools are reported as warnings), on every push and every morning, so a
-# vulnerable dependency is seen as soon as it comes in or is found (socle REQ-MAJ-004); a failure on la
-# starts « Dependencies », which proposes the upgrade (REQ-MAJ-003); the pins are checked
+# vulnerable dependency is seen as soon as it comes in or is found (socle:REQ-MAJ-004); a failure on la
+# starts « Dependencies », which proposes the upgrade (socle:REQ-MAJ-003); the pins are checked
 # towards main by « Dependencies up to date » (`bb deps-check`). Deploy runs the vulns check again on the commit
 # it promotes, against the advisories of that day. Started by « Dependencies » on the upgrade it proposes.
 on:
@@ -50,7 +50,7 @@ jobs:
       - name: Known vulnerabilities
         run: bb vulns
       - name: Propose a fixed version to la
-        # REQ-MAJ-003: npm and the GitHub actions get theirs from Dependabot; the Clojure dependencies from
+        # socle:REQ-MAJ-003: npm and the GitHub actions get theirs from Dependabot; the Clojure dependencies from
         # « Dependencies », which upgrades them all and proposes the result to la.
         if: failure() && (github.event_name == 'schedule' || github.ref == 'refs/heads/la')
         env:

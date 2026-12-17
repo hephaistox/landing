@@ -175,7 +175,7 @@ html { scroll-behavior: smooth;}
 @media (max-width: 992px) {
   #menu-sidebar { z-index: 10 !important; }}
 
-/* Contrast (REQ-AFF-003, REQ-ACC-002). The w3 orange, red and grey are too light on a light
+/* Contrast (socle:REQ-AFF-003, socle:REQ-ACC-002). The w3 orange, red and grey are too light on a light
    background, so light mode uses darker shades reaching 4.5:1; on dark backgrounds (dark mode,
    midnight-blue blocks) the original shades already do. */
 @media (prefers-color-scheme: light) {
@@ -203,12 +203,12 @@ html { scroll-behavior: smooth;}
 /* Field borders at 3:1 against the page, in both modes. */
 input.w3-border, textarea.w3-border, select.w3-border {border-color: #767676 !important;}
 
-/* A link inside running text is underlined: its colour alone does not set it apart (REQ-ACC-003). */
+/* A link inside running text is underlined: its colour alone does not set it apart (socle:REQ-ACC-003). */
 p a:link, p a:visited, li a:link, li a:visited, td a:link, td a:visited, dd a:link, dd a:visited {
   text-decoration: underline;}
 p a.w3-button, li a.w3-button, p a.review-link, li a.w3-bar-item {text-decoration: none;}
 
-/* Forced colours (REQ-WAC-004): the system palette replaces the backgrounds, so buttons and cards
+/* Forced colours (socle:REQ-WAC-004): the system palette replaces the backgrounds, so buttons and cards
    keep a border to stay visible as such. */
 @media (forced-colors: active) {
   .w3-button, .home-button, .review-link, .w3-card, .home-offer__label {border: 1px solid ButtonText;}}
@@ -322,7 +322,7 @@ a.external.w3-card::after {
 }
 
 /* The bar of the language links and of the display mode list lets their focus outline show whole: w3 cuts
-   what leaves a bar, its clearfix already holds the floats (REQ-AFF-009). */
+   what leaves a bar, its clearfix already holds the floats (socle:REQ-AFF-009). */
 #header .w3-bar,
 #main-header .w3-bar {
   overflow: visible;
@@ -356,7 +356,7 @@ a.external.w3-card::after {
   margin: 0;
 }
 
-/* --- narrow screens (REQ-AFF-007): a button wraps its text instead of cutting it (w3 keeps it on one line
+/* --- narrow screens (socle:REQ-AFF-007): a button wraps its text instead of cutting it (w3 keeps it on one line
    and hides what overflows) --- */
 
 .w3-button {
@@ -389,7 +389,7 @@ a.external.w3-card::after {
   display: none;
 }
 
-/* --- font sizes follow the browser's setting (REQ-AFF-012) ------------------------------------
+/* --- font sizes follow the browser's setting (socle:REQ-AFF-012) ------------------------------------
    w3_schools.css sizes text in px, which ignores the font size a visitor sets in the browser. The
    same sizes in rem: identical at the default 16px, and they grow with the visitor's setting. */
 
@@ -414,7 +414,7 @@ h6 { font-size: 1rem; }
 .w3-xxxlarge { font-size: 3rem !important; }
 .w3-jumbo { font-size: 4rem !important; }
 
-/* --- reduced motion (REQ-ACC-018): no heartbeat, no entrance animation, no smooth scrolling --- */
+/* --- reduced motion (socle:REQ-ACC-018): no heartbeat, no entrance animation, no smooth scrolling --- */
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -427,14 +427,14 @@ h6 { font-size: 1rem; }
   }
 }
 
-/* --- reading width (REQ-ACC-019): running text lines stay under about 80 characters ---------- */
+/* --- reading width (socle:REQ-ACC-019): running text lines stay under about 80 characters ---------- */
 
 .text p,
 .text li {
   max-width: 80ch;
 }
 
-/* Images carry width and height so the browser reserves their place before they load (REQ-AFF-013);
+/* Images carry width and height so the browser reserves their place before they load (socle:REQ-AFF-013);
    their displayed size still comes from the stylesheet. */
 img {
   height: auto;
@@ -448,7 +448,7 @@ img {
 html.printable .theme-choice {display: none !important;}
 .cf-message {resize: vertical; min-height: 6em;}
 
-/* --- enlarged text, wider spacing (REQ-AFF-012, REQ-ACC-013) ----------------------------------
+/* --- enlarged text, wider spacing (socle:REQ-AFF-012, socle:REQ-ACC-013) ----------------------------------
    A word longer than its line is cut rather than pushed out of the screen: a visitor who doubles the text
    size or widens the spacing of letters keeps every word in view, on the narrowest screens too. */
 body {

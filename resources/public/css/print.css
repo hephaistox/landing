@@ -1,7 +1,7 @@
 /* The printable layout: the page's own content, dark text on a light background, without menus,
-   navigation, buttons, footer or third-party slots (REQ-IMP-001, REQ-IMP-002). Printing applies it
+   navigation, buttons, footer or third-party slots (socle:REQ-IMP-001, socle:REQ-IMP-002). Printing applies it
    (@media print); on screen, js/printable.js applies it by setting class `printable` on <html>, and shows
-   a button to leave it that is never printed (REQ-IMP-003). Both blocks below hold the same rules. */
+   a button to leave it that is never printed (socle:REQ-IMP-003). Both blocks below hold the same rules. */
 
 @media print {
   #footer-section,
@@ -108,7 +108,7 @@ html.printable body .print-exit {
   cursor: pointer;
 }
 
-/* Printed from the printable layout, the leave button is not printed either (REQ-IMP-003): same
+/* Printed from the printable layout, the leave button is not printed either (socle:REQ-IMP-003): same
    selector as the rule above, later in the file, so this one wins on paper. */
 @media print {
   html.printable body .print-exit {

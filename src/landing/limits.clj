@@ -1,5 +1,5 @@
 (ns landing.limits
-  "The site's rate limits (REQ-SEC-007, REQ-SEC-016 to REQ-SEC-019 of the socle, values in REQ-LND-011):
+  "The site's rate limits (socle:REQ-SEC-007, socle:REQ-SEC-016 to socle:REQ-SEC-019, values in REQ-LND-011):
   by address, by caller fingerprint, and globally per entry point. Counting, slowing down, proof of work,
   refusal, the socle's values and the fingerprint are `auto-web.middleware.rate-limits`; only the entry
   points' values are landing's.
@@ -9,7 +9,7 @@
   behind one address). The fingerprint lacks the TLS fingerprint: TLS ends at the host's proxy. The vigie
   goes apart (`auto-web.ops.vigie`).
 
-  Every entry point declares its capacity (REQ-SEC-016), a `:scope :global` rule: its own, or the one of
+  Every entry point declares its capacity (socle:REQ-SEC-016), a `:scope :global` rule: its own, or the one of
   the whole site (`:site-second`, `:site-minute`) for the pages and their files.
 
   The two limiters sign their proofs of work with one secret, and share the delay they put on a request
@@ -61,7 +61,7 @@
      :window-ms minute-ms
      :max 300
      :match ping?}
-    ;; erreurs JavaScript (REQ-JRW-004): a page sends at most 3; a flood is a forgery
+    ;; erreurs JavaScript (socle:REQ-JRW-004): a page sends at most 3; a flood is a forgery
     {:name :js-error
      :window-ms minute-ms
      :max 10
@@ -71,8 +71,8 @@
      :window-ms hour-ms
      :max 1000
      :match js-error?}
-    ;; vue réservée (REQ-JRN-012): bounds the password attempts, of one address and of all together
-    ;; (REQ-SEC-015: no account to lock, so the ceiling is on the view)
+    ;; vue réservée (socle:REQ-JRN-012): bounds the password attempts, of one address and of all together
+    ;; (socle:REQ-SEC-015: no account to lock, so the ceiling is on the view)
     {:name :stats
      :window-ms minute-ms
      :max 10
@@ -93,7 +93,7 @@
      :window-ms minute-ms
      :max 60
      :match vigie?}
-    ;; état de santé (REQ-TST-007): each call opens a database connection and a socket
+    ;; état de santé (socle:REQ-TST-007): each call opens a database connection and a socket
     {:name :health
      :window-ms minute-ms
      :max 6
@@ -164,7 +164,7 @@
 
 (def ^:private limiter-options
   "What the two limiters share: the secret of their proofs, the delays and thresholds near a limit
-  (REQ-TST-006: `LANDING_LIMITS_MAX_DELAY_MS`, `LANDING_LIMITS_SLOW_RATIO`, `LANDING_LIMITS_PROOF_RATIO`,
+  (socle:REQ-TST-006: `LANDING_LIMITS_MAX_DELAY_MS`, `LANDING_LIMITS_SLOW_RATIO`, `LANDING_LIMITS_PROOF_RATIO`,
   `LANDING_LIMITS_PROOF_BITS`), the clock."
   {:secret (let [b (byte-array 32)]
              (.nextBytes (SecureRandom.) b)

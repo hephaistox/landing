@@ -4,7 +4,7 @@
 #
 # Clever Cloud provides Java: there and in the CI (APP_ID, CI), the build refuses another major version than
 # 21, and the Clojure CLI is always the version the CI uses, installed in target-tools/, never the one the
-# machine may have (socle REQ-CHD-012). On a developer's machine, its own Java and CLI are used. Then the same
+# machine may have (socle:REQ-CHD-012). On a developer's machine, its own Java and CLI are used. Then the same
 # command as in development runs. Maven Central and GitHub answer 429 to robots at
 # times: downloads are retried, and the build is run again up to 3 times, 30 then 60 s apart. The
 # dependencies come through Google's mirror of Maven Central (deps.edn). Until the jar is built by the CI (#226).

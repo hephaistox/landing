@@ -1,0 +1,122 @@
+# Liaison technique de landing.arch : bibliothèques et outils effectivement utilisés, avec les versions du dépôt
+# (deps.edn, package.json, bb.edn, scripts/ci-tools.sh, .github/workflows, clevercloud).
+stack: clojure
+
+conventions:
+  rootNamespace: landing
+  build: "deps-edn, build.clj (tools.build)"
+  sources:
+    serveur: src                         # conteneur ServeurWeb
+    pages: resources/public              # conteneur PagesStatiques : fr/, en/, js/, css, images
+    fragments: resources/fragments       # en-tête, pied de page et menu, injectés dans les pages par bb update-website
+    environnements: "env/dev, env/prod"
+  namespaces:                            # composant de l'architecture → espaces de noms
+    Protection: landing.handler
+    Routage: landing.handler, landing.language
+    FichiersStatiques: landing.endpoints.resource, landing.endpoints.cached-response, landing.published, landing.copyright, landing.availability
+    PagesDErreur: landing.endpoints.default-handler, landing.endpoints.api-error
+    ReceptionContact: landing.endpoints.contact, landing.mail, landing.page-settings
+    Purge: landing.retention
+    SondeDeDisponibilite: landing.endpoints.ping
+    EtatDeSante: landing.endpoints.health, landing.endpoints.version
+    JournalDeSecurite: landing.security, landing.limits, landing.endpoints.csp-report
+    Frequentation: landing.stats, landing.endpoints.stats
+    ErreursJavaScript: landing.js-errors, landing.endpoints.stats
+    Vigie: landing.vigie, landing.vigie-id
+    DocumentationApi: landing.endpoints.swagger
+    demarrage: landing.server, landing.web-server, landing.config, landing.clock, landing.db
+  distribution:
+    livraison: "target/landing.jar, construit chez l'hébergeur (clevercloud/build.sh, clevercloud/jar.json)"
+    licence: "propriétaire, tous droits réservés (LICENSE.md) ; package.json : UNLICENSED"
+
+types:
+  string: string
+  int: long
+  datetime: java.time.Instant
+  list<T>: vector
+  struct: "map, décrite par un schéma malli quand elle vient d'une requête"
+  exception: "réponse HTTP d'erreur (400, 403, 429)"
+  Url: string
+  Langue: keyword
+  interface: "route Reitit, ou fonctions publiques d'un espace de noms"
+
+protocols:
+  "HTTPS":                           { client: navigateur, endpoint: "frontal de l'hébergeur", codec: "HTML, fichiers" }
+  "HTTP + X-Forwarded-Proto":        { client: "frontal de l'hébergeur", endpoint: "http-kit, Reitit", codec: "HTML, fichiers" }
+  "HTTPS fetch, form-urlencoded":    { client: "js/contact-form.js", endpoint: "POST /contact", codec: form-urlencoded }
+  "HTTPS iframe":                    { client: "js/video-consent.js", endpoint: YouTube, codec: HTML }
+  "JDBC sur TLS":                    { client: next.jdbc, endpoint: MySQL, codec: SQL }
+  "SMTP STARTTLS :587":              { client: com.draines/postal, endpoint: "serveur de mail d'OVH", codec: MIME }
+  "git":                             { client: git, endpoint: github.com, codec: git }
+  "webhook":                         { client: GitHub, endpoint: "Clever Cloud", codec: JSON }
+
+# Composant → bibliothèque (deps.edn, :deps)
+libraries:
+  langage:       { lib: org.clojure/clojure, version: "fournie par la CLI 1.12.8.1686" }
+  autoWebClj:    { lib: com.github.hephaistox/auto-web-clj, version: "git, épinglé sur main (auto-build:REQ-MNT-001)" }    # limites, exploitation, erreurs
+  autoWebCljc:   { lib: com.github.hephaistox/auto-web-cljc, version: "git, épinglé sur main (auto-build:REQ-MNT-001)" }   # langues
+  serveurHttp:   { lib: http-kit/http-kit, version: "2.9.0" }
+  ring:          { lib: ring/ring-core, version: "1.15.6" }
+  routeur:       { lib: metosin/reitit-ring, version: "0.11.0", avec: "reitit-core, reitit-malli, reitit-middleware" }
+  documentationApi: { lib: metosin/reitit-swagger-ui, version: "0.11.0", avec: "reitit-swagger" }                          # DocumentationApi
+  formats:       { lib: metosin/muuntaja, version: "0.6.12" }
+  json:          { lib: metosin/jsonista, version: "1.0.2", avec: "jackson 2.22.3, jackson-annotations 2.22" }
+  schemas:       { lib: metosin/malli, version: "0.20.4", exclusions: "fipp, test.check" }                                 # ReceptionContact
+  etats:         { lib: mount/mount, version: "0.1.24" }
+  baseDeDonnees: { lib: com.github.seancorfield/next.jdbc, version: "1.3.1118", avec: "com.mysql/mysql-connector-j 26.7.0" }
+  email:         { lib: com.draines/postal, version: "2.0.5", avec: "com.sun.mail/jakarta.mail 1.6.8" }
+  reprises:      { lib: com.brunobonacci/safely, version: "1.0.0" }                                                        # ReceptionContact
+  journal:       { lib: org.apache.logging.log4j/log4j-core, version: "2.26.1", avec: "log4j-api, log4j-slf4j2-impl 2.26.1" }
+  icones:        { lib: "npm @fortawesome/fontawesome-free", version: "7.3.1", usage: "sous-ensemble tiré par scripts/fa_subset.py" }
+
+# Bibliothèques des alias (développement, tests, CI), absentes du jar
+outillage:
+  construction:     { lib: io.github.clojure/tools.build, version: "git, commit fixé dans deps.edn", portee: "alias :build" }
+  clojurescript:    { lib: thheller/shadow-cljs, version: "3.5.15", portee: "alias :cljs-deps ; npm shadow-cljs ^3.5.15 ; tests seulement" }
+  requetesDeTest:   { lib: ring/ring-mock, version: "0.6.2", portee: "alias :test-clj" }
+  lanceurDeTests:   { lib: com.cognitect/test-runner, version: "git, commit fixé dans deps.edn", portee: "alias :clj-test-runner" }
+  miseAJourDesDeps: { lib: com.github.liquidz/antq, version: "2.11.1276", portee: "alias :antq" }
+  outilsBb:         { lib: com.github.hephaistox/auto-build, version: "git, épinglé sur main dans bb.edn (auto-build:REQ-MNT-001)" }
+  accessibilite:    { lib: "npm axe-core", version: "4.14.1", portee: "tools/audit.mjs" }
+
+# Outils (versions fixées en CI dans les workflows et scripts/ci-tools.sh)
+outils:
+  image:       { version: "ubuntu-24.04" }
+  java:        { version: "21.0.13 (Temurin) ; 21 chez l'hébergeur" }
+  clojureCli:  { version: "1.12.8.1686" }
+  babashka:    { version: "1.13.231" }
+  cljKondo:    { version: "2026.12.07" }
+  zprint:      { version: "1.3.0", configuration: "~/.zprintrc avec :search-config? true, puis .zprintrc du projet (copie d'auto-build)" }
+  nodejs:      { version: "26.15.0" }
+  fd:          { version: "10.5.2", installe: "scripts/ci-tools.sh, contrôlé par son SHA-256" }
+  chrome:      { version: "159.0.8154.59", installe: "scripts/ci-tools.sh, contrôlé par son SHA-256" }
+  imageMagick: { version: "7.1.2-37", installe: "scripts/ci-tools.sh, contrôlé par son SHA-256" }
+  inter:       { version: "4.1", installe: "scripts/ci-tools.sh, contrôlé par son SHA-256" }
+
+# Chaîne de validation, à chaque push
+chaineCI:
+  - { etape: lint,             outil: "bb lint -v",                                             bloque: oui, workflow: commit_validation.yml }
+  - { etape: format,           outil: "bb format -v puis git status propre",                    bloque: oui, workflow: commit_validation.yml }
+  - { etape: tests,            outil: "bb gha (tests clj, puis cljs sous Node.js)",              bloque: oui, workflow: commit_validation.yml }
+  - { etape: informations,     outil: "bb heph-info",                                           bloque: non, workflow: commit_validation.yml }
+  - { etape: vulnerabilites,   outil: "bb vulns (OSV.dev, npm audit), aussi chaque matin",      bloque: oui, workflow: vulnerabilities.yml, exigences: "socle:REQ-MAJ-004" }
+  - { etape: liens,            outil: "bb links",                                               bloque: oui, workflow: links.yml, exigences: "REQ-LND-013" }
+  - { etape: mesures,          outil: "tools/audit.mjs, tools/js-error-e2e.mjs",                bloque: oui, workflow: audit.yml, exigences: "REQ-LND-012, REQ-LND-016" }
+
+# Dépendances à jour pour main (sur les pull requests vers main et sur main)
+chaineMain:
+  - { etape: dependances, outil: "bb deps-check (pins Hephaistox sur leur main, aucun local, shadow-cljs)", bloque: "vers main seulement", workflow: deps_check.yml, exigences: "auto-build:REQ-MNT-001, auto-build:REQ-MNT-011" }
+
+# Mise en production, lancée à la main : main avancée sur la tête de la
+chainePublication:
+  - { etape: promotion, outil: "deploy.yml", condition: "Commit validation, Vulnerabilities et Links réussis, mesures publiées, la tournant sur ce commit" }
+
+# Workflows périodiques
+periodiques:
+  dependances: { workflow: dependencies.yml, cadence: "hebdomadaire", outil: "bb deps (auto-build, auto-web, antq)", fusion: "dependabot_merge.yml, vers la, si la validation réussit" }
+  apercus:     { workflow: previews.yml, cadence: "mensuelle", outil: "bb previews", fusion: "à la main, par une pull request vers la", exigences: "socle:REQ-REF-007" }
+
+# Fichiers copiés par bb copy (ext_src.edn) : les changer dans leur projet d'origine
+copies:
+  auto-build: [".zprintrc", ".github/workflows/deps_check.yml"]
+  auto-web: [".github/workflows/commit_validation.yml", "tools/audit.mjs", "tools/js-error-e2e.mjs", "scripts/ci-tools.sh", "resources/public/js/errors.js", "resources/public/js/proof.js"]

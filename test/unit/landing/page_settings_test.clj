@@ -15,7 +15,7 @@
         "the defaults, before the scripts of <head>")
     (is (str/includes? html "<script src=\"/js/errors.js\" data-per-page=\"3\"></script>")
         "the errors a page reports, on the tag of the script that reads it"))
-  (testing "a value set in the environment is the one the page gets (REQ-TST-006)"
+  (testing "a value set in the environment is the one the page gets (socle:REQ-TST-006)"
     (with-redefs [config/env-long (fn [var default]
                                     (if (= "LANDING_CONTACT_TIMEOUT_MS" var) 500 default))]
       (is (str/includes? (sut/meta-tag) "contact-timeout-ms=500;")))

@@ -1,5 +1,5 @@
 (ns landing.page-settings
-  "The settings the pages' scripts read (REQ-TST-006), so the la app and a test set them without changing
+  "The settings the pages' scripts read (socle:REQ-TST-006), so the la app and a test set them without changing
   the code: the server writes them into each HTML page it sends, as
   `<meta name=\"landing-settings\" content=\"contact-timeout-ms=8000; …\">` right after the charset. A
   script that finds none keeps its own default, the same value.

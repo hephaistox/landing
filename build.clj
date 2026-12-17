@@ -136,7 +136,7 @@
 
 (defn- drop-unnamed-originals!
   "Delete the original of each fingerprinted image, font or icon that no published text still names: the
-  pages cite its copy, and the original would be delivered for nothing (REQ-LIV-002). One that an
+  pages cite its copy, and the original would be delivered for nothing (socle:REQ-LIV-002). One that an
   absolute address still names (`og:image`, the manifest, the sitemap) or that browsers ask for by
   themselves (`kept-originals`) stays."
   [^File public leaves]
@@ -189,7 +189,7 @@
 ;; ---------------------------------------------------------------------------
 
 ;; ---------------------------------------------------------------------------
-;; Jar contents check (REQ-CHD-003)
+;; Jar contents check (socle:REQ-CHD-003)
 ;; ---------------------------------------------------------------------------
 
 (def jar-must-contain
@@ -202,7 +202,7 @@
    "log4j2.properties"])
 
 (def unused-libraries
-  "Libraries the dependencies would bring and no namespace of the server asks for (REQ-LIV-003): an HTTP
+  "Libraries the dependencies would bring and no namespace of the server asks for (socle:REQ-LIV-003): an HTTP
   client, websockets, development middleware (code reloading, stack traces in pages), the browser side
   and the other schema libraries of the router (not `reitit/spec` nor `reitit/interceptor`, which
   are part of reitit-core), test and pretty-printing tools. They are excluded in
@@ -250,7 +250,7 @@
     (println "Jar contents checked:" (count entries) "entries")))
 
 ;; ********************************************************************************
-;; Measures of the version, shown on the Performances page (REQ-CHD-006, REQ-PRF-004)
+;; Measures of the version, shown on the Performances page (socle:REQ-CHD-006, socle:REQ-PRF-004)
 ;; ********************************************************************************
 
 (def measures-url
@@ -269,7 +269,7 @@
 (defn- fetch-measures
   "The audit report of `commit`, or nil when it is not published (yet): the build goes on without it. A
   refusal that may pass (429, 5xx, a network error) is tried again, 3 times in all, 5 then 10 s apart
-  (REQ-CHD-011); a report that does not exist (404) is not."
+  (socle:REQ-CHD-011); a report that does not exist (404) is not."
   [commit]
   (loop [attempt 1]
     (let [result (try (let [c (doto ^java.net.HttpURLConnection
@@ -445,12 +445,12 @@
   (clean nil)
   (let [basis (b/create-basis {:project "deps.edn"
                                :aliases [:env-prod]})]
-    ;; resources only: the code is AOT-compiled below, its sources are not delivered (REQ-LIV-001),
+    ;; resources only: the code is AOT-compiled below, its sources are not delivered (socle:REQ-LIV-001),
     ;; nor the fragments `bb update-website` builds the pages from
     (b/copy-dir {:src-dirs ["resources"]
                  :target-dir class-dir})
     (b/delete {:path (str class-dir "/fragments")})
-    ;; the commit this jar is, which `/version` tells (REQ-CHD-007)
+    ;; the commit this jar is, which `/version` tells (socle:REQ-CHD-007)
     (spit (io/file class-dir "commit.txt") (or (build-commit) "unknown"))
     (inject-measures!)
     (let [renames (fingerprint-assets! (str class-dir "/public"))]
@@ -470,7 +470,7 @@
              :uber-file uber-file
              :basis basis
              :main 'landing.server
-             ;; of no use to a JVM server (REQ-LIV-001, REQ-LIV-003): the ClojureScript side of
+             ;; of no use to a JVM server (socle:REQ-LIV-001, socle:REQ-LIV-003): the ClojureScript side of
              ;; libraries, linter configuration they ship, source maps, Finder files, Java sources,
              ;; protocol files and the libraries' own documentation
              :exclude [".*\\.cljs$"

@@ -1,6 +1,6 @@
 (ns landing.endpoints.stats
-  "The JavaScript errors the visitors' browsers report (REQ-JRW-004), and the reserved view of the counts
-  (REQ-JRN-012), both from `auto-web.ops`.
+  "The JavaScript errors the visitors' browsers report (socle:REQ-JRW-004), and the reserved view of the counts
+  (socle:REQ-JRN-012), both from `auto-web.ops`.
 
   The view's password is `LANDING_STATS_PASSWORD`, set on the host; without it, the view does not exist
   (404). A wrong password is a security event, and the rate limits bound the attempts."
@@ -24,7 +24,7 @@
   (config/env-long "LANDING_JS_ERROR_MAX_CHARS" 2048))
 
 (def report-schema
-  "What `js/errors.js` sends, and nothing else (REQ-SEC-004): the page's path and the error's message."
+  "What `js/errors.js` sends, and nothing else (socle:REQ-SEC-004): the page's path and the error's message."
   [:map {:closed true}
    ["page"
     [:string {:min 1

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs, in a workflow, the tools no setup action provides, each at the version fixed here and checked
-# against its SHA-256 (socle REQ-CHD-012); a refused or failed download is tried again, 5 times, 5 s more
-# apart each time (REQ-CHD-011). To upgrade one: change its version and its SHA-256 together.
+# against its SHA-256 (socle:REQ-CHD-012); a refused or failed download is tried again, 5 times, 5 s more
+# apart each time (socle:REQ-CHD-011). To upgrade one: change its version and its SHA-256 together.
 #
 #   bash scripts/ci-tools.sh fd chrome imagemagick inter
 set -euo pipefail

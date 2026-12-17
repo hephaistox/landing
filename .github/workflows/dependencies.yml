@@ -1,7 +1,7 @@
 name: Dependencies
 # Once a week, `bb deps` pins the hephaistox dependencies on the latest commit of their main and upgrades the
 # clojure ones with antq; GitHub actions and npm are left to Dependabot (.github/dependabot.yml). Taken from
-# auto-web's, but an application goes through la (socle REQ-MAJ-002, REQ-MAJ-006): the upgrade is proposed to la
+# auto-web's, but an application goes through la (socle:REQ-MAJ-002, socle:REQ-MAJ-006): the upgrade is proposed to la
 # on the `deps/weekly` branch, then « Commit validation », Audit and Vulnerabilities are started on that branch
 # (a branch pushed by this workflow starts no workflow by itself). dependabot_merge.yml moves la to the upgrade
 # once all three succeeded on it; production only receives it through Deploy.
@@ -36,12 +36,12 @@ jobs:
       - name: Setup zprint
         run: echo "{:search-config? true}" >> ~/.zprintrc
       - name: Install fd
-        # at the version scripts/ci-tools.sh fixes (socle REQ-CHD-012)
+        # at the version scripts/ci-tools.sh fixes (socle:REQ-CHD-012)
         run: bash scripts/ci-tools.sh fd
       - name: Upgrade dependencies
         run: bb deps
       - name: Refresh the files copied from auto-web and auto-build
-        # ext_src.edn: the workflows, tools and scripts they share follow their main too (socle REQ-MAJ-001)
+        # ext_src.edn: the workflows, tools and scripts they share follow their main too (socle:REQ-MAJ-001)
         run: |
           git clone --depth 1 https://github.com/hephaistox/auto-web ../auto_web
           git clone --depth 1 https://github.com/hephaistox/auto-build ../auto_build

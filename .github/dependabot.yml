@@ -21,7 +21,7 @@ updates:
       interval: weekly
       day: monday
     ignore:
-      # Aligned on the thheller/shadow-cljs jar by `bb deps` (REQ-MNT-010 of auto-build), never upgraded alone
+      # Aligned on the thheller/shadow-cljs jar by `bb deps` (auto-build:REQ-MNT-010 of auto-build), never upgraded alone
       - dependency-name: shadow-cljs
     groups:
       npm:

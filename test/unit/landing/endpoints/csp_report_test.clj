@@ -45,5 +45,5 @@
       (is (= 400
              (:status (post "application/csp-report"
                             "{\"csp-report\":{\"effective-directive\":\"img-src\",\"extra\":1}}")))
-          "a field the formats do not have (REQ-SEC-004)")
+          "a field the formats do not have (socle:REQ-SEC-004)")
       (is (= before (violations))))))

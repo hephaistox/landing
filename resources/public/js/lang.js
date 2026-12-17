@@ -25,7 +25,7 @@ function switchLang(target) {
 }
 
 // A language link carries its language in data-lang; its href, followed when JavaScript is off, already
-// points at the page in that language. No inline handler: the CSP forbids them (REQ-SWB-005).
+// points at the page in that language. No inline handler: the CSP forbids them (socle:REQ-SWB-005).
 document.addEventListener("click", function (e) {
   var a = e.target.closest && e.target.closest("a[data-lang]");
   if (!a) return;

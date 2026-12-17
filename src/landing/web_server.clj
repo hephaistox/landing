@@ -32,7 +32,7 @@
   #{"httpkit.server.status.413" "httpkit.server.status.414"})
 
 (defn server-event!
-  "A request the server refused for its size is a security event (REQ-SEC-013), without source nor
+  "A request the server refused for its size is a security event (socle:REQ-SEC-013), without source nor
   address: the request was never read."
   [event]
   (when (oversized-events event) (security/event! :oversized-request nil (subs event 22))))
@@ -44,7 +44,7 @@
   (println (str "Webserver started on `http://localhost:" http-port "`"))
   (try (http-kit/run-server handler
                             {:port http-port
-                             ;; REQ-SEC-006: a body over 1 MB, a header line over 8 KB are refused
+                             ;; socle:REQ-SEC-006: a body over 1 MB, a header line over 8 KB are refused
                              :max-body (config/env-long "LANDING_MAX_BODY_BYTES" (* 1024 1024))
                              :max-line (config/env-long "LANDING_MAX_LINE_BYTES" 8192)
                              :event-logger server-event!

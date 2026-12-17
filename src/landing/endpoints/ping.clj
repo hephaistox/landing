@@ -24,7 +24,7 @@
                         muuntaja/format-negotiate-middleware
                         ;; encoding response body
                         muuntaja/format-response-middleware
-                        ;; exception handling: nothing of the server in the answer (REQ-SEC-011)
+                        ;; exception handling: nothing of the server in the answer (socle:REQ-SEC-011)
                         api-error/exception-middleware
                         ;; decoding request body
                         muuntaja/format-request-middleware]}])

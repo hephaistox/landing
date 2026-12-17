@@ -1,7 +1,7 @@
 (ns landing.retention
   "Contact-form submissions are erased three years after they were sent, as the privacy policy says
-  (REQ-LEG-003, REQ-CTC-011). The purge runs at start, then once a day (`LANDING_PURGE_PERIOD_MIN`). The date is the site's clock
-  (`landing.clock`, REQ-TST-005) and the duration a setting (`LANDING_CONTACT_RETENTION_YEARS`, REQ-TST-006). Without a database (development,
+  (socle:REQ-LEG-003, REQ-CTC-011). The purge runs at start, then once a day (`LANDING_PURGE_PERIOD_MIN`). The date is the site's clock
+  (`landing.clock`, socle:REQ-TST-005) and the duration a setting (`LANDING_CONTACT_RETENTION_YEARS`, socle:REQ-TST-006). Without a database (development,
   tests) there is nothing to purge and it does nothing."
   (:require
    [auto-core.log  :as core-log]

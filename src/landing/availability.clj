@@ -3,7 +3,7 @@
   dans le dépôt public hephaistox/vigie-mesures.
 
   Le serveur relit le bilan à son démarrage puis une fois par jour, et le garde dans un atome ; une lecture
-  qui échoue est reprise, à intervalle croissant (REQ-EXP-006). Le handler
+  qui échoue est reprise, à intervalle croissant (socle:REQ-EXP-006). Le handler
   de ressources (`landing.endpoints.resource`) l'injecte au service entre les marqueurs
   `<!-- BEGIN:AVAILABILITY -->` / `<!-- END:AVAILABILITY -->` de la page Performances (`about-site.html`),
   de sorte que la page se met à jour sans redéploiement. Tant que la première relecture n'a pas eu lieu
@@ -25,13 +25,13 @@
 
 (def availability-url
   "Où la vigie publie chaque jour la disponibilité du site qu'elle mesure de l'extérieur : un dépôt
-  public, lu sans jeton. `LANDING_AVAILABILITY_URL` en donne une autre (REQ-TST-004 : la ou un test y met
+  public, lu sans jeton. `LANDING_AVAILABILITY_URL` en donne une autre (socle:REQ-TST-004 : la ou un test y met
   une source simulée, ou en panne)."
   (config/env-string
    "LANDING_AVAILABILITY_URL"
    "https://raw.githubusercontent.com/hephaistox/vigie-mesures/main/availability.json"))
 
-(def target "La disponibilité visée sur un mois (REQ-EXP-003 du socle)." 0.995)
+(def target "La disponibilité visée sur un mois (socle:REQ-EXP-003)." 0.995)
 
 (def ^:private mapper (json/object-mapper {:decode-key-fn true}))
 
@@ -129,7 +129,7 @@
 (defn- days-table
   [lang days]
   (let [fr? (= "fr" lang)]
-    ;; a region that scrolls on a narrow screen: reachable from the keyboard, and named (REQ-ACC-001)
+    ;; a region that scrolls on a narrow screen: reachable from the keyboard, and named (socle:REQ-ACC-001)
     (str "<div class=\"measures\" tabindex=\"0\" role=\"region\" aria-label=\""
          (if fr? "Disponibilité par jour" "Availability per day")
          "\"><table>\n<thead><tr><th>"
@@ -158,7 +158,7 @@
          "\n</tbody></table></div>")))
 
 (defn- target-text
-  "L'objectif, et s'il est tenu sur la période mesurée (REQ-PRF-004, REQ-PRF-006) : une valeur sous
+  "L'objectif, et s'il est tenu sur la période mesurée (socle:REQ-PRF-004, socle:REQ-PRF-006) : une valeur sous
   l'objectif est dite engagement non atteint, avec ce qui est fait pour y remédier."
   [lang availability]
   (let [fr? (= "fr" lang)
@@ -277,7 +277,7 @@
 
 (defn refresh-with-retries!
   "`refresh!`, repris tant qu'il échoue : `retries` fois au plus, après une attente qui double à chaque
-  fois à partir de `base-ms` (REQ-EXP-006). Une panne passagère de la source au démarrage ne laisse pas la
+  fois à partir de `base-ms` (socle:REQ-EXP-006). Une panne passagère de la source au démarrage ne laisse pas la
   page un jour entier sans mesure. `sleep` attend un nombre de millisecondes (tests)."
   ([]
    (refresh-with-retries! (config/env-long "LANDING_AVAILABILITY_MAX_RETRIES" 5)

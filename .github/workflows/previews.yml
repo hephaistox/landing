@@ -1,5 +1,5 @@
 name: Previews
-# The link previews (og:image) kept up to date (socle REQ-REF-007): each month, the home pages of the production
+# The link previews (og:image) kept up to date (socle:REQ-REF-007): each month, the home pages of the production
 # site are captured again (scripts/previews.sh). When a capture differs from the image in the repository by more
 # than 1 % of its pixels (a capture is never byte for byte the same), the new images are proposed to la in a pull
 # request, on the branch previews/update, kept up to date until it is merged.
@@ -25,7 +25,7 @@ jobs:
         # The pages ask for the system font (system-ui): San Francisco on a Mac or an iPhone, Segoe UI on Windows,
         # Roboto on Android. Linux has none of them and falls back on DejaVu, wider: Inter, close to San Francisco,
         # makes the capture look as most visitors see the page. Each at the version scripts/ci-tools.sh fixes
-        # (socle REQ-CHD-012).
+        # (socle:REQ-CHD-012).
         run: |
           bash scripts/ci-tools.sh chrome imagemagick inter
           mkdir -p ~/.config/fontconfig
@@ -72,5 +72,5 @@ jobs:
           if [ -z "$(gh pr list --head previews/update --base la --state open --json number -q '.[].number')" ]; then
             gh pr create --base la --head previews/update \
               --title "Aperçu des liens : nouvelles captures de la page d'accueil" \
-              --body "Les pages d'accueil publiées ont changé depuis les images d'aperçu (og:image) : nouvelles captures ($CHANGED), faites par le workflow Previews (REQ-REF-007 du socle). Les fusionner dans GitHub lance la validation sur la ; puis Deploy."
+              --body "Les pages d'accueil publiées ont changé depuis les images d'aperçu (og:image) : nouvelles captures ($CHANGED), faites par le workflow Previews (socle:REQ-REF-007). Les fusionner dans GitHub lance la validation sur la ; puis Deploy."
           fi

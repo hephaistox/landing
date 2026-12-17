@@ -65,20 +65,20 @@ jobs:
           bb: 1.13.231
       - name: No dependency of the head of la has a known vulnerability
         # Run here, on the very commit promoted, against today's advisories: one published since the
-        # push blocks the promotion too (REQ-SEC-014, REQ-CHD-003).
+        # push blocks the promotion too (socle:REQ-SEC-014, socle:REQ-CHD-003).
         run: bb vulns
       - name: Every link to another site answers
         # Run here, on the very commit promoted: a site cited may have moved or closed since the push
-        # (REQ-CHD-010). Sites that refuse robots are declared in links-ignore.edn.
+        # (socle:REQ-CHD-010). Sites that refuse robots are declared in links-ignore.edn.
         run: bb links
       - name: The head of la has its measures
-        # Published by the Audit workflow; the build writes them in the Performances page (REQ-CHD-006)
+        # Published by the Audit workflow; the build writes them in the Performances page (socle:REQ-CHD-006)
         run: |
           if ! curl -sf -o /dev/null "https://raw.githubusercontent.com/${{ github.repository }}/refs/heads/measures/audit-$SHA.json"; then
             echo "::error::No audit report for $SHA: wait for the Audit workflow of la, then run Deploy again"; exit 1
           fi
       - name: The la app runs the head of la, and its services answer
-        # REQ-CHD-007: production only receives the commit already running on la, if its health is good
+        # socle:REQ-CHD-007: production only receives the commit already running on la, if its health is good
         # there. /version names the commit the jar was built from; /health checks the database and the mail
         # server (landing.endpoints.health).
         run: |
@@ -97,7 +97,7 @@ jobs:
             *) echo "::error::la's health is not good: $health"; exit 1 ;;
           esac
       - name: main is protected by its branch rule
-        # REQ-CHD-009, REQ-CHD-013: the ruleset « Main » lives in GitHub's settings, outside the repository
+        # socle:REQ-CHD-009, socle:REQ-CHD-013: the ruleset « Main » lives in GitHub's settings, outside the repository
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -110,7 +110,7 @@ jobs:
             esac
           done
       - name: Production's settings are those of production
-        # REQ-CHD-013, REQ-LND-006, REQ-SEC-021: set in Clever's console, outside the repository. No API
+        # socle:REQ-CHD-013, REQ-LND-006, socle:REQ-SEC-021: set in Clever's console, outside the repository. No API
         # documentation, the system's clock, the rate limits and security thresholds of production set.
         # A production that does not serve /version yet (404) is only checked for the API documentation.
         run: |
@@ -141,7 +141,7 @@ jobs:
           echo "OLD_MAIN=$(git rev-parse origin/main)" >> "$GITHUB_ENV"
           git push origin "$SHA:refs/heads/main"
       - name: Production runs the commit promoted
-        # REQ-CHD-001, REQ-CHD-007: Clever builds and deploys main; this says it did, from the branch
+        # socle:REQ-CHD-001, socle:REQ-CHD-007: Clever builds and deploys main; this says it did, from the branch
         # expected. Up to 20 minutes, then a failure: main has moved, production has not.
         run: |
           for i in $(seq 40); do

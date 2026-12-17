@@ -1,7 +1,7 @@
 (ns landing.endpoints.version
   "What runs here: the commit the jar was built from, the two settings of the host that must never be
   those of production, and whether the production values the public repository does not hold are set at
-  the host (REQ-SEC-021). Deploy reads it (REQ-CHD-007, REQ-CHD-013): on the la app, that it runs the
+  the host (socle:REQ-SEC-021). Deploy reads it (socle:REQ-CHD-007, socle:REQ-CHD-013): on the la app, that it runs the
   commit it is about to promote; on production, that the API documentation is off, the clock is the
   system's, the rate limits and security thresholds are set, and then that it runs the commit promoted.
   Nothing here is secret: the Performances page already names the commit, and of the limits only their
@@ -23,7 +23,7 @@
 
 (defn api-docs?
   "Whether the Swagger UI and OpenAPI docs are served: always in development, elsewhere only where
-  `LANDING_API_DOCS` is `true` — the la app sets it, production does not (REQ-LND-006, REQ-LIV-004 of the
+  `LANDING_API_DOCS` is `true` — the la app sets it, production does not (REQ-LND-006, socle:REQ-LIV-004 of the
   socle: a development tool is not delivered to production)."
   [env api-docs-var]
   (or (= :dev env) (= "true" api-docs-var)))

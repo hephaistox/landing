@@ -1,6 +1,6 @@
 (ns landing.delivered-files-test
-  "What the site publishes is what its pages use (REQ-LIV-002), and each third-party file is one the
-  updates follow (REQ-MAJ-001) and `ASSETS.md` names (REQ-EXP-002)."
+  "What the site publishes is what its pages use (socle:REQ-LIV-002), and each third-party file is one the
+  updates follow (socle:REQ-MAJ-001) and `ASSETS.md` names (socle:REQ-EXP-002)."
   (:require
    [clojure.java.io :as io]
    [clojure.string  :as str]
@@ -58,7 +58,7 @@
              ": refresh assets/fontawesome and run scripts/fa_subset.py (ASSETS.md)"))))
 
 (deftest every-page-is-checked-for-accessibility-test
-  ;; REQ-ACC-001: the Audit runs axe-core on every published page, not on the main pages only
+  ;; socle:REQ-ACC-001: the Audit runs axe-core on every published page, not on the main pages only
   (let [listed (set (get (json/read-value (slurp "audit.json")) "a11yPages"))]
     (doseq [^java.io.File f (files public)
             :let [p (path f)]

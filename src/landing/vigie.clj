@@ -1,6 +1,6 @@
 (ns landing.vigie
   "Watching the vigie, the operator's own monitor that probes the site from outside (hephaistox/vigie;
-  REQ-EXP-010, REQ-EXP-011 of the socle, `auto-web.ops.vigie`).
+  socle:REQ-EXP-010, socle:REQ-EXP-011, `auto-web.ops.vigie`).
 
   Its heartbeat comes each minute to `POST /vigie`, with its token (`LANDING_VIGIE_TOKEN`). Past
   `LANDING_VIGIE_SILENCE_MIN` minutes (5 by default) without one, the operator gets one mail, and one more

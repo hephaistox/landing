@@ -1,6 +1,6 @@
-// Display mode (REQ-AFF-001, REQ-AFF-002): automatic (the system's), light or dark. Loaded in <head>,
+// Display mode (socle:REQ-AFF-001, socle:REQ-AFF-002): automatic (the system's), light or dark. Loaded in <head>,
 // before the page is drawn, so a chosen mode never flashes the other one. A choice other than automatic
-// is kept in the `theme` preference cookie; automatic keeps none and removes it (REQ-TRC-002, REQ-TRC-003).
+// is kept in the `theme` preference cookie; automatic keeps none and removes it (socle:REQ-TRC-002, socle:REQ-TRC-003).
 (function () {
   var m = document.cookie.match(/(?:^|;\s*)theme=(light|dark)(?:;|$)/);
   if (m) document.documentElement.setAttribute("data-theme", m[1]);

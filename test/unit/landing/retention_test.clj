@@ -15,7 +15,7 @@
       (is (str/includes? sql "`CREATION` < ?"))
       (is (= (ms "2023-12-11T10:00:00Z") (.getTime ^java.sql.Timestamp limit)))
       (is (empty? others))))
-  (testing "REQ-TST-006 The duration is a setting"
+  (testing "socle:REQ-TST-006 The duration is a setting"
     (let [[_ limit] (sut/purge-query (ms "2026-12-11T10:00:00Z") 1)]
       (is (= (ms "2025-12-11T10:00:00Z") (.getTime ^java.sql.Timestamp limit))))))
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The link previews (og:image) of the site (socle REQ-REF-007): a capture of the home page of each language, as it
+# The link previews (og:image) of the site (socle:REQ-REF-007): a capture of the home page of each language, as it
 # is published, 1200 × 630 pixels and at most 300 Ko. Taken once the page's animations have ended.
 #
 #   scripts/previews.sh [base url] [directory]

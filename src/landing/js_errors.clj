@@ -1,6 +1,6 @@
 (ns landing.js-errors
   "The operator is told by e-mail of the JavaScript errors the visitors' browsers report (REQ-LND-016,
-  `auto-web.ops.js-errors` of REQ-JRW-005): a new error once a day, many errors — more than
+  `auto-web.ops.js-errors` of socle:REQ-JRW-005): a new error once a day, many errors — more than
   `LANDING_JS_ERROR_MAX_PER_HOUR`, 50 by default, in an hour — at most once an hour. An error already counted
   today in the database (before a restart) is not new."
   (:require

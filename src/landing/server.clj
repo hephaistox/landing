@@ -16,7 +16,7 @@
   [& _args]
   (try (core-log/info "Start landing")
        (core-log/trace "Component dependencies: " (mount-graph/states-with-deps))
-       ;; on a stop signal (a redeploy), finish the requests in progress before exiting (REQ-CMP-002)
+       ;; on a stop signal (a redeploy), finish the requests in progress before exiting (socle:REQ-CMP-002)
        (.addShutdownHook (Runtime/getRuntime)
                          (Thread. ^Runnable (fn [] (core-log/info "Stop landing") (mount/stop))))
        (mount/start)

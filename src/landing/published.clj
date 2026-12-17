@@ -1,5 +1,5 @@
 (ns landing.published
-  "The static files the site publishes, and only those (REQ-SWB-014).
+  "The static files the site publishes, and only those (socle:REQ-SWB-014).
 
   The resource handler would otherwise serve any `public/**` found on the classpath, including the
   `public/` folder of a dependency. In the jar, the list is fixed at build time from landing's own

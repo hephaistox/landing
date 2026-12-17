@@ -15,13 +15,13 @@
       "unparsable: the default, not a crash"))
 
 (deftest the-clock-is-a-setting-test
-  ;; REQ-TST-005: the la app shifts it with LANDING_CLOCK_OFFSET_MS; unset, it is the system's
+  ;; socle:REQ-TST-005: the la app shifts it with LANDING_CLOCK_OFFSET_MS; unset, it is the system's
   (with-redefs [landing.clock/offset-ms (* 3 365 24 3600 1000)]
     (is (< (* 2 365 24 3600 1000) (- (landing.clock/now-ms) (System/currentTimeMillis)))))
   (is (zero? landing.clock/offset-ms)))
 
 (deftest mail-is-encrypted-or-not-sent-test
-  ;; REQ-SEC-001
+  ;; socle:REQ-SEC-001
   (is (true? (:tls landing.mail/smtp-config)))
   (is (true? (:starttls.required landing.mail/smtp-config)))
   (is (true? (:ssl.checkserveridentity landing.mail/smtp-config)))

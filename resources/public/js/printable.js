@@ -1,4 +1,4 @@
-// Printable mode (REQ-IMP-001, REQ-IMP-003): a button at the end of the page shows only its content,
+// Printable mode (socle:REQ-IMP-001, socle:REQ-IMP-003): a button at the end of the page shows only its content,
 // laid out as for printing (css/print.css, class `printable` on <html>); a button at the top, never
 // printed, brings the page back. Without JavaScript neither button appears, and printing still uses the
 // printable layout.

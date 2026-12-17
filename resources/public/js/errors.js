@@ -1,4 +1,4 @@
-// Reports the JavaScript errors of this page to the site, anonymously (socle REQ-JRW-004): the page's path
+// Reports the JavaScript errors of this page to the site, anonymously (socle:REQ-JRW-004): the page's path
 // and the error's message, nothing about the visitor. Copied into each site by `bb copy` (ext_src.edn):
 // change it in auto-web.
 //

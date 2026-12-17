@@ -276,7 +276,7 @@
       (is (= ["New contact" "body" "jane@example.com"] @args)))))
 
 (deftest a-notification-that-did-not-leave-is-replayed-test
-  ;; REQ-CMP-009
+  ;; socle:REQ-CMP-009
   (let [queries (atom [])
         k (str (random-uuid))]
     (testing "a submission is marked notified only once the mail server took the notification"
@@ -326,14 +326,14 @@
         (is (do (sut/replay-notifications!) true))))))
 
 (deftest the-acknowledgment-ceiling-keeps-no-address-test
-  ;; REQ-SEC-019
+  ;; socle:REQ-SEC-019
   (let [address (str "hash-" (random-uuid) "@example.com")]
     (sut/claim-acknowledgment! address)
     (is (not-any? #(str/includes? (str %) "example.com") (keys @@#'sut/acknowledged)))
     (is (contains? @@#'sut/acknowledged (sut/address-hash (str/upper-case address))))))
 
 (deftest a-form-refused-without-javascript-gets-a-page-test
-  ;; REQ-SOB-001
+  ;; socle:REQ-SOB-001
   (let [post (fn [accept lang]
                ((handler/handler)
                 (-> (mock/request :post "/contact")

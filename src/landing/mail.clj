@@ -9,11 +9,11 @@
    [safely.core    :refer [safely]]))
 
 (def smtp-config
-  "The mail server and the account mail is sent from (`landing.config`): OVH's, in France (REQ-EXP-001).
+  "The mail server and the account mail is sent from (`landing.config`): OVH's, in France (socle:REQ-EXP-001).
   Read from the environment, not written here: an address in the source is one more identity handed over
   with the code, and the account name is half of a credential.
 
-  Encrypted or not sent at all (REQ-SEC-001): `:tls` asks for STARTTLS, `:starttls.required` refuses to go
+  Encrypted or not sent at all (socle:REQ-SEC-001): `:tls` asks for STARTTLS, `:starttls.required` refuses to go
   on when the server does not offer it — without it the account's password and the contact request would
   cross the network in clear — and `:ssl.checkserveridentity` refuses a certificate that is not the
   server's."
@@ -29,7 +29,7 @@
 
 (def operator
   "Where the notifications and the alerts go: the operator's address, or the one `LANDING_OPERATOR_MAIL`
-  gives (REQ-TST-004: the la app or a test names a test mailbox)."
+  gives (socle:REQ-TST-004: the la app or a test names a test mailbox)."
   (config/env-string "LANDING_OPERATOR_MAIL" "anthony@hephaistox.fr"))
 
 (defn send-to!
@@ -37,7 +37,7 @@
   answer goes. True once the mail server took the message, nil otherwise. Without an SMTP account and its
   password there is nothing to authenticate as: log that nothing was sent, and give up.
 
-  A failure is logged by its kind only (REQ-JRN-004): the mail server's own message may quote the
+  A failure is logged by its kind only (socle:REQ-JRN-004): the mail server's own message may quote the
   recipient, a visitor's address when the mail is an acknowledgment."
   ([to subject body] (send-to! to subject body nil))
   ([to subject body reply-to]

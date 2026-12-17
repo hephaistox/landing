@@ -1,4 +1,4 @@
-// End-to-end proof of the JavaScript error chain (socle REQ-JRW-004, REQ-JRW-005): a real Chrome opens a
+// End-to-end proof of the JavaScript error chain (socle:REQ-JRW-004, socle:REQ-JRW-005): a real Chrome opens a
 // published page, an error is raised in it, and the site's counter of that page's errors must count it. Copied
 // into an application by its ext_src.edn, run by its Audit workflow against the jar it built; the error is raised
 // by this test, so no test page is published. STATS_PASSWORD is the password of the reserved view of the counts

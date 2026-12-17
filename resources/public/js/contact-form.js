@@ -62,7 +62,7 @@
   });
 
   // One key per submission, sent with each of its attempts: the server stores a submission once even
-  // when an attempt it answered is retried because the answer was lost (REQ-CMP-007).
+  // when an attempt it answered is retried because the answer was lost (socle:REQ-CMP-007).
   var keyField = document.createElement("input");
   keyField.type = "hidden";
   keyField.name = "key";
@@ -79,7 +79,7 @@
     status.className = cls;
   }
 
-  // A stale page is reloaded without losing what was typed (REQ-CMP-006): the fields are kept in this
+  // A stale page is reloaded without losing what was typed (socle:REQ-CMP-006): the fields are kept in this
   // tab's sessionStorage, given back after the reload, then forgotten.
   var DRAFT = "contact-draft";
   function saveDraft() {
@@ -116,7 +116,7 @@
   }
   restoreDraft();
 
-  // Set by the server in <meta name="landing-settings"> (REQ-TST-006); these defaults otherwise.
+  // Set by the server in <meta name="landing-settings"> (socle:REQ-TST-006); these defaults otherwise.
   function setting(name, fallback) {
     var meta = document.querySelector('meta[name="landing-settings"]');
     var m = meta && new RegExp("(?:^|;\\s*)" + name + "=(\\d+)").exec(meta.content);

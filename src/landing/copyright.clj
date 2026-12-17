@@ -16,7 +16,7 @@
   (ZoneId/of "Europe/Paris"))
 
 (defn current-year
-  "The year it is in France, by the site's clock (`landing.clock`, REQ-TST-005)."
+  "The year it is in France, by the site's clock (`landing.clock`, socle:REQ-TST-005)."
   []
   (.getYear (.atZone (Instant/ofEpochMilli (clock/now-ms)) zone)))
 

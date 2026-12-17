@@ -15,7 +15,7 @@
    [ring.util.response                :as rr]))
 
 (defn- cache-control
-  "1 year for a fingerprinted file; every file under a stable name must revalidate (REQ-DEP-001).
+  "1 year for a fingerprinted file; every file under a stable name must revalidate (socle:REQ-DEP-001).
 
   At build time (`build.clj`) every CSS, JS, image, font and icon a page or a stylesheet cites gets a
   name carrying a hash of its content (`custom.34f0a84f.css`): a changed file gets a new URL, so that

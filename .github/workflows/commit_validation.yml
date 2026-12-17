@@ -42,11 +42,11 @@ jobs:
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
            distribution: 'temurin'
-           # A fixed version, as every tool of the chain (socle REQ-CHD-012)
+           # A fixed version, as every tool of the chain (socle:REQ-CHD-012)
            java-version: '21.0.13'
       - name: Install clojure tools
         # See https://github.com/DeLaGuardo/setup-clojure/commits/main/
-        uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74 #v13.7.0
+        uses: DeLaGuardo/setup-clojure@904f30e4c15ed93873427f018aac3de830a2f04a #v13.8.0
         with:
           cli: 1.12.8.1686
           bb: 1.13.231
@@ -57,7 +57,7 @@ jobs:
       - name: Setup zprint
         run: echo "{:search-config? true}" >> ~/.zprintrc
       - name: Install fd
-        # at the version scripts/ci-tools.sh fixes (socle REQ-CHD-012)
+        # at the version scripts/ci-tools.sh fixes (socle:REQ-CHD-012)
         run: bash scripts/ci-tools.sh fd
       - name: format again to check the code pushed was uptodate
         run: bb format -v
@@ -75,11 +75,11 @@ jobs:
         with:
           node-version: '26.15.0'
       - name: Install the npm packages at the versions of package-lock.json
-        # npx would otherwise fetch the latest shadow-cljs, not the one fixed (socle REQ-CHD-012)
+        # npx would otherwise fetch the latest shadow-cljs, not the one fixed (socle:REQ-CHD-012)
         run: npm ci
       - name: test
         # A dependency source that refuses a download (429) or does not answer is tried again, 30 then 60 s
-        # later; a failing test is not (socle REQ-CHD-011)
+        # later; a failing test is not (socle:REQ-CHD-011)
         run: |
           set -o pipefail
           for attempt in 1 2 3; do

@@ -1,8 +1,8 @@
 // Loads a third-party video only when the visitor asks for it: until the click, the page
 // contacts no video provider. Each placeholder carries the iframe source in data-src and its title in
-// data-title. The player takes the place of the button and its keyboard focus (REQ-AFF-009); its size
+// data-title. The player takes the place of the button and its keyboard focus (socle:REQ-AFF-009); its size
 // comes from css/custom.css (.video-slot). Without JavaScript the placeholder stays hidden, its button would
-// do nothing: the link under it leads to the video (REQ-SOB-001).
+// do nothing: the link under it leads to the video (socle:REQ-SOB-001).
 (function () {
   document.querySelectorAll('[data-video-consent]').forEach(function (box) {
     box.hidden = false;

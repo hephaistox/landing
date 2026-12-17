@@ -1,5 +1,5 @@
 (ns landing.endpoints.csp-report
-  "Where browsers send the violations of the Content-Security-Policy (REQ-JRW-002 of the socle,
+  "Where browsers send the violations of the Content-Security-Policy (socle:REQ-JRW-002,
   `auto-web.ops.csp-report`, which reads a report against a closed schema and keeps of it only the
   directive, the site blocked and the page). Each violation is a security event `:csp-violation`, a report
   that is not one an `:invalid-input` event."

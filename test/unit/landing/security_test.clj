@@ -19,7 +19,7 @@
          (:honeypot (sut/tuned sut/default-thresholds
                                {:honeypot {:max 2}
                                 :unknown {:max 1}})))
-      "REQ-TST-006 a setting changes one value of one kind")
+      "socle:REQ-TST-006 a setting changes one value of one kind")
   (is (not (contains? (sut/tuned sut/default-thresholds {:unknown {:max 1}}) :unknown)))
   (is (re-matches #"[0-9a-f]{12}" (sut/source-hash "203.0.113.7")) "never in clear"))
 
@@ -81,7 +81,7 @@
                            #(landing.web-server/server-event! "httpkit.server.status.404")))))
 
 (deftest events-are-counted-for-the-reserved-view-test
-  ;; REQ-JRN-012
+  ;; socle:REQ-JRN-012
   (let [day (stats/day (landing.clock/now-ms))
         before (get @stats/counts [day "security" "honeypot"] 0)
         before-entry (get @stats/counts [day "security-entry" "/contact — honeypot"] 0)]
@@ -93,7 +93,7 @@
         "and by entry point")))
 
 (deftest an-event-logs-nothing-a-request-carries-test
-  ;; REQ-JRN-004: the Origin of a cross-site write is not written
+  ;; socle:REQ-JRN-004: the Origin of a cross-site write is not written
   (let [details (atom [])]
     (with-redefs [sut/event! (fn [kind & args]
                                (when (= :cross-site-write kind)
