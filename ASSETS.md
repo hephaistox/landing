@@ -39,10 +39,10 @@ w3schools.com/w3css, à chaque mise à jour de Font Awesome.
 
 ## Démonstrateurs
 
-Ils ne sont pas dans `resources/public` : le build du jar les copie depuis leur webjar, déclaré à une version
-épinglée dans l'alias `:demos` de `deps.edn` (`build.clj`, `copy-demos!`).
+Copiés tels quels du webjar qu'auto-sim publie (`com.github.hephaistox/demo-montecarlo`, sous `public/demos/`) :
+pour une nouvelle version, remplacer `resources/public/demos/montecarlo` par le contenu du nouveau jar.
 
 | Fichiers | Provenance | Licence |
 |---|---|---|
-| `/demos/montecarlo/js/montecarlo.js` | Démonstrateur Monte-Carlo d'auto-sim (webjar `com.github.hephaistox/demo-montecarlo`, publié par auto-sim sur GitHub Packages) : son code et celui des bibliothèques qu'il embarque, dont React | auto-sim : AGPL 3.0, propriété de l'éditeur ; React : MIT |
-| `/demos/montecarlo/voice/**` | Voix du récit, produite par Piper dans auto-sim (`bb voice`) | Voix SIWIS (CC BY 4.0) en français et LJ Speech (domaine public) en anglais ; le crédit figure dans le démonstrateur |
+| `resources/public/demos/montecarlo/js/**` | Démonstrateur Monte-Carlo d'auto-sim, version 0.1.0 : son code et celui des bibliothèques qu'il embarque, dont React | auto-sim : AGPL 3.0, propriété de l'éditeur ; React : MIT |
+| `resources/public/demos/montecarlo/voice/**` | Voix du récit, produite par Piper dans auto-sim (`bb voice`) | Voix SIWIS (CC BY 4.0) en français et LJ Speech (domaine public) en anglais ; le crédit figure dans le démonstrateur |

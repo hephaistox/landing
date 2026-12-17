@@ -23,7 +23,10 @@
                 [(.getPath f) (slurp f)])]
     (doseq [^java.io.File f (files public)
             :let [p (path f)]
-            :when (not (or (str/ends-with? p ".html") (fetched-by-address p)))]
+            ;; a demonstrator's voice is named by its bundle at run time, never written out whole
+            :when (not (or (str/ends-with? p ".html")
+                           (fetched-by-address p)
+                           (str/starts-with? p "demos/montecarlo/voice/")))]
       (is
        (some (fn [[from text]] (and (not= from (.getPath f)) (str/includes? text (.getName f))))
              texts)
