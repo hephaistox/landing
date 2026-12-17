@@ -29,6 +29,11 @@ a:link, a:visited, a:hover, a:active {text-decoration: none;}
 
 /* A demonstrator of auto-sim (articles/montecarlo.html): wider than the text, which stops at 1000px; it draws
    its own screen in the element it fills */
-.demo-frame {max-width: 1680px; margin: 0 auto; padding: 0 16px;}
-.demo-title {margin: 0 0 8px;}
+.demo-frame {margin: 0 auto; padding: 0 16px;}
+/* its page has no side menu: the content takes the whole width (custom.css leaves 200px to the menu), with
+   a home link and the title on the left, the display mode and the languages on the right */
+.demo-page #article-content {width: 100%; padding-left: 0;}
+.demo-header {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 16px;}
+.demo-head {display: flex; align-items: center; gap: 8px;}
+.demo-title {margin: 0; font-size: 1.6em;}
 .demo-after {padding-top: 24px; padding-bottom: 24px;}
