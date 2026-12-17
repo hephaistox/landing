@@ -40,7 +40,8 @@ w3schools.com/w3css, à chaque mise à jour de Font Awesome.
 ## Démonstrateurs
 
 Copiés tels quels du webjar qu'auto-sim publie (`com.github.hephaistox/demo-montecarlo`, sous `public/demos/`) :
-pour une nouvelle version, remplacer `resources/public/demos/montecarlo` par le contenu du nouveau jar.
+`bb demos <version>` le remplace par le jar joint à la release `demo-montecarlo-v<version>` d'auto-sim, sans
+jeton, et met à jour la version ci-dessous.
 
 | Fichiers | Provenance | Licence |
 |---|---|---|
