@@ -217,7 +217,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
         provides Sonde
       }
 
-      component EtatDeSante :: "GET /health : la base et le serveur de mail répondent-ils ? ok, failed ou not configured pour chacun, 503 si l'un a échoué ; Deploy le lit sur la avant de promouvoir (auto-web.ops.health ; landing.endpoints.health donne ses deux services)" {
+      component EtatDeSante :: "GET /health : la base et le serveur de mail répondent-ils ? ok, failed ou not configured pour chacun, 503 si l'un a échoué ; Deploy le lit sur la avant de promouvoir (auto-web.ops.health ; landing.endpoints.health donne ses deux services). GET /version, lu par Deploy : le commit qui tourne et ses réglages (landing.endpoints.version)" {
         boundedContext ProtectionDuServeur
       }
 

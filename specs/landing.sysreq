@@ -50,7 +50,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     :: "Paramètres que socle_web.sysreq laisse à l'application (REQ-SWB-018) ; le piège à robots du formulaire
         (REQ-SWB-017) est son champ caché check_field, dont ni le nom ni le libellé n'appellent le remplissage
         automatique d'un navigateur. Le serveur passe à la page ses réglages (landing.page-settings) :
-        LANDING_CONTACT_TIMEOUT_MS, LANDING_CONTACT_RETRIES, LANDING_CONTACT_RETRY_DELAY_MS"
+        LANDING_CONTACT_TIMEOUT_MS, LANDING_CONTACT_RETRIES, LANDING_CONTACT_RETRY_DELAY_MS. Vérifiée hors test : à la
+        main, par TESTING.org (le JavaScript des pages n'est pas testé)"
     "La page de contact doit attendre au plus 8 secondes l'envoi du formulaire et ne le retenter qu'une fois avant
      de proposer d'écrire par e-mail."
     priority must
@@ -336,7 +337,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
 // Ces exigences ne répètent pas le socle (REQ-LND-001) : n'y figure que ce qui est propre à landing, et les
 // paramètres que le socle laisse à l'application (débits, reprises, durée de conservation).
 // Identifiants réservés, à ne pas attribuer : REQ-CTC-004, 005, 010, 012 ; REQ-LNG-001 à 008 ; REQ-STA-001 à 014 ;
-// REQ-PRO-001 à 008 ; REQ-MEP-001 à 005 ; REQ-DIA-001 à 006.
+// REQ-PRO-001 à 008 ; REQ-MEP-001 à 005 ; REQ-DIA-001 à 006. Les REQ-MNT cités par bb.edn, deps_check.yml et
+// dependabot.yml sont celles d'auto-build.
 // -----------------------------------------------------------------------------
 
 requirements "Contact" scoped-to Contact {
@@ -423,9 +425,10 @@ requirements "Contact" scoped-to Contact {
     depends-on REQ-CTC-001
     source "src/landing/endpoints/contact.clj:send-acknowledgment"
     :: "Paramètre de REQ-SWB-019 du socle. Le visiteur garde une trace de sa demande et peut la compléter en
-        répondant. Le texte est fixe : rien de ce
-        que porte le formulaire n'y est recopié, pour qu'il ne serve pas à écrire à quelqu'un d'autre ; un par
-        adresse et par 24 heures, pour qu'un formulaire rempli en boucle avec l'adresse d'un tiers ne l'inonde pas"
+        répondant. Le texte est fixe : rien de ce que porte le formulaire n'y est recopié, pour qu'il ne serve pas à
+        écrire à quelqu'un d'autre ; un par adresse et par 24 heures, pour qu'un formulaire rempli en boucle avec
+        l'adresse d'un tiers ne l'inonde pas. Vérifiée hors test : à la main, par TESTING.org ; seul son plafond par
+        adresse est testé"
     "Quand une demande de contact est enregistrée, le site doit envoyer à l'adresse e-mail donnée un accusé de
      réception au texte fixe, dans la langue de la page d'où part le formulaire, dont la réponse va à l'exploitant,
      au plus une fois par adresse et par 24 heures."
