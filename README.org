@@ -20,6 +20,7 @@ All through Babashka.
 export LANDING_PORT="8080"
 bb repl                # REPL with the dev environment
 bb update-website      # inject the fragments into the pages
+bb demos               # copy the demonstrators of auto-sim (webjars, GitHub Packages) for the dev server
 
 # Tests and quality
 bb clj-test test-clj   # Clojure tests (-v: verbose)
@@ -41,6 +42,8 @@ bb clean               # remove build artifacts
 bb deps                # pin the hephaistox dependencies on their main and upgrade the Clojure ones (npm: Dependabot)
 bb copy                # copy the files of ext_src.edn from auto-web and auto-build
 #+END_SRC
+
+The demonstrators are webjars of auto-sim on GitHub Packages, which asks for a token even for a public package: ~bb demos~, ~bb uberjar~ and ~bb prod-local~ need a server ~github~ with a ~read:packages~ token in ~~/.m2/settings.xml~ (EXPLOITATION.md).
 
 The shell that runs these commands must not hold the production settings (~MYSQL_ADDON_*~, ~SMTP_*~): a test or a local jar started with them writes to the production database.
 

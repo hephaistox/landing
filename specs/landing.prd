@@ -151,6 +151,17 @@ product "Site vitrine Hephaistox" {
     advances "Recevoir des demandes de contact qualifiées"
   }
 
+  feature FEAT-023 "Démonstrateurs de simulation" {
+    summary "Une page par démonstrateur d'auto-sim, en français et en anglais, qui l'embarque et le présente ; le
+             premier estime π par la méthode de Monte-Carlo, avec un récit à trois niveaux de lecture"
+    persona "Visiteur"
+    value-proposition "Voir sur un cas simple ce qu'une simulation apporte, avant d'en parler pour son propre système"
+    priority should
+    status in-progress
+    addresses "Juger si Hephaistox peut résoudre mon problème"
+    advances "Recevoir des demandes de contact qualifiées"
+  }
+
   journey "Du bouche-à-oreille au contact" for "Visiteur" {
     trigger "On lui a cité Hephaistox, ou il a trouvé le site par une recherche"
     outcome "Sa demande de contact est enregistrée et l'exploitant est prévenu"

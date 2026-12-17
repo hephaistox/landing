@@ -432,3 +432,33 @@ requirements "Contact" scoped-to Contact {
     priority should
 
 }
+
+// -----------------------------------------------------------------------------
+// Démonstrateurs (DEM) : les démonstrateurs d'auto-sim que le site publie ; `source` nomme le code qui le montre.
+// -----------------------------------------------------------------------------
+
+requirements "Démonstrateurs" scoped-to Demonstrateurs {
+  prd-source "landing.prd"
+
+  REQ-DEM-001 "Démonstrateur copié depuis son webjar" : ubiquitous
+    source "build.clj:copy-demos!"
+    :: "Un démonstrateur se construit chez auto-sim, qui le publie en webjar sur GitHub
+        Packages ; le site ne construit aucun JavaScript d'auto-sim, et aucun outil d'auto-sim n'entre dans son
+        deps.edn, son package.json ou son shadow-cljs.edn. Copiés avant l'empreinte, ses fichiers sont publiés et
+        mis en cache comme les autres (REQ-SWB-014, REQ-DEP-001) ; le contrôle du jar refuse un jar sans le
+        démonstrateur (#269)"
+    "Le site doit livrer chaque démonstrateur depuis le webjar qu'auto-sim publie, à la version épinglée dans
+     l'alias :demos de deps.edn, copié dans ses fichiers publiés avant que leurs noms reçoivent leur empreinte."
+    priority must
+
+  REQ-DEM-002 "Page d'un démonstrateur" : ubiquitous
+    depends-on REQ-DEM-001
+    source "resources/public/fr/articles/montecarlo.html"
+    :: "Le démonstrateur lit la langue sur l'attribut data-lang de l'élément qu'il remplit et n'a pas de sélecteur
+        de langue à lui ; il démarre seul par son :init-fn, sans script en ligne. La politique de sécurité du site
+        ne change pas pour lui : une violation qu'il cause se corrige chez auto-sim (#270)"
+    "Le site doit présenter chaque démonstrateur sur une page en français et une en anglais, citée par le menu et le
+     plan du site, qui le monte dans un élément portant la langue de la page, sans élargir sa politique de
+     sécurité du contenu."
+    priority must
+}
