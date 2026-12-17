@@ -203,7 +203,8 @@ product "Site vitrine Hephaistox" {
              notifications partent d'un serveur en France (OVH), le site n'a pas de page de diagnostic."
     owner "Exploitant"
     deadline 2027-01-15
-    status open
+    status resolved
+    resolution "Les dérogations déclarées ci-dessus, et aucune autre ; REQ-LND-022 reste une dérogation (exploitant, 2026-12-17, #279)."
   }
 
   open-question "Objectif de demandes de contact" {
