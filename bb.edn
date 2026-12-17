@@ -51,6 +51,10 @@
   copy {:doc "Copy files from source projects (as defined in ext_src.edn)"
         :requires [[auto-build.tasks.copy :as tc]]
         :task (tc/run level1-header "ext_src.edn")}
+  demos
+  {:doc
+   "Copy the demonstrators of auto-sim (webjars of deps.edn's :demos alias) in target/demos, for the dev server"
+   :task (shell "clojure -T:build demos")}
   deps
   {:doc
    "Upgrade dependencies: auto-build pin and clojure ones (npm and GitHub actions are left to Dependabot)"

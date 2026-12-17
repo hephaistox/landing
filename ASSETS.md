@@ -36,3 +36,13 @@ w3schools.com/w3css, à chaque mise à jour de Font Awesome.
 | `resources/public/favicon.ico`, `resources/public/favicon-16x16.png`, `resources/public/favicon-32x32.png`, `resources/public/apple-touch-icon.png`, `resources/public/icon-192.png`, `resources/public/icon-512.png` | Icônes du site, tirées du logo Hephaistox | Propriété de l'éditeur |
 | `resources/public/images/realisations/**` | Captures et visuels des sites réalisés par Hephaistox | Propriété de l'éditeur |
 | `resources/public/images/logo/**` | Logos de Rivalis et de Henrri, cités sur la page de l'offre Rivalis | Marques de leurs titulaires, utilisées pour désigner leurs produits |
+
+## Démonstrateurs
+
+Ils ne sont pas dans `resources/public` : le build du jar les copie depuis leur webjar, déclaré à une version
+épinglée dans l'alias `:demos` de `deps.edn` (`build.clj`, `copy-demos!`).
+
+| Fichiers | Provenance | Licence |
+|---|---|---|
+| `/demos/montecarlo/js/montecarlo.js` | Démonstrateur Monte-Carlo d'auto-sim (webjar `com.github.hephaistox/demo-montecarlo`, publié par auto-sim sur GitHub Packages) : son code et celui des bibliothèques qu'il embarque, dont React | auto-sim : AGPL 3.0, propriété de l'éditeur ; React : MIT |
+| `/demos/montecarlo/voice/**` | Voix du récit, produite par Piper dans auto-sim (`bb voice`) | Voix SIWIS (CC BY 4.0) en français et LJ Speech (domaine public) en anglais ; le crédit figure dans le démonstrateur |
