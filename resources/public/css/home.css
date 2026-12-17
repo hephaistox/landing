@@ -100,7 +100,7 @@
   gap: clamp(24px, 5vw, 72px);
 }
 
-/* A column never grows past the screen for a long word: the word is cut instead (REQ-AFF-012, REQ-ACC-013). */
+/* A column never grows past the screen for a long word: the word is cut instead (socle:REQ-AFF-012, socle:REQ-ACC-013). */
 .home-hero__grid > *,
 .home-about > * {
   min-width: 0;
@@ -417,7 +417,7 @@
 }
 
 /* The chevron is the whole link: its opacity, heartbeat included (0.85 at its lowest), keeps it above 3:1 on
-   every band, in both modes (REQ-ACC-002). */
+   every band, in both modes (socle:REQ-ACC-002). */
 .home-next {
   display: block;
   width: fit-content;
@@ -432,7 +432,7 @@
   opacity: 1;
 }
 
-/* --- Reading width (REQ-ACC-019) ---------------------------------------
+/* --- Reading width (socle:REQ-ACC-019) ---------------------------------------
    The running text stays under 80 characters a line: 52ch, a letter being narrower on average than the 0
    that `ch` measures. */
 

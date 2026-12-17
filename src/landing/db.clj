@@ -45,7 +45,7 @@
 
   The row is stored as not yet notified (`NOTIFIED` 0) under its submission key `k`: the notification is
   sent next, and marks it (`notified-query`). A row left at 0 — the server stopped first, or the mail
-  server refused every attempt — is notified later (`unnotified-query`, REQ-CMP-009)."
+  server refused every attempt — is notified later (`unnotified-query`, socle:REQ-CMP-009)."
   ([company name firstname mail phone] (query company name firstname mail phone nil nil))
   ([company name firstname mail phone message]
    (query company name firstname mail phone message nil))
@@ -79,7 +79,7 @@
   (with-open [connection (jdbc/get-connection ds)] (jdbc/execute! connection query)))
 
 (def migrations
-  "The schema, as the ordered list of its changes (REQ-CMP-003, REQ-CMP-005). A migration is never
+  "The schema, as the ordered list of its changes (socle:REQ-CMP-003, socle:REQ-CMP-005). A migration is never
   edited once released: a change is a new one at the end. Each must
 
    - keep the previous version of the server working, since both run side by side during a deploy:
@@ -90,7 +90,7 @@
   database (the la app) gets it. 2 holds the anonymous counts of `landing.stats`, a total per day: no row
   says anything of a visitor. 3 adds the message a visitor may write; it may be empty, so the previous
   version, which does not write it, keeps working. 4 and 5 let a notification that did not leave be sent
-  later (REQ-CMP-009): whether a submission was notified, 1 by default so the rows of the previous version,
+  later (socle:REQ-CMP-009): whether a submission was notified, 1 by default so the rows of the previous version,
   which notifies without marking, are never notified twice; and the key it was sent under."
   [{:id 1
     :description "Contact form submissions"
@@ -160,6 +160,6 @@
 
 (defstate schema
           ;; A failure stops the start: the server is declared ready only on a reachable database at the
-          ;; right version (REQ-CMP-002). Without a database configured (development), nothing to do.
+          ;; right version (socle:REQ-CMP-002). Without a database configured (development), nothing to do.
           :start
           (when db-name (migrate! ds) :ready))

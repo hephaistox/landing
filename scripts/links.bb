@@ -1,5 +1,5 @@
 #!/usr/bin/env bb
-;; `bb links`: fail when a link to another site, in what is deployed, does not answer (REQ-CHD-010).
+;; `bb links`: fail when a link to another site, in what is deployed, does not answer (socle:REQ-CHD-010).
 ;;
 ;; Every address to another site that a page, stylesheet or script of resources/public cites — `href`,
 ;; `src`, `action`, `content` or `data-*` attribute, CSS `url()`, structured data (JSON-LD) — is requested (GET, redirects followed).

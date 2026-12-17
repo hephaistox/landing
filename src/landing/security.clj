@@ -1,5 +1,5 @@
 (ns landing.security
-  "Landing's security events (REQ-SEC-013, REQ-JRN-011 of the socle, `auto-web.ops.security-events`): its
+  "Landing's security events (socle:REQ-SEC-013, socle:REQ-JRN-011, `auto-web.ops.security-events`): its
   thresholds (REQ-LND-010), and the alert sent by e-mail to the operator."
   (:require
    [auto-web.ops.security-events :as sec]
@@ -39,11 +39,11 @@
              overrides))
 
 (def thresholds
-  "The thresholds in force: `default-thresholds` as `LANDING_ALERT_THRESHOLDS` adjusts them (REQ-TST-006)."
+  "The thresholds in force: `default-thresholds` as `LANDING_ALERT_THRESHOLDS` adjusts them (socle:REQ-TST-006)."
   (tuned default-thresholds (config/alert-thresholds-overrides)))
 
 (defn alert-every-ms
-  "At most one alert of a kind in this time: `LANDING_ALERT_EVERY_MIN` minutes, 60 by default (REQ-TST-006)."
+  "At most one alert of a kind in this time: `LANDING_ALERT_EVERY_MIN` minutes, 60 by default (socle:REQ-TST-006)."
   []
   (* 60000 (config/env-long "LANDING_ALERT_EVERY_MIN" 60)))
 
@@ -60,8 +60,8 @@
 (defn event!
   "Log a security event of `kind` (a key of `thresholds`) caused by `req`, count it, and alert the
   operator if the count passes its threshold. `detail` names a rule or a field, never what a request
-  carries (REQ-JRN-004). The event also adds to the day's counts, by kind and by page or entry point, which
-  the reserved view shows (REQ-JRN-012): the log itself is kept 7 days by the host."
+  carries (socle:REQ-JRN-004). The event also adds to the day's counts, by kind and by page or entry point, which
+  the reserved view shows (socle:REQ-JRN-012): the log itself is kept 7 days by the host."
   ([kind req] (event! kind req nil))
   ([kind req detail] (sec/event! tracker kind req detail)))
 

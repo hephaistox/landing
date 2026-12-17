@@ -1,11 +1,11 @@
 #!/usr/bin/env bb
-;; `bb vulns`: fail when a dependency has a known vulnerability (REQ-SEC-014, REQ-CHD-003).
+;; `bb vulns`: fail when a dependency has a known vulnerability (socle:REQ-SEC-014, socle:REQ-CHD-003).
 ;;
 ;; - Clojure: every Maven dependency, transitive, of the delivered jar (alias :env-prod), of every other alias
-;;   of deps.edn (build, tests, ClojureScript, tools) and of the bb tooling of bb.edn (REQ-MAJ-004), is looked
+;;   of deps.edn (build, tests, ClojureScript, tools) and of the bb tooling of bb.edn (socle:REQ-MAJ-004), is looked
 ;;   up in OSV.dev. A vulnerability in the jar fails; one in a tool, never delivered, is reported as a warning,
 ;;   to be fixed by the next upgrade. OSV.dev which gathers the GitHub, NVD and ecosystem advisories. Public, no token needed. A refused
-;;   or failed request is tried again, 5 times in all, 5 s more apart each time (REQ-CHD-011).
+;;   or failed request is tried again, 5 times in all, 5 s more apart each time (socle:REQ-CHD-011).
 ;; - npm: `npm audit`, over every package of package-lock.json.
 ;; - GitHub actions: Dependabot's security updates, which propose a fixed version to la.
 ;;

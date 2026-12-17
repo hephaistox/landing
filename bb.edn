@@ -1,4 +1,4 @@
-{:deps {com.github.hephaistox/auto-build {:git/sha "4f9239cbd2526664ac64df2fd5520f1cf8728425"}}
+{:deps {com.github.hephaistox/auto-build {:git/sha "99a08cae5925fbdb11f1fffe9ad8bdd6a65e0559"}}
  :paths ["scripts"]
  :tasks
  {:requires [[auto-build.os.exit-codes]
@@ -59,7 +59,7 @@
              exit)}
   deps-check
   {:doc
-   "Check the hephaistox pins are on their main, and shadow-cljs the same in npm (REQ-MNT-001, 010 of auto-build)"
+   "Check the hephaistox pins are on their main, and shadow-cljs the same in npm (auto-build:REQ-MNT-001, auto-build:REQ-MNT-010)"
    :requires [[auto-build.tasks.maintenance :as maintenance]]
    :task (-> (or (maintenance/check level1-header ".") 0)
              exit)}

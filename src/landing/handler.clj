@@ -126,11 +126,11 @@
    - `frame-src` the video provider's no-cookie domain, the only frame a page opens, on the visitor's
      click (`video-consent.js`).
    - `frame-ancestors 'none'` — nobody frames us, not even our own pages; `X-Frame-Options: DENY` says
-     the same to a browser that does not read it (REQ-SWB-007).
+     the same to a browser that does not read it (socle:REQ-SWB-007).
   No inline script, no `eval`, no inline style: the handlers live in `/js/*.js`, the layout the pages
-  carried in `style=` attributes in `css/inline.css` (REQ-SWB-005). A script may still set a style
+  carried in `style=` attributes in `css/inline.css` (socle:REQ-SWB-005). A script may still set a style
   through the DOM (`element.style`), which the policy does not govern. Violations are sent to
-  `/csp-report` (REQ-JRW-002)."
+  `/csp-report` (socle:REQ-JRW-002)."
   (str "default-src 'self'; "
        "script-src 'self'; " "style-src 'self'; "
        "img-src 'self' data:; " "font-src 'self'; "
@@ -140,7 +140,7 @@
        "report-uri /csp-report; " "report-to csp"))
 
 (def permissions-policy
-  "Browser features no page uses are turned off (REQ-SWB-013); the few the video player asks for are
+  "Browser features no page uses are turned off (socle:REQ-SWB-013); the few the video player asks for are
   granted to it alone."
   (str/join ", "
             ["accelerometer=()"
@@ -244,7 +244,7 @@
     "caumond.com" "www.caumond.com"})
 
 (def ^:private site-path-re
-  "Shape a path must have to be echoed into a `Location` header (REQ-SWB-011, REQ-LAN-005): one leading
+  "Shape a path must have to be echoed into a `Location` header (socle:REQ-SWB-011, socle:REQ-LAN-005): one leading
   slash, then segments of letters, digits, `.`, `_` and `-`. Every address of the site has it. A path
   starting with `//` would be read by a browser as another site's address, and a `%` sequence is nothing
   a page of the site is named with: neither is ever redirected."
@@ -306,7 +306,7 @@
         (handler req)))))
 
 (def max-headers-bytes
-  "The most a request's headers may weigh, names and values together (REQ-SEC-006): 16 KB, or
+  "The most a request's headers may weigh, names and values together (socle:REQ-SEC-006): 16 KB, or
   `LANDING_MAX_HEADERS_BYTES`. The server bounds each header line (8 KB) and the body (1 MB,
   `landing.web-server`); this bounds their sum."
   (config/env-long "LANDING_MAX_HEADERS_BYTES" (* 16 1024)))
@@ -324,7 +324,7 @@
       (handler req))))
 
 (defn request-timeout-ms
-  "The longest a request may take (REQ-SEC-008, REQ-LND-007): 7 seconds, or `LANDING_REQUEST_TIMEOUT_MS`.
+  "The longest a request may take (socle:REQ-SEC-008, REQ-LND-007): 7 seconds, or `LANDING_REQUEST_TIMEOUT_MS`.
   It covers the slow-down near a rate limit (2 s at most, `landing.limits`) and the database (5 s at most,
   `landing.db`), and ends before the contact page gives up waiting (8 s)."
   []

@@ -13,7 +13,7 @@
    [reitit.ring.middleware.exception :as exception]))
 
 (defn without-message
-  "`e` as the log may keep it (REQ-JRN-004): its class and its stack trace, and those of its causes, but
+  "`e` as the log may keep it (socle:REQ-JRN-004): its class and its stack trace, and those of its causes, but
   none of their messages. The message of a database or mail error may quote a value a visitor typed."
   ^Throwable [^Throwable e]
   (let [cause (some-> (.getCause e)
@@ -54,7 +54,7 @@
       (str/replace ">" "&gt;")))
 
 (defn refusal-page
-  "The page a browser without JavaScript gets when its form is refused (REQ-SOB-001): the fields to
+  "The page a browser without JavaScript gets when its form is refused (socle:REQ-SOB-001): the fields to
   correct, by their label, and the way back to the form, in `lang`. A field the form does not have is not
   named: the page it came from is out of date."
   [lang fields]

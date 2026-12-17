@@ -1,5 +1,5 @@
 /* The layout the pages used to carry in style= attributes, as classes: the CSP forbids those attributes
-   (REQ-SWB-005). Each rule weighs as much as an id (:not(#_)) and this sheet comes last, so it wins over the
+   (socle:REQ-SWB-005). Each rule weighs as much as an id (:not(#_)) and this sheet comes last, so it wins over the
    ordinary rules as the attribute did, and loses to !important ones as the attribute did. Generated: a class
    name is a hash of its declarations. */
 .st-00037d:not(#_) {left:-0.75em;position:relative;top:-0.75em;}

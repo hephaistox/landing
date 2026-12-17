@@ -1,7 +1,7 @@
 name: Dependabot merge
 # An automatic upgrade, a Dependabot pull request (security fix or weekly version update) or the weekly upgrade of
 # « Dependencies » (`deps/weekly`), is merged on `la` once « Commit validation », Audit and Vulnerabilities have
-# all succeeded on its head commit (socle REQ-MAJ-005, REQ-MAJ-006). Started when any of them completes: it acts
+# all succeeded on its head commit (socle:REQ-MAJ-005, socle:REQ-MAJ-006). Started when any of them completes: it acts
 # only when the three succeeded. Production only receives it through Deploy, after it was tested on the la app,
 # like any other change.
 on:

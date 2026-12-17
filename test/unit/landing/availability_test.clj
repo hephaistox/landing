@@ -75,7 +75,7 @@
     (is (not (str/includes? (sut/availability-html "fr" full-report) "non atteint")))))
 
 (deftest a-failed-read-is-retried-test
-  ;; REQ-EXP-006
+  ;; socle:REQ-EXP-006
   (let [reads (atom 0)
         slept (atom [])]
     (with-redefs [sut/fetch (fn [] (when (< 2 (swap! reads inc)) report))]

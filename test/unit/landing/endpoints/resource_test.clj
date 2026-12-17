@@ -33,7 +33,7 @@
   (testing "HTML must revalidate every time, in any env"
     (doseq [e [:prod :dev]]
       (with-redefs [env/env e] (is (= "no-cache" (#'sut/cache-control "/fr/index.html"))))))
-  (testing "Any other file under a stable name revalidates too (REQ-DEP-001)"
+  (testing "Any other file under a stable name revalidates too (socle:REQ-DEP-001)"
     (doseq [uri ["/robots.txt" "/manifest.json" "/cv_caumond.pdf" nil]]
       (is (= "no-cache" (#'sut/cache-control uri)) (str uri)))))
 

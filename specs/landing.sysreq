@@ -14,10 +14,10 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      que ses dérogations écartent."
     priority must
 
-  REQ-LND-002 "Dérogation à REQ-WAC-005 : pas de campagne de test aux liseurs d'écran" : ubiquitous
+  REQ-LND-002 "Dérogation à socle:REQ-WAC-005 : pas de campagne de test aux liseurs d'écran" : ubiquitous
     depends-on REQ-LND-001
     source "Constraint: Socle commun"
-    :: "Écarte REQ-WAC-005 (socle_web.sysreq), qui demande un site entièrement utilisable avec NVDA sous Firefox,
+    :: "Écarte socle:REQ-WAC-005 (socle_web.sysreq), qui demande un site entièrement utilisable avec NVDA sous Firefox,
         VoiceOver sous Safari et TalkBack sous Chrome, vérifié par des tests manuels. Raison : un site vitrine
         statique, sans formulaire hormis le contact, entretenu par une seule personne, pour qui une campagne
         manuelle sur trois couples liseur-navigateur à chaque version est disproportionnée. À la place, un test
@@ -25,13 +25,13 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         régions main et nav, des niveaux de titre sans saut, un nom à chaque lien et bouton, les icônes cachées) ;
         la déclaration d'accessibilité dit que le site n'a pas été testé avec des liseurs d'écran"
     "Le site doit vérifier à chaque version, par un test automatique, la structure et les noms que les liseurs
-     d'écran exploitent, en lieu et place des tests manuels de REQ-WAC-005."
+     d'écran exploitent, en lieu et place des tests manuels de socle:REQ-WAC-005."
     priority must
 
   REQ-LND-003 "Langues du site" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/language.cljc:languages"
-    :: "Paramètres que socle_web.sysreq laisse à l'application (REQ-LAN-001) : les visiteurs d'Hephaistox sont
+    :: "Paramètres que socle_web.sysreq laisse à l'application (socle:REQ-LAN-001) : les visiteurs d'Hephaistox sont
         surtout francophones, l'anglais sert les partenaires et candidats étrangers"
     "Le site doit être proposé en français et en anglais, le français étant sa langue par défaut."
     priority must
@@ -39,7 +39,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-004 "Sonde de disponibilité du site" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/endpoints/ping.clj:ping-route"
-    :: "Paramètres que socle_commun.sysreq laisse à l'application (REQ-EXP-009, REQ-SEC-006 à 008)"
+    :: "Paramètres que socle_commun.sysreq laisse à l'application (socle:REQ-EXP-009, socle:REQ-SEC-006 à 008)"
     "Le site doit exposer sa sonde de disponibilité à l'adresse /ping, qui répond pong, et en refuser au-delà de
      3 interrogations en 7 secondes par adresse IP."
     priority must
@@ -47,8 +47,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-005 "Envoi du formulaire de contact" : ubiquitous
     depends-on REQ-LND-001
     source "resources/public/js/contact-form.js"
-    :: "Paramètres que socle_web.sysreq laisse à l'application (REQ-SWB-018) ; le piège à robots du formulaire
-        (REQ-SWB-017) est son champ caché check_field, dont ni le nom ni le libellé n'appellent le remplissage
+    :: "Paramètres que socle_web.sysreq laisse à l'application (socle:REQ-SWB-018) ; le piège à robots du formulaire
+        (socle:REQ-SWB-017) est son champ caché check_field, dont ni le nom ni le libellé n'appellent le remplissage
         automatique d'un navigateur. Le serveur passe à la page ses réglages (landing.page-settings) :
         LANDING_CONTACT_TIMEOUT_MS, LANDING_CONTACT_RETRIES, LANDING_CONTACT_RETRY_DELAY_MS. Vérifiée hors test : à la
         main, par TESTING.org (le JavaScript des pages n'est pas testé)"
@@ -59,17 +59,17 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-007 "Durée maximale d'une requête" : ubiquitous
     depends-on REQ-LND-001, REQ-LND-005
     source "src/landing/db.clj:url"
-    :: "Paramètre de REQ-SEC-008 et de REQ-CMP-007 du socle : la page de contact abandonne une tentative au bout de
+    :: "Paramètre de socle:REQ-SEC-008 et de socle:REQ-CMP-007 : la page de contact abandonne une tentative au bout de
         8 secondes (REQ-LND-005) ; le serveur doit avoir répondu avant. Seule une requête qui écrit en base peut
         durer : l'accès à la base est borné à 2 secondes de connexion et 3 secondes d'échange, sans reprise ; le
-        ralentissement près d'une limite de débit (REQ-SEC-017) y ajoute au plus 2 secondes"
+        ralentissement près d'une limite de débit (socle:REQ-SEC-017) y ajoute au plus 2 secondes"
     "Le site doit répondre à toute requête en moins de 7 secondes."
     priority must
 
   REQ-LND-008 "Bornes des entrées" : unwanted
     depends-on REQ-LND-001
     source "src/landing/handler.clj:wrap-bounded-headers"
-    :: "Paramètres de REQ-SEC-004 et REQ-SEC-006 du socle. Le formulaire de contact est la seule entrée qui porte
+    :: "Paramètres de socle:REQ-SEC-004 et socle:REQ-SEC-006. Le formulaire de contact est la seule entrée qui porte
         des données ; 254 caractères est l'adresse la plus longue que transporte SMTP, 15 chiffres le numéro de
         téléphone le plus long (E.164) : des normes. Les autres bornes sont réglables (landing.config)"
     "Si une requête a un corps de plus de 1 Mo, une ligne d'en-tête de plus de 8 Ko ou des en-têtes de plus de 16 Ko
@@ -81,7 +81,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-009 "Politique de sécurité du contenu" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/handler.clj:content-security-policy"
-    :: "Paramètres de REQ-SWB-005, REQ-SWB-013 et REQ-JRW-002 du socle. La seule ressource d'un autre site est la
+    :: "Paramètres de socle:REQ-SWB-005, socle:REQ-SWB-013 et socle:REQ-JRW-002. La seule ressource d'un autre site est la
         vidéo, chargée au clic du visiteur depuis le domaine sans cookie de YouTube"
     "Le site doit imposer à ses pages une politique de sécurité du contenu qui n'admet que ses propres scripts et
      feuilles de style, sans script ni style en ligne ni évaluation, et pour seul cadre le lecteur www.youtube-nocookie.com, et en recevoir
@@ -91,10 +91,10 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-010 "Seuils d'alerte de sécurité" : event-driven
     depends-on REQ-LND-001
     source "src/landing/security.clj:thresholds"
-    :: "Paramètres de REQ-SEC-013 et REQ-JRN-011 du socle. Les seuils sont bien au-dessus de ce que causent les
+    :: "Paramètres de socle:REQ-SEC-013 et socle:REQ-JRN-011. Les seuils sont bien au-dessus de ce que causent les
         visiteurs et les robots ordinaires : une alerte signale une attaque. Une alerte par heure et par sorte au
         plus, pour qu'une attaque qui dure n'envoie pas des centaines d'e-mails. Réglables par
-        LANDING_ALERT_THRESHOLDS (REQ-TST-006)"
+        LANDING_ALERT_THRESHOLDS (socle:REQ-TST-006)"
     "Quand, en 10 minutes, le site compte plus de 200 refus de débit, 100 entrées refusées par un schéma, 20 champs
      pièges remplis, 20 écritures d'un autre site, 50 requêtes trop grosses, 100 violations de la politique de
      sécurité du contenu ou 10 mots de passe refusés à la vue réservée, le site doit envoyer une alerte par e-mail à l'exploitant, au plus une par heure et par
@@ -104,7 +104,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-011 "Limites de débit du site" : unwanted
     depends-on REQ-LND-001, REQ-LND-004
     source "src/landing/limits.clj:address-rules"
-    :: "Paramètres de REQ-SEC-007 et REQ-SEC-016 à 018 du socle. Landing n'a pas de compte : deux niveaux sur trois,
+    :: "Paramètres de socle:REQ-SEC-007 et socle:REQ-SEC-016 à 018. Landing n'a pas de compte : deux niveaux sur trois,
         l'adresse et l'empreinte (adresse, navigateur, langue ; sans l'empreinte TLS, qui s'arrête au proxy de
         l'hébergeur). Valeurs du socle, sauf 50 requêtes par seconde au lieu de 20 pour l'empreinte : une première
         visite charge environ 25 fichiers d'un coup. Ralentissement au-delà de 80 % d'une limite, preuve de calcul
@@ -126,9 +126,9 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-012 "Pages principales" : ubiquitous
     depends-on REQ-LND-001
     source "audit.json"
-    :: "Paramètre de REQ-CHD-004, REQ-CHD-005 et REQ-SOB-001 à 005 du socle : les pages par lesquelles passe un
+    :: "Paramètre de socle:REQ-CHD-004, socle:REQ-CHD-005 et socle:REQ-SOB-001 à 005 : les pages par lesquelles passe un
         visiteur qui juge Hephaistox puis prend contact, et la page Performances, qui tient elle-même les seuils
-        qu'elle publie (REQ-PRF-008). Elles sont mesurées à chaque version (workflow Audit) ; toutes les pages du
+        qu'elle publie (socle:REQ-PRF-008). Elles sont mesurées à chaque version (workflow Audit) ; toutes les pages du
         site passent en plus le contrôle d'accessibilité, à 1366 et 320 pixels de large (audit.json)"
     "Le site doit retenir comme pages principales, en français et en anglais, l'accueil, Conseil aux TPE (rivalis),
      Projets informatiques, Réalisations, Contact et Performances."
@@ -137,7 +137,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-013 "Sites qui refusent les robots" : ubiquitous
     depends-on REQ-LND-001
     source "links-ignore.edn"
-    :: "Paramètre de REQ-CHD-010 du socle. LinkedIn, Trustpilot et Academia répondent 999 ou 403 à toute requête
+    :: "Paramètre de socle:REQ-CHD-010. LinkedIn, Trustpilot et Academia répondent 999 ou 403 à toute requête
         automatique, YouTube 429 aux machines de GitHub ; le site du Défenseur des droits répond depuis la France mais laisse expirer la connexion
         des machines de GitHub : leurs liens restent demandés et signalés, sans bloquer le déploiement, et sont
         vérifiés à la main. Un lien mort se corrige, il ne se déclare pas"
@@ -145,10 +145,10 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      et seulement ceux-là."
     priority must
 
-  REQ-LND-014 "Dérogation à REQ-EXP-004 : base des contacts sans sauvegarde" : ubiquitous
+  REQ-LND-014 "Dérogation à socle:REQ-EXP-004 : base des contacts sans sauvegarde" : ubiquitous
     depends-on REQ-LND-001
     source "EXPLOITATION.md"
-    :: "Dérogation à REQ-EXP-004 et REQ-EXP-005 du socle, décidée par l'exploitant. La seule donnée de landing
+    :: "Dérogation à socle:REQ-EXP-004 et socle:REQ-EXP-005, décidée par l'exploitant. La seule donnée de landing
         est la demande de contact, et sa trace de référence est l'e-mail de notification que reçoit
         l'exploitant ; la base ne sert qu'à ne pas perdre une demande quand l'envoi de l'e-mail échoue, et à la
         rejouer. Cet e-mail reprend tous les champs de la demande : effacer une demande, c'est effacer sa ligne
@@ -160,7 +160,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-015 "Comptes de fréquentation" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/stats.clj"
-    :: "Paramètres de REQ-JRN-002, REQ-JRN-012 et REQ-JRW-001 à 004 du socle. Des totaux par jour (UTC) en base,
+    :: "Paramètres de socle:REQ-JRN-002, socle:REQ-JRN-012 et socle:REQ-JRW-001 à 004. Des totaux par jour (UTC) en base,
         ajoutés chaque minute : ni adresse, ni identifiant, ni cookie. Les noms comptés sont les pages publiées,
         les points d'entrée et quelques groupes, pour que les adresses demandées par un scanner ne remplissent
         pas la table. Un robot se reconnaît à son User-Agent. Une page remonte au plus 3 erreurs JavaScript
@@ -177,7 +177,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-016 "Alerte des erreurs JavaScript" : event-driven
     depends-on REQ-LND-015
     source "src/landing/js_errors.clj"
-    :: "Paramètres de REQ-JRW-005 du socle. Un mail par erreur nouvelle (page et message) et par jour, dix au
+    :: "Paramètres de socle:REQ-JRW-005. Un mail par erreur nouvelle (page et message) et par jour, dix au
         plus par heure (LANDING_JS_ERROR_MAX_NEW, LANDING_JS_ERROR_WINDOW_MIN) ; un mail par heure au plus
         quand elles sont nombreuses. Un robot se reconnaît à son
         User-Agent (un navigateur sans écran : l'Audit, un scanner). L'Audit lève une vraie erreur dans une page
@@ -191,7 +191,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-017 "Surveillance par la vigie" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/vigie.clj, src/landing/limits.clj"
-    :: "Paramètres de REQ-EXP-010 et REQ-EXP-011 du socle. La vigie (hephaistox/vigie) pousse son pouls chaque
+    :: "Paramètres de socle:REQ-EXP-010 et socle:REQ-EXP-011. La vigie (hephaistox/vigie) pousse son pouls chaque
         minute à POST /vigie ; seule la production le guette (LANDING_VIGIE_WATCH). Son secret est
         LANDING_VIGIE_TOKEN, porté par X-Vigie-Token"
     "Le site doit alerter l'exploitant après 5 minutes sans pouls de la vigie (LANDING_VIGIE_SILENCE_MIN), et
@@ -202,41 +202,41 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-006 "Documentation de l'API hors production" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/handler.clj:api-docs?"
-    :: "Un outil de développement n'est pas livré en production (REQ-LIV-004 du socle) ; la garde la
+    :: "Un outil de développement n'est pas livré en production (socle:REQ-LIV-004) ; la garde la
         documentation de l'API pour la vérifier. Activée par LANDING_API_DOCS=true, posée sur l'application la
         seulement"
     "Le site doit servir la documentation de son API (/api) seulement en développement et sur l'application la,
      jamais en production."
     priority must
 
-  REQ-LND-018 "Dérogation à REQ-SEC-020 : vue réservée ouverte par un mot de passe" : ubiquitous
+  REQ-LND-018 "Dérogation à socle:REQ-SEC-020 : vue réservée ouverte par un mot de passe" : ubiquitous
     depends-on REQ-LND-001, REQ-LND-015
     source "src/landing/endpoints/stats.clj"
-    :: "Écarte REQ-SEC-020 (socle_commun.sysreq), qui réserve les fonctions d'exploitation aux utilisateurs
+    :: "Écarte socle:REQ-SEC-020 (socle_commun.sysreq), qui réserve les fonctions d'exploitation aux utilisateurs
         connectés d'une liste, sans mot de passe. Raison : landing n'a pas de compte, et en créer pour sa seule
         fonction d'exploitation, la vue des comptes de fréquentation, serait disproportionné. À la place : un
         mot de passe fixé par configuration (LANDING_STATS_PASSWORD), demandé par l'invite du navigateur ; sans
         lui la vue n'existe pas (404) ; les essais sont bornés (REQ-LND-011) et un mot de passe refusé est un
         événement de sécurité (REQ-LND-010)"
     "Le site doit réserver la vue des comptes de fréquentation à qui en donne le mot de passe, en lieu et place
-     de la connexion d'un exploitant habilité de REQ-SEC-020."
+     de la connexion d'un exploitant habilité de socle:REQ-SEC-020."
     priority must
 
-  REQ-LND-019 "Dérogation à REQ-JRN-008 : journaux gardés par l'hébergeur seul" : ubiquitous
+  REQ-LND-019 "Dérogation à socle:REQ-JRN-008 : journaux gardés par l'hébergeur seul" : ubiquitous
     depends-on REQ-LND-001
     source "EXPLOITATION.md"
-    :: "Écarte REQ-JRN-008 (socle_commun.sysreq), qui veut des journaux qu'aucun utilisateur ni traitement ne
+    :: "Écarte socle:REQ-JRN-008 (socle_commun.sysreq), qui veut des journaux qu'aucun utilisateur ni traitement ne
         peut modifier avant leur terme. Raison : les journaux de landing sont ceux de l'hébergeur, gardés 7 jours,
         dont la documentation ne dit pas comment ils sont protégés ; en tenir une copie infalsifiable ailleurs
         est disproportionné pour un site sans compte. Décidé par l'exploitant"
     "Le site doit écrire ses journaux chez son hébergeur, sans en tenir d'autre copie."
     priority must
 
-  REQ-LND-020 "Dérogation à REQ-TST-001 et REQ-TST-003 : la envoie avec le compte de la production" : ubiquitous
+  REQ-LND-020 "Dérogation à socle:REQ-TST-001 et socle:REQ-TST-003 : la envoie avec le compte de la production" : ubiquitous
     depends-on REQ-LND-001
     source "EXPLOITATION.md"
-    :: "Écarte, pour l'envoi d'e-mails seulement, REQ-TST-001 (aucun secret partagé avec la production) et
-        REQ-TST-003 (aucun envoi hors d'une liste de destinataires de test). Raison : la a sa propre application,
+    :: "Écarte, pour l'envoi d'e-mails seulement, socle:REQ-TST-001 (aucun secret partagé avec la production) et
+        socle:REQ-TST-003 (aucun envoi hors d'une liste de destinataires de test). Raison : la a sa propre application,
         sa propre base et ses propres réglages, mais un second compte d'envoi ne se justifie pas pour un site
         d'une personne ; essayer le formulaire sur la, c'est vérifier que l'e-mail part vraiment. La notification
         va à l'exploitant ; l'accusé de réception (REQ-CTC-014) va à l'adresse saisie : sur la, on ne saisit
@@ -244,16 +244,16 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     "Le site doit envoyer depuis la les mêmes e-mails que depuis la production, avec le même compte d'envoi."
     priority must
 
-  REQ-LND-021 "Dérogation à REQ-CMP-001 et REQ-CMP-008 : état d'exploitation gardé en mémoire" : ubiquitous
+  REQ-LND-021 "Dérogation à socle:REQ-CMP-001 et socle:REQ-CMP-008 : état d'exploitation gardé en mémoire" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/endpoints/contact.clj, src/landing/limits.clj, src/landing/security.clj, src/landing/vigie.clj, src/landing/stats.clj, src/landing/js_errors.clj"
-    :: "Écarte REQ-CMP-001 et REQ-CMP-008 (socle_commun.sysreq) pour un état qui ne sert qu'à l'exploitation et
+    :: "Écarte socle:REQ-CMP-001 et socle:REQ-CMP-008 (socle_commun.sysreq) pour un état qui ne sert qu'à l'exploitation et
         que perdre ne fait perdre aucune donnée : les clés qui reconnaissent une demande renvoyée (une heure,
         REQ-CTC-013), le plafond des accusés de réception (24 heures, un hachage de l'adresse e-mail), les
         compteurs des limites de débit, les événements de sécurité et l'heure de la dernière alerte, le dernier
         pouls de la vigie, les erreurs JavaScript déjà signalées et les comptes de fréquentation de la minute en
         cours. Un redémarrage les remet à zéro : les limites repartent, une minute de comptes est perdue, une
-        demande renvoyée entre deux tentatives est enregistrée deux fois (ce qui borne d'autant REQ-CMP-007).
+        demande renvoyée entre deux tentatives est enregistrée deux fois (ce qui borne d'autant socle:REQ-CMP-007).
         Pendant un déploiement, deux instances tournent quelques minutes, chacune avec son état : une alerte de
         sécurité ou JavaScript, ou un accusé, peut partir deux fois, et l'instance qui ne reçoit pas le pouls
         de la vigie peut signaler son silence à tort. La demande de contact, elle, est en base : enregistrée
@@ -266,10 +266,10 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      minute en cours), et peut en produire les effets deux fois tant que deux instances tournent."
     priority must
 
-  REQ-LND-022 "Dérogation à REQ-CHD-002 : la déployée sans attendre les tests" : ubiquitous
+  REQ-LND-022 "Dérogation à socle:REQ-CHD-002 : la déployée sans attendre les tests" : ubiquitous
     depends-on REQ-LND-001
     source ".github/workflows/deploy.yml"
-    :: "Écarte REQ-CHD-002 (socle_commun.sysreq), et REQ-CHD-010 de même, pour la seulement : l'hébergeur construit
+    :: "Écarte socle:REQ-CHD-002 (socle_commun.sysreq), et socle:REQ-CHD-010 de même, pour la seulement : l'hébergeur construit
         et déploie la branche la dès qu'elle est poussée, avant la fin de « Commit validation » et de Links. La production, elle, ne reçoit un commit
         que par Deploy, qui exige cette validation. À lever quand le jar construit et contrôlé par la chaîne sera
         celui qui est déployé (issues #225 et #226)"
@@ -277,39 +277,39 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      push."
     priority must
 
-  REQ-LND-023 "Dérogation à REQ-SEC-021 : adresses de l'hébergeur dans l'historique du dépôt" : ubiquitous
+  REQ-LND-023 "Dérogation à socle:REQ-SEC-021 : adresses de l'hébergeur dans l'historique du dépôt" : ubiquitous
     depends-on REQ-LND-001
     source "EXPLOITATION.md"
-    :: "Écarte REQ-SEC-021 (socle_commun.sysreq) pour l'historique seulement : d'anciens commits du dépôt public
+    :: "Écarte socle:REQ-SEC-021 (socle_commun.sysreq) pour l'historique seulement : d'anciens commits du dépôt public
         citent encore l'adresse d'une application chez l'hébergeur. L'arbre courant n'en contient aucune, ni
         limite ni seuil de production (LANDING_LIMITS et LANDING_ALERT_THRESHOLDS sont réglés chez
         l'hébergeur). Raison : une adresse d'application ne donne aucun accès, l'historique a déjà été réécrit
         une fois, et le réécrire encore obligerait à réinitialiser chaque copie du dépôt sans effacer les
         copies que GitHub garde des demandes de fusion. Décidé par l'exploitant"
-    "Le site doit tenir hors de l'arbre courant de son dépôt les valeurs que vise REQ-SEC-021, sans réécrire
+    "Le site doit tenir hors de l'arbre courant de son dépôt les valeurs que vise socle:REQ-SEC-021, sans réécrire
      l'historique qui en contient encore."
     priority should
 
-  REQ-LND-024 "Dérogation à REQ-TRC-001 : brouillon du formulaire de contact dans le stockage de session" : ubiquitous
+  REQ-LND-024 "Dérogation à socle:REQ-TRC-001 : brouillon du formulaire de contact dans le stockage de session" : ubiquitous
     depends-on REQ-LND-001, REQ-LND-005
     source "resources/public/js/contact-form.js"
-    :: "Écarte REQ-TRC-001 (socle_web.sysreq) pour une seule donnée : le brouillon du formulaire de contact
+    :: "Écarte socle:REQ-TRC-001 (socle_web.sysreq) pour une seule donnée : le brouillon du formulaire de contact
         (contact-draft), déposé dans le stockage de session du navigateur quand le visiteur recharge une page
-        périmée pour envoyer sa demande (REQ-CMP-006), rendu puis effacé au chargement qui suit, et en tout cas
+        périmée pour envoyer sa demande (socle:REQ-CMP-006), rendu puis effacé au chargement qui suit, et en tout cas
         à la fermeture de l'onglet. Il ne quitte jamais l'appareil et ne sert qu'au service que le visiteur
         demande. La politique
         de confidentialité et la page Performances le nomment. Décidé par l'exploitant"
-    "Le site doit ne déposer, en plus des traceurs de REQ-TRC-001, que le brouillon du formulaire de contact, dans
+    "Le site doit ne déposer, en plus des traceurs de socle:REQ-TRC-001, que le brouillon du formulaire de contact, dans
      le stockage de session, le temps du rechargement d'une page périmée."
     priority must
 
-  REQ-LND-025 "Dérogation à REQ-JRN-007 : lectures des journaux non tracées" : ubiquitous
+  REQ-LND-025 "Dérogation à socle:REQ-JRN-007 : lectures des journaux non tracées" : ubiquitous
     depends-on REQ-LND-001, REQ-LND-019
     source "EXPLOITATION.md"
-    :: "Écarte REQ-JRN-007 (socle_commun.sysreq) pour sa seconde moitié : la lecture des journaux est réservée aux
+    :: "Écarte socle:REQ-JRN-007 (socle_commun.sysreq) pour sa seconde moitié : la lecture des journaux est réservée aux
         membres de l'organisation chez l'hébergeur (l'exploitant seul), mais l'hébergeur ne trace pas chaque
         lecture. Raison : les journaux sont ceux de l'hébergeur (REQ-LND-019), gardés 7 jours, ne contiennent
-        aucun contenu de demande (REQ-JRN-004), et une seule personne peut les lire"
+        aucun contenu de demande (socle:REQ-JRN-004), et une seule personne peut les lire"
     "Le site doit réserver la lecture de ses journaux aux membres de son organisation chez l'hébergeur, sans
      tracer chaque lecture."
     priority must
@@ -319,11 +319,11 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     source "EXPLOITATION.md"
     :: "Décidée par l'exploitant. Ni le dépôt ni la chaîne de déploiement ne constatent ces exigences du socle :
         elles le sont par un relevé fait à la main, daté, consigné dans EXPLOITATION.md, et non à chaque
-        version. Chez l'hébergeur ou hors du dépôt : REQ-TST-002 (contenu de la base de la), REQ-CMP-002
-        (déploiement sans interruption), REQ-JRN-005 (conservation réelle des journaux), REQ-EXP-001 (zone et
-        serveur de mail réels), REQ-EXP-008 (la vigie, dans son dépôt), REQ-CHD-001 et REQ-CHD-008 (branche
-        et déclencheur de chaque application). Dans un navigateur : REQ-AFF-012 (texte à 200 %), REQ-ACC-013
-        (espacements) et REQ-WAC-004 (couleurs imposées). Raison : ces constats se font dans la console de
+        version. Chez l'hébergeur ou hors du dépôt : socle:REQ-TST-002 (contenu de la base de la), socle:REQ-CMP-002
+        (déploiement sans interruption), socle:REQ-JRN-005 (conservation réelle des journaux), socle:REQ-EXP-001 (zone et
+        serveur de mail réels), socle:REQ-EXP-008 (la vigie, dans son dépôt), socle:REQ-CHD-001 et socle:REQ-CHD-008 (branche
+        et déclencheur de chaque application). Dans un navigateur : socle:REQ-AFF-012 (texte à 200 %), socle:REQ-ACC-013
+        (espacements) et socle:REQ-WAC-004 (couleurs imposées). Raison : ces constats se font dans la console de
         l'hébergeur ou page par page, et les refaire à chaque version est disproportionné pour un site tenu
         par une seule personne"
     "Le site doit constater par un relevé daté, refait à chaque changement d'offre, d'application ou de mise en
@@ -336,9 +336,9 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
 // Contact (CTC) : ce que le site fait d'une demande de contact ; `source` nomme le code qui le montre.
 // Ces exigences ne répètent pas le socle (REQ-LND-001) : n'y figure que ce qui est propre à landing, et les
 // paramètres que le socle laisse à l'application (débits, reprises, durée de conservation).
-// Identifiants réservés, à ne pas attribuer : REQ-CTC-004, 005, 010, 012 ; REQ-LNG-001 à 008 ; REQ-STA-001 à 014 ;
-// REQ-PRO-001 à 008 ; REQ-MEP-001 à 005 ; REQ-DIA-001 à 006. Les REQ-MNT cités par bb.edn, deps_check.yml et
-// dependabot.yml sont celles d'auto-build.
+// Identifiants réservés, à ne pas attribuer : REQ-CTC-004, 005, 010, 012 ; REQ-STA-001 à 014 ; REQ-PRO-001 à 008 ;
+// REQ-MEP-001 à 005 ; REQ-DIA-001 à 006. Le préfixe LNG est celui d'auto-web : landing ne l'emploie pas.
+// Une exigence d'un autre projet est citée avec le nom de ce projet : socle:REQ-…, auto-build:REQ-…, auto-web:REQ-…
 // -----------------------------------------------------------------------------
 
 requirements "Contact" scoped-to Contact {
@@ -390,7 +390,7 @@ requirements "Contact" scoped-to Contact {
     depends-on REQ-CTC-006
     source "src/landing/endpoints/contact.clj:send-email"
     :: "Un serveur d'e-mail momentanément indisponible ne doit pas faire manquer une demande. L'enregistrement,
-        lui, n'est pas rejoué par le serveur (REQ-EXP-006 du socle) : c'est la page qui le retente, avec la même clé
+        lui, n'est pas rejoué par le serveur (socle:REQ-EXP-006) : c'est la page qui le retente, avec la même clé
         (REQ-CTC-013)"
     "Si la notification d'une demande échoue, alors le site doit la retenter jusqu'à 5 fois, à un intervalle
      croissant d'environ 3 secondes de base."
@@ -406,7 +406,7 @@ requirements "Contact" scoped-to Contact {
   REQ-CTC-013 "Une demande enregistrée une seule fois" : event-driven
     depends-on REQ-CTC-001, REQ-CTC-006
     source "src/landing/endpoints/contact.clj:store-contact!"
-    :: "Paramètre de REQ-CMP-007 du socle : la page retente un envoi dont elle n'a pas reçu la réponse, et cet envoi
+    :: "Paramètre de socle:REQ-CMP-007 : la page retente un envoi dont elle n'a pas reçu la réponse, et cet envoi
         a pu aboutir. La clé est gardée une heure, en mémoire (REQ-LND-021)"
     "Quand la page de contact renvoie une demande avec la clé d'un envoi déjà enregistré dans l'heure, le site doit
      lui confirmer l'envoi sans enregistrer la demande une seconde fois ni renvoyer la notification."
@@ -416,7 +416,7 @@ requirements "Contact" scoped-to Contact {
     depends-on REQ-CTC-001
     source "src/landing/retention.clj:purge-schedule"
     :: "La politique de confidentialité promet cette durée, recommandée par la CNIL pour les prospects. La date est
-        celle de l'horloge du site (REQ-TST-005), la durée se règle par LANDING_CONTACT_RETENTION_YEARS"
+        celle de l'horloge du site (socle:REQ-TST-005), la durée se règle par LANDING_CONTACT_RETENTION_YEARS"
     "Quand le serveur démarre, puis toutes les 24 heures, le site doit effacer les demandes de contact envoyées il
      y a plus de trois ans."
     priority must
@@ -424,7 +424,7 @@ requirements "Contact" scoped-to Contact {
   REQ-CTC-014 "Accusé de réception au visiteur" : event-driven
     depends-on REQ-CTC-001
     source "src/landing/endpoints/contact.clj:send-acknowledgment"
-    :: "Paramètre de REQ-SWB-019 du socle. Le visiteur garde une trace de sa demande et peut la compléter en
+    :: "Paramètre de socle:REQ-SWB-019. Le visiteur garde une trace de sa demande et peut la compléter en
         répondant. Le texte est fixe : rien de ce que porte le formulaire n'y est recopié, pour qu'il ne serve pas à
         écrire à quelqu'un d'autre ; un par adresse et par 24 heures, pour qu'un formulaire rempli en boucle avec
         l'adresse d'un tiers ne l'inonde pas. Vérifiée hors test : à la main, par TESTING.org ; seul son plafond par

@@ -62,7 +62,7 @@
 
 (defn address-hash
   "A salted SHA-256 of `address`, case ignored: what the ceiling of the acknowledgments keeps of an
-  address (REQ-SEC-019), never the address itself. The salt dies with the process."
+  address (socle:REQ-SEC-019), never the address itself. The salt dies with the process."
   [address]
   (let [d (MessageDigest/getInstance "SHA-256")]
     (.update d ^bytes acknowledged-salt)
@@ -92,7 +92,7 @@
 
 (defn confirmation-url
   "The confirmation page in the language of the page the form was sent from (its hidden `lang` field),
-  else in the visitor's language (REQ-LAN-001). Only a browser without JavaScript follows this redirect:
+  else in the visitor's language (socle:REQ-LAN-001). Only a browser without JavaScript follows this redirect:
   the contact page's script shows its own confirmation."
   [lang req]
   (str "/" (or lang (language/pick-lang req)) "/articles/contact-validated.html"))
@@ -107,7 +107,7 @@
 
 (defn claim-key!
   "Whether the submission `k` is new, remembering it if so. The contact page sends the same key with
-  each attempt of one submission (REQ-CMP-007): an attempt whose earlier twin was stored is not stored
+  each attempt of one submission (socle:REQ-CMP-007): an attempt whose earlier twin was stored is not stored
   again. Keys older than `key-lifetime-ms` are forgotten on the way."
   ([k] (claim-key! k (clock/now-ms)))
   ([k now]
@@ -147,8 +147,8 @@
 
 (defn store-contact!
   "Store one submission, once, then notify. The INSERT is not idempotent: it is not replayed here
-  (REQ-EXP-006); the page's own retry, carrying the same key, is. The notification is sent only once
-  the submission is stored (REQ-CMP-009), and only the notification is retried."
+  (socle:REQ-EXP-006); the page's own retry, carrying the same key, is. The notification is sent only once
+  the submission is stored (socle:REQ-CMP-009), and only the notification is retried."
   [k fields]
   (when (claim-key! k)
     (try (execute-query
@@ -165,7 +165,7 @@
 
 (defn replay-notifications!
   "Notify the operator of the submissions stored whose notification did not leave: the server was
-  stopped before it did, or the mail server refused every attempt (REQ-CMP-009). Run at start, then
+  stopped before it did, or the mail server refused every attempt (socle:REQ-CMP-009). Run at start, then
   regularly. Two instances that run it together may each send it: a submission told twice, never
   untold. Without a database there is nothing to replay. Never throws."
   []
@@ -195,7 +195,7 @@
 
 (defn content-key
   "The key of a submission that carries none — a form posted without JavaScript: drawn from what it
-  says, so the same form posted twice within `key-lifetime-ms` is one submission (REQ-CMP-007)."
+  says, so the same form posted twice within `key-lifetime-ms` is one submission (socle:REQ-CMP-007)."
   [fields]
   (str (java.util.UUID/nameUUIDFromBytes
         (.getBytes (pr-str ((juxt :company :name :firstname :mail :phone :message) fields))
@@ -217,7 +217,7 @@
       (do (security/event! :honeypot req) (response/bad-request "unexpected")))))
 
 (def closed-coercion
-  "Malli coercion that refuses a field the schema does not name (REQ-SEC-004), instead of dropping it
+  "Malli coercion that refuses a field the schema does not name (socle:REQ-SEC-004), instead of dropping it
   silently as reitit does by default."
   (rcm/create (assoc rcm/default-options :strip-extra-keys false)))
 
@@ -230,7 +230,7 @@
   (config/env-long "LANDING_MESSAGE_MAX_CHARS" 2000))
 
 (def form-schema
-  "Every field bounded (REQ-SEC-006), and no other field accepted: the map is closed. 254 characters is
+  "Every field bounded (socle:REQ-SEC-006), and no other field accepted: the map is closed. 254 characters is
   the longest address SMTP carries, and 15 digits the longest number E.164 allows: standards, not
   settings."
   [:map {:closed true}
@@ -250,7 +250,7 @@
    ;; optional: a visitor may only want to be called back
    [:message {:optional true}
     [:maybe [:string {:max message-max-chars}]]]
-   ;; the honeypot (REQ-SWB-017): a field no person sees nor fills. Its name and label mean nothing a
+   ;; the honeypot (socle:REQ-SWB-017): a field no person sees nor fills. Its name and label mean nothing a
    ;; browser would autofill. `adress` is the name a page kept open by a visitor may still send.
    [:check_field {:optional true}
     [:maybe [:string {:max 100}]]]

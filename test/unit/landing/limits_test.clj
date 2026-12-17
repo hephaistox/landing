@@ -41,7 +41,7 @@
           "7 s later on the site's clock, the window has passed: no waiting in tests"))))
 
 (deftest every-entry-point-declares-its-capacity-test
-  ;; REQ-SEC-016, REQ-SEC-015
+  ;; socle:REQ-SEC-016, socle:REQ-SEC-015
   (let [global (filter #(= :global (:scope %)) sut/address-rules)
         covers? (fn [method uri]
                   (some #((or (:match %) (constantly true))
