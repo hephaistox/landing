@@ -1,8 +1,8 @@
 (ns landing.static-pages-test
   "Rules every static page (FR/EN pages, fragments) follows, checked on the files themselves.
 
-  Every link that leaves the site says so (REQ-TRC-006): an arrow (class `external`) and a text read by
-  screen readers (`ext-note`), which also says when the link opens a new tab. Every page offers the printable mode (REQ-IMP-001 to 003)."
+  Every link that leaves the site says so (socle:REQ-TRC-006): an arrow (class `external`) and a text read by
+  screen readers (`ext-note`), which also says when the link opens a new tab. Every page offers the printable mode (socle:REQ-IMP-001 to 003)."
   (:require
    [clojure.java.io :as io]
    [clojure.string  :as str]
@@ -50,8 +50,9 @@
           :let [html (slurp f)]]
     (testing path
       (is (re-find #"<script src=\"/js/theme\.js\"" html) "loads the choice of the display mode")
-      (is (re-find #"\sdata-lang=\"|<main\b|role=\"main\"" html)
-          "has a place for it: the language links, else the start of the content (REQ-AFF-001)"))))
+      (is
+       (re-find #"\sdata-lang=\"|<main\b|role=\"main\"" html)
+       "has a place for it: the language links, else the start of the content (socle:REQ-AFF-001)"))))
 
 (deftest a-video-is-reachable-without-javascript-test
   (doseq [f (pages)
@@ -60,7 +61,7 @@
                   #"data-video-consent data-src=\"https://www\.youtube-nocookie\.com/embed/([\w-]+)"
                   html)]
     (is (str/includes? html (str "href=\"https://www.youtube.com/watch?v=" id "\""))
-        (str (.getPath f) ": a plain link leads to the video the button loads (REQ-SOB-001)"))
+        (str (.getPath f) ": a plain link leads to the video the button loads (socle:REQ-SOB-001)"))
     (is
      (re-find (re-pattern
                (str "class=\"video-slot\" hidden data-video-consent data-src=\"[^\"]*/embed/" id))
@@ -137,7 +138,7 @@
   (doseq [font ["solid" "brands"]]
     (is (re-find #"font-display: optional"
                  (slurp (str "resources/public/fontawesome/css/" font ".css")))
-        (str font ": a font that comes late is not swapped in (REQ-AFF-014)")))
+        (str font ": a font that comes late is not swapped in (socle:REQ-AFF-014)")))
   (doseq [f (pages)
           :let [path (.getPath f)]
           :when (str/starts-with? path "resources/public/")

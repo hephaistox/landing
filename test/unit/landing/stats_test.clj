@@ -58,7 +58,7 @@
        (is (= 2 (counted "status" "/fr/index.html 200")))
        (is (= 1 (counted "status" "(inconnu) 404")))
        (is (contains? @sut/counts [today "ms" "/fr/index.html"])))
-     (testing "what the rate limits refuse is counted too (REQ-JRN-002)"
+     (testing "what the rate limits refuse is counted too (socle:REQ-JRN-002)"
        (let [ip (fresh-ip)]
          (dotimes [_ 4] (h (assoc (mock/request :get "/ping") :remote-addr ip)))
          (is (= 4 (counted "req" "/ping")))

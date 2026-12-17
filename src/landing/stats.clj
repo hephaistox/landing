@@ -1,5 +1,5 @@
 (ns landing.stats
-  "Anonymous counts of what the site serves (REQ-JRN-002, REQ-JRW-001, REQ-JRW-003, REQ-JRW-004 of the socle,
+  "Anonymous counts of what the site serves (socle:REQ-JRN-002, socle:REQ-JRW-001, socle:REQ-JRW-003, socle:REQ-JRW-004,
   `auto-web.ops.stats`, which tells the kinds counted). Landing says what a name is — a page it publishes,
   one of its entry points, or one of a few groups: `(fichiers)` for the other static files, `(inconnu)` for
   anything else — and stores the counts in its `STATS` table, every minute."
@@ -58,13 +58,13 @@
               ms))
 
 (defn record-security!
-  "Count a security event of `kind` caused by `req`: by kind, and by page or entry point (REQ-JRN-012). The
+  "Count a security event of `kind` caused by `req`: by kind, and by page or entry point (socle:REQ-JRN-012). The
   tracker of `landing.security` calls it for each event."
   [kind req]
   (st/record-security! counts (clock/now-ms) {:counted-name counted-name} kind req))
 
 (defn wrap-stats
-  "Count every response (REQ-JRN-002): the reserved view's own and the rate limits' refusals too."
+  "Count every response (socle:REQ-JRN-002): the reserved view's own and the rate limits' refusals too."
   [handler]
   (st/wrap-stats handler record! (constantly false)))
 

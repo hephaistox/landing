@@ -1,4 +1,4 @@
-// Proof of work for auto-web.middleware.rate-limits (socle REQ-SEC-018). A source close to one of its
+// Proof of work for auto-web.middleware.rate-limits (socle:REQ-SEC-018). A source close to one of its
 // limits is asked, before each request, to find a nonce whose SHA-256 of "challenge:nonce" starts with
 // `difficulty` zero bits: about a second for a person, a real cost for a burst. Copied into each site by
 // `bb copy` (ext_src.edn): change it in auto-web.

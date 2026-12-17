@@ -1,7 +1,7 @@
 name: Audit
 # Accessibility and sobriety of the main pages (REQ-LND-012), on every push: the jar is built as Clever
 # Cloud builds it, started, and tools/audit.mjs (copied from auto-web) measures each page in light and dark
-# mode. The report, each measure with its threshold and the date, is kept with the run (REQ-CHD-004 to 006).
+# mode. The report, each measure with its threshold and the date, is kept with the run (socle:REQ-CHD-004 to 006).
 on:
   push:
     branches: '**'
@@ -45,7 +45,7 @@ jobs:
       - name: Install axe-core
         run: npm ci
       - name: Install Chrome
-        # at the version scripts/ci-tools.sh fixes, not the runner's (socle REQ-CHD-012)
+        # at the version scripts/ci-tools.sh fixes, not the runner's (socle:REQ-CHD-012)
         run: bash scripts/ci-tools.sh chrome
       - name: Build the jar as Clever Cloud does
         run: bash clevercloud/build.sh
@@ -65,13 +65,13 @@ jobs:
           name: audit-report-${{ github.sha }}
           path: audit-report.json
       - name: A JavaScript error in a page is counted
-        # Chrome raises an error in a published page, the site must count it (REQ-JRW-004, #213). Before the
+        # Chrome raises an error in a published page, the site must count it (socle:REQ-JRW-004, #213). Before the
         # report is published: a commit whose chain is broken gets no measures, and Deploy refuses it.
         run: STATS_PASSWORD=audit node tools/js-error-e2e.mjs http://localhost:8080 /fr/index.html
       - name: Publish the report, for the Performances page of this version
         # On the « measures » branch, one file per commit of la: build.clj reads audit-<commit>.json there
         # (raw.githubusercontent.com, no token) when Clever builds the commit, and Deploy refuses a commit
-        # whose report is missing (REQ-CHD-006). A push made with this token starts no workflow.
+        # whose report is missing (socle:REQ-CHD-006). A push made with this token starts no workflow.
         # la, and the branches of the automatic upgrades, whose validated commit becomes the head of la
         # (dependabot_merge.yml)
         if: >-

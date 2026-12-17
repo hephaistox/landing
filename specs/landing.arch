@@ -6,6 +6,7 @@
 //   niveau 1 — visiteur, exploitant, et les systèmes extérieurs (hébergeur, e-mail, YouTube, GitHub)
 //   niveau 2 — les pages statiques, le serveur web, la base MySQL
 //   niveau 3 — les composants du serveur, chacun rattaché aux exigences de landing.sysreq
+//   domaine — aucun landing.domain, voulu : la raison est dans l'en-tête de landing.prd
 //   déploiement — production (branche main) et la (branche la), chez Clever Cloud à Paris
 // =============================================================================
 
@@ -69,7 +70,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       4: required string mail      :: "nom@domaine.extension"
       5: required string phone     :: "0 et 9 chiffres, ou + suivi de l'indicatif du pays et du numéro (7 à 15 chiffres)"
       6: optional string message   :: "2 000 caractères au plus"
-      7: optional string check_field :: "piège à robots : doit rester vide (REQ-SWB-017, REQ-LND-005)"
+      7: optional string check_field :: "piège à robots : doit rester vide (socle:REQ-SWB-017, REQ-LND-005)"
       8: optional string adress    :: "nom du piège dans les pages déjà chargées par un navigateur : lu de la même façon"
       9: optional string key       :: "clé de l'envoi, la même à chaque tentative (REQ-CTC-013)"
       10: optional Langue lang     :: "langue de la page d'où part le formulaire"
@@ -275,7 +276,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     connect Frequentation.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
       :: "Totaux ajoutés chaque minute (REQ-LND-015)"
     connect ReceptionContact.EnvoiEmail -> OVH.EnvoiEmail over "SMTP STARTTLS :587" async
-      :: "OVH, en France (REQ-EXP-001) ; jusqu'à 5 reprises, à intervalle croissant (REQ-CTC-008)"
+      :: "OVH, en France (socle:REQ-EXP-001) ; jusqu'à 5 reprises, à intervalle croissant (REQ-CTC-008)"
     connect Exploitant -> GitHub.Depot over "git" sync
       :: "Pousse sur la ; lance Deploy pour avancer main"
     connect GitHub -> CleverCloud over "webhook" async
@@ -297,7 +298,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // Workflows (.github/workflows), à chaque push :
     //   commit_validation.yml — lint, format, tests clj et cljs ; copié d'auto-web par `bb copy` (ext_src.edn) :
     //                           le changer dans auto-web, jamais ici. Même chose pour tools/audit.mjs, js/errors.js et js/proof.js.
-    //   vulnerabilities.yml   — `bb vulns` (REQ-MAJ-004 du socle) : chaque dépendance Maven du jar dans OSV.dev, et npm audit ; une alerte
+    //   vulnerabilities.yml   — `bb vulns` (socle:REQ-MAJ-004) : chaque dépendance Maven du jar dans OSV.dev, et npm audit ; une alerte
     //                           acceptée après examen va dans vulns-ignore.edn avec sa raison ; une dépendance
     //                           transitive vulnérable se corrige en épinglant une version corrigée dans les :deps de
     //                           deps.edn, retirée quand la bibliothèque la demande d'elle-même.
@@ -311,12 +312,12 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // Chaque semaine (et à la demande) :
     //   dependencies.yml      — `bb deps` (repris d'auto-web, vers la) : pins Hephaistox sur leur main, dépendances
     //                           clojure à jour ; proposé à la sur deps/weekly, où sont lancés Commit validation, Audit
-    //                           et Vulnerabilities (REQ-MAJ-002, 005 du socle).
+    //                           et Vulnerabilities (socle:REQ-MAJ-002, socle:REQ-MAJ-005).
     //   dependabot_merge.yml  — avance la sur une mise à jour automatique (deps/weekly ou Dependabot) quand ces trois
-    //                           contrôles ont réussi sur son commit (REQ-MAJ-006 du socle) ; jamais sur main.
+    //                           contrôles ont réussi sur son commit (socle:REQ-MAJ-006) ; jamais sur main.
     // Chaque mois (et à la demande) :
-    //   previews.yml          — les images d'aperçu des liens (og:image, images/preview/{fr,en}.png, REQ-REF-007 du
-    //                           socle) : `bb previews` capture les pages d'accueil publiées en 1200 × 630 ; si plus de
+    //   previews.yml          — les images d'aperçu des liens (og:image, images/preview/{fr,en}.png,
+    //                           socle:REQ-REF-007) : `bb previews` capture les pages d'accueil publiées en 1200 × 630 ; si plus de
     //                           1 % des pixels diffère, une pull request previews/update les propose à la. Ses commits,
     //                           poussés par le jeton du workflow, ne lancent rien : la fusionner dans GitHub, puis Deploy.
     // Deploy (deploy.yml) refuse un commit sans « Commit validation » réussie, avec une vulnérabilité, un lien mort,

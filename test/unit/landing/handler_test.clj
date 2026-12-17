@@ -120,7 +120,7 @@
       (is (str/includes? (get headers "Permissions-Policy") "camera=()"))
       (is (str/includes? (get headers "Permissions-Policy") "geolocation=()"))
       (is (= "DENY" (get headers "X-Frame-Options"))
-          "REQ-SWB-007, as strict as frame-ancestors 'none'")
+          "socle:REQ-SWB-007, as strict as frame-ancestors 'none'")
       (is (str/includes? (get headers "Content-Security-Policy") "frame-ancestors 'none'")))))
 
 (deftest lang-fallback-handler-test
@@ -221,11 +221,11 @@
     (testing "HTML gets a short Cache-Control"
       (let [resp (h (mock/request :get "/fr/index.html"))]
         (is (= "no-cache" (get-in resp [:headers "Cache-Control"])))))
-    (testing "A page carries the settings of its scripts (REQ-TST-006)"
+    (testing "A page carries the settings of its scripts (socle:REQ-TST-006)"
       (let [body (slurp (:body (h (mock/request :get "/fr/articles/contacts.html"))))]
         (is (str/includes? body "<meta name=\"landing-settings\" content=\"contact-timeout-ms="))))
     (testing
-      "Every file under a stable name is revalidated: the next page gets the new one (REQ-DEP-001)"
+      "Every file under a stable name is revalidated: the next page gets the new one (socle:REQ-DEP-001)"
       (doseq [uri ["/robots.txt" "/manifest.json" "/cv_caumond.pdf" "/sitemap.xml" "/favicon.ico"]]
         (let [resp (h (mock/request :get uri))]
           (is (= 200 (:status resp)) uri)
@@ -398,7 +398,7 @@
       (is (not= 301 (:status (h (mock/request :get "/api/api-docs/"))))))))
 
 (deftest redirects-stay-on-the-site-test
-  ;; REQ-SWB-011, REQ-LAN-005 of the socle
+  ;; socle:REQ-SWB-011, socle:REQ-LAN-005
   (let [h (sut/handler)
         get-uri (fn [uri] (h (assoc (mock/request :get "/") :uri uri)))]
     (testing "a path a browser would read as another site is not redirected"
@@ -432,7 +432,7 @@
         (is (nil? (get-in (alias "//example.org") [:headers "Location"])))))))
 
 (deftest security-headers-on-every-response-test
-  ;; REQ-SWB-002 of the socle
+  ;; socle:REQ-SWB-002
   (with-redefs [env/env :prod]
     (let [h (sut/handler)
           secured? (fn [resp]
@@ -454,7 +454,7 @@
                                       (apply str (repeat (inc sut/max-headers-bytes) "a"))))))))))
 
 (deftest app-icons-test
-  ;; REQ-LAN-010 of the socle
+  ;; socle:REQ-LAN-010
   (let [h (sut/handler)
         png-size (fn [^bytes b]
                    (let [i #(bit-and (aget b %) 0xff)
@@ -583,7 +583,7 @@
                          (str "https://" sut/canonical-host "/"))))))
 
 (deftest a-request-is-interrupted-past-its-maximum-test
-  ;; REQ-SEC-008, REQ-LND-007
+  ;; socle:REQ-SEC-008, REQ-LND-007
   (testing "a handler that lasts is interrupted, and the client told when to come back"
     (let [interrupted (promise)
           h (sut/wrap-request-timeout
@@ -615,7 +615,7 @@
         (is (get-in resp [:headers "Location"]) uri)))))
 
 (deftest what-runs-here-test
-  ;; REQ-CHD-007, REQ-CHD-013
+  ;; socle:REQ-CHD-007, socle:REQ-CHD-013
   (let [resp ((sut/handler) (assoc (mock/request :get "/version") :remote-addr "10.6.0.2"))]
     (is (= 200 (:status resp)))
     (is
@@ -623,7 +623,8 @@
       #"\{\"commit\":\"[0-9a-z]*\",\"api-docs\":(true|false),\"clock\":\"system\",\"limits\":\"(set|default)\",\"alert-thresholds\":\"(set|default)\"\}"
       (:body resp)))
     (is (= "no-store" (get-in resp [:headers "Cache-Control"]))))
-  (testing "whether the production limits are set at the host, never their values (REQ-SEC-021)"
+  (testing
+    "whether the production limits are set at the host, never their values (socle:REQ-SEC-021)"
     (with-redefs [landing.config/limits-overrides (constantly {:contact {:max 3}})]
       (let [body (:body ((sut/handler)
                          (assoc (mock/request :get "/version") :remote-addr "10.6.0.3")))]

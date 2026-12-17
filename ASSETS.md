@@ -1,8 +1,8 @@
 # Provenance et licence des ressources livrées
 
 Toute police, image, icône, feuille de style tierce ou document servi par le site figure ici, avec sa
-provenance et le droit qui permet de l'utiliser (REQ-EXP-002 du socle). Une ressource qu'on ajoute s'ajoute à
-ce tableau ; une ressource qu'aucune page n'utilise plus est retirée de `resources/public` (REQ-LIV-002) : un
+provenance et le droit qui permet de l'utiliser (socle:REQ-EXP-002). Une ressource qu'on ajoute s'ajoute à
+ce tableau ; une ressource qu'aucune page n'utilise plus est retirée de `resources/public` (socle:REQ-LIV-002) : un
 test refuse un fichier publié que rien ne cite, et un fichier livré que ce document ne nomme pas
 (`test/unit/landing/delivered_files_test.clj`).
 
@@ -18,7 +18,7 @@ Les originaux qui servent à produire une image livrée (le `.png` ou le `.jpg` 
 
 Le texte utilise les polices du système : le site ne livre aucune autre police.
 
-Mise à jour (REQ-MAJ-001) : `package.json` nomme `@fortawesome/fontawesome-free` à la version livrée, pour que
+Mise à jour (socle:REQ-MAJ-001) : `package.json` nomme `@fortawesome/fontawesome-free` à la version livrée, pour que
 Dependabot en propose les nouvelles versions ; un test échoue tant que la copie livrée n'est pas celle que
 `package.json` demande. Pour la mettre à jour : remplacer `assets/fontawesome` par la nouvelle version, puis
 `python3 scripts/fa_subset.py`. W3.CSS n'est publié dans aucun registre : sa version se vérifie à la main sur

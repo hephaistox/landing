@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Font Awesome cut down to the icons the pages use (REQ-SOB-004).
+"""Font Awesome cut down to the icons the pages use (socle:REQ-SOB-004).
 
 The full Font Awesome Free lives in assets/fontawesome/ (its version: ASSETS.md), outside what the site serves. This script
 keeps, in resources/public/fontawesome/, only the CSS rules and the glyphs of the icons that a page, a
@@ -79,7 +79,7 @@ def subset_css(name):
     cps = set()
     rules = kept(re.sub(r"/\*.*?\*/", "", css, flags=re.S), cps)
     text = licence + "\n/* Subset by scripts/fa_subset.py */\n" + "\n".join(rules) + "\n"
-    # a font that comes after the first display never replaces the one shown (REQ-AFF-014): the pages preload it
+    # a font that comes after the first display never replaces the one shown (socle:REQ-AFF-014): the pages preload it
     text = text.replace("font-display: block", "font-display: optional")
     open(f"{DST}/css/{name}", "w", encoding="utf-8").write(text)
     return cps

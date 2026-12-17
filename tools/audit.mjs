@@ -1,4 +1,4 @@
-// Accessibility and eco-design audit of a site's main pages (socle REQ-CHD-004, REQ-CHD-005, REQ-CHD-006).
+// Accessibility and eco-design audit of a site's main pages (socle:REQ-CHD-004, socle:REQ-CHD-005, socle:REQ-CHD-006).
 // Copied into each site by `bb copy` (ext_src.edn): change it in auto-web.
 //
 //   node tools/audit.mjs audit.json report.json
@@ -12,10 +12,10 @@
 // Each main page is opened in headless Chrome, in light then dark mode, scrolled to its end, then measured:
 //   - accessibility: axe-core (WCAG 2.2 A and AA rules), defects counted by impact and by WCAG level;
 //   - sobriety: bytes transferred, JavaScript transferred, requests, DOM elements, EcoIndex score and grade,
-//     and the share of the CSS and JavaScript the page loads that it uses (socle REQ-SOB-004), by Chrome's
+//     and the share of the CSS and JavaScript the page loads that it uses (socle:REQ-SOB-004), by Chrome's
 //     coverage, measured in light mode on loading and scrolling.
 // Each page of a11yPages is then checked by axe-core alone, in both modes, at each width of a11yWidths
-// (socle REQ-ACC-001): the main pages at 1366 px are not checked twice.
+// (socle:REQ-ACC-001): the main pages at 1366 px are not checked twice.
 // The report gives each measure with its threshold and the date. It records, it does not judge: the exit
 // code is 0 unless --fail-on-threshold is given. Needs Node 22+ and Chrome ($CHROME, or the usual places),
 // and axe-core installed (npm i -D axe-core).
@@ -101,7 +101,7 @@ function covered(length, ranges) {
   return used.reduce((n, b) => n + b, 0);
 }
 
-// Share of the CSS and JavaScript loaded from the site that the page used, in % (socle REQ-SOB-004). JavaScript
+// Share of the CSS and JavaScript loaded from the site that the page used, in % (socle:REQ-SOB-004). JavaScript
 // block coverage lists each function's ranges, outer before inner: painted in that order, a range never run
 // (count 0) clears what its function marked. Scripts evaluated here (no address) are not the page's.
 async function usedCode() {
