@@ -2,7 +2,6 @@
   "Builds the standalone jar: `clojure -T:build uber`."
   (:require
    [clojure.data.json       :as json]
-   [clojure.edn             :as edn]
    [clojure.java.io         :as io]
    [clojure.pprint          :as pprint]
    [clojure.string          :as str]
@@ -184,53 +183,6 @@
       (spit (io/file public page) updated))
     (drop-unnamed-originals! public leaves)
     renames))
-
-;; ---------------------------------------------------------------------------
-;; Demonstrators (webjars of auto-sim)
-;; ---------------------------------------------------------------------------
-;; A demonstrator is built by auto-sim, which publishes it on GitHub Packages as a jar of resources under
-;; `public/demos/<name>` (auto-sim#47). The landing builds no JavaScript of auto-sim: it copies those files
-;; into its own `public/` before the fingerprinting, so they are published, and cached, as its other assets.
-;; The jars are declared in the `:demos` alias of deps.edn, at a pinned version; only this build resolves
-;; it, with the GitHub Packages repository below. GitHub asks for a token even for a public package: the
-;; server `github` of `~/.m2/settings.xml` gives it (EXPLOITATION.md).
-
-(def demos-repos
-  "Where auto-sim publishes its webjars."
-  {"github" {:url "https://maven.pkg.github.com/hephaistox/auto-sim"}})
-
-(defn- demos-basis
-  "The basis of the webjars of the `:demos` alias alone: no other dependency, no other repository."
-  []
-  (b/create-basis {:root nil
-                   :user nil
-                   :project {:deps (get-in (edn/read-string (slurp "deps.edn"))
-                                           [:aliases :demos :extra-deps])
-                             :mvn/repos demos-repos}}))
-
-(defn copy-demos!
-  "Copy the `public/demos/**` files of each webjar of the `:demos` alias under `target-dir`. Returns the
-  number of files copied."
-  [target-dir]
-  (let [basis (demos-basis)
-        jars (for [[_ {:keys [paths]}] (:libs basis) p paths :when (str/ends-with? p ".jar")] p)]
-    (reduce +
-            (for [jar jars]
-              (with-open [z (java.util.zip.ZipFile. ^String jar)]
-                (count (for [^java.util.zip.ZipEntry e (enumeration-seq (.entries z))
-                             :when (and (not (.isDirectory e))
-                                        (str/starts-with? (.getName e) "public/demos/"))]
-                         (let [to (io/file target-dir (.getName e))]
-                           (io/make-parents to)
-                           (with-open [in (.getInputStream z e)] (io/copy in to))
-                           to))))))))
-
-(defn demos
-  "The demonstrators for the development server: `clojure -T:build demos` copies them under
-  `target/demos/public/demos`, which the `:env-dev` alias puts on the classpath (`landing.published`)."
-  [_]
-  (b/delete {:path "target/demos"})
-  (println "Demonstrators copied:" (copy-demos! "target/demos") "files in target/demos"))
 
 ;; ---------------------------------------------------------------------------
 ;; Jar
@@ -505,8 +457,6 @@
     (b/copy-dir {:src-dirs ["resources"]
                  :target-dir class-dir})
     (b/delete {:path (str class-dir "/fragments")})
-    ;; the demonstrators of auto-sim, published and fingerprinted as landing's own files
-    (println "Demonstrators copied:" (copy-demos! class-dir) "files")
     ;; the commit this jar is, which `/version` tells (REQ-CHD-007)
     (spit (io/file class-dir "commit.txt") (or (build-commit) "unknown"))
     (inject-measures!)
