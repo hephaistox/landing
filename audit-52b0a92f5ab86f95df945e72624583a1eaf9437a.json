@@ -1,0 +1,1991 @@
+{
+  "date": "2026-12-17T23:57:23.158Z",
+  "commit": "52b0a92f5ab86f95df945e72624583a1eaf9437a",
+  "baseUrl": "http://localhost:8080",
+  "thresholds": {
+    "pageKb": 500,
+    "jsKb": 50,
+    "ecoindex": "B",
+    "usedCodePct": 70
+  },
+  "results": [
+    {
+      "page": "/fr/index.html",
+      "mode": "light",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 140,
+        "jsKb": 8,
+        "requests": 22,
+        "dom": 263,
+        "ecoindex": {
+          "score": 82.7,
+          "grade": "A"
+        },
+        "usedCode": {
+          "css": 29,
+          "js": 64,
+          "total": 33,
+          "cssKb": 46,
+          "jsKb": 6
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true,
+        "usedCode": false
+      }
+    },
+    {
+      "page": "/fr/articles/rivalis.html",
+      "mode": "light",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 173,
+        "jsKb": 12,
+        "requests": 24,
+        "dom": 435,
+        "ecoindex": {
+          "score": 75.1,
+          "grade": "B"
+        },
+        "usedCode": {
+          "css": 32,
+          "js": 60,
+          "total": 38,
+          "cssKb": 36,
+          "jsKb": 10
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true,
+        "usedCode": false
+      }
+    },
+    {
+      "page": "/fr/articles/projets.html",
+      "mode": "light",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 126,
+        "jsKb": 10,
+        "requests": 22,
+        "dom": 292,
+        "ecoindex": {
+          "score": 81.7,
+          "grade": "A"
+        },
+        "usedCode": {
+          "css": 32,
+          "js": 61,
+          "total": 38,
+          "cssKb": 36,
+          "jsKb": 9
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true,
+        "usedCode": false
+      }
+    },
+    {
+      "page": "/fr/articles/realisations.html",
+      "mode": "light",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 247,
+        "jsKb": 10,
+        "requests": 22,
+        "dom": 184,
+        "ecoindex": {
+          "score": 85,
+          "grade": "A"
+        },
+        "usedCode": {
+          "css": 28,
+          "js": 61,
+          "total": 35,
+          "cssKb": 36,
+          "jsKb": 9
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true,
+        "usedCode": false
+      }
+    },
+    {
+      "page": "/fr/articles/contacts.html",
+      "mode": "light",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 54,
+        "jsKb": 18,
+        "requests": 21,
+        "dom": 200,
+        "ecoindex": {
+          "score": 85.6,
+          "grade": "A"
+        },
+        "usedCode": {
+          "css": 27,
+          "js": 47,
+          "total": 34,
+          "cssKb": 36,
+          "jsKb": 21
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true,
+        "usedCode": false
+      }
+    },
+    {
+      "page": "/fr/articles/about-site.html",
+      "mode": "light",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 48,
+        "jsKb": 10,
+        "requests": 18,
+        "dom": 260,
+        "ecoindex": {
+          "score": 84,
+          "grade": "A"
+        },
+        "usedCode": {
+          "css": 24,
+          "js": 61,
+          "total": 31,
+          "cssKb": 36,
+          "jsKb": 9
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true,
+        "usedCode": false
+      }
+    },
+    {
+      "page": "/en/index.html",
+      "mode": "light",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 124,
+        "jsKb": 8,
+        "requests": 21,
+        "dom": 263,
+        "ecoindex": {
+          "score": 83,
+          "grade": "A"
+        },
+        "usedCode": {
+          "css": 29,
+          "js": 64,
+          "total": 33,
+          "cssKb": 46,
+          "jsKb": 6
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true,
+        "usedCode": false
+      }
+    },
+    {
+      "page": "/en/articles/rivalis.html",
+      "mode": "light",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 61,
+        "jsKb": 10,
+        "requests": 19,
+        "dom": 165,
+        "ecoindex": {
+          "score": 87.1,
+          "grade": "A"
+        },
+        "usedCode": {
+          "css": 27,
+          "js": 61,
+          "total": 34,
+          "cssKb": 36,
+          "jsKb": 9
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true,
+        "usedCode": false
+      }
+    },
+    {
+      "page": "/en/articles/projets.html",
+      "mode": "light",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 126,
+        "jsKb": 10,
+        "requests": 22,
+        "dom": 292,
+        "ecoindex": {
+          "score": 81.7,
+          "grade": "A"
+        },
+        "usedCode": {
+          "css": 32,
+          "js": 61,
+          "total": 38,
+          "cssKb": 36,
+          "jsKb": 9
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true,
+        "usedCode": false
+      }
+    },
+    {
+      "page": "/en/articles/realisations.html",
+      "mode": "light",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 247,
+        "jsKb": 10,
+        "requests": 22,
+        "dom": 184,
+        "ecoindex": {
+          "score": 85,
+          "grade": "A"
+        },
+        "usedCode": {
+          "css": 28,
+          "js": 61,
+          "total": 34,
+          "cssKb": 36,
+          "jsKb": 9
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true,
+        "usedCode": false
+      }
+    },
+    {
+      "page": "/en/articles/contacts.html",
+      "mode": "light",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 54,
+        "jsKb": 18,
+        "requests": 21,
+        "dom": 200,
+        "ecoindex": {
+          "score": 85.6,
+          "grade": "A"
+        },
+        "usedCode": {
+          "css": 27,
+          "js": 47,
+          "total": 34,
+          "cssKb": 36,
+          "jsKb": 21
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true,
+        "usedCode": false
+      }
+    },
+    {
+      "page": "/en/articles/about-site.html",
+      "mode": "light",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 48,
+        "jsKb": 10,
+        "requests": 18,
+        "dom": 260,
+        "ecoindex": {
+          "score": 84,
+          "grade": "A"
+        },
+        "usedCode": {
+          "css": 24,
+          "js": 61,
+          "total": 31,
+          "cssKb": 36,
+          "jsKb": 9
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true,
+        "usedCode": false
+      }
+    },
+    {
+      "page": "/fr/index.html",
+      "mode": "dark",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 124,
+        "jsKb": 8,
+        "requests": 21,
+        "dom": 263,
+        "ecoindex": {
+          "score": 83,
+          "grade": "A"
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true
+      }
+    },
+    {
+      "page": "/fr/articles/rivalis.html",
+      "mode": "dark",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 173,
+        "jsKb": 12,
+        "requests": 24,
+        "dom": 435,
+        "ecoindex": {
+          "score": 75.1,
+          "grade": "B"
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true
+      }
+    },
+    {
+      "page": "/fr/articles/projets.html",
+      "mode": "dark",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 126,
+        "jsKb": 10,
+        "requests": 22,
+        "dom": 292,
+        "ecoindex": {
+          "score": 81.7,
+          "grade": "A"
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true
+      }
+    },
+    {
+      "page": "/fr/articles/realisations.html",
+      "mode": "dark",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 247,
+        "jsKb": 10,
+        "requests": 22,
+        "dom": 184,
+        "ecoindex": {
+          "score": 85,
+          "grade": "A"
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true
+      }
+    },
+    {
+      "page": "/fr/articles/contacts.html",
+      "mode": "dark",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 54,
+        "jsKb": 18,
+        "requests": 21,
+        "dom": 200,
+        "ecoindex": {
+          "score": 85.6,
+          "grade": "A"
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true
+      }
+    },
+    {
+      "page": "/fr/articles/about-site.html",
+      "mode": "dark",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 48,
+        "jsKb": 10,
+        "requests": 18,
+        "dom": 260,
+        "ecoindex": {
+          "score": 84,
+          "grade": "A"
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true
+      }
+    },
+    {
+      "page": "/en/index.html",
+      "mode": "dark",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 124,
+        "jsKb": 8,
+        "requests": 21,
+        "dom": 263,
+        "ecoindex": {
+          "score": 83,
+          "grade": "A"
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true
+      }
+    },
+    {
+      "page": "/en/articles/rivalis.html",
+      "mode": "dark",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 61,
+        "jsKb": 10,
+        "requests": 19,
+        "dom": 165,
+        "ecoindex": {
+          "score": 87.1,
+          "grade": "A"
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true
+      }
+    },
+    {
+      "page": "/en/articles/projets.html",
+      "mode": "dark",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 126,
+        "jsKb": 10,
+        "requests": 22,
+        "dom": 292,
+        "ecoindex": {
+          "score": 81.7,
+          "grade": "A"
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true
+      }
+    },
+    {
+      "page": "/en/articles/realisations.html",
+      "mode": "dark",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 247,
+        "jsKb": 10,
+        "requests": 22,
+        "dom": 184,
+        "ecoindex": {
+          "score": 85,
+          "grade": "A"
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true
+      }
+    },
+    {
+      "page": "/en/articles/contacts.html",
+      "mode": "dark",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 54,
+        "jsKb": 18,
+        "requests": 21,
+        "dom": 200,
+        "ecoindex": {
+          "score": 85.6,
+          "grade": "A"
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true
+      }
+    },
+    {
+      "page": "/en/articles/about-site.html",
+      "mode": "dark",
+      "accessibility": {
+        "defects": 0,
+        "byImpact": {},
+        "byLevel": {},
+        "rules": []
+      },
+      "sobriety": {
+        "kb": 48,
+        "jsKb": 10,
+        "requests": 18,
+        "dom": 260,
+        "ecoindex": {
+          "score": 84,
+          "grade": "A"
+        }
+      },
+      "pass": {
+        "accessibility": true,
+        "pageKb": true,
+        "jsKb": true,
+        "ecoindex": true
+      }
+    }
+  ],
+  "accessibility": {
+    "pages": 32,
+    "widths": [
+      1366,
+      320
+    ],
+    "results": [
+      {
+        "page": "/en/404.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/500.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/accessibility.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/contact-validated.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/disclaimer.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/hephaistox.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/legal-notice.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/privacy.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/publications.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/who-are-we.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/404.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/500.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/accessibility.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/contact-validated.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/disclaimer.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/hephaistox.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/legal-notice.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/privacy.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/publications.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/who-are-we.html",
+        "mode": "light",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/404.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/500.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/accessibility.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/contact-validated.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/disclaimer.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/hephaistox.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/legal-notice.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/privacy.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/publications.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/who-are-we.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/404.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/500.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/accessibility.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/contact-validated.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/disclaimer.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/hephaistox.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/legal-notice.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/privacy.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/publications.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/who-are-we.html",
+        "mode": "dark",
+        "width": 1366,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/404.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/500.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/about-site.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/accessibility.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/contact-validated.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/contacts.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/disclaimer.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/hephaistox.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/legal-notice.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/privacy.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/projets.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/publications.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/realisations.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/rivalis.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/who-are-we.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/index.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/404.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/500.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/about-site.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/accessibility.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/contact-validated.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/contacts.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/disclaimer.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/hephaistox.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/legal-notice.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/privacy.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/projets.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/publications.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/realisations.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/rivalis.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/who-are-we.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/index.html",
+        "mode": "light",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/404.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/500.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/about-site.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/accessibility.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/contact-validated.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/contacts.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/disclaimer.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/hephaistox.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/legal-notice.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/privacy.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/projets.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/publications.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/realisations.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/rivalis.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/articles/who-are-we.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/en/index.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/404.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/500.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/about-site.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/accessibility.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/contact-validated.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/contacts.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/disclaimer.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/hephaistox.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/legal-notice.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/privacy.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/projets.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/publications.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/realisations.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/rivalis.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/articles/who-are-we.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      },
+      {
+        "page": "/fr/index.html",
+        "mode": "dark",
+        "width": 320,
+        "accessibility": {
+          "defects": 0,
+          "byImpact": {},
+          "byLevel": {},
+          "rules": []
+        },
+        "pass": true
+      }
+    ]
+  },
+  "allPass": false
+}
