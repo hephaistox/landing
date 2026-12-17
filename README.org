@@ -20,6 +20,7 @@ All through Babashka.
 export LANDING_PORT="8080"
 bb repl                # REPL with the dev environment
 bb update-website      # inject the fragments into the pages
+bb demos 0.1.1         # replace the Monte-Carlo demonstrator by that version of auto-sim's bundle (no token)
 
 # Tests and quality
 bb clj-test test-clj   # Clojure tests (-v: verbose)
