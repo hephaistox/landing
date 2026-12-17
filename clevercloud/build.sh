@@ -39,30 +39,6 @@ if $pinned || ! command -v clojure >/dev/null 2>&1; then
   export PATH="$TOOLS/clojure-$CLOJURE_VERSION/bin:$PATH"
 fi
 
-# The demonstrators come from webjars on GitHub Packages, which asks for a token even for a public package
-# (build.clj, copy-demos!). On Clever Cloud and in the CI, ~/.m2/settings.xml is written from
-# GITHUB_PACKAGES_TOKEN, a token that may only read packages (EXPLOITATION.md); a developer's machine keeps
-# its own settings.xml.
-if $pinned && [ -n "${GITHUB_PACKAGES_TOKEN:-}" ]; then
-  mkdir -p "$HOME/.m2"
-  umask 077
-  cat > "$HOME/.m2/settings.xml" <<SETTINGS
-<settings>
-  <servers>
-    <server>
-      <id>github</id>
-      <username>${GITHUB_PACKAGES_USER:-${GITHUB_ACTOR:-hephaistox}}</username>
-      <password>${GITHUB_PACKAGES_TOKEN}</password>
-    </server>
-  </servers>
-</settings>
-SETTINGS
-  umask 022
-  echo "GitHub Packages: token taken from GITHUB_PACKAGES_TOKEN"
-elif $pinned; then
-  echo "GITHUB_PACKAGES_TOKEN is not set: the demonstrators cannot be fetched from GitHub Packages"; exit 1
-fi
-
 for attempt in 1 2 3; do
   if clojure -T:build uber; then break; fi
   if [ "$attempt" = 3 ]; then echo "The build failed 3 times"; exit 1; fi

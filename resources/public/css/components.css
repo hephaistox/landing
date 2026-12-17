@@ -30,3 +30,5 @@ a:link, a:visited, a:hover, a:active {text-decoration: none;}
 /* A demonstrator of auto-sim (articles/montecarlo.html): wider than the text, which stops at 1000px; it draws
    its own screen in the element it fills */
 .demo-frame {max-width: 1680px; margin: 0 auto; padding: 0 16px;}
+.demo-title {margin: 0 0 8px;}
+.demo-after {padding-top: 24px; padding-bottom: 24px;}
