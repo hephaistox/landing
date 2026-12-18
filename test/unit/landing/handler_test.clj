@@ -119,6 +119,8 @@
     (testing "unused browser features are off"
       (is (str/includes? (get headers "Permissions-Policy") "camera=()"))
       (is (str/includes? (get headers "Permissions-Policy") "geolocation=()"))
+      (is (not (str/includes? (get headers "Permissions-Policy") "browsing-topics"))
+          "unknown to Chrome")
       (is (= "DENY" (get headers "X-Frame-Options"))
           "socle:REQ-SWB-007, as strict as frame-ancestors 'none'")
       (is (str/includes? (get headers "Content-Security-Policy") "frame-ancestors 'none'")))))
