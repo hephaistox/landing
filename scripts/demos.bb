@@ -1,6 +1,6 @@
 #!/usr/bin/env bb
 ;; `bb demos <version>`: replace the Monte-Carlo demonstrator under resources/public/demos/montecarlo by the
-;; bundle auto-sim publishes for that version (socle REQ-SWB-020, REQ-DEM-001).
+;; bundle auto-sim publishes for that version (socle:REQ-SWB-020, REQ-DEM-001).
 ;;
 ;; auto-sim attaches the webjar to the GitHub release of the tag `demo-montecarlo-v<version>`: a public release
 ;; downloads without a token. The files of `public/demos/montecarlo/**` are copied as they are, the version is
@@ -23,7 +23,7 @@
 
 (defn fetch!
   "The jar of `arg`: a local file as is, else the release asset of that version, downloaded with retries
-  (socle REQ-CHD-011)."
+  (socle:REQ-CHD-011)."
   [arg tmp]
   (if (fs/exists? arg)
     arg

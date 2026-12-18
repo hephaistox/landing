@@ -445,11 +445,11 @@ requirements "Démonstrateurs" scoped-to Demonstrateurs {
 
   REQ-DEM-001 "Démonstrateur copié depuis son webjar" : ubiquitous
     source "scripts/demos.bb"
-    :: "Paramètre de REQ-SWB-020 du socle. Un démonstrateur se construit chez auto-sim, qui joint son webjar à
+    :: "Paramètre de socle:REQ-SWB-020. Un démonstrateur se construit chez auto-sim, qui joint son webjar à
         une release GitHub, téléchargeable sans jeton (bb demos <version>) ; le site ne construit aucun
         JavaScript d'auto-sim, et aucun outil d'auto-sim n'entre dans son deps.edn, son package.json ou son
         shadow-cljs.edn. Copiés tels quels sous resources/public, ses fichiers sont publiés et mis en cache comme
-        les autres (REQ-SWB-014, REQ-DEP-001) ; le contrôle du jar refuse un jar sans le démonstrateur (#269)"
+        les autres (socle:REQ-SWB-014, socle:REQ-DEP-001) ; le contrôle du jar refuse un jar sans le démonstrateur (#269)"
     "Le site doit livrer chaque démonstrateur tel que le webjar d'auto-sim le contient, copié sous
      resources/public/demos, la version copiée étant nommée dans ASSETS.md."
     priority must
@@ -460,7 +460,7 @@ requirements "Démonstrateurs" scoped-to Demonstrateurs {
     :: "Le démonstrateur lit la langue sur l'attribut data-lang de l'élément qu'il remplit et n'a pas de sélecteur
         de langue à lui ; il démarre seul par son :init-fn, sans script en ligne. La politique de sécurité du site
         ne change pas pour lui : une violation qu'il cause se corrige chez auto-sim, dont les tests la vérifient
-        sous la politique du site (REQ-SWB-020 du socle) (#270)"
+        sous la politique du site (socle:REQ-SWB-020, auto-sim:REQ-UI-015) (#270)"
     "Le site doit présenter chaque démonstrateur sur une page en français et une en anglais, citée par le menu et le
      plan du site, qui le monte dans un élément portant la langue de la page, sans élargir sa politique de
      sécurité du contenu."
