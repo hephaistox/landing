@@ -142,7 +142,7 @@
 (def permissions-policy
   "Browser features no page uses are turned off (socle:REQ-SWB-013); the few the video player asks for are
   granted to it alone. Only features the browsers still know: Chrome logs an error for an unknown one
-  (`browsing-topics`, gone with the Topics API)."
+  (`interest-cohort` and `browsing-topics`, gone with FLoC and the Topics API)."
   (str/join ", "
             ["accelerometer=()"
              "camera=()"
@@ -152,7 +152,6 @@
              "microphone=()"
              "payment=()"
              "usb=()"
-             "interest-cohort=()"
              "autoplay=(\"https://www.youtube-nocookie.com\")"
              "encrypted-media=(\"https://www.youtube-nocookie.com\")"
              "fullscreen=(self \"https://www.youtube-nocookie.com\")"
