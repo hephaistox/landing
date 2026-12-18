@@ -295,16 +295,19 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // puis promu par le workflow Deploy (lancé à la main), qui avance main sur la tête de la par avance rapide.
     // Personne ne pousse main à la main : un commit de main absent de la met deploy.yml en rouge.
     //
-    // Workflows (.github/workflows), à chaque push :
+    // Workflows (.github/workflows). Commit validation tourne à chaque push ; Vulnerabilities, Links et Audit sur la
+    // pull request d'un changement vers la, puis sur la, et sur les branches des mises à jour automatiques (sauf
+    // Links) : main, avancée sur un commit de la déjà contrôlé, ne l'est pas de nouveau, ni une branche sans pull request.
     //   commit_validation.yml — lint, format, tests clj et cljs ; copié d'auto-web par `bb copy` (ext_src.edn) :
     //                           le changer dans auto-web, jamais ici. Même chose pour tools/audit.mjs, js/errors.js et js/proof.js.
     //   vulnerabilities.yml   — `bb vulns` (socle:REQ-MAJ-004) : chaque dépendance Maven du jar dans OSV.dev, et npm audit ; une alerte
     //                           acceptée après examen va dans vulns-ignore.edn avec sa raison ; une dépendance
     //                           transitive vulnérable se corrige en épinglant une version corrigée dans les :deps de
     //                           deps.edn, retirée quand la bibliothèque la demande d'elle-même.
-    //   deps_check.yml        — `bb deps-check`, sur les pull requests vers main et sur main seulement (copié
-    //                           d'auto-build) : pins Hephaistox sur leur main, aucun local, shadow-cljs identique en
-    //                           npm et en Clojure. Sur la et les branches de travail, rien n'est exigé.
+    //   deps_check.yml        — `bb deps-check` (copié d'auto-build) : pins Hephaistox sur leur main, aucun local,
+    //                           shadow-cljs identique en npm et en Clojure, exigences du socle citées présentes dans
+    //                           son main, sous-module socle en retard signalé. Sur les pull requests vers la et sur
+    //                           la, il signale sans rien exiger.
     //   links.yml             — `bb links` : chaque lien vers un autre site doit répondre ; un site qui refuse les
     //                           robots va dans links-ignore.edn avec sa raison, un lien mort se corrige.
     //   audit.yml             — accessibilité et sobriété des pages principales, et preuve de la chaîne des
@@ -331,7 +334,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // change dans .github/workflows, que son jeton ne peut pas pousser, est cité dans sa pull request, à reporter à la
     // main. Les actions GitHub et les paquets npm, Font Awesome compris, le sont par Dependabot (.github/dependabot.yml),
     // sur la, branche par défaut du dépôt, où vont aussi ses correctifs de sécurité. Vulnerabilities tourne à chaque
-    // push et chaque matin : une faille dans le jar lance « Dependencies ». Quand « Commit validation », Audit et
+    // changement et chaque matin : une faille dans le jar lance « Dependencies ». Quand « Commit validation », Audit et
     // Vulnerabilities ont réussi tous les trois sur son commit, dependabot_merge.yml avance la sur ce commit, par
     // avance rapide ; la production le reçoit par Deploy.
     //
