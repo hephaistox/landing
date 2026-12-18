@@ -93,7 +93,7 @@ outils:
   imageMagick: { version: "7.1.2-37", installe: "scripts/ci-tools.sh, contrôlé par son SHA-256" }
   inter:       { version: "4.1", installe: "scripts/ci-tools.sh, contrôlé par son SHA-256" }
 
-# Chaîne de validation, à chaque push
+# Chaîne de validation : commit_validation à chaque push ; les autres sur la pull request vers la, puis sur la
 chaineCI:
   - { etape: lint,             outil: "bb lint -v",                                             bloque: oui, workflow: commit_validation.yml }
   - { etape: format,           outil: "bb format -v puis git status propre",                    bloque: oui, workflow: commit_validation.yml }

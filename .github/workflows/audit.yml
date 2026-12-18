@@ -1,14 +1,27 @@
 name: Audit
-# Accessibility and sobriety of the main pages (REQ-LND-012), on every push: the jar is built as Clever
+# Accessibility and sobriety of the main pages (REQ-LND-012), on each version (below): the jar is built as Clever
 # Cloud builds it, started, and tools/audit.mjs (copied from auto-web) measures each page in light and dark
 # mode. The report, each measure with its threshold and the date, is kept with the run (socle:REQ-CHD-004 to 006).
 on:
+  # A change is checked on its pull request to la, then on la, where Clever builds the version; main only receives
+  # by fast-forward a commit of la already checked (Deploy), and a branch without pull request is not checked.
+  # The branches of the automatic upgrades are checked on their push: dependabot_merge.yml moves la onto their commit
+  # when « Commit validation », Audit and Vulnerabilities succeeded on it (their pull request is not checked again).
+  pull_request:
+    branches: [la]
   push:
-    branches: '**'
+    branches: [la, 'dependabot/**', deps/weekly]
   # Started by « Dependencies » on the upgrade it proposes, as its own pushes start no workflow
   workflow_dispatch:
+concurrency:
+  # A new push to a pull request stops the check of the previous one; elsewhere each run has its own group, so every
+  # commit of la is checked to the end
+  group: ${{ github.event_name == 'pull_request' && format('audit-{0}', github.ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   audit:
+    # A Dependabot pull request is already checked on the push of its branch
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'dependabot/')
     permissions:
       # write: the report of a commit of la is published to the « measures » release
       contents: write

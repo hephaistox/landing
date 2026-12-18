@@ -1,19 +1,32 @@
 name: Vulnerabilities
 # Fails when a Clojure dependency of the jar or an npm package has a known vulnerability (`bb vulns`,
-# scripts/vulns.bb; those of the tools are reported as warnings), on every push and every morning, so a
+# scripts/vulns.bb; those of the tools are reported as warnings), on each change (below) and every morning, so a
 # vulnerable dependency is seen as soon as it comes in or is found (socle:REQ-MAJ-004); a failure on la
 # starts « Dependencies », which proposes the upgrade (socle:REQ-MAJ-003); the pins are checked
 # towards main by « Dependencies up to date » (`bb deps-check`). Deploy runs the vulns check again on the commit
 # it promotes, against the advisories of that day. Started by « Dependencies » on the upgrade it proposes.
 on:
+  # A change is checked on its pull request to la, then on la, where Clever builds the version; main only receives
+  # by fast-forward a commit of la already checked (Deploy), and a branch without pull request is not checked.
+  # The branches of the automatic upgrades are checked on their push: dependabot_merge.yml moves la onto their commit
+  # when « Commit validation », Audit and Vulnerabilities succeeded on it (their pull request is not checked again).
+  pull_request:
+    branches: [la]
   push:
-    branches: '**'
+    branches: [la, 'dependabot/**', deps/weekly]
   # every morning too, on the default branch (la): an advisory published since the last push is seen
   schedule:
     - cron: '0 4 * * *'
   workflow_dispatch:
+concurrency:
+  # A new push to a pull request stops the check of the previous one; elsewhere each run has its own group, so every
+  # commit of la is checked to the end
+  group: ${{ github.event_name == 'pull_request' && format('vulnerabilities-{0}', github.ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   vulnerabilities:
+    # A Dependabot pull request is already checked on the push of its branch
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'dependabot/')
     permissions:
       contents: read
       actions: write
