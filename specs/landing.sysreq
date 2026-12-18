@@ -128,8 +128,9 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     source "audit.json"
     :: "Paramètre de socle:REQ-CHD-004, socle:REQ-CHD-005 et socle:REQ-SOB-001 à 005 : les pages par lesquelles passe un
         visiteur qui juge Hephaistox puis prend contact, et la page Performances, qui tient elle-même les seuils
-        qu'elle publie (socle:REQ-PRF-008). Elles sont mesurées à chaque version (workflow Audit) ; toutes les pages du
-        site passent en plus le contrôle d'accessibilité, à 1366 et 320 pixels de large (audit.json)"
+        qu'elle publie (socle:REQ-PRF-008). Elles sont mesurées à chaque version (workflow Audit) : sur la pull request d'un
+        changement vers la, puis sur le commit de la, que Clever construit ; main, avancée sur un commit de la déjà
+        mesuré, ne l'est pas de nouveau, ni une branche sans pull request. Toutes les pages du site passent en plus le contrôle d'accessibilité, à 1366 et 320 pixels de large (audit.json)"
     "Le site doit retenir comme pages principales, en français et en anglais, l'accueil, Conseil aux TPE (rivalis),
      Projets informatiques, Réalisations, Contact et Performances."
     priority must
