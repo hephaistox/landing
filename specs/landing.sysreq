@@ -466,4 +466,17 @@ requirements "Démonstrateurs" scoped-to Demonstrateurs {
      plan du site, qui le monte dans un élément portant la langue de la page, sans élargir sa politique de
      sécurité du contenu."
     priority must
+
+  REQ-DEM-003 "Dérogation à socle:REQ-SOB-003 : poids du JavaScript de la page Monte-Carlo" : ubiquitous
+    depends-on REQ-DEM-002, REQ-LND-001
+    source "resources/public/fr/articles/montecarlo.html"
+    :: "Écarte socle:REQ-SOB-003 (socle_web.sysreq), qui limite à 50 Ko compressés le JavaScript d'une page, pour la
+        seule page du démonstrateur Monte-Carlo, en français et en anglais. Raison : le démonstrateur embarque
+        React, reagent et la bibliothèque d'exécution de ClojureScript, et tenir 50 Ko demanderait de le
+        réécrire sans eux. La page reste sous les 500 Ko de socle:REQ-SOB-002 (275 Ko mesurés) et tient un
+        EcoIndex B ; les autres pages ne chargent pas ce code. Mesuré à la main par tools/audit.mjs : la page
+        n'est pas une page principale (REQ-LND-012). Décidé par l'exploitant, 2026-12-19 (#271)"
+    "Le site doit limiter à 240 Ko compressés le JavaScript que charge la page du démonstrateur Monte-Carlo, en
+     lieu et place des 50 Ko de socle:REQ-SOB-003."
+    priority should
 }
