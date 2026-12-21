@@ -319,9 +319,11 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     //   dependabot_merge.yml  — avance la sur une mise à jour automatique (deps/weekly ou Dependabot) quand ces trois
     //                           contrôles ont réussi sur son commit (socle:REQ-MAJ-006) ; jamais sur main.
     // Chaque mois (et à la demande) :
-    //   previews.yml          — les images d'aperçu des liens (og:image, images/preview/{fr,en}.png,
-    //                           socle:REQ-REF-007) : `bb previews` capture les pages d'accueil publiées en 1200 × 630 ; si plus de
-    //                           1 % des pixels diffère, une pull request previews/update les propose à la. Ses commits,
+    //   previews.yml          — les images d'aperçu des liens (og:image, images/preview/{fr,en}.png et
+    //                           montecarlo-{fr,en}.png, socle:REQ-REF-007) : `bb previews` capture en 1200 × 630 les pages
+    //                           d'accueil publiées, et la démo Monte-Carlo à sa dernière scène (scripts/previews_demo.mjs, que
+    //                           déclarent sa page et Solutions pour l'industrie) ; si plus de 1 % des pixels d'une image
+    //                           diffère, une pull request previews/update les propose à la. Ses commits,
     //                           poussés par le jeton du workflow, ne lancent rien : la fusionner dans GitHub, puis Deploy.
     // Deploy (deploy.yml) refuse un commit sans « Commit validation » réussie, avec une vulnérabilité, un lien mort,
     // sans mesures, si la ne tourne pas sur ce commit (/version) ou que ses services ne répondent pas, si main a
