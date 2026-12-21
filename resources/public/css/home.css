@@ -155,6 +155,68 @@
   color: var(--home-red);
 }
 
+/* Each fact leads to its proof: the publications, the career. */
+.home-facts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-facts li {
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.home-facts li:hover {
+  border-color: var(--home-orange);
+  transform: translateY(-2px);
+}
+
+/* The three offers, under the lead: a way in to each one. */
+.home-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 1.2em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home a.home-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.5em 1.1em 0.5em 0.5em;
+  border: 1px solid var(--home-line);
+  border-radius: 999px;
+  background: var(--home-card);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(17, 17, 17, 0.05);
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.home a.home-jump:hover {
+  border-color: var(--home-orange);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(17, 17, 17, 0.1);
+}
+
+.home-jump__num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 50%;
+  background: var(--home-label);
+  color: #ffffff;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+
 .home-hero__lead {
   margin: 2.4em 0 0;
   text-align: center;
@@ -278,6 +340,18 @@
   color: var(--home-orange);
 }
 
+.home-question {
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.home-block-link:hover .home-question {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.home-question:hover {
+  transform: translateX(4px);
+}
+
 /* --- Offre 2: two cards ----------------------------------------------- */
 
 .home-cards {
@@ -297,6 +371,8 @@
 
 .home-block-link:hover .home-card {
   box-shadow: 0 10px 28px rgba(17, 17, 17, 0.1);
+  transform: translateY(-3px);
+  border-color: var(--home-orange);
 }
 
 .home-card > p {
@@ -354,9 +430,44 @@
   font-weight: 600;
 }
 
-.home-tile i {
+.home-tile > i {
   font-size: 1.6em;
   color: var(--home-orange);
+}
+
+/* A tag at the bottom of each tile: the live demo, or what is still coming. */
+.home-tile__tag {
+  margin-top: auto;
+  font-size: 0.8em;
+  font-weight: 600;
+  color: var(--home-orange);
+}
+
+.home-tile__tag--soon {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.home a.home-tile--live {
+  height: 100%;
+  box-sizing: border-box;
+  color: inherit;
+  text-decoration: none;
+  border-color: var(--home-orange);
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.home a.home-tile--live:hover {
+  background: rgba(255, 152, 0, 0.12);
+  transform: translateY(-3px);
+}
+
+.home a.home-tile--live .home-tile__tag i {
+  transition: transform 0.2s;
+}
+
+.home a.home-tile--live:hover .home-tile__tag i {
+  transform: translateX(3px);
 }
 
 /* --- About ------------------------------------------------------------ */
@@ -482,12 +593,23 @@
 @media (prefers-reduced-motion: reduce) {
   .home-sector,
   .home-card,
+  .home-facts li,
+  .home a.home-jump,
+  .home-question,
+  .home a.home-tile--live,
+  .person-thumb img,
   .home a.home-button,
   .home a.home-button i {
     transition: none;
   }
 
   .home-sector:hover,
+  .home-facts li:hover,
+  .home a.home-jump:hover,
+  .home-question:hover,
+  .home-block-link:hover .home-card,
+  .home a.home-tile--live:hover,
+  a.person-thumb:hover img,
   .home a.home-button:hover,
   .home a.home-button:hover i {
     transform: none;

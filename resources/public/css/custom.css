@@ -1,4 +1,6 @@
 html { scroll-behavior: smooth;}
+/* A link to an anchor lands below the fixed page header (57 px), with some air, not under it. */
+html { scroll-padding-top: 80px;}
 
 @media (prefers-color-scheme: dark) {
   :where(html:not([data-theme])) body,
@@ -205,6 +207,14 @@ html { scroll-behavior: smooth;}
   border-radius: 50%;
   border: 3px solid #ffffff;
   box-shadow: 0 0 0 3px #ff9800, 0 10px 24px rgba(0, 0, 0, 0.2);}
+/* A thumbnail that leads to the person's profile (home page). */
+a.person-thumb {display: block; color: inherit; text-decoration: none;}
+a.person-thumb figure {margin: 0;}
+a.person-thumb img {transition: transform 0.2s, box-shadow 0.2s;}
+a.person-thumb:hover img, a.person-thumb:focus-visible img {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px #ff9800, 0 14px 30px rgba(0, 0, 0, 0.3);}
+a.person-thumb:hover figcaption {text-decoration: underline;}
 .person-thumb figcaption {
   margin-top: 0.6em;
   font-size: 0.85em;
