@@ -557,3 +557,34 @@ body {
   cursor: pointer;
 }
 .mail-address {user-select: all; overflow-wrap: anywhere;}
+
+/* --- Offer page of the industrial solutions (articles/automaton.html) ------------------------------------- */
+/* The introduction beside the team's thumbnails, which go under it on a small screen. */
+.offer-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5em 2.5em;}
+.offer-intro > p {flex: 1 1 24em; margin: 0;}
+/* A list whose items each carry an icon, in a card of the page's colours. */
+.offer-steps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.8em;}
+.offer-steps li {
+  display: flex;
+  gap: 0.9em;
+  align-items: flex-start;
+  padding: 0.8em 1em;
+  border-left: 3px solid #ff9800;
+  border-radius: 0 10px 10px 0;
+  background-color: rgba(255, 152, 0, 0.08);}
+.offer-steps li > i {margin-top: 0.25em; color: #b35900;}
+@media (prefers-color-scheme: dark) {
+  :where(html:not([data-theme])) .offer-steps li > i {color: #ff9800;}}
+/* the same, when the visitor chose dark mode (theme.js) */
+:where(html[data-theme="dark"]) .offer-steps li > i {color: #ff9800;}
+/* The demo's card: its capture whole, at most the width of a reading column. */
+.offer-demo {max-width: 40em;}
+.offer-demo__shot {display: block; width: 100%; height: auto;}

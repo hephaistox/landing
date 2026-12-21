@@ -111,7 +111,8 @@ product "Site vitrine Hephaistox" {
 
   feature FEAT-019 "Présentation des offres" {
     summary "L'accueil et les pages d'offre présentent le conseil aux TPE (Rivalis), l'architecture informatique et
-             l'optimisation de la chaîne logistique, en français et en anglais"
+             les solutions pour l'industrie (Automaton : optimisation et simulation, la démo Monte-Carlo, la conception
+             de réseau annoncée), en français et en anglais"
     persona "Visiteur"
     value-proposition "Le prospect sait en quelques secondes si une offre répond à son problème"
     priority must
