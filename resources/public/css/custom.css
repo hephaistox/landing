@@ -113,6 +113,47 @@ html { scroll-behavior: smooth;}
   background-color: rgba(244, 67, 54, 0.12) !important;
   border-left-color: #f44336;
   font-weight: 600;}
+/* Two levels: the home page and the services stand out; « About » and « This website », below a rule, are
+   smaller and muted, still readable (4.5:1 on the panel in both modes). */
+#menu-sidebar > .w3-bar-item {
+  font-size: 1.15em;}
+#menu-sidebar .menu-section--main {
+  color: #f44336;}
+@media (prefers-color-scheme: light) {
+  :where(html:not([data-theme])) #menu-sidebar .menu-section--main {
+    color: #c62828;}}
+/* the same, when the visitor chose light mode (theme.js) */
+:where(html[data-theme="light"]) #menu-sidebar .menu-section--main {
+    color: #c62828;}
+#menu-sidebar .menu-minor {
+  margin-top: 1.6em;
+  padding-top: 0.4em;
+  border-top: 1px solid #2a2d33;}
+#menu-sidebar .menu-minor .menu-section {
+  margin-top: 1em;
+  font-size: 0.75em;}
+#menu-sidebar .menu-minor .w3-bar-item {
+  margin: 0;
+  padding: 4px 12px;
+  color: #a7adb5;}
+#menu-sidebar .menu-minor .w3-bar-item i {
+  color: inherit;
+  opacity: 0.8;}
+#menu-sidebar .menu-minor .w3-bar-item:hover,
+#menu-sidebar .menu-minor .w3-bar-item[aria-current="page"] {
+  color: #FFFFFF !important;}
+@media (prefers-color-scheme: light) {
+  :where(html:not([data-theme])) #menu-sidebar .menu-minor {border-top-color: #e3e6ea;}
+  :where(html:not([data-theme])) #menu-sidebar .menu-minor .w3-bar-item {color: #5c636d;}
+  :where(html:not([data-theme])) #menu-sidebar .menu-minor .w3-bar-item:hover,
+  :where(html:not([data-theme])) #menu-sidebar .menu-minor .w3-bar-item[aria-current="page"] {
+    color: #111111 !important;}}
+/* the same, when the visitor chose light mode (theme.js) */
+:where(html[data-theme="light"]) #menu-sidebar .menu-minor {border-top-color: #e3e6ea;}
+:where(html[data-theme="light"]) #menu-sidebar .menu-minor .w3-bar-item {color: #5c636d;}
+:where(html[data-theme="light"]) #menu-sidebar .menu-minor .w3-bar-item:hover,
+:where(html[data-theme="light"]) #menu-sidebar .menu-minor .w3-bar-item[aria-current="page"] {
+    color: #111111 !important;}
 @media (prefers-color-scheme: light) {
   :where(html:not([data-theme])) #menu-sidebar {
     background-color: #f7f8fa !important;}}
@@ -194,10 +235,37 @@ html { scroll-behavior: smooth;}
 @media (prefers-color-scheme: dark) {
   :where(html:not([data-theme])) .w3-text-grey {color: #9e9e9e !important;}}
 :where(html[data-theme="dark"]) .w3-text-grey {color: #9e9e9e !important;}
-/* A white card stays white in dark mode: inside it, the light-mode shades apply in every mode. */
+/* A white card: inside it, the light-mode shades. */
 .w3-white .w3-text-orange {color: #b35900 !important;}
 .w3-white .w3-text-red {color: #c62828 !important;}
 .w3-white .w3-text-grey {color: #616161 !important;}
+/* In dark mode a card turns dark, the panel colour of the menu, so it does not glare on the page; inside it
+   the dark-mode shades come back, each at least 4.5:1 on #1b1d22. A picture's empty background goes dark
+   too, and a drawing on white (.card-drawing) is inverted, its white becoming the card's dark. */
+@media (prefers-color-scheme: dark) {
+  :where(html:not([data-theme])) .w3-card.w3-white {
+    background-color: #1b1d22 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #2a2d33;}
+  :where(html:not([data-theme])) .w3-card.w3-white .w3-text-orange {color: #ff9800 !important;}
+  :where(html:not([data-theme])) .w3-card.w3-white .w3-text-red {color: #f44336 !important;}
+  :where(html:not([data-theme])) .w3-card.w3-white .w3-text-grey {color: #9e9e9e !important;}
+  :where(html:not([data-theme])) .w3-card.w3-white img {background-color: #22252b !important;}
+  :where(html:not([data-theme])) .w3-card.w3-white img.card-drawing {
+    background-color: transparent !important;
+    filter: invert(0.88);}}
+/* the same, when the visitor chose dark mode (theme.js) */
+:where(html[data-theme="dark"]) .w3-card.w3-white {
+    background-color: #1b1d22 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #2a2d33;}
+:where(html[data-theme="dark"]) .w3-card.w3-white .w3-text-orange {color: #ff9800 !important;}
+:where(html[data-theme="dark"]) .w3-card.w3-white .w3-text-red {color: #f44336 !important;}
+:where(html[data-theme="dark"]) .w3-card.w3-white .w3-text-grey {color: #9e9e9e !important;}
+:where(html[data-theme="dark"]) .w3-card.w3-white img {background-color: #22252b !important;}
+:where(html[data-theme="dark"]) .w3-card.w3-white img.card-drawing {
+    background-color: transparent !important;
+    filter: invert(0.88);}
 .w3-red {background-color: #c62828 !important;}
 .w3-blue {background-color: #1565c0 !important;}
 /* Field borders at 3:1 against the page, in both modes. */
