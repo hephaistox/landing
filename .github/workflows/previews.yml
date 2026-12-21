@@ -1,6 +1,6 @@
 name: Previews
-# The link previews (og:image) kept up to date (socle:REQ-REF-007): each month, the home pages of the production
-# site are captured again (scripts/previews.sh). When a capture differs from the image in the repository by more
+# The link previews (og:image) kept up to date (socle:REQ-REF-007): each month, the home pages and the Monte-Carlo
+# demonstrator of the production site are captured again (scripts/previews.sh). When a capture differs from the image in the repository by more
 # than 1 % of its pixels (a capture is never byte for byte the same), the new images are proposed to la in a pull
 # request, on the branch previews/update, kept up to date until it is merged.
 #
@@ -40,21 +40,26 @@ jobs:
           XML
           fc-cache -f > /dev/null
           fc-match system-ui
-      - name: Capture the home pages of the production site
+      - name: Install node
+        # scripts/previews_demo.mjs drives Chrome to the last scene of the Monte-Carlo demonstrator
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.0'
+      - name: Capture the home pages and the demonstrator of the production site
         run: bash scripts/previews.sh https://hephaistox.fr "$RUNNER_TEMP/previews"
       - name: Compare with the images of la
         id: compare
         run: |
           changed=""
-          for lang in fr en; do
-            old=resources/public/images/preview/$lang.png
-            new=$RUNNER_TEMP/previews/$lang.png
+          for img in fr en montecarlo-fr montecarlo-en; do
+            old=resources/public/images/preview/$img.png
+            new=$RUNNER_TEMP/previews/$img.png
             # pixels that differ by more than 5 %, out of 1200 × 630; a different size counts as all of them
             # (ImageMagick writes « 1234 » or « 1.2e+04 (0.01) »: its first word, read as a number)
             diff=$(magick compare -metric AE -fuzz 5% "$old" "$new" null: 2>&1 || true)
             diff=$(awk -v d="${diff%% *}" 'BEGIN { if (d ~ /^[0-9.e+]+$/) printf "%d", d; else print 756000 }')
-            echo "$lang: $diff pixels differ"
-            if [ "$diff" -gt 7560 ]; then cp "$new" "$old"; changed="$changed $lang"; fi
+            echo "$img: $diff pixels differ"
+            if [ "$diff" -gt 7560 ]; then cp "$new" "$old"; changed="$changed $img"; fi
           done
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
       - name: Propose the new previews to la
@@ -71,6 +76,6 @@ jobs:
           git push --force origin previews/update
           if [ -z "$(gh pr list --head previews/update --base la --state open --json number -q '.[].number')" ]; then
             gh pr create --base la --head previews/update \
-              --title "Aperçu des liens : nouvelles captures de la page d'accueil" \
-              --body "Les pages d'accueil publiées ont changé depuis les images d'aperçu (og:image) : nouvelles captures ($CHANGED), faites par le workflow Previews (socle:REQ-REF-007). Les fusionner dans GitHub lance la validation sur la ; puis Deploy."
+              --title "Aperçu des liens : nouvelles captures" \
+              --body "Les pages publiées (accueil, démo Monte-Carlo) ont changé depuis les images d'aperçu (og:image) : nouvelles captures ($CHANGED), faites par le workflow Previews (socle:REQ-REF-007). Les fusionner dans GitHub lance la validation sur la ; puis Deploy."
           fi
