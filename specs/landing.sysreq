@@ -132,7 +132,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         changement vers la, puis sur le commit de la, que Clever construit ; main, avancée sur un commit de la déjà
         mesuré, ne l'est pas de nouveau, ni une branche sans pull request. Toutes les pages du site passent en plus le contrôle d'accessibilité, à 1366 et 320 pixels de large (audit.json)"
     "Le site doit retenir comme pages principales, en français et en anglais, l'accueil, Conseil aux TPE (rivalis),
-     Projets informatiques, Réalisations, Contact et Performances."
+     Projets informatiques, Solutions pour l'industrie (automaton), Réalisations, Contact et Performances."
     priority must
 
   REQ-LND-013 "Sites qui refusent les robots" : ubiquitous

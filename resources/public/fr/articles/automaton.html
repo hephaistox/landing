@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <link href="../../css/w3_schools.css" rel="stylesheet" type="text/css">
+  <link href="../../css/w3_colors_flat.css" rel="stylesheet" type="text/css">
+  <link href="../../css/components.css" rel="stylesheet" type="text/css">
+  <link href="../../fontawesome/css/fontawesome.css" rel="stylesheet" type="text/css">
+  <link href="../../fontawesome/css/brands.css" rel="stylesheet" type="text/css">
+  <link href="../../fontawesome/css/solid.css" rel="stylesheet" type="text/css">
+  <link href="../../fontawesome/webfonts/fa-solid-900.woff2" rel="preload" as="font" type="font/woff2" crossorigin>
+  <link href="../../fontawesome/webfonts/fa-brands-400.woff2" rel="preload" as="font" type="font/woff2" crossorigin>
+  <meta content="width=device-width,initial-scale=1" name="viewport">
+  <meta name="description" content="Automaton, la boîte à outils d'optimisation et de simulation d'Hephaistox pour l'industrie et la chaîne logistique : la démo Monte-Carlo en ligne, la conception de réseau en préparation.">
+  <meta property="og:title" content="Solutions pour l'industrie : Automaton, optimisation et simulation">
+  <meta property="og:description" content="Automaton, la boîte à outils d'optimisation et de simulation d'Hephaistox pour l'industrie et la chaîne logistique : la démo Monte-Carlo en ligne, la conception de réseau en préparation.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hephaistox.fr/fr/articles/automaton.html">
+  <link rel="canonical" href="https://hephaistox.fr/fr/articles/automaton.html">
+  <meta property="og:image" content="https://hephaistox.fr/images/preview/fr.png">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Hephaistox">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Solutions pour l'industrie : Automaton, optimisation et simulation">
+  <meta name="twitter:description" content="Automaton, la boîte à outils d'optimisation et de simulation d'Hephaistox pour l'industrie et la chaîne logistique : la démo Monte-Carlo en ligne, la conception de réseau en préparation.">
+  <meta name="twitter:image" content="https://hephaistox.fr/images/preview/fr.png">
+  <title>Solutions pour l'industrie : Automaton, optimisation et simulation</title>
+  <link href="../../favicon.ico" rel="icon">
+  <link href="../../favicon-32x32.png" rel="icon" sizes="32x32" type="image/png">
+  <link href="../../favicon-16x16.png" rel="icon" sizes="16x16" type="image/png">
+  <link href="../../apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180">
+  <link href="../../manifest.json" rel="manifest">
+  <meta content="Hephaistox" name="author">
+  <link href="../../css/custom.css" rel="stylesheet" type="text/css">
+  <link href="../../css/print.css" rel="stylesheet" type="text/css">
+  <link href="../../css/inline.css" rel="stylesheet" type="text/css">
+  <link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/automaton.html"/>
+  <link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/automaton.html"/>
+  <link rel="alternate" hreflang="x-default" href="https://hephaistox.fr/fr/articles/automaton.html"/>
+<script src="/js/errors.js"></script>
+<script src="/js/theme.js"></script>
+</head>
+<body class="w3-large w3-row">
+  <a class="skip-link" href="#article-content">Aller au contenu</a>
+  <div class="w3-col m3 l2" id="left-menu-placeholder">
+    <!-- BEGIN:LEFT-MENU -->
+    <p class="w3-hide-small w3-hide-medium st-7aff5c"></p>
+    <nav class="w3-sidebar w3-bar-block w3-collapse w3-animate-left w3-small l2 st-b0bc22" id="menu-sidebar" aria-label="Menu du site">
+      <a class="w3-bar-item w3-button" data-link-name="home" href="../index.html"><i class="fa fas fa-house fa-fw" aria-hidden="true"></i> Accueil</a>
+      <p class="menu-section menu-section--main">Services</p>
+      <a class="w3-bar-item w3-button" data-link-name="rivalis" href="../articles/rivalis.html"><i class="fa fas fa-handshake fa-fw" aria-hidden="true"></i> Conseil aux TPE</a>
+      <a class="w3-bar-item w3-button" data-link-name="projets" href="../articles/projets.html"><i class="fa fas fa-diagram-project fa-fw" aria-hidden="true"></i> Projets informatiques</a>
+      <a class="w3-bar-item w3-button" data-link-name="automaton" href="../articles/automaton.html"><i class="fa fas fa-gears fa-fw" aria-hidden="true"></i> Solutions pour l'industrie</a>
+      <a class="w3-bar-item w3-button" data-link-name="realisations" href="../articles/realisations.html"><i class="fa fas fa-star fa-fw" aria-hidden="true"></i> Réalisations</a>
+      <a class="w3-bar-item w3-button" data-link-name="montecarlo" href="../articles/montecarlo.html"><i class="fa fas fa-dice fa-fw" aria-hidden="true"></i> Démos</a>
+      <a class="w3-bar-item w3-button" data-link-name="contacts" href="../articles/contacts.html"><i class="fa fas fa-envelope fa-fw" aria-hidden="true"></i> Contact</a>
+      <div class="menu-minor">
+        <p class="menu-section">À propos</p>
+        <a class="w3-bar-item w3-button" data-link-name="who-are-we" href="../articles/who-are-we.html"><i class="fa fas fa-users fa-fw" aria-hidden="true"></i> Qui sommes-nous ?</a>
+        <a class="w3-bar-item w3-button" data-link-name="hephaistox" href="../articles/hephaistox.html"><i class="fa fas fa-hammer fa-fw" aria-hidden="true"></i> Hephaistox</a>
+        <a class="w3-bar-item w3-button" data-link-name="publications" href="../articles/publications.html"><i class="fa fas fa-graduation-cap fa-fw" aria-hidden="true"></i> Publications</a>
+        <p class="menu-section">Le site</p>
+        <a class="w3-bar-item w3-button" data-link-name="about-this-website" href="../articles/about-site.html"><i class="fa fas fa-circle-info fa-fw" aria-hidden="true"></i> Performances</a>
+        <a class="w3-bar-item w3-button" data-link-name="accessibility" href="../articles/accessibility.html"><i class="fa fas fa-universal-access fa-fw" aria-hidden="true"></i> Accessibilité</a>
+        <a class="w3-bar-item w3-button" data-link-name="privacy" href="../articles/privacy.html"><i class="fa fas fa-user-shield fa-fw" aria-hidden="true"></i> Confidentialité</a>
+        <a class="w3-bar-item w3-button" data-link-name="legal-notice" href="../articles/legal-notice.html"><i class="fa fas fa-scale-balanced fa-fw" aria-hidden="true"></i> Mentions légales</a>
+        <a class="w3-bar-item w3-button" data-link-name="disclaimer" href="../articles/disclaimer.html"><i class="fa fas fa-circle-exclamation fa-fw" aria-hidden="true"></i> Non-responsabilité</a>
+      </div>
+      <a class="menu-close w3-button w3-large w3-display-topright w3-cell w3-hide-large" href="#" aria-controls="menu-sidebar"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">Fermer le menu</span></a>
+    </nav>
+    <script src="/js/menu.js"></script>
+<!-- END:LEFT-MENU -->
+  </div>
+  <div class="w3-col s12 m12 l10" id="article-content" role="main">    <header class="w3-panel w3-display-container w3-margin" id="header">
+      <div class="w3-display-left">
+        <div class="w3-bar">
+          <a class="menu-open w3-button w3-xlarge w3-hide-large w3-margin" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Ouvrir le menu</span></a>
+        </div>
+      </div>
+      <div class="w3-right">
+        <div class="w3-bar">
+          <a class="w3-button w3-right" href="/en/articles/automaton.html" hreflang="en" lang="en" data-lang="en">en<span class="sr-only"> (English)</span></a><a class="w3-button w3-right" href="/fr/articles/automaton.html" hreflang="fr" lang="fr" aria-current="true" data-lang="fr"><u>fr</u><span class="sr-only"> (Français)</span></a>
+        </div>
+      </div>
+    </header>
+    <div>
+      <article class="text w3-main w3-row st-f4ba24">
+        <div class="w3-row w3-row-padding">
+          <div class="w3-padding-48 w3-content w3-animate-opacity st-1aed5a">
+            <h1 class="w3-left-align w3-bold text w3-text-red w3-xxxlarge">Solutions pour l'industrie</h1>
+            <h2 class="w3-left-align w3-bold text w3-xxlarge w3-text-orange">Automaton : optimiser et simuler, pour décider</h2>
+            <div class="offer-intro">
+              <p>Planifier, ordonnancer, dimensionner un stock, concevoir un réseau : dans l'industrie et la chaîne logistique, les décisions se prennent dans l'incertitude. Avec Mati, je construis <b>Automaton</b>, notre boîte à outils d'optimisation et de simulation, pour éclairer ces décisions par le calcul.</p>
+              <div class="person-thumbs"><a class="person-thumb" data-link-name="who-are-we" href="../articles/who-are-we.html#anthony"><figure><img width="1181" height="1181" alt="" data-img-id="anthony" src="../../images/anthony.webp"><figcaption>Anthony<span class="sr-only"> (son profil)</span></figcaption></figure></a><a class="person-thumb" data-link-name="who-are-we" href="../articles/who-are-we.html#mati"><figure><img width="360" height="360" alt="" data-img-id="mati" src="../../images/mati.webp"><figcaption>Mati<span class="sr-only"> (son profil)</span></figcaption></figure></a></div>
+            </div>
+            <h2 class="w3-xxlarge st-60fef0" id="automaton">Automaton, c'est quoi ?</h2>
+            <p>Automaton assemble des briques éprouvées pour passer d'un problème réel à une décision chiffrée :</p>
+            <ul class="offer-steps">
+              <li><i class="fa fas fa-dice fa-fw" aria-hidden="true"></i><span><b>Des scénarios</b> : les situations à éprouver (demande, pannes, délais…), décrites une fois et rejouées à volonté.</span></li>
+              <li><i class="fa fas fa-chart-line fa-fw" aria-hidden="true"></i><span><b>Une optimisation</b> : la recherche des meilleures solutions, qu'il s'agisse d'un ordonnancement, d'un plan ou d'un niveau de stock.</span></li>
+              <li><i class="fa fas fa-gears fa-fw" aria-hidden="true"></i><span><b>Une évaluation</b> : chaque solution est mesurée par simulation ou par programmation linéaire.</span></li>
+              <li><i class="fa fas fa-scale-balanced fa-fw" aria-hidden="true"></i><span><b>Des critères</b> : coût, délai, taux de service…, pondérés ou classés selon vos priorités.</span></li>
+            </ul>
+            <h3 class="w3-xlarge">Ce qui le distingue</h3>
+            <ul>
+              <li><b>Pas seulement la moyenne</b> : un résultat est simulé de nombreuses fois et rendu en distribution, les mauvais jours compris.</li>
+              <li><b>Reproductible</b> : un calcul se rejoue à l'identique, pour l'expliquer et le vérifier.</li>
+              <li><b>Ancré dans la recherche</b> : première étape de sa validation, retrouver les résultats publiés de <a data-link-name="publications" href="../articles/publications.html">mes travaux sur l'ordonnancement d'atelier</a>.</li>
+            </ul>
+            <h2 class="w3-xxlarge st-60fef0" id="demo">Voir une simulation</h2>
+            <p>La démo Monte-Carlo est la première brique en ligne : elle estime π en lançant des points au hasard, avec un récit à trois niveaux de lecture. Le même principe, répéter un tirage aléatoire des milliers de fois, mesure l'effet des pannes et des retards dans un atelier ou une chaîne logistique.</p>
+            <div class="w3-row-padding st-eb9922">
+              <a class="w3-card w3-hover-shadow w3-white w3-text-black st-09c951 offer-demo" data-link-name="montecarlo" href="../articles/montecarlo.html">
+                <img width="900" height="561" alt="La démo Monte-Carlo : des points tirés dans un carré, la part de ceux qui tombent dans le cercle, et l'estimation de π qui s'approche de 3,14159" class="w3-image offer-demo__shot" src="../../images/realisations/montecarlo.webp" loading="lazy" decoding="async">
+                <div class="w3-padding">
+                  <h3 class="w3-text-red">Monte-Carlo</h3>
+                  <p>Elle tourne entièrement dans votre navigateur : rien n'est envoyé au serveur.</p>
+                  <p class="w3-text-orange">Lancer la démo <i class="fa fas fa-arrow-right" aria-hidden="true"></i></p>
+                </div>
+              </a>
+            </div>
+            <h2 class="w3-xxlarge st-60fef0" id="reseau">Bientôt : la conception de réseau</h2>
+            <p>Premier usage métier en préparation : évaluer la <b>robustesse d'un réseau logistique</b> (centres de distribution, flux entre eux, clients) face aux aléas et aux blocages.</p>
+            <ul class="offer-steps">
+              <li><i class="fa fas fa-route fa-fw" aria-hidden="true"></i><span>Demande incertaine, délais de transport aléatoires, ralentissement ou blocage d'une route sur une période.</span></li>
+              <li><i class="fa fas fa-boxes-stacked fa-fw" aria-hidden="true"></i><span>Réapprovisionnement et routes de secours simulés jour par jour.</span></li>
+              <li><i class="fa fas fa-chart-line fa-fw" aria-hidden="true"></i><span>Taux de service, coûts de stock et de transport, ruptures, temps de rétablissement : chacun en distribution, pour comparer des hypothèses de réseau.</span></li>
+            </ul>
+            <p>Un réseau peut sembler bon en moyenne et s'effondrer sous un blocage : c'est ce qu'on veut voir avant que cela arrive.</p>
+            <h2 class="w3-xxlarge st-60fef0">Votre problème</h2>
+            <p>Un problème de planification, d'ordonnancement, de stock ou de réseau ? Parlons-en : la première étape est de le décrire ensemble.</p>
+            <p><a class="w3-button w3-red w3-round" data-link-name="contacts" href="contacts.html#contact-form">Nous contacter <i class="fa fas fa-arrow-right" aria-hidden="true"></i></a></p>
+
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+  <footer class="w3-flat-midnight-blue w3-row w3-display-container w3-padding w3-small w3-col" id="footer-section">
+    <!-- BEGIN:FOOTER -->
+    <div class="w3-center w3-padding-small">
+      <nav class="w3-flex st-4a465f" aria-label="Pied de page">
+        <a class="w3-bar-item w3-button w3-mobile" data-link-name="home" href="../index.html">Accueil</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="legal-notice" href="../articles/legal-notice.html">Mentions légales</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="privacy" href="../articles/privacy.html">Politique de confidentialité</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="disclaimer" href="../articles/disclaimer.html">Clause de non-responsabilité</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="accessibility" href="../articles/accessibility.html">Accessibilité</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="about-this-website" href="../articles/about-site.html">Performances</a><a class="w3-bar-item w3-button w3-mobile" data-link-name="who-are-we" href="../articles/who-are-we.html">Qui sommes-nous ?</a>
+      </nav>
+    </div>
+    <div class="w3-center w3-padding-small">
+      <div class="w3-container w3-content w3-flex st-842252 social-links">
+        <a class="external social-link w3-button" data-link-name="linkedin" href="https://www.linkedin.com/company/hephaistox"><i class="fa fa-linkedin fa-brands" aria-hidden="true"></i> <span class="social-name">LinkedIn</span><span class="ext-note"> (site externe)</span></a><a class="external social-link w3-button" data-link-name="fb" href="https://www.facebook.com/profile.php?id=61586135248424"><i class="fa fa-brands fa-facebook-f" aria-hidden="true"></i> <span class="social-name">Facebook</span><span class="ext-note"> (site externe)</span></a><a class="external social-link w3-button" data-link-name="youtube" href="https://www.youtube.com/@HephaistoxSC"><i class="fa fa-youtube fa-brands" aria-hidden="true"></i> <span class="social-name">YouTube</span><span class="ext-note"> (site externe)</span></a><a class="external social-link w3-button" data-link-name="github" href="https://github.com/hephaistox"><i class="fa fa-github fa-brands" aria-hidden="true"></i> <span class="social-name">GitHub</span><span class="ext-note"> (site externe)</span></a><a class="external social-link w3-button" data-link-name="google-business" href="https://share.google/j1vtjT8I0q07Qiuni"><i class="fa fa-google fa-brands" aria-hidden="true"></i> <span class="social-name">Google</span><span class="ext-note"> (site externe)</span></a>
+      </div>
+    </div>
+    <div class="w3-center w3-padding-small" aria-hidden="true">
+      ↗ : ce lien mène à un autre site
+    </div>
+    <div class="w3-center w3-padding-small">
+      © <span class="copyright-year">2026</span> Hephaistox
+    </div>
+<!-- END:FOOTER -->
+  </footer>
+<script src="/js/lang.js"></script>
+<script src="/js/printable.js"></script>
+</body>
+</html>

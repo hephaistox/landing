@@ -300,12 +300,14 @@
   {"fr" {"index" "Accueil"
          "rivalis" "Conseil aux TPE"
          "projets" "Projets informatiques"
+         "automaton" "Solutions pour l'industrie"
          "realisations" "Réalisations"
          "contacts" "Contact"
          "about-site" "Performances"}
    "en" {"index" "Home"
          "rivalis" "Small business coaching"
          "projets" "IT projects"
+         "automaton" "Industrial solutions"
          "realisations" "Achievements"
          "contacts" "Contact"
          "about-site" "Performance"}})

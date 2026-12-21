@@ -145,6 +145,7 @@
 (def article-slugs
   ["rivalis"
    "projets"
+   "automaton"
    "realisations"
    "hephaistox"
    "publications"
