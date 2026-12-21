@@ -1,15 +1,23 @@
 name: Previews
 # The link previews (og:image) kept up to date (socle:REQ-REF-007): each month, the home pages and the Monte-Carlo
-# demonstrator of the production site are captured again (scripts/previews.sh). When a capture differs from the image in the repository by more
-# than 1 % of its pixels (a capture is never byte for byte the same), the new images are proposed to la in a pull
-# request, on the branch previews/update, kept up to date until it is merged.
+# demonstrator of the production site are captured again (scripts/previews.sh). When a capture differs from the
+# image in the repository by more than 1 % of its pixels (a capture is never byte for byte the same), the new
+# images are proposed to la in a pull request, on the branch previews/update, kept up to date until it is merged.
 #
 # A commit pushed with this workflow's token starts no workflow: merge the pull request in GitHub, which pushes
 # la in your name, so « Commit validation » and the others run on it, then Deploy as for any change.
 on:
   schedule:
     - cron: '0 6 1 * *'
+  # Started by hand on another branch than la, it captures with that branch's scripts and only keeps the images
+  # as an artifact of the run: a way to test a change to the captures without touching la. On la, « propose »
+  # unticked does the same.
   workflow_dispatch:
+    inputs:
+      propose:
+        description: "Propose the changed images to la"
+        type: boolean
+        default: true
 jobs:
   previews:
     permissions:
@@ -17,10 +25,10 @@ jobs:
       pull-requests: write
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout la
+      - name: Checkout la, or the branch it is started on by hand
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: la
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref_name || 'la' }}
       - name: Install Chrome, ImageMagick, and Inter as the system font
         # The pages ask for the system font (system-ui): San Francisco on a Mac or an iPhone, Segoe UI on Windows,
         # Roboto on Android. Linux has none of them and falls back on DejaVu, wider: Inter, close to San Francisco,
@@ -62,8 +70,16 @@ jobs:
             if [ "$diff" -gt 7560 ]; then cp "$new" "$old"; changed="$changed $img"; fi
           done
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
+      - name: Keep the captures with the run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: previews
+          path: ${{ runner.temp }}/previews
       - name: Propose the new previews to la
-        if: steps.compare.outputs.changed != ''
+        # only from la: a branch under test proposes nothing, whatever « propose » says
+        if: >-
+          steps.compare.outputs.changed != '' && github.ref_name == 'la'
+          && (github.event_name != 'workflow_dispatch' || inputs.propose)
         env:
           GH_TOKEN: ${{ github.token }}
           CHANGED: ${{ steps.compare.outputs.changed }}
