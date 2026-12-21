@@ -11,14 +11,14 @@
            :cljs-deps {:extra-deps {binaryage/devtools {:mvn/version "1.0.7"}
                                     com.github.hephaistox/auto-web-cljc
                                     {:deps/root "auto_web_cljc"
-                                     :git/sha "c22fed59168f75805b0b425b1f54d54509339449"
+                                     :git/sha "41fd701a48995bca33c9ef6b428f8aa94a4b548a"
                                      :git/url "https://github.com/hephaistox/auto-web"
                                      :hephaistox/dir "../auto_web"
                                      :hephaistox/root "auto_web_cljc"
                                      :hephaistox/url "https://github.com/hephaistox/auto-web"}
                                     com.github.hephaistox/auto-web-cljs
                                     {:deps/root "auto_web_cljs"
-                                     :git/sha "c22fed59168f75805b0b425b1f54d54509339449"
+                                     :git/sha "41fd701a48995bca33c9ef6b428f8aa94a4b548a"
                                      :git/url "https://github.com/hephaistox/auto-web"
                                      :hephaistox/dir "../auto_web"
                                      :hephaistox/root "auto_web_cljs"
@@ -52,13 +52,13 @@
   com.fasterxml.jackson.core/jackson-databind {:mvn/version "2.22.3"}
   com.fasterxml.jackson.datatype/jackson-datatype-jsr310 {:mvn/version "2.22.3"}
   com.github.hephaistox/auto-web-clj {:deps/root "auto_web_clj"
-                                      :git/sha "c22fed59168f75805b0b425b1f54d54509339449"
+                                      :git/sha "41fd701a48995bca33c9ef6b428f8aa94a4b548a"
                                       :git/url "https://github.com/hephaistox/auto-web"
                                       :hephaistox/dir "../auto_web"
                                       :hephaistox/root "auto_web_clj"
                                       :hephaistox/url "https://github.com/hephaistox/auto-web"}
   com.github.hephaistox/auto-web-cljc {:deps/root "auto_web_cljc"
-                                       :git/sha "c22fed59168f75805b0b425b1f54d54509339449"
+                                       :git/sha "41fd701a48995bca33c9ef6b428f8aa94a4b548a"
                                        :git/url "https://github.com/hephaistox/auto-web"
                                        :hephaistox/dir "../auto_web"
                                        :hephaistox/root "auto_web_cljc"
