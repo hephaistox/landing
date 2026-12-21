@@ -511,7 +511,17 @@ img {
 /* Mode chosen by the visitor (theme.js): native controls and scrollbars follow it. */
 :root[data-theme="dark"] {color-scheme: dark;}
 :root[data-theme="light"] {color-scheme: light;}
-.theme-choice {margin: 8px 4px; padding: 4px; border-radius: 4px; font: inherit;}
+/* In automatic mode too, once the system is dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {color-scheme: dark;}}
+/* The mode list is drawn as the panel of the menu, not as a white native control on a dark page; its
+   border keeps 3:1 against the page in both modes. */
+.theme-choice {margin: 8px 4px; padding: 4px; border-radius: 4px; font: inherit;
+  color: #111111; background-color: #f7f8fa; border: 1px solid #767676;}
+@media (prefers-color-scheme: dark) {
+  :where(html:not([data-theme])) .theme-choice {color: #FFFFFF; background-color: #1b1d22;}}
+/* the same, when the visitor chose dark mode (theme.js) */
+:where(html[data-theme="dark"]) .theme-choice {color: #FFFFFF; background-color: #1b1d22;}
 @media print {.theme-choice {display: none !important;}}
 html.printable .theme-choice {display: none !important;}
 .cf-message {resize: vertical; min-height: 6em;}
