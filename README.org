@@ -1,6 +1,6 @@
 # landing
 
-[[https://github.com/hephaistox/landing/actions/workflows/commit_validation.yml][https://github.com/hephaistox/landing/actions/workflows/commit_validation.yml/badge.svg]]
+[[https://github.com/hephaistox/landing/actions/workflows/commit_validation.yml][https://github.com/hephaistox/landing/actions/workflows/commit_validation.yml/badge.svg]] [[https://github.com/hephaistox/landing/actions/workflows/deps_check.yml][https://github.com/hephaistox/landing/actions/workflows/deps_check.yml/badge.svg]] [[https://github.com/hephaistox/landing/actions/workflows/vulnerabilities.yml][https://github.com/hephaistox/landing/actions/workflows/vulnerabilities.yml/badge.svg]] [[https://github.com/hephaistox/landing/actions/workflows/dependencies.yml][https://github.com/hephaistox/landing/actions/workflows/dependencies.yml/badge.svg]] [[https://github.com/hephaistox/landing/actions/workflows/audit.yml][https://github.com/hephaistox/landing/actions/workflows/audit.yml/badge.svg]] [[https://github.com/hephaistox/landing/actions/workflows/links.yml][https://github.com/hephaistox/landing/actions/workflows/links.yml/badge.svg]] [[https://github.com/hephaistox/landing/actions/workflows/deploy.yml][https://github.com/hephaistox/landing/actions/workflows/deploy.yml/badge.svg]]
 
 [[https://github.com/hephaistox/hephaistox/wiki][https://img.shields.io/badge/wiki-hephaistox-blue.svg]] [[https://github.com/hephaistox/landing/discussions][https://img.shields.io/badge/discussions-blue.svg]]
 
