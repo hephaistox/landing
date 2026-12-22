@@ -2,6 +2,7 @@
   "Connect to local database"
   (:require
    [auto-core.log  :as core-log]
+   [clojure.string :as str]
    [landing.clock  :as clock]
    [landing.config :as config]
    [mount.core     :refer [defstate]]
@@ -61,6 +62,32 @@
     phone
     message
     k]))
+
+(defn late-query
+  "The INSERT of a submission the database could not take when it was sent, at `sent-ms` (the site's
+  clock): the date stored is that one. It stores nothing when the key `k` is already there: the attempt that
+  failed may have reached the database, only its answer being lost."
+  [sent-ms {:keys [company name firstname mail phone message]} k]
+  ["INSERT INTO `CONTACTS`(`CREATION`, `COMPANY`, `NAME`, `FIRSTNAME`, `MAIL`, `PHONE`, `MESSAGE`,
+                           `NOTIFIED`, `SUBMISSION_KEY`)
+    SELECT ?, ?, ?, ?, ?, ?, ?, 0, ? FROM DUAL
+    WHERE NOT EXISTS (SELECT 1 FROM `CONTACTS` WHERE `SUBMISSION_KEY` = ?)"
+   (java.sql.Timestamp. sent-ms)
+   company
+   name
+   firstname
+   mail
+   phone
+   message
+   k
+   k])
+
+(defn unreachable?
+  "Whether `e` says the database does not answer (SQLSTATE class 08, connection exception): the same
+  statement may pass later. Any other error would come back."
+  [e]
+  (and (instance? java.sql.SQLException e)
+       (str/starts-with? (str (.getSQLState ^java.sql.SQLException e)) "08")))
 
 (defn notified-query
   "Mark as notified the submission stored under the key `k`."

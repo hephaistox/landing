@@ -356,3 +356,61 @@
       (let [resp (post "*/*" "fr")]
         (is (= 400 (:status resp)))
         (is (re-find #"\"fields\"" (slurp (:body resp))))))))
+
+(defn- database-down
+  []
+  (throw (java.sql.SQLRecoverableException. "Communications link failure" "08S01")))
+
+(deftest a-submission-sent-while-the-database-is-down-is-kept-test
+  ;; REQ-CTC-015
+  (let [emails (atom 0)
+        queries (atom [])
+        waiting @#'sut/waiting
+        k (str (random-uuid))
+        down (fn [& _] (database-down))
+        up (fn [_ q] (swap! queries conj q) nil)]
+    (reset! waiting {})
+    (with-redefs [landing.db/db-name "test"
+                  landing.clock/now-ms (constantly 1764936000000)
+                  sut/send-acknowledgment (fn [& _])
+                  sut/send-email (fn [& _] (swap! emails inc) true)]
+      (testing "the visitor is confirmed and the operator told at once, once"
+        (with-redefs [landing.db/execute-query down]
+          (is (= 302 (:status (post-form (assoc valid-form :key k)))))
+          (is (= 302 (:status (post-form (assoc valid-form :key k)))) "the page's retry")
+          (Thread/sleep 100)
+          (is (= 1 @emails))
+          (is (= [k] (keys @waiting)))
+          (sut/store-waiting!)
+          (is (= [k] (keys @waiting)) "still down: it waits, and nothing is thrown")))
+      (testing "the database back, it is stored under the date it was sent, and marked notified"
+        (with-redefs [landing.db/execute-query up
+                      landing.clock/now-ms (constantly 1764936600000)]
+          (sut/store-waiting!)
+          (is (empty? @waiting))
+          (is (= [true false] (map insert? @queries)))
+          (is (= (java.sql.Timestamp. 1764936000000) (second (first @queries))))
+          (is (re-find #"NOT EXISTS" (ffirst @queries)) "never twice under one key")
+          (is (= (count (re-seq #"\?" (ffirst @queries))) (count (rest (first @queries)))))
+          (sut/store-waiting!)
+          (is (= 2 (count @queries)) "nothing left to store")))
+      (testing "a notification that did not leave is left to the replay"
+        (reset! queries [])
+        (with-redefs [landing.db/execute-query down
+                      sut/send-email (fn [& _] nil)]
+          (post-form (assoc valid-form :key (str (random-uuid))))
+          (Thread/sleep 100))
+        (with-redefs [landing.db/execute-query up] (sut/store-waiting!))
+        (is (= [true] (map insert? @queries)) "stored, not marked"))
+      (testing "the queue is bounded: beyond, the form is refused and may be sent again"
+        (reset! waiting (into {} (for [i (range 100)] [(str i) {:sent-ms 0}])))
+        (with-redefs [landing.db/execute-query down]
+          (is (= 500 (:status (post-form (assoc valid-form :key (str (random-uuid))))))
+              "the 101st"))
+        (is (= 100 (count @waiting))))
+      (reset! waiting {}))
+    (testing "without a database configured, nothing is kept"
+      (with-redefs [landing.db/db-name nil
+                    landing.db/execute-query down]
+        (is (= 500 (:status (post-form (assoc valid-form :key (str (random-uuid)))))))
+        (is (empty? @waiting))))))

@@ -271,7 +271,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     connect PagesStatiques.LecteurVideo -> YouTube.LecteurVideo over "HTTPS iframe" sync
       :: "Seulement après un clic du visiteur (socle)"
     connect ReceptionContact.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
-      :: "Sans reprise par le serveur : 2 s de connexion, 3 s d'échange (REQ-LND-007) ; c'est la page qui retente, avec la même clé (REQ-CTC-013)"
+      :: "2 s de connexion, 3 s d'échange (REQ-LND-007) ; base injoignable : demande gardée en mémoire, enregistrement retenté chaque minute (REQ-CTC-015)"
     connect Purge.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
     connect Frequentation.Stockage -> BaseContacts.Stockage over "JDBC sur TLS" sync
       :: "Totaux ajoutés chaque minute (REQ-LND-015)"
