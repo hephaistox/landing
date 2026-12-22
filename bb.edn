@@ -1,4 +1,4 @@
-{:deps {com.github.hephaistox/auto-build {:git/sha "8d22f42c9516ec7d6a0641f20b2d4ed05c01bb45"}}
+{:deps {com.github.hephaistox/auto-build {:git/sha "e289047a7bed3da7e3e5b0ff6a31c6a93b59dd23"}}
  :paths ["scripts"]
  :tasks
  {:requires [[auto-build.os.exit-codes]
