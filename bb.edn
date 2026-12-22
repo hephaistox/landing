@@ -73,6 +73,10 @@
                     exit)}
   gha {:doc "To be run by github action"
        :task (do (shell "bb clj-test test-clj -v") (shell "bb cljs-node-test all -v"))}
+  tidy {:doc "Check the work is over: nothing uncommitted, unpushed, no stray branch, issue or PR, the chain green"
+        :requires [[auto-build.tasks.tidy :as build-tidy] [auto-build.echo :refer [level1-header]]]
+        :task (-> (build-tidy/tidy level1-header "." "la" ["main"])
+                  exit)}
   heph-info {:doc "Hephaistox project info"
              :requires [[auto-build.tasks.heph-info :as heph-info]]
              :task (-> (heph-info/heph-info level1-header (current-task) ".")
