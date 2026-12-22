@@ -42,7 +42,8 @@
                                         :hephaistox/url "https://github.com/hephaistox/auto-web"}
         com.github.seancorfield/next.jdbc {:mvn/version "1.3.1118"}
         com.mysql/mysql-connector-j {:mvn/version "26.7.0"}
-        com.sun.mail/jakarta.mail {:mvn/version "1.6.8"}
+        ;; stays in 1.6: 2.x renames javax.mail to jakarta.mail, and postal still calls javax.mail
+        com.sun.mail/jakarta.mail ^{:antq/exclude ["2.x"]} {:mvn/version "1.6.8"}
         http-kit/http-kit {:mvn/version "2.9.0"}
         metosin/jsonista {:mvn/version "1.0.2"}
         metosin/malli {:exclusions [fipp/fipp org.clojure/test.check]
