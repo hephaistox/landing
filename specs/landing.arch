@@ -299,7 +299,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // pull request d'un changement vers la, puis sur la, et sur les branches des mises à jour automatiques (sauf
     // Links) : main, avancée sur un commit de la déjà contrôlé, ne l'est pas de nouveau, ni une branche sans pull request.
     //   commit_validation.yml — lint, format, tests clj et cljs ; copié d'auto-web par `bb copy` (ext_src.edn) :
-    //                           le changer dans auto-web, jamais ici. Même chose pour tools/audit.mjs, js/errors.js et js/proof.js.
+    //                           le changer dans auto-web, jamais ici. Même chose pour tools/audit.mjs, js/errors.js, js/proof.js et js/proof-solver.js.
     //   vulnerabilities.yml   — `bb vulns` (socle:REQ-MAJ-004) : chaque dépendance Maven du jar dans OSV.dev, et npm audit ; une alerte
     //                           acceptée après examen va dans vulns-ignore.edn avec sa raison ; une dépendance
     //                           transitive vulnérable se corrige en épinglant une version corrigée dans les :deps de

@@ -53,8 +53,7 @@ protocols:
 # Composant → bibliothèque (deps.edn, :deps)
 libraries:
   langage:       { lib: org.clojure/clojure, version: "fournie par la CLI 1.12.8.1686" }
-  autoWebClj:    { lib: com.github.hephaistox/auto-web-clj, version: "git, épinglé sur main (auto-build:REQ-MNT-001)" }    # limites, exploitation, erreurs
-  autoWebCljc:   { lib: com.github.hephaistox/auto-web-cljc, version: "git, épinglé sur main (auto-build:REQ-MNT-001)" }   # langues
+  autoWeb:       { lib: com.github.hephaistox/auto-web, version: "git, épinglé sur main (auto-build:REQ-MNT-001)" }    # limites, exploitation, erreurs, langues
   serveurHttp:   { lib: http-kit/http-kit, version: "2.9.0" }
   ring:          { lib: ring/ring-core, version: "1.15.6" }
   routeur:       { lib: metosin/reitit-ring, version: "0.11.0", avec: "reitit-core, reitit-malli, reitit-middleware" }
@@ -119,4 +118,4 @@ periodiques:
 # Fichiers copiés par bb copy (ext_src.edn) : les changer dans leur projet d'origine
 copies:
   auto-build: [".zprintrc", ".github/workflows/deps_check.yml"]
-  auto-web: [".github/workflows/commit_validation.yml", "tools/audit.mjs", "tools/js-error-e2e.mjs", "scripts/ci-tools.sh", "resources/public/js/errors.js", "resources/public/js/proof.js"]
+  auto-web: [".github/workflows/commit_validation.yml", "tools/audit.mjs", "tools/js-error-e2e.mjs", "scripts/ci-tools.sh", "resources/public/js/errors.js", "resources/public/js/proof.js", "resources/public/js/proof-solver.js"]

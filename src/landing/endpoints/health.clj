@@ -4,11 +4,12 @@
   la app before promoting a commit (socle:REQ-CHD-007). A service
   without its settings (development) is `not configured`."
   (:require
-   [auto-web.ops.health :as health]
-   [clojure.string      :as str]
-   [landing.db          :as db]
-   [landing.mail        :as mail]
-   [next.jdbc           :as jdbc]))
+   [auto-web.domain.health :as health-rules]
+   [auto-web.ops.health    :as health]
+   [clojure.string         :as str]
+   [landing.db             :as db]
+   [landing.mail           :as mail]
+   [next.jdbc              :as jdbc]))
 
 (def ^:private timeout-ms 2000)
 
@@ -25,7 +26,7 @@
   (let [{:keys [host port user]} mail/smtp-config]
     (if (str/blank? user) :not-configured (health/reachable "smtp" host port timeout-ms))))
 
-(def report health/report)
+(def report health-rules/report)
 
 (def ^:private handler
   (health/handler {:database #(database)

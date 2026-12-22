@@ -1,6 +1,6 @@
 (ns landing.js-errors-test
   (:require
-   [auto-web.ops.js-errors]
+   [auto-web.domain.js-errors]
    [clojure.string    :as str]
    [clojure.test      :refer [deftest is]]
    [landing.clock     :as clock]
@@ -12,7 +12,7 @@
 
 (def ^:private now 1764936000000)
 
-;; the rules (new once a day, many once an hour, bounded) are tested with `auto-web.ops.js-errors`
+;; the rules (new once a day, many once an hour, bounded) are tested with `auto-web.domain.js-errors`
 
 (defn- report
   [user-agent message]
@@ -27,7 +27,7 @@
   (let [sent (atom [])]
     (with-redefs [clock/now-ms (constantly now)
                   mail/send! (fn [subject body] (swap! sent conj [subject body]))]
-      (reset! sut/state auto-web.ops.js-errors/fresh)
+      (reset! sut/state auto-web.domain.js-errors/fresh)
       (reset! stats/counts {})
       (is (= 204 (:status (report "Mozilla/5.0 (Macintosh) Safari/605.1.15" "boom"))))
       (is (= 204 (:status (report "Mozilla/5.0 HeadlessChrome/131.0 Safari/537.36" "robot boom"))))
