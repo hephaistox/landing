@@ -1,5 +1,5 @@
 name: Links
-# Fails when a link to another site does not answer (`bb links`, scripts/links.bb), on each change
+# Fails when a link to another site does not answer (`bb links`, auto-build), on each change
 # (below), so a dead link is seen before it reaches la. Deploy runs the same check again on the commit it promotes.
 on:
   # A change is checked on its pull request to la, then on la, where Clever builds the version; main only receives
