@@ -5,7 +5,7 @@ The full Font Awesome Free lives in assets/fontawesome/ (its version: ASSETS.md)
 keeps, in resources/public/fontawesome/, only the CSS rules and the glyphs of the icons that a page, a
 fragment or a script of resources/public names (`fa-<icon>`), as woff2 only.
 
-Run it after adding or removing an icon:  pip install fonttools brotli && python3 scripts/fa_subset.py
+Run it after adding or removing an icon:  pip install fonttools brotli && python3 tools/fa_subset.py
 """
 import glob
 import re
@@ -78,7 +78,7 @@ def subset_css(name):
     licence = re.match(r"\s*/\*!.*?\*/", css, re.S).group(0).strip()
     cps = set()
     rules = kept(re.sub(r"/\*.*?\*/", "", css, flags=re.S), cps)
-    text = licence + "\n/* Subset by scripts/fa_subset.py */\n" + "\n".join(rules) + "\n"
+    text = licence + "\n/* Subset by tools/fa_subset.py */\n" + "\n".join(rules) + "\n"
     # a font that comes after the first display never replaces the one shown (socle:REQ-AFF-014): the pages preload it
     text = text.replace("font-display: block", "font-display: optional")
     open(f"{DST}/css/{name}", "w", encoding="utf-8").write(text)

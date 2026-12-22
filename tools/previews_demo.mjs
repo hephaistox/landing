@@ -1,10 +1,10 @@
 // The link preview (og:image) of the Monte-Carlo demonstrator, in each language (socle:REQ-REF-007): its last scene,
 // once the 500 000 draws are done, rather than its empty first scene. Chrome, driven through its debugging protocol,
 // clicks « Go to the end », waits for the draws to end, and captures the page at 1600 × 840 pixels (the layout
-// visitors see on a computer); scripts/previews.sh then brings it to 1200 × 630 and compresses it. The pages
+// visitors see on a computer); tools/previews.sh then brings it to 1200 × 630 and compresses it. The pages
 // articles/montecarlo.html and articles/automaton.html declare it.
 //
-//   node scripts/previews_demo.mjs [base url] [directory]
+//   node tools/previews_demo.mjs [base url] [directory]
 //
 // Needs Node 22+ and Chrome ($CHROME, or the usual places).
 import { spawn } from "node:child_process";

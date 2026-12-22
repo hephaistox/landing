@@ -4,7 +4,7 @@
 # all kept up to date by `bb deps`, with their SHA-256. A refused or failed download is tried again, 5 times, 5 s more
 # apart each time (socle:REQ-CHD-011).
 #
-#   bash scripts/ci-tools.sh fd chrome imagemagick inter
+#   bash tools/ci-tools.sh fd chrome imagemagick inter
 set -euo pipefail
 
 # shellcheck source=/dev/null

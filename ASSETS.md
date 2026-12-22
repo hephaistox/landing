@@ -13,7 +13,7 @@ Les originaux qui servent à produire une image livrée (le `.png` ou le `.jpg` 
 
 | Fichiers | Provenance | Licence |
 |---|---|---|
-| `resources/public/fontawesome/**`, `assets/fontawesome/**` | Font Awesome Free 7.3.1 : la version complète dans `assets/` (non publiée), réduite aux icônes utilisées dans `resources/public/` par `scripts/fa_subset.py` | Icônes CC BY 4.0, polices SIL OFL 1.1, code MIT ; l'attribution figure en tête de chaque CSS |
+| `resources/public/fontawesome/**`, `assets/fontawesome/**` | Font Awesome Free 7.3.1 : la version complète dans `assets/` (non publiée), réduite aux icônes utilisées dans `resources/public/` par `tools/fa_subset.py` | Icônes CC BY 4.0, polices SIL OFL 1.1, code MIT ; l'attribution figure en tête de chaque CSS |
 | `resources/public/css/w3_schools.css`, `resources/public/css/w3_colors_flat.css` | W3.CSS 5.01 (14 mars 2025) de Jan Egil et Børge Refsnes, w3schools.com, et sa palette « flat » ; `w3_schools.css` reprend un extrait de normalize.css de Nicolas Gallagher et Jonathan Neal | W3.CSS : libre d'usage, sans licence à demander (w3schools.com/w3css) ; normalize.css : MIT ; les auteurs sont nommés en tête de chaque fichier |
 
 Le texte utilise les polices du système : le site ne livre aucune autre police.
@@ -21,7 +21,7 @@ Le texte utilise les polices du système : le site ne livre aucune autre police.
 Mise à jour (socle:REQ-MAJ-001) : `package.json` nomme `@fortawesome/fontawesome-free` à la version livrée, pour que
 Dependabot en propose les nouvelles versions ; un test échoue tant que la copie livrée n'est pas celle que
 `package.json` demande. Pour la mettre à jour : remplacer `assets/fontawesome` par la nouvelle version, puis
-`python3 scripts/fa_subset.py`. W3.CSS n'est publié dans aucun registre : sa version se vérifie à la main sur
+`python3 tools/fa_subset.py`. W3.CSS n'est publié dans aucun registre : sa version se vérifie à la main sur
 w3schools.com/w3css, à chaque mise à jour de Font Awesome.
 
 ## Images et documents
@@ -32,7 +32,7 @@ w3schools.com/w3css, à chaque mise à jour de Font Awesome.
 | `resources/public/cv_caumond.pdf` | Curriculum vitæ d'Anthony Caumond, produit à partir de `docs/cv_caumond.docx` | Propriété de l'éditeur |
 | `resources/public/images/anthony.*`, `resources/public/images/mati.*`, `resources/public/images/resume.*` | Photos d'Anthony Caumond et aperçu de son CV | Propriété de l'éditeur |
 | `resources/public/images/architect.*`, `resources/public/images/development.*`, `resources/public/images/optimisation.*`, `resources/public/images/rivalis/**` | Illustrations d'Hephaistox | Propriété de l'éditeur |
-| `resources/public/images/logos/**`, `resources/public/images/preview/**` | Marque Hephaistox et aperçus des liens partagés (produits par `scripts/previews.sh`) | Propriété de l'éditeur |
+| `resources/public/images/logos/**`, `resources/public/images/preview/**` | Marque Hephaistox et aperçus des liens partagés (produits par `tools/previews.sh`) | Propriété de l'éditeur |
 | `resources/public/favicon.ico`, `resources/public/favicon-16x16.png`, `resources/public/favicon-32x32.png`, `resources/public/apple-touch-icon.png`, `resources/public/icon-192.png`, `resources/public/icon-512.png` | Icônes du site, tirées du logo Hephaistox | Propriété de l'éditeur |
 | `resources/public/images/realisations/**` | Captures et visuels des sites réalisés par Hephaistox | Propriété de l'éditeur |
 | `resources/public/images/logo/**` | Logos de Rivalis et de Henrri, cités sur la page de l'offre Rivalis | Marques de leurs titulaires, utilisées pour désigner leurs produits |

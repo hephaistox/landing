@@ -36,8 +36,8 @@ jobs:
       - name: Setup zprint
         run: echo "{:search-config? true}" >> ~/.zprintrc
       - name: Install fd
-        # at the version scripts/ci-tools.sh fixes (socle:REQ-CHD-012)
-        run: bash scripts/ci-tools.sh fd
+        # at the version tools/ci-tools.sh fixes (socle:REQ-CHD-012)
+        run: bash tools/ci-tools.sh fd
       - name: Upgrade dependencies
         run: bb deps
       - name: Refresh the files copied from auto-web and auto-build

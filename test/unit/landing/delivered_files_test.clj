@@ -58,7 +58,7 @@
              delivered
              ", package.json asks for "
              wanted
-             ": refresh assets/fontawesome and run scripts/fa_subset.py (ASSETS.md)"))))
+             ": refresh assets/fontawesome and run tools/fa_subset.py (ASSETS.md)"))))
 
 (deftest every-page-is-checked-for-accessibility-test
   ;; socle:REQ-ACC-001: the Audit runs axe-core on every published page, not on the main pages only

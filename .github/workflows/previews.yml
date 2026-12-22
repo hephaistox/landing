@@ -1,6 +1,6 @@
 name: Previews
 # The link previews (og:image) kept up to date (socle:REQ-REF-007): each month, the home pages and the Monte-Carlo
-# demonstrator of the production site are captured again (scripts/previews.sh). When a capture differs from the
+# demonstrator of the production site are captured again (tools/previews.sh). When a capture differs from the
 # image in the repository by more than 1 % of its pixels (a capture is never byte for byte the same), the new
 # images are proposed to la in a pull request, on the branch previews/update, kept up to date until it is merged.
 #
@@ -32,10 +32,10 @@ jobs:
       - name: Install Chrome, ImageMagick, and Inter as the system font
         # The pages ask for the system font (system-ui): San Francisco on a Mac or an iPhone, Segoe UI on Windows,
         # Roboto on Android. Linux has none of them and falls back on DejaVu, wider: Inter, close to San Francisco,
-        # makes the capture look as most visitors see the page. Each at the version scripts/ci-tools.sh fixes
+        # makes the capture look as most visitors see the page. Each at the version tools/ci-tools.sh fixes
         # (socle:REQ-CHD-012).
         run: |
-          bash scripts/ci-tools.sh chrome imagemagick inter
+          bash tools/ci-tools.sh chrome imagemagick inter
           mkdir -p ~/.config/fontconfig
           cat > ~/.config/fontconfig/fonts.conf <<'XML'
           <?xml version="1.0"?>
@@ -49,12 +49,12 @@ jobs:
           fc-cache -f > /dev/null
           fc-match system-ui
       - name: Install node
-        # scripts/previews_demo.mjs drives Chrome to the last scene of the Monte-Carlo demonstrator
+        # tools/previews_demo.mjs drives Chrome to the last scene of the Monte-Carlo demonstrator
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26.15.0'
       - name: Capture the home pages and the demonstrator of the production site
-        run: bash scripts/previews.sh https://hephaistox.fr "$RUNNER_TEMP/previews"
+        run: bash tools/previews.sh https://hephaistox.fr "$RUNNER_TEMP/previews"
       - name: Compare with the images of la
         id: compare
         run: |

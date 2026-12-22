@@ -321,7 +321,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // Chaque mois (et à la demande) :
     //   previews.yml          — les images d'aperçu des liens (og:image, images/preview/{fr,en}.png et
     //                           montecarlo-{fr,en}.png, socle:REQ-REF-007) : `bb previews` capture en 1200 × 630 les pages
-    //                           d'accueil publiées, et la démo Monte-Carlo à sa dernière scène (scripts/previews_demo.mjs, que
+    //                           d'accueil publiées, et la démo Monte-Carlo à sa dernière scène (tools/previews_demo.mjs, que
     //                           déclarent sa page et Solutions pour l'industrie) ; si plus de 1 % des pixels d'une image
     //                           diffère, une pull request previews/update les propose à la. Ses commits,
     //                           poussés par le jeton du workflow, ne lancent rien : la fusionner dans GitHub, puis Deploy.
@@ -342,7 +342,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     //
     // Outils de la chaîne : chacun à une version fixée dans le dépôt — actions à un commit, image ubuntu-24.04, Java,
     // CLI Clojure, bb et outils par setup-clojure, Node par setup-node, paquets npm par package-lock.json (npm ci),
-    // fd, Chrome, ImageMagick et Inter par scripts/ci-tools.sh (contrôlés par leur SHA-256). Chez l'hébergeur,
+    // fd, Chrome, ImageMagick et Inter par tools/ci-tools.sh (contrôlés par leur SHA-256). Chez l'hébergeur,
     // clevercloud/build.sh installe la même CLI Clojure et refuse un autre Java que 21. Téléchargements repris :
     // Maven par son miroir puis Central, npm (.npmrc), ci-tools.sh, OSV.dev (vulns.bb), le rapport de mesures
     // (build.clj), et la commande entière quand une source refuse (Commit validation, build.sh).

@@ -1,5 +1,5 @@
 # Liaison technique de landing.arch : bibliothèques et outils effectivement utilisés, avec les versions du dépôt
-# (deps.edn, package.json, bb.edn, scripts/ci-tools.sh, .github/workflows, clevercloud).
+# (deps.edn, package.json, bb.edn, tools/ci-tools.sh, .github/workflows, clevercloud).
 stack: clojure
 
 conventions:
@@ -66,7 +66,7 @@ libraries:
   email:         { lib: com.draines/postal, version: "2.0.5", avec: "com.sun.mail/jakarta.mail 1.6.8" }
   reprises:      { lib: com.brunobonacci/safely, version: "1.0.0" }                                                        # ReceptionContact
   journal:       { lib: org.apache.logging.log4j/log4j-core, version: "2.26.1", avec: "log4j-api, log4j-slf4j2-impl 2.26.1" }
-  icones:        { lib: "npm @fortawesome/fontawesome-free", version: "7.3.1", usage: "sous-ensemble tiré par scripts/fa_subset.py" }
+  icones:        { lib: "npm @fortawesome/fontawesome-free", version: "7.3.1", usage: "sous-ensemble tiré par tools/fa_subset.py" }
 
 # Bibliothèques des alias (développement, tests, CI), absentes du jar
 outillage:
@@ -78,7 +78,7 @@ outillage:
   outilsBb:         { lib: com.github.hephaistox/auto-build, version: "git, épinglé sur main dans bb.edn (auto-build:REQ-MNT-001)" }
   accessibilite:    { lib: "npm axe-core", version: "4.14.1", portee: "tools/audit.mjs" }
 
-# Outils (versions fixées en CI dans les workflows et scripts/ci-tools.sh)
+# Outils (versions fixées en CI dans les workflows et tools/ci-tools.sh)
 outils:
   image:       { version: "ubuntu-24.04" }
   java:        { version: "21.0.13 (Temurin) ; 21 chez l'hébergeur" }
@@ -87,10 +87,10 @@ outils:
   cljKondo:    { version: "2026.12.07" }
   zprint:      { version: "1.3.0", configuration: "~/.zprintrc avec :search-config? true, puis .zprintrc du projet (copie d'auto-build)" }
   nodejs:      { version: "26.15.0" }
-  fd:          { version: "10.5.2", installe: "scripts/ci-tools.sh, contrôlé par son SHA-256" }
-  chrome:      { version: "159.0.8154.59", installe: "scripts/ci-tools.sh, contrôlé par son SHA-256" }
-  imageMagick: { version: "7.1.2-37", installe: "scripts/ci-tools.sh, contrôlé par son SHA-256" }
-  inter:       { version: "4.1", installe: "scripts/ci-tools.sh, contrôlé par son SHA-256" }
+  fd:          { version: "10.5.2", installe: "tools/ci-tools.sh, contrôlé par son SHA-256" }
+  chrome:      { version: "159.0.8154.59", installe: "tools/ci-tools.sh, contrôlé par son SHA-256" }
+  imageMagick: { version: "7.1.2-37", installe: "tools/ci-tools.sh, contrôlé par son SHA-256" }
+  inter:       { version: "4.1", installe: "tools/ci-tools.sh, contrôlé par son SHA-256" }
 
 # Chaîne de validation : commit_validation à chaque push ; les autres sur la pull request vers la, puis sur la
 chaineCI:
@@ -118,4 +118,4 @@ periodiques:
 # Fichiers copiés par bb copy (ext_src.edn) : les changer dans leur projet d'origine
 copies:
   auto-build: [".zprintrc", ".github/workflows/deps_check.yml"]
-  auto-web: [".github/workflows/commit_validation.yml", "tools/audit.mjs", "tools/js-error-e2e.mjs", "scripts/ci-tools.sh", "resources/public/js/errors.js", "resources/public/js/proof.js", "resources/public/js/proof-solver.js"]
+  auto-web: [".github/workflows/commit_validation.yml", "tools/audit.mjs", "tools/js-error-e2e.mjs", "tools/ci-tools.sh", "resources/public/js/errors.js", "resources/public/js/proof.js", "resources/public/js/proof-solver.js"]

@@ -4,7 +4,7 @@
 # which most pages declare; and one of the Monte-Carlo demonstrator at its last scene (montecarlo-<lang>.png), which
 # its page and the industrial solutions page declare.
 #
-#   scripts/previews.sh [base url] [directory]
+#   tools/previews.sh [base url] [directory]
 #
 # By default the production site, written in resources/public/images/preview, the address the pages declare.
 # Run each month by the Previews workflow, which proposes them to la when they changed.
@@ -53,9 +53,9 @@ for lang in fr en; do
   compress "$out"
 done
 
-# The Monte-Carlo demonstrator at its last scene (scripts/previews_demo.mjs: Chrome has to click, which its command
+# The Monte-Carlo demonstrator at its last scene (tools/previews_demo.mjs: Chrome has to click, which its command
 # line cannot do), captured at 1600 × 840 and brought here to 1200 × 630
-CHROME="$chrome" node scripts/previews_demo.mjs "$base" "$dir"
+CHROME="$chrome" node tools/previews_demo.mjs "$base" "$dir"
 for lang in fr en; do
   compress "$dir/montecarlo-$lang.png"
 done

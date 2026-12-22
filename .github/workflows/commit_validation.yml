@@ -71,7 +71,7 @@ jobs:
         run: echo "{:search-config? true}" >> ~/.zprintrc
       - name: Install fd
         # At the version of .github/tool-versions.env, checked against its SHA-256 (socle:REQ-CHD-012)
-        run: bash scripts/ci-tools.sh fd
+        run: bash tools/ci-tools.sh fd
       - name: format again to check the code pushed was uptodate
         run: bb format -v
       - name: Write git diff - show what has been changed by zprint
@@ -105,11 +105,11 @@ jobs:
           done
       - name: Install Chrome
         # Only where there are browser tests: this file is shared with sites that have none
-        if: hashFiles('scripts/browser-tests.mjs') != ''
-        run: bash scripts/ci-tools.sh chrome
+        if: hashFiles('test/browser/browser-tests.mjs') != ''
+        run: bash tools/ci-tools.sh chrome
       - name: Browser tests
         # socle:REQ-BIB-002, socle:REQ-SWB-021, socle:REQ-BWB-001: in a real Chrome, on the catalogue
-        if: hashFiles('scripts/browser-tests.mjs') != ''
+        if: hashFiles('test/browser/browser-tests.mjs') != ''
         run: bb browser-test
       - name: print infos just for debugging, and the logs
         run: bb heph-info

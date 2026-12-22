@@ -1,6 +1,6 @@
 name: Vulnerabilities
 # Fails when a Clojure dependency of the jar or an npm package has a known vulnerability (`bb vulns`,
-# scripts/vulns.bb; those of the tools are reported as warnings), on each change (below) and every morning, so a
+# tools/vulns.bb; those of the tools are reported as warnings), on each change (below) and every morning, so a
 # vulnerable dependency is seen as soon as it comes in or is found (socle:REQ-MAJ-004); a failure on la
 # starts « Dependencies », which proposes the upgrade (socle:REQ-MAJ-003); the pins are checked
 # towards main by « Dependencies up to date » (`bb deps-check`). Deploy runs the vulns check again on the commit
