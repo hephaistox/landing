@@ -1,4 +1,4 @@
-;; Links to sites that refuse automated requests, read by `bb links` (scripts/links.bb): url -> why.
+;; Links to sites that refuse automated requests, read by `bb links` (auto-build): url -> why.
 ;; They are still requested and reported, not failed on, and are checked by hand (socle:REQ-CHD-010). Keep an
 ;; entry only while the site refuses robots; a dead link is fixed, not declared.
 {"https://fr.trustpilot.com/review/rivalis.fr" "Trustpilot's bot protection answers 403"
