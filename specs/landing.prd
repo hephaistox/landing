@@ -211,7 +211,7 @@ product "Site vitrine Hephaistox" {
              la et à la production (REQ-LND-020), clé d'envoi gardée en mémoire (REQ-LND-021), la déployée avant la
              fin des tests (REQ-LND-022), adresses de l'hébergeur dans l'historique du dépôt (REQ-LND-023), brouillon du
              formulaire en stockage de session (REQ-LND-024), lectures des journaux non tracées (REQ-LND-025), constats
-             faits à la main (REQ-LND-026), poids du JavaScript de la page Monte-Carlo (REQ-DEM-003). Sans objet : la preuve de calcul est en place (REQ-LND-011), les
+             faits à la main (REQ-LND-026), demande gardée en mémoire quand la base est coupée (REQ-LND-027), poids du JavaScript de la page Monte-Carlo (REQ-DEM-003). Sans objet : la preuve de calcul est en place (REQ-LND-011), les
              notifications partent d'un serveur en France (OVH), le site n'a pas de page de diagnostic."
     owner "Exploitant"
     deadline 2027-01-15

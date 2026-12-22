@@ -136,27 +136,98 @@
    phone
    (if (str/blank? message) "(aucun)" message)))
 
+(def ^:private waiting-max
+  "How many submissions wait for the database at most; beyond, the form is refused as before.
+  `LANDING_CONTACT_WAITING_MAX`."
+  (config/env-long "LANDING_CONTACT_WAITING_MAX" 100))
+
+(defonce ^:private waiting
+  ;; {key {:fields {…} :sent-ms t :notified bool}}: the submissions the database could not take
+  (atom {}))
+
+(defn- wait!
+  "Keep the submission `fields`, sent at `sent-ms` under the key `k`, until the database answers. False
+  when too many wait already."
+  [k fields sent-ms]
+  (contains? (swap! waiting (fn [m]
+                              (if (< (count m) waiting-max)
+                                (assoc m
+                                       k
+                                       {:fields fields
+                                        :sent-ms sent-ms
+                                        :notified false})
+                                m)))
+             k))
+
+(defn- notified-while-waiting?
+  "Whether the submission `k` still waits, then remembered as notified: it is marked in the database once
+  stored there."
+  [k]
+  (contains? (swap! waiting (fn [m] (if (contains? m k) (assoc-in m [k :notified] true) m))) k))
+
+(defn- mark-notified!
+  [k]
+  (try (execute-query ds (db/notified-query k))
+       (catch Exception e
+         (core-log/error (str "Contact: notified, not marked so: " (.getName (class e)))))))
+
 (defn notify!
-  "Notify the operator of the submission `fields` stored under the key `k`, and mark it notified once the
+  "Notify the operator of the submission `fields` received under the key `k`, and mark it notified once the
   mail server took the message. Left unmarked otherwise, for `replay-notifications!`."
   [k fields]
-  (when (send-email (notification-body fields) (:mail fields))
-    (try (execute-query ds (db/notified-query k))
-         (catch Exception e
-           (core-log/error (str "Contact: notified, not marked so: " (.getName (class e))))))))
+  (when (and (send-email (notification-body fields) (:mail fields))
+             (not (notified-while-waiting? k)))
+    (mark-notified! k)))
 
-(defn store-contact!
-  "Store one submission, once, then notify. The INSERT is not idempotent: it is not replayed here
-  (socle:REQ-EXP-006); the page's own retry, carrying the same key, is. The notification is sent only once
-  the submission is stored (socle:REQ-CMP-009), and only the notification is retried."
+(defn- store-or-wait!
+  "Store the submission; when the database does not answer, keep it for `store-waiting!` (REQ-CTC-015).
+  Throws when it is neither stored nor kept. Without a database configured (development), nothing would
+  ever empty the queue: nothing is kept."
   [k fields]
-  (when (claim-key! k)
+  (let [sent-ms (clock/now-ms)]
     (try (execute-query
           ds
           (apply query (conj ((juxt :company :name :firstname :mail :phone :message) fields) k)))
-         (catch Exception e (release-key! k) (throw e)))
+         (catch Exception e
+           (when-not (and db/db-name (db/unreachable? e) (wait! k fields sent-ms)) (throw e))
+           (core-log/warn (str "Contact: database unreachable, submission kept in memory: "
+                               (.getName (class e))))))))
+
+(defn store-contact!
+  "Take one submission, once, then notify. The INSERT is tried once here, within the time of a request; when
+  the database does not answer, the submission waits in memory and is stored later (`store-waiting!`,
+  REQ-LND-027). The notification leaves in both cases: it is the operator's reference (REQ-LND-014)."
+  [k fields]
+  (when (claim-key! k)
+    (try (store-or-wait! k fields) (catch Exception e (release-key! k) (throw e)))
     (future (send-acknowledgment (:mail fields) (or (:lang fields) "fr")))
     (future (notify! k fields))))
+
+(defn store-waiting!
+  "Store the submissions that wait for the database, oldest first, stopping at the first failure: the next
+  run tries again. Never throws."
+  []
+  (try (doseq [[k {:keys [fields sent-ms]}] (sort-by (comp :sent-ms val) @waiting)]
+         (execute-query ds (db/late-query sent-ms fields k))
+         ;; taken out only once stored; a notification that leaves from now on marks the row itself
+         (let [[before _] (swap-vals! waiting dissoc k)]
+           (when (get-in before [k :notified]) (mark-notified! k)))
+         (core-log/info "Contact: a submission kept in memory is now stored"))
+       (catch Exception e
+         (core-log/warn (str "Contact: " (count @waiting)
+                             " submission(s) still waiting for the database: " (.getName (class
+                                                                                          e)))))))
+
+(defstate waiting-storage
+          :start
+          (when db/db-name
+            (let [period (config/env-long "LANDING_CONTACT_WAITING_PERIOD_S" 60)]
+              (doto ^ScheduledExecutorService (Executors/newSingleThreadScheduledExecutor)
+                (.scheduleWithFixedDelay ^Runnable store-waiting! period period TimeUnit/SECONDS))))
+          ;; a deploy stops this instance: one last try, for what waits is only in its memory
+          :stop (when waiting-storage
+                  (.shutdownNow ^ScheduledExecutorService waiting-storage)
+                  (store-waiting!)))
 
 (def ^:private replay-after-ms
   "A submission is notified again only this long after it was stored: the attempts of its first

@@ -27,6 +27,8 @@
   | `LANDING_ACK_INTERVAL_MIN`         | 1440              | minutes between two acknowledgements to one address |
   | `LANDING_NOTIFY_REPLAY_AFTER_MIN`  | 10                | an unnotified submission is notified again after it |
   | `LANDING_NOTIFY_REPLAY_PERIOD_MIN` | 60                | how often they are looked for |
+  | `LANDING_CONTACT_WAITING_MAX`      | 100               | submissions kept in memory while the database does not answer |
+  | `LANDING_CONTACT_WAITING_PERIOD_S` | 60                | how often their storing is tried again |
   | `LANDING_CONTACT_TIMEOUT_MS`…      | 8000              | with `_RETRIES` (1), `_RETRY_DELAY_MS` (300): the contact page's attempts (`landing.page-settings`) |
   | `LANDING_JS_ERRORS_PER_PAGE`       | 3                 | JavaScript errors a page reports |
   | `LANDING_CONTACT_RETENTION_YEARS`  | 3                 | years a contact request is kept (`landing.retention`) |

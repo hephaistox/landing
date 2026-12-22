@@ -154,8 +154,19 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         l'exploitant ; la base ne sert qu'à ne pas perdre une demande quand l'envoi de l'e-mail échoue, et à la
         rejouer. Cet e-mail reprend tous les champs de la demande : effacer une demande, c'est effacer sa ligne
         en base et cet e-mail dans la boîte de l'exploitant ; aucune sauvegarde n'en garde d'autre copie"
-    "Le site doit enregistrer chaque demande de contact en base avant d'en envoyer la notification, sans
-     sauvegarder cette base."
+    "Le site doit enregistrer chaque demande de contact en base, sans sauvegarder cette base."
+    priority must
+
+  REQ-LND-027 "Dérogation à socle:REQ-CMP-009 et socle:REQ-CMP-001 : demande gardée en mémoire quand la base est coupée" : unwanted
+    depends-on REQ-LND-001, REQ-LND-014, REQ-CTC-015
+    source "src/landing/endpoints/contact.clj:store-or-wait!"
+    :: "Dérogation à socle:REQ-CMP-009 et socle:REQ-CMP-001, décidée par l'exploitant, 2026-12-22. L'offre DEV de la
+        base se coupe environ une fois par jour, 5 à 6 minutes ; une base dédiée, payante, serait disproportionnée
+        pour un formulaire si peu utilisé. Une demande confirmée au visiteur n'est perdue que si la base est coupée,
+        que l'e-mail de notification ne part pas et que le serveur s'arrête avant le retour de la base, les trois à
+        la fois"
+    "Si la base ne répond pas quand une demande de contact arrive, alors le site peut la confirmer au visiteur en
+     ne la gardant qu'en mémoire jusqu'à son enregistrement."
     priority must
 
   REQ-LND-015 "Comptes de fréquentation" : ubiquitous
@@ -258,7 +269,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         Pendant un déploiement, deux instances tournent quelques minutes, chacune avec son état : une alerte de
         sécurité ou JavaScript, ou un accusé, peut partir deux fois, et l'instance qui ne reçoit pas le pouls
         de la vigie peut signaler son silence à tort. La demande de contact, elle, est en base : enregistrée
-        « non notifiée », marquée une fois la notification partie et rejouée sinon, elle ne se perd pas.
+        « non notifiée », marquée une fois la notification partie et rejouée sinon, elle ne se perd pas ; seule
+        exception, une base coupée quand elle arrive (REQ-LND-027).
         Raison : un doublon ou une fausse alerte se voit à la lecture et ne coûte qu'un e-mail ; des tables et
         un verrou en base pour cet état ne se justifient pas pour un site d'une personne. Décidé par
         l'exploitant"
@@ -356,7 +368,7 @@ requirements "Contact" scoped-to Contact {
     depends-on REQ-CTC-001
     source "src/landing/endpoints/contact.clj:contact-handler"
     :: "Le visiteur doit savoir que sa demande est arrivée"
-    "Quand une demande de contact est enregistrée, le site doit afficher au visiteur la confirmation dans la
+    "Quand une demande de contact est enregistrée ou gardée en mémoire (REQ-CTC-015), le site doit afficher au visiteur la confirmation dans la
      langue de la page d'où part le formulaire."
     priority must
 
@@ -391,8 +403,7 @@ requirements "Contact" scoped-to Contact {
     depends-on REQ-CTC-006
     source "src/landing/endpoints/contact.clj:send-email"
     :: "Un serveur d'e-mail momentanément indisponible ne doit pas faire manquer une demande. L'enregistrement,
-        lui, n'est pas rejoué par le serveur (socle:REQ-EXP-006) : c'est la page qui le retente, avec la même clé
-        (REQ-CTC-013)"
+        lui, est repris à part quand la base ne répond pas (REQ-CTC-015)"
     "Si la notification d'une demande échoue, alors le site doit la retenter jusqu'à 5 fois, à un intervalle
      croissant d'environ 3 secondes de base."
     priority must
@@ -411,6 +422,18 @@ requirements "Contact" scoped-to Contact {
         a pu aboutir. La clé est gardée une heure, en mémoire (REQ-LND-021)"
     "Quand la page de contact renvoie une demande avec la clé d'un envoi déjà enregistré dans l'heure, le site doit
      lui confirmer l'envoi sans enregistrer la demande une seconde fois ni renvoyer la notification."
+    priority must
+
+  REQ-CTC-015 "Demande reçue pendant une coupure de la base" : unwanted
+    depends-on REQ-CTC-001, REQ-CTC-006, REQ-CTC-013
+    source "src/landing/endpoints/contact.clj:store-waiting!"
+    :: "La base se coupe quelques minutes à la fois : le visiteur ne doit pas en pâtir (REQ-LND-027). La date gardée
+        est celle de l'envoi, et la clé évite un doublon quand l'essai manqué avait atteint la base. La file est
+        bornée, pour qu'un robot ne remplisse pas la mémoire. Réglages : LANDING_CONTACT_WAITING_MAX et
+        LANDING_CONTACT_WAITING_PERIOD_S"
+    "Si la base ne répond pas quand un visiteur envoie une demande valide, alors le site doit la garder en
+     mémoire, dans la limite de 100 demandes, confirmer l'envoi, notifier l'exploitant aussitôt et retenter
+     l'enregistrement chaque minute jusqu'à ce qu'il aboutisse ; au-delà de 100, il doit refuser la demande."
     priority must
 
   REQ-CTC-011 "Effacement au bout de trois ans" : event-driven
