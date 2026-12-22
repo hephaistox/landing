@@ -2,8 +2,8 @@
 ;; Evaluate a form in the running dev nREPL and print what it returns — the REPL the app is actually
 ;; loaded in, rather than a fresh JVM that would only ever confirm what is on disk.
 ;;
-;;   bb scripts/nrepl.bb <file.clj>
-;;   echo '(+ 1 2)' | bb scripts/nrepl.bb /dev/stdin
+;;   bb tools/nrepl.bb <file.clj>
+;;   echo '(+ 1 2)' | bb tools/nrepl.bb /dev/stdin
 ;;
 ;; The port comes from `.nrepl-port`, written by the REPL on start. Output (`out`/`err`) is streamed
 ;; as it arrives, the value printed last.

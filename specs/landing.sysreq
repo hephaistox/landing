@@ -468,7 +468,7 @@ requirements "Démonstrateurs" scoped-to Demonstrateurs {
   prd-source "landing.prd"
 
   REQ-DEM-001 "Démonstrateur copié depuis son webjar" : ubiquitous
-    source "scripts/demos.bb"
+    source "tools/demos.bb"
     :: "Paramètre de socle:REQ-SWB-020. Un démonstrateur se construit chez auto-sim, qui joint son webjar à
         une release GitHub, téléchargeable sans jeton (bb demos <version>) ; le site ne construit aucun
         JavaScript d'auto-sim, et aucun outil d'auto-sim n'entre dans son deps.edn, son package.json ou son

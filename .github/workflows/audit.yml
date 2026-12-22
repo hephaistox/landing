@@ -58,8 +58,8 @@ jobs:
       - name: Install axe-core
         run: npm ci
       - name: Install Chrome
-        # at the version scripts/ci-tools.sh fixes, not the runner's (socle:REQ-CHD-012)
-        run: bash scripts/ci-tools.sh chrome
+        # at the version tools/ci-tools.sh fixes, not the runner's (socle:REQ-CHD-012)
+        run: bash tools/ci-tools.sh chrome
       - name: Build the jar as Clever Cloud does
         run: bash clevercloud/build.sh
       - name: Start the site

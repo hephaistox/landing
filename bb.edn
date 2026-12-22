@@ -53,8 +53,8 @@
         :task (tc/run level1-header "ext_src.edn")}
   demos
   {:doc
-   "Replace the Monte-Carlo demonstrator by the bundle auto-sim publishes: bb demos <version> (scripts/demos.bb)"
-   :task (load-file "scripts/demos.bb")}
+   "Replace the Monte-Carlo demonstrator by the bundle auto-sim publishes: bb demos <version> (tools/demos.bb)"
+   :task (load-file "tools/demos.bb")}
   deps
   {:doc
    "Upgrade dependencies: auto-build pin and clojure ones (npm and GitHub actions are left to Dependabot)"
@@ -87,12 +87,12 @@
                    exit)}
   lint {:doc "Lint source code"
         :requires [[auto-build.tasks.lint :as task-lint]]
-        :task (-> (task-lint/lint level1-header ["src" "test" "scripts"] "." (current-task))
+        :task (-> (task-lint/lint level1-header ["src" "test" "tools"] "." (current-task))
                   exit)}
   previews
   {:doc
-   "Capture the link previews (og:image) of the published home pages and Monte-Carlo demo (scripts/previews.sh)"
-   :task (apply shell "bash scripts/previews.sh" *command-line-args*)}
+   "Capture the link previews (og:image) of the published home pages and Monte-Carlo demo (tools/previews.sh)"
+   :task (apply shell "bash tools/previews.sh" *command-line-args*)}
   prod-local {:doc "Build the jar as Clever Cloud does, then run it locally"
               :task (do (shell "bash clevercloud/build.sh") (shell "java -jar target/landing.jar"))}
   repl {:doc "Clojure repl"
@@ -110,6 +110,6 @@
            :override-builtin true
            :task (shell "bash clevercloud/build.sh")}
   update-website {:doc "Re-inject fragments into resources/public/<lang>/*.html"
-                  :task (load-file "scripts/fragments.bb")}
-  vulns {:doc "Fail when a Clojure or npm dependency has a known vulnerability (scripts/vulns.bb)"
-         :task (load-file "scripts/vulns.bb")}}}
+                  :task (load-file "tools/fragments.bb")}
+  vulns {:doc "Fail when a Clojure or npm dependency has a known vulnerability (tools/vulns.bb)"
+         :task (load-file "tools/vulns.bb")}}}
