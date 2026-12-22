@@ -1,7 +1,7 @@
 (ns landing.limits
   "The site's rate limits (socle:REQ-SEC-007, socle:REQ-SEC-016 to socle:REQ-SEC-019, values in REQ-LND-011):
   by address, by caller fingerprint, and globally per entry point. Counting, slowing down, proof of work,
-  refusal, the socle's values and the fingerprint are `auto-web.middleware.rate-limits`; only the entry
+  refusal, the socle's values and the fingerprint are `auto-web.domain.limits` and `auto-web.middleware.rate-limits`; only the entry
   points' values are landing's.
 
   Landing has no account, so it has two of the socle's three levels: the address (generous, an address
@@ -16,6 +16,8 @@
   near a limit: a request waits `max-delay-ms` at most in all (REQ-LND-007), and answers one challenge."
   (:require
    [auto-core.log                   :as core-log]
+   [auto-web.domain.limits          :as limits]
+   [auto-web.domain.vigie           :as vigie]
    [auto-web.middleware.rate-limits :as rl]
    [auto-web.ops.vigie              :as v]
    [landing.clock                   :as clock]
@@ -41,7 +43,7 @@
 (def address-rules
   "Per address: the socle's defaults for an address, then each entry point's own limits and capacity."
   (into
-   rl/address-rules
+   limits/address-rules
    [;; the whole site, pages and files included: what one small instance serves
     {:name :site-second
      :scope :global
@@ -145,7 +147,7 @@
 (def fingerprint-rules
   "Per fingerprint: the socle's defaults, but 50 a second instead of 20: a first visit loads about 25
   files at once."
-  (rl/tune-rules rl/fingerprint-rules 1.0 {:fp-second {:max 50}}))
+  (limits/tune-rules limits/fingerprint-rules 1.0 {:fp-second {:max 50}}))
 
 (defn- refused
   [{:keys [rule global request]}]
@@ -155,7 +157,7 @@
   "`rules` as the environment adjusts them (`LANDING_LIMITS_FACTOR`, `LANDING_LIMITS`, see
   `landing.config`): the Audit workflow raises them, so its quick page loads are measured, not refused."
   [rules]
-  (rl/tune-rules rules (config/limits-factor) (config/limits-overrides)))
+  (limits/tune-rules rules (config/limits-factor) (config/limits-overrides)))
 
 (defn- proof-checked
   "A proof that was supplied and is not valid — made up, expired or already used — is a security event."
@@ -169,9 +171,9 @@
   {:secret (let [b (byte-array 32)]
              (.nextBytes (SecureRandom.) b)
              b)
-   :max-delay-ms (config/env-long "LANDING_LIMITS_MAX_DELAY_MS" rl/max-delay-ms)
-   :slow-ratio (config/env-double "LANDING_LIMITS_SLOW_RATIO" rl/slow-ratio)
-   :proof-ratio (config/env-double "LANDING_LIMITS_PROOF_RATIO" rl/proof-ratio)
+   :max-delay-ms (config/env-long "LANDING_LIMITS_MAX_DELAY_MS" limits/max-delay-ms)
+   :slow-ratio (config/env-double "LANDING_LIMITS_SLOW_RATIO" limits/slow-ratio)
+   :proof-ratio (config/env-double "LANDING_LIMITS_PROOF_RATIO" limits/proof-ratio)
    :difficulty (config/env-long "LANDING_LIMITS_PROOF_BITS" 16)
    :on-refusal refused
    :on-proof proof-checked
@@ -183,11 +185,11 @@
   (rl/rate-limiter (tuned address-rules) limiter-options))
 
 (def by-fingerprint
-  (rl/rate-limiter (tuned fingerprint-rules) (assoc limiter-options :source-fn rl/fingerprint)))
+  (rl/rate-limiter (tuned fingerprint-rules) (assoc limiter-options :source-fn limits/fingerprint)))
 
 (def vigie-rules
-  "The vigie's own limits, in place of the others (`auto-web.ops.vigie/vigie-rules`)."
-  v/vigie-rules)
+  "The vigie's own limits, in place of the others (`auto-web.domain.vigie/vigie-rules`)."
+  vigie/vigie-rules)
 
 (def by-vigie
   (rl/rate-limiter (tuned vigie-rules)

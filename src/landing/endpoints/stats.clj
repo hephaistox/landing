@@ -1,11 +1,11 @@
 (ns landing.endpoints.stats
   "The JavaScript errors the visitors' browsers report (socle:REQ-JRW-004), and the reserved view of the counts
-  (socle:REQ-JRN-012), both from `auto-web.ops`.
+  (socle:REQ-JRN-012), both from `auto-web`.
 
   The view's password is `LANDING_STATS_PASSWORD`, set on the host; without it, the view does not exist
   (404). A wrong password is a security event, and the rate limits bound the attempts."
   (:require
-   [auto-web.ops.js-errors            :as js]
+   [auto-web.domain.js-errors         :as js-rules]
    [auto-web.ops.stats-view           :as view]
    [jsonista.core                     :as json]
    [landing.config                    :as config]
@@ -34,7 +34,7 @@
 (defn error-name
   "The counter of a reported error: its page, as counted, and its message, on one line, cut short."
   [report]
-  (js/error-name stats/counted-name report))
+  (js-rules/error-name stats/counted-name report))
 
 (defn js-error-handler
   [req]

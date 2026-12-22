@@ -8,6 +8,7 @@
   development receive no heartbeat. A heartbeat without the token is refused (404) and counted as a
   security event."
   (:require
+   [auto-web.domain.vigie             :as vigie]
    [auto-web.ops.vigie                :as v]
    [landing.clock                     :as clock]
    [landing.config                    :as config]
@@ -50,7 +51,7 @@
   [prefix {:post {:handler heartbeat-handler
                   :no-doc true}}])
 
-(defn step [st silent?] (v/step st silent?))
+(defn step [st silent?] (vigie/step st silent?))
 
 (defn check!
   "Look at the age of the last heartbeat at `now`, and mail the operator when the vigie falls silent or

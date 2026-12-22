@@ -4,15 +4,16 @@
   one of its entry points, or one of a few groups: `(fichiers)` for the other static files, `(inconnu)` for
   anything else — and stores the counts in its `STATS` table, every minute."
   (:require
-   [auto-core.log      :as core-log]
-   [auto-web.ops.stats :as st]
-   [landing.clock      :as clock]
-   [landing.config     :as config]
-   [landing.db         :as db]
-   [landing.published  :as published]
-   [landing.vigie-id   :as vigie-id]
-   [mount.core         :refer [defstate]]
-   [next.jdbc          :as jdbc])
+   [auto-core.log          :as core-log]
+   [auto-web.domain.counts :as counts-rules]
+   [auto-web.ops.stats     :as st]
+   [landing.clock          :as clock]
+   [landing.config         :as config]
+   [landing.db             :as db]
+   [landing.published      :as published]
+   [landing.vigie-id       :as vigie-id]
+   [mount.core             :refer [defstate]]
+   [next.jdbc              :as jdbc])
   (:import (java.util.concurrent Executors ScheduledExecutorService TimeUnit)))
 
 (def entry-points
@@ -20,9 +21,9 @@
   #{"/" "/contact" "/ping" "/health" "/csp-report" "/js-error" "/version" "/stats" "/vigie" "/api"
     "/fr" "/en"})
 
-(def bot? st/bot?)
-(def referrer-domain st/referrer-domain)
-(def day st/day)
+(def bot? counts-rules/bot?)
+(def referrer-domain counts-rules/referrer-domain)
+(def day counts-rules/day)
 
 (defn page? [uri] (boolean (and uri (re-find #"\.html$" uri) (published/published? uri))))
 
