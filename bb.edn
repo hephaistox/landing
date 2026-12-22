@@ -1,4 +1,4 @@
-{:deps {com.github.hephaistox/auto-build {:git/sha "2204b7127b76c95c6c693124061eee6c15d7a840"}}
+{:deps {com.github.hephaistox/auto-build {:git/sha "646323a7f15e00f39fcb44706f688c2ba0276e37"}}
  :paths ["scripts"]
  :tasks
  {:requires [[auto-build.os.exit-codes]
@@ -79,7 +79,6 @@
                        exit)}
   links {:doc "Fail when a link to another site does not answer (socle:REQ-CHD-010)"
          :requires [[auto-build.tasks.links :as build-links]]
-         ;; :files, the sources of the server reading another site at runtime
          :task (-> (build-links/links level1-header
                                       "."
                                       {:dirs ["resources/public"]
