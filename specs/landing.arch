@@ -171,7 +171,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
         boundedContext ProtectionDuServeur
       }
 
-      component Routage :: "Choix de la langue et redirections : / vers /<langue>/index.html (cookie, Accept-Language, puis fr), /index.html et /404.html vers leur langue, anciennes adresses /articles/:slug en 301, barre oblique finale retirée en 301, autres noms du site (www.hephaistox.fr, hephaistox.com, caumond.fr, caumond.com et leurs www) redirigés en 301 vers hephaistox.fr, paramètres conservés ; une redirection selon la langue porte Vary: Accept-Language, Cookie (landing.handler, landing.language sur les règles d'auto-web.lang)"
+      component Routage :: "Choix de la langue et redirections : / vers /<langue>/index.html (cookie, Accept-Language, puis fr), /index.html et /404.html vers leur langue, anciennes adresses /articles/:slug en 301, barre oblique finale retirée en 301, autres noms du site (www.hephaistox.fr, hephaistox.com et son www) redirigés en 301 vers hephaistox.fr, paramètres conservés ; une redirection selon la langue porte Vary: Accept-Language, Cookie (landing.handler, landing.language sur les règles d'auto-web.lang)"
         satisfies [REQ-LND-003] {
         boundedContext LangueEtAdresses
         provides PagesWeb
