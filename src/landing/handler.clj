@@ -237,10 +237,9 @@
 
 (def alias-hosts
   "The other names the site answers to, each redirected to `canonical-host` so that a search engine sees
-  one site, not six copies of it. Listed rather than « any other host »: the la app and development
+  one site, not several copies of it. Listed rather than « any other host »: the la app and development
   answer under their own names and must keep doing so."
-  #{"www.hephaistox.fr" "hephaistox.com" "www.hephaistox.com" "caumond.fr" "www.caumond.fr"
-    "caumond.com" "www.caumond.com"})
+  #{"www.hephaistox.fr" "hephaistox.com" "www.hephaistox.com"})
 
 (def ^:private site-path-re
   "Shape a path must have to be echoed into a `Location` header (socle:REQ-SWB-011, socle:REQ-LAN-005): one leading

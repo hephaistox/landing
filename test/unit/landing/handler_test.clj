@@ -582,7 +582,8 @@
       (doseq [host ["hephaistox.fr" "landing-la.example" "localhost:8080"]]
         (is (= 200 (:status (h (mock/header (mock/request :get "/") "host" host)))) host)))
     (testing "a write is served where it arrived: a redirect would lose its body"
-      (is (= 200 (:status (h (mock/header (mock/request :post "/contact") "host" "caumond.fr"))))))
+      (is (= 200
+             (:status (h (mock/header (mock/request :post "/contact") "host" "hephaistox.com"))))))
     (testing "the canonical host must be the one the pages name"
       (is (str/includes? (slurp (io/file "resources/public/fr/index.html"))
                          (str "https://" sut/canonical-host "/"))))))
