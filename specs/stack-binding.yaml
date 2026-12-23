@@ -92,30 +92,21 @@ outils:
   imageMagick: { version: "7.1.2-37", installe: "tools/ci-tools.sh, contrôlé par son SHA-256" }
   inter:       { version: "4.1", installe: "tools/ci-tools.sh, contrôlé par son SHA-256" }
 
-# Chaîne de validation : commit_validation à chaque push ; les autres sur la pull request vers la, puis sur la
+# Chaîne de validation : chaque commit une fois, sur sa branche ; la et main le reçoivent tel quel
 chaineCI:
-  - { etape: lint,             outil: "bb lint -v",                                             bloque: oui, workflow: commit_validation.yml }
-  - { etape: format,           outil: "bb format -v puis git status propre",                    bloque: oui, workflow: commit_validation.yml }
-  - { etape: tests,            outil: "bb gha (tests clj, puis cljs sous Node.js)",              bloque: oui, workflow: commit_validation.yml }
-  - { etape: informations,     outil: "bb heph-info",                                           bloque: non, workflow: commit_validation.yml }
+  - { etape: controles,        outil: "bb gha (format, lint, tests clj, tests cljs sous Node.js)", bloque: oui, workflow: commit_validation.yml }
   - { etape: vulnerabilites,   outil: "bb vulns (OSV.dev, npm audit), aussi chaque matin",      bloque: oui, workflow: vulnerabilities.yml, exigences: "socle:REQ-MAJ-004" }
+  - { etape: dependances,      outil: "bb deps-check (pins Hephaistox sur leur main, aucun local, shadow-cljs)", bloque: oui, workflow: deps_check.yml, exigences: "auto-build:REQ-MNT-001, auto-build:REQ-MNT-011" }
   - { etape: liens,            outil: "bb links",                                               bloque: oui, workflow: links.yml, exigences: "REQ-LND-013" }
-  - { etape: mesures,          outil: "tools/audit.mjs, tools/js-error-e2e.mjs",                bloque: oui, workflow: audit.yml, exigences: "REQ-LND-012, REQ-LND-016" }
+  - { etape: mesures,          outil: "bb audit (tools/audit.mjs, tools/js-error-e2e.mjs)",     bloque: oui, workflow: audit.yml, exigences: "REQ-LND-012, REQ-LND-016" }
 
-# Dépendances à jour pour main (sur les pull requests vers main et sur main)
-chaineMain:
-  - { etape: dependances, outil: "bb deps-check (pins Hephaistox sur leur main, aucun local, shadow-cljs)", bloque: "vers main seulement", workflow: deps_check.yml, exigences: "auto-build:REQ-MNT-001, auto-build:REQ-MNT-011" }
-
-# Mise en production, lancée à la main : main avancée sur la tête de la
+# Mise en production, lancée par bb claude-promote : main avancée sur la tête de la
 chainePublication:
-  - { etape: promotion, outil: "deploy.yml", condition: "Commit validation, Vulnerabilities et Links réussis, mesures publiées, la tournant sur ce commit" }
+  - { etape: promotion, outil: "deploy.yml", condition: "Les cinq contrôles réussis, mesures publiées, la tournant sur ce commit" }
 
 # Workflows périodiques
 periodiques:
-  dependances: { workflow: dependencies.yml, cadence: "hebdomadaire", outil: "bb deps (auto-build, auto-web, antq)", fusion: "dependabot_merge.yml, vers la, si la validation réussit" }
+  dependances: { workflow: dependencies.yml, cadence: "hebdomadaire", outil: "bb deps (auto-build, auto-web, antq)", fusion: ".github/scripts/integrate.sh, vers la, si les cinq contrôles réussissent" }
   apercus:     { workflow: previews.yml, cadence: "mensuelle", outil: "bb previews", fusion: "à la main, par une pull request vers la", exigences: "socle:REQ-REF-007" }
 
-# Fichiers copiés par bb copy (ext_src.edn) : les changer dans leur projet d'origine
-copies:
-  auto-build: [".zprintrc", ".github/workflows/deps_check.yml"]
-  auto-web: [".github/workflows/commit_validation.yml", "tools/audit.mjs", "tools/js-error-e2e.mjs", "tools/ci-tools.sh", "resources/public/js/errors.js", "resources/public/js/proof.js", "resources/public/js/proof-solver.js"]
+# Fichiers copiés par bb copy : liste dans ext_src.edn ; les changer dans leur projet d'origine

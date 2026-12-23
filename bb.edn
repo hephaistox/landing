@@ -1,21 +1,32 @@
-{:deps {com.github.hephaistox/auto-build {:git/sha "201095ef920eb891319ba038254a97844c52bd95"}}
+{:deps {com.github.hephaistox/auto-build {:git/sha "baa99c0b961a6b71e1bd94bac69ac65b701d6e82"}}
  :paths ["scripts"]
  :tasks
- {:requires [[auto-build.os.exit-codes]
-             [auto-build.os.exiting :refer [exit]]
-             [auto-build.echo :refer [level1-header]]]
-  bp {:doc "To fail fast before git pushing a version"
-      :task (binding [exit (fn [exit-code & _] (when-not (zero? exit-code) exit-code))]
-              (-> (or (do (run 'update-website) nil)
-                      (run 'format)
-                      (run 'lint)
-                      (run 'deps-check)
-                      (binding [*command-line-args* (conj *command-line-args* "all")]
-                        (run 'clj-test))
-                      (binding [*command-line-args* (conj *command-line-args* "all")]
-                        (run 'cljs-node-test))
-                      auto-build.os.exit-codes/ok)
-                  System/exit))}
+ {:init (def path
+          {:kind :application
+           :checks ["Commit validation" "Vulnerabilities" "Dependencies up to date" "Audit" "Links"]
+           :deploy "Deploy"
+           :texts "\\.(md|org)$|^docs/"})
+  :requires [[auto-build.os.exiting :refer [exit]] [auto-build.echo :refer [level1-header]]]
+  audit
+  {:doc
+   "Accessibility and sobriety of the main pages, and a JavaScript error counted, on the jar built (bb uberjar): tools/audit.sh, in audit-report.json"
+   :task (shell "bash tools/audit.sh")}
+  bp {:doc "Fast tests before a push, run by claude-ship"
+      :task (do (shell "bb format") (shell "bb lint") (shell "bb test"))}
+  claude-promote
+  {:doc
+   "After the trial on la, and once agreed: start « Deploy », which moves main to the commit of la and follows production"
+   :requires [[auto-build.tasks.ship :as ship]
+              [auto-build.echo :refer [level1-header]]
+              [auto-build.os.exiting :refer [exit]]]
+   :task (exit (ship/promote level1-header "." path))}
+  claude-ship
+  {:doc
+   "Deliver the work to la: one commit, tested, proposed by a pull request, validated, then la moves to that very commit"
+   :requires [[auto-build.tasks.ship :as ship]
+              [auto-build.echo :refer [level1-header]]
+              [auto-build.os.exiting :refer [exit]]]
+   :task (exit (ship/ship level1-header "." path))}
   clean {:doc "Remove temporary build files"
          :requires [[auto-build.tasks.clean :as task-clean]]
          :task (-> (task-clean/clean level1-header
@@ -48,8 +59,8 @@
    :requires [[auto-build.tasks.cljs-node-test :as build-cljs-node-test]]
    :task (-> (build-cljs-node-test/cljs-node-test level1-header "." (current-task) ["ltest"])
              exit)}
-  copy {:doc "Copy files from source projects (as defined in ext_src.edn)"
-        :requires [[auto-build.tasks.copy :as tc]]
+  copy {:doc "Copy the files shared by the hephaistox projects (ext_src.edn)"
+        :requires [[auto-build.tasks.copy :as tc] [auto-build.echo :refer [level1-header]]]
         :task (tc/run level1-header "ext_src.edn")}
   demos
   {:doc
@@ -57,22 +68,26 @@
    :task (load-file "tools/demos.bb")}
   deps
   {:doc
-   "Upgrade dependencies: auto-build pin and clojure ones (npm and GitHub actions are left to Dependabot)"
+   "Upgrade the hephaistox pins, the clojure dependencies and the tools of the chain, those published since 7 days (at once with --security); npm and GitHub actions are left to Dependabot"
    :requires [[auto-build.tasks.maintenance :as maintenance]]
-   :task (-> (maintenance/upgrade level1-header ".")
-             exit)}
+   :task (exit (maintenance/upgrade level1-header
+                                    "."
+                                    (boolean (some #{"--security" "-s"} *command-line-args*))))}
   deps-check
   {:doc
    "Check the hephaistox pins are on their main, and shadow-cljs the same in npm (auto-build:REQ-MNT-001, auto-build:REQ-MNT-010)"
    :requires [[auto-build.tasks.maintenance :as maintenance]]
    :task (-> (or (maintenance/check level1-header ".") 0)
              exit)}
-  format {:doc "Format source code"
+  format {:doc "Put the fragments in the pages, then format the source code"
           :requires [[auto-build.tasks.formatting :as task-format]]
-          :task (-> (task-format/format level1-header "." (current-task))
-                    exit)}
-  gha {:doc "To be run by github action"
-       :task (do (shell "bb clj-test test-clj -v") (shell "bb cljs-node-test all -v"))}
+          :task (do (run 'update-website)
+                    (exit (task-format/format level1-header "." (current-task))))}
+  gha {:doc "Every check, exactly what « Commit validation » runs: a new one is added here"
+       :requires [[auto-build.tasks.gha :as gha]
+                  [auto-build.echo :refer [level1-header]]
+                  [auto-build.os.exiting :refer [exit]]]
+       :task (exit (gha/gha level1-header "." ["bb lint" "bb test" "bb cljs-node-test all -v"]))}
   heph-info {:doc "Hephaistox project info"
              :requires [[auto-build.tasks.heph-info :as heph-info]]
              :task (-> (heph-info/heph-info level1-header (current-task) ".")
@@ -93,19 +108,25 @@
   {:doc
    "Capture the link previews (og:image) of the published home pages and Monte-Carlo demo (tools/previews.sh)"
    :task (apply shell "bash tools/previews.sh" *command-line-args*)}
-  prod-local {:doc "Build the jar as Clever Cloud does, then run it locally"
-              :task (do (shell "bash clevercloud/build.sh") (shell "java -jar target/landing.jar"))}
   repl {:doc "Clojure repl"
         :override-builtin true
         :requires [[auto-build.tasks.repl :as build-repl]]
         :task (-> (build-repl/repl level1-header "." (current-task) [:env-dev :test-clj] 7051)
                   exit)}
+  socle {:doc "Requirements of the socle to classify in specs/socle.edn, with the entry to write"
+         :requires [[auto-build.tasks.socle-registry :as socle-registry]]
+         :task (exit (or (socle-registry/pending level1-header "." (current-task)) 0))}
+  test {:doc "Run the tests in Clojure"
+        :task (shell "bb clj-test test-clj -v")}
   tidy
   {:doc
    "Check the work is over: nothing uncommitted, unpushed, no stray branch, issue or PR, the chain green"
-   :requires [[auto-build.tasks.tidy :as build-tidy] [auto-build.echo :refer [level1-header]]]
-   :task (-> (build-tidy/tidy level1-header "." "la" ["main"])
-             exit)}
+   :requires [[auto-build.tasks.tidy :as build-tidy]]
+   :task (exit (build-tidy/tidy level1-header "." "la" ["main"]))}
+  try
+  {:doc
+   "Trial by hand before delivering: the jar built as Clever Cloud does, on http://localhost:8080"
+   :task (do (shell "bash clevercloud/build.sh") (shell "java -jar target/landing.jar"))}
   uberjar {:doc "Build target/landing.jar as Clever Cloud does (clevercloud/build.sh)"
            :override-builtin true
            :task (shell "bash clevercloud/build.sh")}

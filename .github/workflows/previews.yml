@@ -29,6 +29,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && github.ref_name || 'la' }}
+      - name: Versions of the tools
+        run: grep -E '^[A-Z0-9_]+=' .github/tool-versions.env >> "$GITHUB_ENV"
       - name: Install Chrome, ImageMagick, and Inter as the system font
         # The pages ask for the system font (system-ui): San Francisco on a Mac or an iPhone, Segoe UI on Windows,
         # Roboto on Android. Linux has none of them and falls back on DejaVu, wider: Inter, close to San Francisco,
@@ -52,7 +54,7 @@ jobs:
         # tools/previews_demo.mjs drives Chrome to the last scene of the Monte-Carlo demonstrator
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '26.15.0'
+          node-version: ${{ env.NODE_VERSION }}
       - name: Capture the home pages and the demonstrator of the production site
         run: bash tools/previews.sh https://hephaistox.fr "$RUNNER_TEMP/previews"
       - name: Compare with the images of la

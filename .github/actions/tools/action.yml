@@ -1,0 +1,57 @@
+name: Tools of the chain
+description: Installs Java, the Clojure tools, fd, Node.js and its packages at the versions of .github/tool-versions.env, then fetches what bb.edn declares
+runs:
+  using: composite
+  steps:
+    - name: Versions of the tools
+      # Kept up to date by « Dependencies » (socle:REQ-CHD-012, socle:REQ-MAJ-008)
+      shell: bash
+      run: grep -E '^[A-Z0-9_]+=' .github/tool-versions.env >> "$GITHUB_ENV"
+    - name: Cache clojure dependencies
+      # Restored before the first bb or clojure call: Maven Central and GitHub both refuse robots with 429 at times
+      # (socle:REQ-CHD-011)
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.m2/repository
+          ~/.gitlibs
+          ~/.deps.clj
+        key: cljdeps-${{ github.workflow }}-${{ hashFiles('deps.edn', 'bb.edn') }}
+        restore-keys: cljdeps-${{ github.workflow }}-
+    - name: Install java
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: ${{ env.JAVA_VERSION }}
+    - name: Install clojure tools
+      uses: DeLaGuardo/setup-clojure@904f30e4c15ed93873427f018aac3de830a2f04a # v13.8.0
+      with:
+        cli: ${{ env.CLOJURE_CLI_VERSION }}
+        bb: ${{ env.BB_VERSION }}
+        clj-kondo: ${{ env.CLJ_KONDO_VERSION }}
+        zprint: ${{ env.ZPRINT_VERSION }}
+    - name: Install node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: npm
+    - name: Install the npm packages at the versions of package-lock.json
+      shell: bash
+      run: npm ci --no-audit --no-fund
+    - name: zprint, fd and the dependencies of bb
+      # fd is checked against its SHA-256; a refused download is tried again 30 then 60 s later (socle:REQ-CHD-011)
+      shell: bash
+      run: |
+        echo "{:search-config? true}" >> ~/.zprintrc
+        fd="fd-v$FD_VERSION-x86_64-unknown-linux-musl"
+        for attempt in 1 2 3; do
+          curl -fsSL -o "$RUNNER_TEMP/fd.tgz" "https://github.com/sharkdp/fd/releases/download/v$FD_VERSION/$fd.tar.gz" && bb prepare && break
+          [ "$attempt" = 3 ] && exit 1
+          echo "::warning::A download was refused, tried again in $((attempt * 30)) s"
+          sleep $((attempt * 30))
+        done
+        echo "$FD_SHA256  $RUNNER_TEMP/fd.tgz" | sha256sum -c --quiet -
+        tar xzf "$RUNNER_TEMP/fd.tgz" -C "$RUNNER_TEMP"
+        mkdir -p ~/.local/bin
+        cp "$RUNNER_TEMP/$fd/fd" ~/.local/bin/fd
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"

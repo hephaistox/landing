@@ -1,5 +1,5 @@
 // Site vitrine Hephaistox (landing) — le produit : offre, contact.
-// La conformité au socle (socle/socle_commun.sysreq, socle/socle_web.sysreq) est requise et n'est pas répétée ici :
+// La conformité au socle (auto-socle, socle_application_web.sysreq et les fichiers qu'il inclut) est requise et n'est pas répétée ici :
 // ce fichier ne porte que ce qui est propre à landing. Un écart au socle est suivi par une issue GitHub du label
 // « socle » ; une exigence que landing ne tient pas est une dérogation dans landing.sysreq.
 // Pas de landing.domain, et c'est voulu : le site n'a pas de domaine métier, seulement des pages et un formulaire dont

@@ -12,31 +12,37 @@ This is the [[https://hephaistox.fr][hephaistox.fr]] website: the offers of Heph
 This repository is public and must stay so: the protection of ~main~, the measures the build and Deploy read, and the link of the Performances page to this source all depend on it. Nothing secret or personal goes in it (see [[file:LICENSE.md][LICENSE.md]]: public for transparency, no license granted).
 
 * Specifications
-What the site must do and how it is built: [[file:specs/landing.prd][landing.prd]], [[file:specs/landing.sysreq][landing.sysreq]] and [[file:specs/landing.arch][landing.arch]] (pages, cache-busting, build and deployment chain), on top of the shared [[file:socle][socle]]. What landing does not meet yet is tracked as [[https://github.com/hephaistox/landing/issues][issues]]. Hosting and data: [[file:EXPLOITATION.md][EXPLOITATION.md]]. Delivered fonts and images: [[file:ASSETS.md][ASSETS.md]]. Tests: [[file:TESTING.org][TESTING.org]]. Settings: docstring of ~landing.config~.
+What the site must do and how it is built: [[file:specs/landing.prd][landing.prd]], [[file:specs/landing.sysreq][landing.sysreq]] and [[file:specs/landing.arch][landing.arch]] (pages, cache-busting, build and deployment chain), on top of the shared [[https://github.com/hephaistox/auto-socle][socle]]. What landing does not meet yet is tracked as [[https://github.com/hephaistox/landing/issues][issues]]. Hosting and data: [[file:EXPLOITATION.md][EXPLOITATION.md]]. Delivered fonts and images: [[file:ASSETS.md][ASSETS.md]]. Tests: [[file:TESTING.org][TESTING.org]]. Settings: docstring of ~landing.config~.
 
 * Commands
 All through Babashka.
 #+BEGIN_SRC zsh
 # Development
 export LANDING_PORT="8080"
+bb try                 # the site as production runs it, on http://localhost:8080
 bb repl                # REPL with the dev environment
 bb update-website      # inject the fragments into the pages
 bb demos 0.1.1         # replace the Monte-Carlo demonstrator by that version of auto-sim's bundle (no token)
 
 # Tests and quality
-bb clj-test test-clj   # Clojure tests (-v: verbose)
+bb test                # Clojure tests
 bb cljs-node-test all  # ClojureScript tests (Node.js)
 bb cljs-browser-test   # ClojureScript tests in a browser (port 9651)
-bb format              # zprint
+bb format              # fragments in the pages, then zprint
 bb lint                # clj-kondo
-bb bp                  # before push: format, lint and all the tests
+bb bp                  # fast tests, before a push: bb format, bb lint, bb test
+bb gha                 # every check, exactly what « Commit validation » runs: a new one is added there
 bb vulns               # known vulnerabilities of the dependencies
 bb links               # links to other sites
 bb previews            # capture the link previews (og:image) of the published home pages and Monte-Carlo demo
 
 # Build
 bb uberjar             # target/landing.jar, exactly as Clever Cloud builds it
-bb prod-local          # same build, then run the jar locally
+bb audit               # accessibility and sobriety of the main pages, on that jar
+
+# Deliver, the same path as agora and box63
+bb claude-ship -m "…"  # to la: one commit, bb bp, a pull request, the checks of GitHub, then la moves to that very commit
+bb claude-promote      # to production, after the trial on la and an agreement: starts Deploy and follows it
 
 # Maintenance
 bb clean               # remove build artifacts
@@ -46,7 +52,7 @@ bb copy                # copy the files of ext_src.edn from auto-web and auto-bu
 
 The shell that runs these commands must not hold the production settings (~MYSQL_ADDON_*~, ~SMTP_*~): a test or a local jar started with them writes to the production database.
 
-Two environments, each a branch: ~main~ is production, ~la~ (local acceptance) is its copy, with its own database. Every change goes to ~la~ first, pull requests included (never to ~main~), then to production through the *Deploy* workflow (see [[file:specs/landing.arch][landing.arch]]). The la app is switched off when unused; a deployment starts it again.
+Two environments, each a branch: ~main~ is production, ~la~ (local acceptance) is its copy, with its own database. GitHub checks each commit once, on its branch: *Commit validation*, *Vulnerabilities*, *Dependencies up to date*, *Audit* and *Links*. ~la~, then ~main~ through the *Deploy* workflow, receive that very commit (see [[file:specs/landing.arch][landing.arch]]). The la app is switched off when unused; a deployment starts it again.
 
 * LICENCE
 See the license in [[LICENSE.md]].
