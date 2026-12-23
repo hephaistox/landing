@@ -1,91 +1,117 @@
 name: Dependencies
-# Once a week, `bb deps` pins the hephaistox dependencies on the latest commit of their main and upgrades the
-# clojure ones with antq; GitHub actions and npm are left to Dependabot (.github/dependabot.yml). Taken from
-# auto-web's, but an application goes through la (socle:REQ-MAJ-002, socle:REQ-MAJ-006): the upgrade is proposed to la
-# on the `deps/weekly` branch, then « Commit validation », Audit and Vulnerabilities are started on that branch
-# (a branch pushed by this workflow starts no workflow by itself). dependabot_merge.yml moves la to the upgrade
-# once all three succeeded on it; production only receives it through Deploy.
+# Once a week, `bb deps` adopts the external versions published since 7 days (socle:REQ-MAJ-007; at once for a
+# security fix, when « Vulnerabilities » starts it), pins each hephaistox dependency on the latest commit of its main, upgrades the
+# other clojure dependencies with antq, aligns shadow-cljs npm on its jar and the tools of the chain on their
+# latest version (auto-build:REQ-MNT-005, auto-build:REQ-MNT-012); GitHub actions and npm are left to Dependabot
+# (.github/dependabot.yml). The changes are
+# proposed on the `deps/weekly` branch with a pull request, every check of the project is run on that branch
+# (a branch pushed by this workflow triggers no workflow by itself), and the integration branch, the default one (main
+# for a library, la for an application), is moved to that very commit when they all succeed
+# (.github/scripts/integrate.sh, socle:REQ-MAJ-002, socle:REQ-MAJ-005, socle:REQ-MAJ-006, auto-build:REQ-SOC-002).
 on:
   schedule:
     - cron: '0 5 * * 1'
   workflow_dispatch:
+    inputs:
+      security:
+        description: "A security fix, started by « Vulnerabilities » - the versions are adopted without waiting 7 days"
+        type: boolean
+        default: false
 jobs:
   upgrade:
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-24.04
+    outputs:
+      operation: ${{ steps.pr.outputs.pull-request-operation }}
+      number: ${{ steps.pr.outputs.pull-request-number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Versions of the tools
+        # Fixed in .github/tool-versions.env, out of the workflows (socle:REQ-CHD-012, socle:REQ-MAJ-008)
+        run: grep -E '^[A-Z0-9_]+=' .github/tool-versions.env >> "$GITHUB_ENV"
+      - name: Cache clojure dependencies
+        # Restored before the first bb or clojure call, so a run does not depend on Maven Central and
+        # GitHub answering: both refuse robots with 429 at times (auto-build:REQ-NFR-009, socle:REQ-CHD-011)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gitlibs
+            ~/.deps.clj
+          key: cljdeps-${{ github.workflow }}-${{ hashFiles('deps.edn', 'bb.edn') }}
+          restore-keys: cljdeps-${{ github.workflow }}-
+      - name: Install java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Install clojure tools
+        # Same pin as « Commit validation »
+        uses: DeLaGuardo/setup-clojure@904f30e4c15ed93873427f018aac3de830a2f04a #v13.8.0
+        with:
+          cli: ${{ env.CLOJURE_CLI_VERSION }}
+          bb: ${{ env.BB_VERSION }}
+          zprint: ${{ env.ZPRINT_VERSION }}
+      - name: Setup zprint
+        run: echo "{:search-config? true}" >> ~/.zprintrc
+      - name: Install fd
+        # At a fixed version, checked against its SHA-256, both kept up to date by `bb deps` (auto-build:REQ-NFR-008,
+        # auto-build:REQ-MNT-012, socle:REQ-CHD-012); a refused download is tried again 30 then 60 s later
+        # (auto-build:REQ-NFR-009, socle:REQ-CHD-011)
+        run: |
+          for attempt in 1 2 3; do
+            curl -fsSL -o "$RUNNER_TEMP/fd.tgz" \
+              "https://github.com/sharkdp/fd/releases/download/v$FD_VERSION/fd-v$FD_VERSION-x86_64-unknown-linux-musl.tar.gz" && break
+            [ "$attempt" = 3 ] && exit 1
+            echo "::warning::fd could not be downloaded, tried again in $((attempt * 30)) s"
+            sleep $((attempt * 30))
+          done
+          echo "$FD_SHA256  $RUNNER_TEMP/fd.tgz" | sha256sum -c --quiet -
+          tar xzf "$RUNNER_TEMP/fd.tgz" -C "$RUNNER_TEMP"
+          mkdir -p ~/.local/bin
+          cp "$RUNNER_TEMP/fd-v$FD_VERSION-x86_64-unknown-linux-musl/fd" ~/.local/bin/fd
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+      - name: Upgrade dependencies
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if bb deps ${{ inputs.security && '--security' || '' }} 2>&1 | tee "$RUNNER_TEMP/deps.log"; then exit 0; fi
+            grep -qE 'Could not transfer artifact|Failed to read artifact descriptor|(HTTP|status code:) (429|5[0-9][0-9])|Too Many Requests|unable to access|Connection (reset|timed out)' \
+              "$RUNNER_TEMP/deps.log" || exit 1
+            [ "$attempt" = 3 ] && exit 1
+            echo "::warning::A dependency source refused a download, run again in $((attempt * 30)) s"
+            sleep $((attempt * 30))
+          done
+      - name: Format the rewritten files
+        run: bb format
+      - name: Propose the upgrade
+        id: pr
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          branch: deps/weekly
+          delete-branch: true
+          commit-message: 'Dépendances : mise à jour hebdomadaire'
+          title: 'Dépendances : mise à jour hebdomadaire'
+          body: |
+            Proposé par le workflow « Dependencies » (`bb deps`) : auto-build épinglé sur son dernier commit,
+            dépendances clojure mises à jour par antq. Les contrôles du projet sont lancés sur cette branche ;
+            la branche principale avance sur ce même commit s'ils réussissent.
+  integrate:
+    needs: upgrade
+    if: needs.upgrade.outputs.operation == 'created' || needs.upgrade.outputs.operation == 'updated'
     permissions:
       contents: write
       pull-requests: write
       actions: write
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout la
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: la
-      - name: Install java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: '21.0.13'
-      - name: Install clojure tools
-        # Same pin as « Commit validation »
-        uses: DeLaGuardo/setup-clojure@904f30e4c15ed93873427f018aac3de830a2f04a #v13.8.0
-        with:
-          cli: 1.12.8.1686
-          bb: 1.13.231
-          zprint: 1.3.0
-      - name: Setup zprint
-        run: echo "{:search-config? true}" >> ~/.zprintrc
-      - name: Install fd
-        # at the version tools/ci-tools.sh fixes (socle:REQ-CHD-012)
-        run: bash tools/ci-tools.sh fd
-      - name: Upgrade dependencies
-        run: bb deps
-      - name: Refresh the files copied from auto-web and auto-build
-        # ext_src.edn: the workflows, tools and scripts they share follow their main too (socle:REQ-MAJ-001)
-        run: |
-          git clone --depth 1 https://github.com/hephaistox/auto-web ../auto_web
-          git clone --depth 1 https://github.com/hephaistox/auto-build ../auto_build
-          bb copy
-      - name: Format the rewritten files
-        run: bb format
-      - name: Leave the workflows out of the proposal
-        # The workflow's token may not push a change to .github/workflows: `bb deps` upgrades the tools pinned
-        # there too (setup-clojure), so that part is left out and shown in the pull request, to apply by hand.
-        id: workflows
-        run: |
-          git diff --quiet -- .github/workflows && exit 0
-          {
-            echo 'note<<NOTE_END'
-            echo '**À reporter à la main** : `bb deps` monte aussi les outils fixés dans les workflows, que le jeton'
-            echo 'de ce workflow ne peut pas pousser. Les appliquer dans un commit de cette branche :'
-            echo
-            echo '```diff'
-            git diff -- .github/workflows
-            echo '```'
-            echo 'NOTE_END'
-          } >> "$GITHUB_OUTPUT"
-          git checkout -- .github/workflows
-      - name: Propose the upgrade to la
-        id: pr
-        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
-        with:
-          base: la
-          branch: deps/weekly
-          delete-branch: true
-          commit-message: 'Dépendances : mise à jour hebdomadaire'
-          title: 'Dépendances : mise à jour hebdomadaire'
-          body: |
-            Proposé par le workflow « Dependencies » (`bb deps`) : dépendances Hephaistox épinglées sur leur main,
-            dépendances clojure mises à jour par antq. « Commit validation », Audit et Vulnerabilities sont lancés
-            sur cette branche ; la est avancé sur ce commit quand les trois réussissent (dependabot_merge.yml),
-            puis Deploy le promeut comme tout autre changement.
-
-            ${{ steps.workflows.outputs.note }}
-      - name: Run the checks on the proposed commit
-        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+      - name: Validate the upgrade, then move the integration branch to it
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          for w in commit_validation.yml audit.yml vulnerabilities.yml; do
-            gh workflow run "$w" --ref deps/weekly -R "$GITHUB_REPOSITORY"
-          done
+          PR: ${{ needs.upgrade.outputs.number }}
+        run: .github/scripts/integrate.sh "$PR"

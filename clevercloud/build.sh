@@ -13,7 +13,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 TOOLS="$PWD/target-tools"
-CLOJURE_VERSION=1.12.8.1686
+CLOJURE_VERSION="$(sed -n 's/^CLOJURE_CLI_VERSION=//p' .github/tool-versions.env)"
+[ -n "$CLOJURE_VERSION" ] || { echo "CLOJURE_CLI_VERSION is not in .github/tool-versions.env"; exit 1; }
 
 JAVA_MAJOR=21
 

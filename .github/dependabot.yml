@@ -6,11 +6,13 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories: ['/', '/.github/actions/*']
     target-branch: la
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns: ['*']
@@ -20,6 +22,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     ignore:
       # Aligned on the thheller/shadow-cljs jar by `bb deps` (auto-build:REQ-MNT-010 of auto-build), never upgraded alone
       - dependency-name: shadow-cljs

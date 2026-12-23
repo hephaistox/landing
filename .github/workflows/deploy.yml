@@ -1,76 +1,51 @@
 name: Deploy
-# Clever Cloud deploys `main` to production and `la` to the la (local acceptance) app. Every change goes
-# through `la` first, where it is validated and tested; the `promote` job, started by hand (« Run
-# workflow »), then moves main to the head of la — only when « Commit validation » succeeded on that
-# commit, none of its dependencies has a known vulnerability, every link to another site answers, its
-# measures are published, the la app runs that very commit with its services answering, the settings kept
-# outside the repository are those expected (main's branch rule, production's settings, HTTPS forced), and
-# the push is a fast-forward, so main can only receive what la already holds. It then waits until production
-# runs the commit promoted.
+# Clever Cloud deploys `main` to production and `la` to the la (local acceptance) app. Every change goes through `la`
+# first, where it is tried. main then moves to the head of la only when, on that very commit, every check succeeded, its
+# measures are published and the la app runs it with its services answering, when the settings kept outside the
+# repository are those expected (main's branch rule, production's settings, HTTPS forced), and by a fast-forward, so
+# main can only receive what la already holds. It then waits until production runs the commit promoted.
 on:
+  # `bb claude-promote` starts it, once la was tried and the promotion agreed
   workflow_dispatch:
   push:
     branches: [main]
 jobs:
   promote:
     if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-24.04
     permissions:
       contents: read
       actions: read
       issues: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     concurrency:
+      # Never stopped by another one
       group: deploy-production
       cancel-in-progress: false
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: la
           fetch-depth: 0
           # main refuses every update (ruleset « Main », « Restrict updates ») except from a deploy key:
           # this job pushes with that key, and nobody else can move main
           ssh-key: ${{ secrets.PROMOTE_DEPLOY_KEY }}
-      - name: Cache clojure dependencies
-        # Restored before the first bb or clojure call, so a run does not depend on Maven Central and
-        # GitHub answering: both refuse robots with 429 at times
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.m2/repository
-            ~/.gitlibs
-            ~/.deps.clj
-          key: cljdeps-${{ hashFiles('deps.edn', 'bb.edn') }}
-          restore-keys: cljdeps-
-      - name: The head of la passed « Commit validation »
+      - name: The head of la passed every check
+        # On that very commit, the last run of each (socle:REQ-CHD-002, 003 and 010, socle:REQ-SEC-014)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha=$(git rev-parse HEAD)
           echo "SHA=$sha" >> "$GITHUB_ENV"
-          # Filtered here, not with `&status=success`: combined with `head_sha`, that filter returns no run at all.
-          ok=$(gh api "repos/${{ github.repository }}/actions/workflows/commit_validation.yml/runs?head_sha=$sha" --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')
-          if [ "$ok" = "0" ]; then
-            echo "::error::« Commit validation » has not succeeded on $sha, the head of la"; exit 1
-          fi
-      - name: Install java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: '21.0.13'
-      - name: Install clojure tools
-        uses: DeLaGuardo/setup-clojure@904f30e4c15ed93873427f018aac3de830a2f04a # v13.8.0
-        with:
-          cli: 1.12.8.1686
-          bb: 1.13.231
-      - name: No dependency of the head of la has a known vulnerability
-        # Run here, on the very commit promoted, against today's advisories: one published since the
-        # push blocks the promotion too (socle:REQ-SEC-014, socle:REQ-CHD-003).
-        run: bb vulns
-      - name: Every link to another site answers
-        # Run here, on the very commit promoted: a site cited may have moved or closed since the push
-        # (socle:REQ-CHD-010). Sites that refuse robots are declared in links-ignore.edn.
-        run: bb links
+          git merge-base --is-ancestor origin/main "$sha" || { echo "::error::main has commits la does not have"; exit 1; }
+          held=''
+          for w in commit_validation vulnerabilities deps_check audit links; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$w.yml/runs?head_sha=$sha" \
+                      --jq '.workflow_runs | sort_by(.created_at) | last | .conclusion // .status // "not started"')
+            echo "$w: ${state:-not started}"
+            [ "$state" = "success" ] || held="$held $w"
+          done
+          [ -z "$held" ] || { echo "::error::$sha did not pass:$held"; exit 1; }
       - name: The head of la has its measures
         # Published by the Audit workflow; the build writes them in the Performances page (socle:REQ-CHD-006)
         run: |
@@ -167,20 +142,17 @@ jobs:
               done
 
   main-came-through-la:
-    # Runs on every push to main: the one made by « promote » (with the deploy key) passes, since it is the
-    # head of la; any other push is refused by the ruleset before it gets here.
+    # A push to main made by hand: « promote » passes, since it is the head of la; the ruleset refuses
+    # any other push before it gets here.
     if: github.event_name == 'push'
-    runs-on: ubuntu-24.04
     permissions:
       contents: read
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: The new head of main is already on la
         run: |
-          git fetch origin la
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/la; then
-            echo "::error::$GITHUB_SHA was pushed to main without going through la"; exit 1
-          fi
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/la ||
+            { echo "::error::$GITHUB_SHA was pushed to main without going through la"; exit 1; }

@@ -1,8 +1,14 @@
-{com.github.hephaistox/auto-build
- {:files [".zprintrc" ".github/workflows/deps_check.yml" ".github/tool-versions.env"]}
+;; Files shared by the hephaistox projects, copied from their source project by `bb copy`: change them there.
+;; commit_validation.yml, audit.yml, links.yml, previews.yml and deploy.yml are own to the application, and follow the same path as agora and box63.
+{com.github.hephaistox/auto-build {:files [".zprintrc"
+                                           ".github/tool-versions.env"
+                                           ".github/scripts/integrate.sh"
+                                           ".github/workflows/dependencies.yml"
+                                           ".github/workflows/dependabot_merge.yml"
+                                           ".github/workflows/deps_check.yml"
+                                           ".github/workflows/vulnerabilities.yml"]}
  com.github.hephaistox/auto-web
- {:files [".github/workflows/commit_validation.yml"
-          "tools/audit.mjs"
+ {:files ["tools/audit.mjs"
           "tools/js-error-e2e.mjs"
           "tools/ci-tools.sh"
           ["resources/auto_web/js/errors.js" "resources/public/js/errors.js"]

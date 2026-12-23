@@ -1,105 +1,62 @@
 name: Audit
-# Accessibility and sobriety of the main pages (REQ-LND-012), on each version (below): the jar is built as Clever
-# Cloud builds it, started, and tools/audit.mjs (copied from auto-web) measures each page in light and dark
-# mode. The report, each measure with its threshold and the date, is kept with the run (socle:REQ-CHD-004 to 006).
+# Accessibility and sobriety of the main pages (REQ-LND-012), on each commit before it reaches la: the jar is built as
+# Clever Cloud builds it, started, and its pages measured in light and dark mode (`bb audit`). The report, each measure
+# with its threshold and the date, is published for the Performances page of this version (socle:REQ-CHD-004 to 006).
 on:
-  # A change is checked on its pull request to la, then on la, where Clever builds the version; main only receives
-  # by fast-forward a commit of la already checked (Deploy), and a branch without pull request is not checked.
-  # The branches of the automatic upgrades are checked on their push: dependabot_merge.yml moves la onto their commit
-  # when « Commit validation », Audit and Vulnerabilities succeeded on it (their pull request is not checked again).
-  pull_request:
-    branches: [la]
-  push:
-    branches: [la, 'dependabot/**', deps/weekly]
-  # Started by « Dependencies » on the upgrade it proposes, as its own pushes start no workflow
+  # By hand, by the robots on the branch they propose, whose pushes trigger nothing, and by claude-ship and
+  # claude-promote for a change of texts
   workflow_dispatch:
+  push:
+    # Once per commit: la and main receive, as it is, a commit already checked on its branch
+    branches: ['**', '!main', '!la', '!measures']
+    # Texts only: nothing to check
+    paths-ignore: ['**.md', '**.org', 'docs/**']
 concurrency:
-  # A new push to a pull request stops the check of the previous one; elsewhere each run has its own group, so every
-  # commit of la is checked to the end
-  group: ${{ github.event_name == 'pull_request' && format('audit-{0}', github.ref) || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A new push stops the check of the former one
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   audit:
-    # A Dependabot pull request is already checked on the push of its branch
-    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'dependabot/')
     permissions:
-      # write: the report of a commit of la is published to the « measures » release
+      # write: the report is published on the branch « measures »
       contents: write
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Cache clojure dependencies
-        # Restored before the first bb or clojure call, so a run does not depend on Maven Central and
-        # GitHub answering: both refuse robots with 429 at times
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.m2/repository
-            ~/.gitlibs
-            ~/.deps.clj
-          key: cljdeps-${{ hashFiles('deps.edn', 'bb.edn') }}
-          restore-keys: cljdeps-
-      - name: Install java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: '21.0.13'
-      - name: Install clojure tools
-        # Same pin as « Commit validation »
-        uses: DeLaGuardo/setup-clojure@904f30e4c15ed93873427f018aac3de830a2f04a # v13.8.0
-        with:
-          cli: 1.12.8.1686
-          bb: 1.13.231
-      - name: Install node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '26.15.0'
-      - name: Install axe-core
-        run: npm ci
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/tools
       - name: Install Chrome
-        # at the version tools/ci-tools.sh fixes, not the runner's (socle:REQ-CHD-012)
+        # At the version tools/ci-tools.sh fixes, not the runner's (socle:REQ-CHD-012)
         run: bash tools/ci-tools.sh chrome
       - name: Build the jar as Clever Cloud does
         run: bash clevercloud/build.sh
-      - name: Start the site
-        run: |
-          # Limits raised: the audit loads 20 pages in quick succession from one address, which the
-          # site's rate limits would otherwise slow down and refuse (landing.config)
-          # The password of /stats: the end-to-end test of the JavaScript errors reads the counts there
-          LANDING_PORT=8080 LANDING_LIMITS_FACTOR=100 LANDING_STATS_PASSWORD=audit java -jar target/landing.jar > landing.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8080/ping && exit 0; sleep 1; done
-          cat landing.log; exit 1
-      - name: Measure the main pages
-        run: node tools/audit.mjs audit.json audit-report.json
+      - name: bb audit
+        run: bb audit
       - name: Keep the report with the run
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: audit-report-${{ github.sha }}
           path: audit-report.json
-      - name: A JavaScript error in a page is counted
-        # Chrome raises an error in a published page, the site must count it (socle:REQ-JRW-004, #213). Before the
-        # report is published: a commit whose chain is broken gets no measures, and Deploy refuses it.
-        run: STATS_PASSWORD=audit node tools/js-error-e2e.mjs http://localhost:8080 /fr/index.html
       - name: Publish the report, for the Performances page of this version
-        # On the « measures » branch, one file per commit of la: build.clj reads audit-<commit>.json there
+        # On the « measures » branch, one file per commit: build.clj reads audit-<commit>.json there
         # (raw.githubusercontent.com, no token) when Clever builds the commit, and Deploy refuses a commit
         # whose report is missing (socle:REQ-CHD-006). A push made with this token starts no workflow.
-        # la, and the branches of the automatic upgrades, whose validated commit becomes the head of la
-        # (dependabot_merge.yml)
-        if: >-
-          github.ref == 'refs/heads/la' || github.ref == 'refs/heads/deps/weekly' ||
-          startsWith(github.ref, 'refs/heads/dependabot/')
         run: |
-          cp audit-report.json "$RUNNER_TEMP/audit-$GITHUB_SHA.json"
+          # In a folder of its own: the tools of the chain, a local action, are read again at the end of the job
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git fetch --depth 1 origin refs/heads/measures; then
-            git switch -c measures FETCH_HEAD
-          else
-            git switch --orphan measures
-          fi
-          cp "$RUNNER_TEMP/audit-$GITHUB_SHA.json" .
-          git add "audit-$GITHUB_SHA.json"
-          git commit -m "Mesures de $GITHUB_SHA"
-          git push origin measures
+          measures="$RUNNER_TEMP/measures"
+          git worktree add -q --detach "$measures"
+          for attempt in 1 2 3; do
+            git fetch -q --depth 1 origin refs/heads/measures
+            git -C "$measures" checkout -q -f "$(git rev-parse FETCH_HEAD)"
+            cp audit-report.json "$measures/audit-$GITHUB_SHA.json"
+            git -C "$measures" add "audit-$GITHUB_SHA.json"
+            git -C "$measures" diff --cached --quiet && exit 0
+            git -C "$measures" commit -q -m "Mesures de $GITHUB_SHA"
+            git push -q origin "$(git -C "$measures" rev-parse HEAD):refs/heads/measures" && exit 0
+            # Another branch published its own meanwhile
+            sleep $((attempt * 5))
+          done
+          exit 1

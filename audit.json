@@ -1,5 +1,5 @@
 {
-  "baseUrl": "http://localhost:8080",
+  "baseUrl": "http://localhost:8089",
   "pages": ["/fr/index.html", "/fr/articles/rivalis.html", "/fr/articles/automaton.html", "/fr/articles/projets.html",
             "/fr/articles/realisations.html", "/fr/articles/contacts.html", "/fr/articles/about-site.html",
             "/en/index.html", "/en/articles/rivalis.html", "/en/articles/automaton.html", "/en/articles/projets.html",

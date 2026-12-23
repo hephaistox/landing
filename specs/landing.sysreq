@@ -1,5 +1,5 @@
 // Landing — exigences système propres au site hephaistox.fr.
-// Adopte le socle (socle/README.md) : conformité aux socles qui le concernent, puis ses dérogations,
+// Adopte le socle (https://github.com/hephaistox/auto-socle) : conformité aux socles qui le concernent, puis ses dérogations,
 // chacune nommant l'exigence du socle qu'elle écarte et sa raison.
 // Contexte : Adoption du socle (LND).
 
@@ -10,7 +10,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     source "Constraint: Socle commun"
     :: "Landing est une application web sans compte : socle_compte.sysreq et socle_app_installee.sysreq ne la
         concernent pas. Toute exigence non tenue est une dérogation ci-dessous ou une story de landing.prd"
-    "Le site doit respecter les exigences de socle/socle_commun.sysreq et de socle/socle_web.sysreq, sauf celles
+    "Le site doit respecter les exigences de socle_application_web.sysreq (auto-socle) et des fichiers qu'il inclut, sauf celles
      que ses dérogations écartent."
     priority must
 
@@ -128,9 +128,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     source "audit.json"
     :: "Paramètre de socle:REQ-CHD-004, socle:REQ-CHD-005 et socle:REQ-SOB-001 à 005 : les pages par lesquelles passe un
         visiteur qui juge Hephaistox puis prend contact, et la page Performances, qui tient elle-même les seuils
-        qu'elle publie (socle:REQ-PRF-008). Elles sont mesurées à chaque version (workflow Audit) : sur la pull request d'un
-        changement vers la, puis sur le commit de la, que Clever construit ; main, avancée sur un commit de la déjà
-        mesuré, ne l'est pas de nouveau, ni une branche sans pull request. Toutes les pages du site passent en plus le contrôle d'accessibilité, à 1366 et 320 pixels de large (audit.json)"
+        qu'elle publie (socle:REQ-PRF-008). Elles sont mesurées à chaque version (workflow Audit), sur la branche du changement : la, que
+        Clever construit, puis main reçoivent tel quel ce commit déjà mesuré. Toutes les pages du site passent en plus le contrôle d'accessibilité, à 1366 et 320 pixels de large (audit.json)"
     "Le site doit retenir comme pages principales, en français et en anglais, l'accueil, Conseil aux TPE (rivalis),
      Projets informatiques, Solutions pour l'industrie (automaton), Réalisations, Contact et Performances."
     priority must
