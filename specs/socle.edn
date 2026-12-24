@@ -1556,11 +1556,14 @@
     "static_pages_test, exposed-to-screen-readers-test : un h1, régions main et nav nommées, aucun niveau sauté ; mesures en tableau à en-têtes (build.clj)"
     :le "2026-12-23"
     :lu "19d16dba0216"}
-   "REQ-ACC-009" {:titre "Étiquette des champs"
-                  :statut :tenue
-                  :preuve "contacts.html, une étiquette label visible par champ ; axe : 0 défaut"
-                  :le "2026-12-23"
-                  :lu "a870753aef40"}
+   "REQ-ACC-009"
+   {:titre "Étiquette des champs"
+    :statut :derogation
+    :par "REQ-LND-031"
+    :raison
+    "Une étiquette visible par champ dans contacts.html ; celles des deux listes de l'en-tête, mode et langue, sont lues par les lecteurs d'écran sans être affichées"
+    :le "2026-12-24"
+    :lu "a870753aef40"}
    "REQ-ACC-010"
    {:titre "Erreurs de saisie"
     :statut :tenue

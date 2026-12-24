@@ -379,6 +379,17 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     "Si le serveur HTTP refuse lui-même une requête trop grosse ou à l'adresse trop longue, alors le site peut
      journaliser ce refus sans sa source ni son point d'entrée."
     priority must
+
+  REQ-LND-031 "Dérogation à socle:REQ-ACC-009 : étiquettes des listes de l'en-tête non affichées" : ubiquitous
+    depends-on REQ-LND-001
+    source "src/landing/preferences.clj:texts, resources/public/css/custom.css"
+    :: "Écarte socle:REQ-ACC-009 (socle_interface.sysreq) pour deux listes seulement, le mode d'affichage et la langue :
+        leur étiquette à côté de chacune alourdissait l'en-tête de chaque page. Le choix affiché dit seul de quoi il
+        s'agit (« Mode sombre », « Français »), et l'étiquette reste lue par les lecteurs d'écran. Les champs du
+        formulaire de contact gardent la leur. Décidé par l'exploitant, 2026-12-24"
+    "Le site doit donner aux listes du mode d'affichage et de la langue une étiquette lue par les lecteurs d'écran, sans
+     l'afficher, et nommer dans chaque choix le mode ou la langue."
+    priority must
 }
 
 // -----------------------------------------------------------------------------

@@ -602,7 +602,8 @@ a.external.w3-card::after {
   color: #111;
 }
 
-.sr-only {
+.sr-only,
+.preferences label > span {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -782,22 +783,16 @@ img {
     color-scheme: dark;
   }
 }
-/* The two lists of the header, display mode and language (landing.preferences): each beside its label, on as many
-   lines as the screen needs. They are drawn as the panel of the menu, not as a white native control on a dark page;
+/* The two lists of the header, display mode and language (landing.preferences). Their labels are read by screen
+   readers and not shown, each choice saying what it is (REQ-LND-031). They are drawn as the panel of the menu, not as a white native control on a dark page;
    their border keeps 3:1 against the page in both modes. */
 .preferences {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 4px 16px;
+  gap: 4px 8px;
   margin-left: auto;
   font-size: 0.875rem;
-}
-.preferences label {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 0.5em;
 }
 .preferences select,
 .preferences button {

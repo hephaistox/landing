@@ -19,19 +19,19 @@
 (def langs "The site's languages, in the order shown." (mapv keyword language/languages))
 
 (def texts
-  "What the lists say, shorter than auto-web's: they hold in the bar at the top of the home page. The text of the
-  languages still says the page changes, which must be known before choosing (WCAG 3.2.2)."
+  "What the lists say. Their labels are read by screen readers and not shown (REQ-LND-031): each choice says by itself
+  what it is, a mode or the name of a language. The label of the languages says the page changes (WCAG 3.2.2)."
   {:fr {:mode "Affichage"
         :lang "Langue (change la page)"
-        :auto "Automatique"
-        :light "Clair"
-        :dark "Sombre"
+        :auto "Mode auto"
+        :light "Mode clair"
+        :dark "Mode sombre"
         :apply "Appliquer"}
    :en {:mode "Display"
         :lang "Language (changes the page)"
-        :auto "Automatic"
-        :light "Light"
-        :dark "Dark"
+        :auto "Auto mode"
+        :light "Light mode"
+        :dark "Dark mode"
         :apply "Apply"}})
 
 (defn mode

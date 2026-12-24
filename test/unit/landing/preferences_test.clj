@@ -45,7 +45,9 @@
       (doseq [html [(text plain) (text dark)]]
         (is (not (str/includes? html sut/slot)))
         (is (re-find #"<form[^>]*class=\"preferences\"" html))
-        (is (str/includes? html "Affichage"))))
+        (is (str/includes? html "<span>Affichage</span>") "a label for screen readers")
+        (is (str/includes? html ">Mode sombre</option>")
+            "a choice says by itself it is a mode (REQ-LND-031)")))
     (testing "a value that is no mode is no choice"
       (is (str/includes? (text (page uri "theme=%22%3E%3Cscript%3E")) "<html lang=\"fr\">")))
     (testing
