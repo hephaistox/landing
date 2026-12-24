@@ -18,6 +18,8 @@ jobs:
       issues: write
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    outputs:
+      sha: ${{ steps.head.outputs.sha }}
     concurrency:
       # Never stopped by another one
       group: deploy-production
@@ -31,12 +33,14 @@ jobs:
           # this job pushes with that key, and nobody else can move main
           ssh-key: ${{ secrets.PROMOTE_DEPLOY_KEY }}
       - name: The head of la passed every check
+        id: head
         # On that very commit, the last run of each (socle:REQ-CHD-002, 003 and 010, socle:REQ-SEC-014)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha=$(git rev-parse HEAD)
           echo "SHA=$sha" >> "$GITHUB_ENV"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
           git merge-base --is-ancestor origin/main "$sha" || { echo "::error::main has commits la does not have"; exit 1; }
           held=''
           for w in commit_validation vulnerabilities deps_check audit links; do
@@ -149,6 +153,17 @@ jobs:
                   gh issue close "$n" --comment "En production depuis le déploiement de main à ${SHA:0:7} (commit $c)."
                 fi
               done
+
+  documentation:
+    # The documentation follows what was delivered, once production runs it (socle:REQ-LIV-005)
+    needs: promote
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/documentation.yml
+    with:
+      ref: ${{ needs.promote.outputs.sha }}
 
   main-came-through-la:
     # A push to main made by hand: « promote » passes, since it is the head of la; the ruleset refuses

@@ -77,6 +77,7 @@ outillage:
   requetesDeTest:   { lib: ring/ring-mock, version: "0.6.2", portee: "alias :test-clj" }
   lanceurDeTests:   { lib: com.cognitect/test-runner, version: "git, commit fixé dans deps.edn", portee: "alias :clj-test-runner" }
   miseAJourDesDeps: { lib: com.github.liquidz/antq, version: "2.11.1276", portee: "alias :antq" }
+  documentationDuCode: { lib: codox/codox, version: "0.10.8", portee: "alias :codox" }
   outilsBb:         { lib: com.github.hephaistox/auto-build, version: "git, épinglé sur main dans bb.edn (auto-build:REQ-MNT-001)" }
   accessibilite:    { lib: "npm axe-core", version: "4.14.1", portee: "tools/audit.mjs" }
 
@@ -105,6 +106,7 @@ chaineCI:
 # Mise en production, lancée par bb claude-promote : main avancée sur la tête de la
 chainePublication:
   - { etape: promotion, outil: "deploy.yml", condition: "Les cinq contrôles réussis, mesures publiées, la tournant sur ce commit ; ensuite, commit et état de santé constatés en production" }
+  - { etape: documentation, outil: "documentation.yml, bb docs (codox, specy)", condition: "Production sur ce commit et en bonne santé ; publiée sur GitHub Pages", exigences: "socle:REQ-LIV-005, socle:REQ-LIV-006, socle:REQ-LIV-008" }
 
 # Workflows périodiques
 periodiques:
