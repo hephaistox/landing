@@ -6,37 +6,45 @@
 
   var EN = document.documentElement.lang === "en";
   var STRINGS = EN
-    ? {sending: "Sending…",
-       success: "Thanks — we'll get back to you shortly.",
-       error: "Something went wrong. Please try again or email us directly.",
-       invalid: "Please correct the fields marked below.",
-       stale: "This page is out of date. Reload it: what you typed is kept.",
-       reload: "Reload the page",
-       restored: "What you typed was kept: check it, then send your message.",
-       tooMany: "Too many messages in a short time. Please wait a few seconds and try again."}
-    : {sending: "Envoi…",
-       success: "Merci — nous vous recontacterons rapidement.",
-       error: "Une erreur est survenue. Réessayez ou écrivez-nous par email.",
-       invalid: "Corrigez les champs signalés ci-dessous.",
-       stale: "Cette page est périmée. Rechargez-la : votre saisie est conservée.",
-       reload: "Recharger la page",
-       restored: "Votre saisie a été conservée : vérifiez-la, puis envoyez votre message.",
-       tooMany: "Trop d'envois en peu de temps. Attendez quelques secondes et réessayez."};
+    ? {
+        sending: "Sending…",
+        success: "Thanks — we'll get back to you shortly.",
+        error: "Something went wrong. Please try again or email us directly.",
+        invalid: "Please correct the fields marked below.",
+        stale: "This page is out of date. Reload it: what you typed is kept.",
+        reload: "Reload the page",
+        restored: "What you typed was kept: check it, then send your message.",
+        tooMany: "Too many messages in a short time. Please wait a few seconds and try again.",
+      }
+    : {
+        sending: "Envoi…",
+        success: "Merci — nous vous recontacterons rapidement.",
+        error: "Une erreur est survenue. Réessayez ou écrivez-nous par email.",
+        invalid: "Corrigez les champs signalés ci-dessous.",
+        stale: "Cette page est périmée. Rechargez-la : votre saisie est conservée.",
+        reload: "Recharger la page",
+        restored: "Votre saisie a été conservée : vérifiez-la, puis envoyez votre message.",
+        tooMany: "Trop d'envois en peu de temps. Attendez quelques secondes et réessayez.",
+      };
 
   // One message per field, shown under it and read with it (aria-describedby), until corrected.
   var FIELD_ERRORS = EN
-    ? {company: "Enter the name of your company.",
-       firstname: "Enter your first name.",
-       name: "Enter your last name.",
-       mail: "Enter a valid email address, for example name@example.com.",
-       phone: "Enter 0 and 9 digits, or + with your country code and number, without spaces.",
-       message: "Your message is too long: 2,000 characters at most."}
-    : {company: "Indiquez le nom de votre entreprise.",
-       firstname: "Indiquez votre prénom.",
-       name: "Indiquez votre nom.",
-       mail: "Indiquez une adresse e-mail valide, par exemple nom@exemple.fr.",
-       phone: "Indiquez 0 et 9 chiffres, ou + suivi de l'indicatif du pays et du numéro, sans espace.",
-       message: "Votre message est trop long : 2000 caractères au plus."};
+    ? {
+        company: "Enter the name of your company.",
+        firstname: "Enter your first name.",
+        name: "Enter your last name.",
+        mail: "Enter a valid email address, for example name@example.com.",
+        phone: "Enter 0 and 9 digits, or + with your country code and number, without spaces.",
+        message: "Your message is too long: 2,000 characters at most.",
+      }
+    : {
+        company: "Indiquez le nom de votre entreprise.",
+        firstname: "Indiquez votre prénom.",
+        name: "Indiquez votre nom.",
+        mail: "Indiquez une adresse e-mail valide, par exemple nom@exemple.fr.",
+        phone: "Indiquez 0 et 9 chiffres, ou + suivi de l'indicatif du pays et du numéro, sans espace.",
+        message: "Votre message est trop long : 2000 caractères au plus.",
+      };
 
   function fieldError(name, message) {
     var input = form.elements[name];
@@ -49,16 +57,19 @@
   }
 
   function clearErrors() {
-    Object.keys(FIELD_ERRORS).forEach(function (name) { fieldError(name, ""); });
+    Object.keys(FIELD_ERRORS).forEach(function (name) {
+      fieldError(name, "");
+    });
   }
 
   // With JS, this script shows its own lasting messages instead of the browser's passing bubbles.
   form.noValidate = true;
   Object.keys(FIELD_ERRORS).forEach(function (name) {
     var input = form.elements[name];
-    if (input) input.addEventListener("input", function () {
-      if (input.validity.valid) fieldError(name, "");
-    });
+    if (input)
+      input.addEventListener("input", function () {
+        if (input.validity.valid) fieldError(name, "");
+      });
   });
 
   // One key per submission, sent with each of its attempts: the server stores a submission once even
@@ -68,7 +79,7 @@
   keyField.name = "key";
   form.appendChild(keyField);
   function newKey() {
-    keyField.value = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "";
+    keyField.value = window.crypto && crypto.randomUUID ? crypto.randomUUID() : "";
     keyField.disabled = !keyField.value;
   }
   newKey();
@@ -87,14 +98,20 @@
     Object.keys(FIELD_ERRORS).forEach(function (name) {
       if (form.elements[name]) draft[name] = form.elements[name].value;
     });
-    try { sessionStorage.setItem(DRAFT, JSON.stringify(draft)); } catch (e) { /* storage refused */ }
+    try {
+      sessionStorage.setItem(DRAFT, JSON.stringify(draft));
+    } catch {
+      /* storage refused */
+    }
   }
   function restoreDraft() {
     var draft = null;
     try {
       draft = JSON.parse(sessionStorage.getItem(DRAFT) || "null");
       sessionStorage.removeItem(DRAFT);
-    } catch (e) { draft = null; }
+    } catch {
+      draft = null;
+    }
     if (!draft) return;
     Object.keys(FIELD_ERRORS).forEach(function (name) {
       if (form.elements[name] && typeof draft[name] === "string") form.elements[name].value = draft[name];
@@ -125,32 +142,36 @@
 
   async function postWithRetry(body) {
     // Server rate-limits /contact at 2 req / 6 s per IP: 2 attempts at most by default.
-    var retries = setting("contact-retries", 1);
-    var timeoutMs = setting("contact-timeout-ms", 8000);
-    var delayMs = setting("contact-retry-delay-ms", 300);
-    for (var attempt = 0; attempt <= retries; attempt++) {
-      var ctrl = new AbortController();
-      var t = setTimeout(function () { ctrl.abort(); }, timeoutMs);
+    const retries = setting("contact-retries", 1);
+    const timeoutMs = setting("contact-timeout-ms", 8000);
+    const delayMs = setting("contact-retry-delay-ms", 300);
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      const ctrl = new AbortController();
+      const t = setTimeout(function () {
+        ctrl.abort();
+      }, timeoutMs);
       try {
         // fetchWithProof (proof.js): when the server asks a proof of work, near a limit, it computes it
-        var send = window.fetchWithProof || fetch;
-        var res = await send("/contact", {
+        const send = window.fetchWithProof || fetch;
+        const res = await send("/contact", {
           method: "POST",
           body: body,
           redirect: "manual",
-          signal: ctrl.signal
+          signal: ctrl.signal,
         });
         clearTimeout(t);
         // 302 (opaqueredirect after backend success) or 2xx counts as success.
         if (res.type === "opaqueredirect" || res.ok) return res;
         // 4xx: do not retry, surface the error.
-        if (res.status < 500) throw Object.assign(new Error("HTTP " + res.status), {response: res});
+        if (res.status < 500) throw Object.assign(new Error("HTTP " + res.status), { response: res });
         if (attempt === retries) throw new Error("HTTP " + res.status);
       } catch (e) {
         clearTimeout(t);
-        if (attempt === retries) throw e;
+        if (attempt === retries || e.response) throw e;
       }
-      await new Promise(function (r) { setTimeout(r, delayMs * Math.pow(2, attempt)); });
+      await new Promise(function (r) {
+        setTimeout(r, delayMs * 2 ** attempt);
+      });
     }
   }
 
@@ -183,9 +204,13 @@
     var res = err && err.response;
     if (res && res.status === 429) return showStatus(STRINGS.tooMany, "w3-text-red");
     if (res && res.status === 400) {
-      var fields = [];
-      try { fields = (await res.json()).fields || []; } catch (e) { fields = []; }
-      var shown = fields.filter(function (name) {
+      let fields = [];
+      try {
+        fields = (await res.json()).fields || [];
+      } catch {
+        fields = [];
+      }
+      const shown = fields.filter(function (name) {
         return FIELD_ERRORS[name] && fieldError(name, FIELD_ERRORS[name]);
       });
       if (shown.length > 0 && shown.length === fields.length) {

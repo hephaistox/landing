@@ -37,6 +37,7 @@
 (def ^:private stats? (to :get "/stats"))
 (def ^:private contact? (to :post "/contact"))
 (def ^:private csp-report? (to :post "/csp-report"))
+(def ^:private preferences? (to :post "/preferences"))
 (def ^:private vigie? (to :post "/vigie"))
 (defn- api-docs? [{:keys [uri]}] (and uri (.startsWith ^String uri "/api")))
 
@@ -133,6 +134,16 @@
      :window-ms hour-ms
      :max 2000
      :match csp-report?}
+    ;; mode d'affichage et langue: a choice writes nothing but the visitor's own cookies
+    {:name :preferences
+     :window-ms minute-ms
+     :max 30
+     :match preferences?}
+    {:name :preferences-global
+     :scope :global
+     :window-ms minute-ms
+     :max 1000
+     :match preferences?}
     ;; documentation de l'API (la app only, REQ-LND-006)
     {:name :api-docs
      :window-ms minute-ms

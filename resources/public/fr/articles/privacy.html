@@ -38,7 +38,6 @@
   <link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/privacy.html"/>
   <link rel="alternate" hreflang="x-default" href="https://hephaistox.fr/fr/articles/privacy.html"/>
 <script src="/js/errors.js"></script>
-<script src="/js/theme.js"></script>
 </head>
 <body class="w3-large w3-row">
   <a class="skip-link" href="#article-content">Aller au contenu</a>
@@ -71,18 +70,13 @@
     <script src="/js/menu.js"></script>
 <!-- END:LEFT-MENU -->
   </div>
-  <div class="w3-col s12 m12 l10" id="article-content" role="main">    <header class="w3-panel w3-display-container w3-margin" id="header">
-      <div class="w3-display-left">
-        <div class="w3-bar">
-          <a class="menu-open w3-button w3-xlarge w3-hide-large w3-margin" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Ouvrir le menu</span></a>
-        </div>
-      </div>
-      <div class="w3-right">
-        <div class="w3-bar">
-          <a class="w3-button w3-right" href="/en/articles/privacy.html" hreflang="en" lang="en" data-lang="en">en<span class="sr-only"> (English)</span></a><a class="w3-button w3-right" href="/fr/articles/privacy.html" hreflang="fr" lang="fr" aria-current="true" data-lang="fr"><u>fr</u><span class="sr-only"> (Français)</span></a>
-        </div>
-      </div>
+  <div class="w3-col s12 m12 l10" id="article-content" role="main">
+    <!-- BEGIN:ARTICLE-HEADER -->
+    <header class="article-header" id="header">
+      <a class="menu-open w3-button w3-xlarge w3-hide-large" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Ouvrir le menu</span></a>
+      <!-- PREFERENCES -->
     </header>
+<!-- END:ARTICLE-HEADER -->
     <div>
       <article class="text w3-main w3-row st-f4ba24">
         <article class="text">
@@ -120,7 +114,22 @@
             <li><b>Quand :</b> seulement quand le site vous signale que la page est périmée et que vous la rechargez par le bouton proposé. Il contient alors les champs du formulaire ; il n'est envoyé nulle part et ne sert qu'à remplir de nouveau le formulaire.</li>
             <li><b>Durée :</b> le temps du rechargement. La page rechargée l'efface dès qu'elle l'a lu ; à défaut, il disparaît à la fermeture de l'onglet.</li>
           </ul>
-          <p>Ces deux cookies et ce brouillon sont les seules données que le site dépose dans votre navigateur. Indispensables à un service que vous demandez, ils ne requièrent pas de consentement. Le site n'utilise aucun traceur ni outil de mesure d'audience tiers.</p>
+          <h3>L'état de la démonstration Monte-Carlo</h3>
+          <ul>
+            <li><b>Données :</b> l'étape où vous êtes, la voix, les réglages et le niveau choisis, gardés dans le stockage local de votre navigateur ; ce n'est pas un cookie, et rien n'en est envoyé.</li>
+            <li><b>Finalité :</b> vous rendre la démonstration là où vous l'avez laissée.</li>
+            <li><b>Quand :</b> dès que la page <a href="montecarlo.html">Monte-Carlo</a> affiche la démonstration, et sur cette page seulement.</li>
+            <li><b>Durée :</b> jusqu'à ce que vous effaciez les données de ce site dans votre navigateur.</li>
+          </ul>
+          <p>Ces deux cookies, ce brouillon et l'état de cette démonstration sont les seules données que le site dépose dans votre navigateur. Aucune ne sert à vous suivre. Le site n'utilise aucun traceur ni outil de mesure d'audience tiers.</p>
+          <h3>La limitation des requêtes</h3>
+          <ul>
+            <li><b>Données :</b> l'adresse IP, et l'empreinte formée de cette adresse, du navigateur et de la langue qu'il annonce ; le serveur ne les garde que hachées, en mémoire, jamais en base.</li>
+            <li><b>Finalité :</b> la sécurité : ralentir ou refuser une source qui envoie trop de requêtes.</li>
+            <li><b>Base légale :</b> notre intérêt légitime à protéger le site (RGPD, article 6.1.f).</li>
+            <li><b>Durée de conservation :</b> 24 heures au plus, et jamais au-delà d'un redémarrage du serveur.</li>
+            <li><b>Destinataires :</b> aucun.</li>
+          </ul>
           <h3>Les journaux du serveur</h3>
           <p>Comme tout serveur web, celui de notre hébergeur enregistre pour chaque requête l'adresse IP, la page demandée et l'heure. Ces journaux servent uniquement à la sécurité et au bon fonctionnement du site (base légale : intérêt légitime, article 6.1.f). Notre hébergeur, Clever Cloud, les conserve 7 jours, puis les efface.</p>
           <h3>Les comptes de fréquentation</h3>
@@ -135,7 +144,7 @@
           <h2>Vos droits</h2>
           <p>Vous pouvez demander l'accès à vos données, leur rectification, leur effacement, la limitation de leur traitement, vous opposer à ce traitement, et recevoir vos données dans un format lisible par machine (portabilité). Écrivez à <a href="mailto:info@hephaistox.fr">info@hephaistox.fr</a> <button class="copy-mail" type="button" data-copy="info@hephaistox.fr" hidden>Copier l'adresse</button> ; nous répondons sous un mois.</p>
           <p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la <a class="external" href="https://www.cnil.fr/fr/plaintes">CNIL<span class="ext-note"> (site externe)</span></a>.</p>
-          <p class="w3-small">Mise à jour le 11 décembre 2026.</p>
+          <p class="w3-small">Mise à jour le 24 décembre 2026.</p>
         </article>
       </article>
     </div>
@@ -160,7 +169,7 @@
     </div>
 <!-- END:FOOTER -->
   </footer>
-<script src="/js/lang.js"></script>
+<script src="/js/preferences.js"></script>
 <script src="/js/printable.js"></script>
 <script src="/js/copy-mail.js"></script>
 </body>

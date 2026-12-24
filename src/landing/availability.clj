@@ -31,13 +31,21 @@
    "LANDING_AVAILABILITY_URL"
    "https://raw.githubusercontent.com/hephaistox/vigie-mesures/main/availability.json"))
 
-(def target "La disponibilité visée sur un mois (socle:REQ-EXP-003)." 0.995)
+(def target
+  "La disponibilité visée sur un mois (socle:REQ-EXP-003), réglable (socle:REQ-TST-006)."
+  (config/env-double "LANDING_AVAILABILITY_TARGET" 0.995))
 
 (def ^:private mapper (json/object-mapper {:decode-key-fn true}))
 
+(defn- passing?
+  "Si une réponse de statut `status` dit une cause passagère, que la même demande peut ne plus rencontrer : la
+  source est surchargée ou en panne. Un 404, lui, se répéterait."
+  [status]
+  (or (contains? #{408 425 429} status) (<= 500 status)))
+
 (defn fetch
   "Le bilan de disponibilité (clés en mots-clés), ou nil quand il ne peut pas être lu : l'appelant
-  continue sans."
+  continue sans ; `:refused` quand le redemander ne servirait à rien."
   ([] (fetch availability-url))
   ([url]
    (try (let [resp (.send (-> (HttpClient/newBuilder)
@@ -51,7 +59,11 @@
                               (.header "User-Agent" "hephaistox-landing (availability)")
                               .build)
                           (HttpResponse$BodyHandlers/ofString))]
-          (when (= 200 (.statusCode resp)) (json/read-value (.body resp) mapper)))
+          (cond
+            (= 200 (.statusCode resp)) (json/read-value (.body resp) mapper)
+            (passing? (.statusCode resp)) nil
+            :else (do (core-log/warn (str "availability: refused, HTTP " (.statusCode resp)))
+                      :refused)))
         (catch Exception e
           (core-log/warn (str "availability: not read: " (.getName (class e))))
           nil))))
@@ -265,19 +277,23 @@
   (:fetched-at @report-state))
 
 (defn refresh!
-  "Relit le bilan et le publie dans l'état si la lecture a réussi ; dit si elle a réussi."
+  "Relit le bilan et le publie dans l'état si la lecture a réussi. Rend vrai, nil quand la lecture est à reprendre,
+  `:refused` quand elle ne l'est pas."
   []
   (when-let [report (fetch)]
-    (swap! report-state (fn [s]
-                          {:report report
-                           :version (inc (:version s))
-                           :fetched-at (clock/now-ms)}))
-    (core-log/info (str "availability: refreshed (" (:availability report) ")"))
-    true))
+    (if (= :refused report)
+      :refused
+      (do (swap! report-state (fn [s]
+                                {:report report
+                                 :version (inc (:version s))
+                                 :fetched-at (clock/now-ms)}))
+          (core-log/info (str "availability: refreshed (" (:availability report) ")"))
+          true))))
 
 (defn refresh-with-retries!
-  "`refresh!`, repris tant qu'il échoue : `retries` fois au plus, après une attente qui double à chaque
-  fois à partir de `base-ms` (socle:REQ-EXP-006). Une panne passagère de la source au démarrage ne laisse pas la
+  "`refresh!`, repris tant qu'il échoue pour une cause passagère : `retries` fois au plus, après une attente qui
+  double à chaque fois à partir de `base-ms`, augmentée d'une part aléatoire de la moitié au plus
+  (socle:REQ-EXP-006). Une panne passagère de la source au démarrage ne laisse pas la
   page un jour entier sans mesure. `sleep` attend un nombre de millisecondes (tests)."
   ([]
    (refresh-with-retries! (config/env-long "LANDING_AVAILABILITY_MAX_RETRIES" 5)
@@ -287,7 +303,8 @@
    (loop [attempt 0]
      (or (refresh!)
          (when (< attempt retries)
-           (sleep (* base-ms (bit-shift-left 1 attempt)))
+           (let [wait (* base-ms (bit-shift-left 1 attempt))]
+             (sleep (+ wait (long (rand (/ wait 2))))))
            (recur (inc attempt)))))))
 
 (defstate refresher

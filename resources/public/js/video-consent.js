@@ -4,15 +4,17 @@
 // comes from css/custom.css (.video-slot). Without JavaScript the placeholder stays hidden, its button would
 // do nothing: the link under it leads to the video (socle:REQ-SOB-001).
 (function () {
-  document.querySelectorAll('[data-video-consent]').forEach(function (box) {
+  document.querySelectorAll("[data-video-consent]").forEach(function (box) {
     box.hidden = false;
-    box.querySelector('button').addEventListener('click', function () {
-      var iframe = document.createElement('iframe');
-      iframe.src = box.getAttribute('data-src') + (box.getAttribute('data-src').indexOf('?') < 0 ? '?' : '&') + 'autoplay=1';
-      iframe.title = box.getAttribute('data-title');
-      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    box.querySelector("button").addEventListener("click", function () {
+      var iframe = document.createElement("iframe");
+      iframe.src =
+        box.getAttribute("data-src") + (box.getAttribute("data-src").indexOf("?") < 0 ? "?" : "&") + "autoplay=1";
+      iframe.title = box.getAttribute("data-title");
+      iframe.allow =
+        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
       iframe.allowFullscreen = true;
-      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
       box.replaceChildren(iframe);
       iframe.focus();
     });

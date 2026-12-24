@@ -11,7 +11,7 @@
   | `SMTP_USER`, `SMTP_PASSWORD`       | none: no e-mail   | its account |
   | `LANDING_OPERATOR_MAIL`            | the operator's    | who receives notifications and alerts (`landing.mail`) |
   | `LANDING_PORT`                     | 8080              | the port the server listens on |
-  | `LANDING_CLOCK_OFFSET_MS`          | 0                 | moves the site's clock, on the la app (`landing.clock`) |
+  | `LANDING_CLOCK_OFFSET_MS`          | 0                 | moves the site's clock, on the la app without an SMTP account (`landing.clock`, `landing.startup`) |
   | `LANDING_REQUEST_TIMEOUT_MS`       | 7000              | a request is interrupted after it (`landing.handler`) |
   | `LANDING_MAX_BODY_BYTES`           | 1 MiB             | longest request body (`landing.web-server`) |
   | `LANDING_MAX_LINE_BYTES`           | 8192              | longest request or header line |
@@ -50,6 +50,7 @@
   | `LANDING_VIGIE_SILENCE_MIN`        | 5                 | minutes without a heartbeat before that alert |
   | `LANDING_VIGIE_CHECK_S`            | 60                | how often the heartbeat's age is looked at |
   | `LANDING_AVAILABILITY_URL`         | vigie-mesures     | where the availability is read (`landing.availability`) |
+  | `LANDING_AVAILABILITY_TARGET`      | 0.995             | the availability aimed at over a month |
   | `LANDING_AVAILABILITY_PERIOD_MIN`  | 1440              | how often it is read again |
   | `LANDING_AVAILABILITY_MAX_RETRIES` | 5                 | a failed reading is tried again, `_RETRY_BASE_MS` (60000) apart, doubled |
   | `LANDING_AVAILABILITY_TIMEOUT_MS`  | 10000             | reading it, with `_CONNECT_TIMEOUT_MS` (5000) to connect |"

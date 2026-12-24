@@ -38,7 +38,6 @@
   <link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/privacy.html"/>
   <link rel="alternate" hreflang="x-default" href="https://hephaistox.fr/fr/articles/privacy.html"/>
 <script src="/js/errors.js"></script>
-<script src="/js/theme.js"></script>
 </head>
 <body class="w3-large w3-row">
   <a class="skip-link" href="#article-content">Skip to content</a>
@@ -71,18 +70,13 @@
     <script src="/js/menu.js"></script>
 <!-- END:LEFT-MENU -->
   </div>
-  <div class="w3-col s12 m12 l10" id="article-content" role="main">    <header class="w3-panel w3-display-container w3-margin" id="header">
-      <div class="w3-display-left">
-        <div class="w3-bar">
-          <a class="menu-open w3-button w3-xlarge w3-hide-large w3-margin" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Open the menu</span></a>
-        </div>
-      </div>
-      <div class="w3-right">
-        <div class="w3-bar">
-          <a class="w3-button w3-right" href="/en/articles/privacy.html" hreflang="en" lang="en" aria-current="true" data-lang="en"><u>en</u><span class="sr-only"> (English)</span></a><a class="w3-button w3-right" href="/fr/articles/privacy.html" hreflang="fr" lang="fr" data-lang="fr">fr<span class="sr-only"> (Français)</span></a>
-        </div>
-      </div>
+  <div class="w3-col s12 m12 l10" id="article-content" role="main">
+    <!-- BEGIN:ARTICLE-HEADER -->
+    <header class="article-header" id="header">
+      <a class="menu-open w3-button w3-xlarge w3-hide-large" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Open the menu</span></a>
+      <!-- PREFERENCES -->
     </header>
+<!-- END:ARTICLE-HEADER -->
     <div>
       <article class="text w3-main w3-row st-f4ba24">
         <article class="text">
@@ -120,7 +114,22 @@
             <li><b>When:</b> only when the website tells you the page is out of date and you reload it with the button offered. It then holds the fields of the form; it is sent nowhere and only serves to fill in the form again.</li>
             <li><b>Duration:</b> the time of the reload. The reloaded page deletes it as soon as it has read it; failing that, it disappears when the tab is closed.</li>
           </ul>
-          <p>These two cookies and this draft are the only data the website stores in your browser. Strictly necessary for a service you ask for, they need no consent. The website uses no tracker or third-party audience measurement.</p>
+          <h3>The state of the Monte-Carlo demonstration</h3>
+          <ul>
+            <li><b>Data:</b> the step you are at, the voice, the settings and the level chosen, kept in your browser's local storage; it is not a cookie, and nothing of it is sent.</li>
+            <li><b>Purpose:</b> giving you back the demonstration where you left it.</li>
+            <li><b>When:</b> as soon as the <a href="montecarlo.html">Monte-Carlo</a> page shows the demonstration, and on that page only.</li>
+            <li><b>Duration:</b> until you delete this website's data in your browser.</li>
+          </ul>
+          <p>These two cookies, this draft and the state of this demonstration are the only data the website stores in your browser. None of them serves to track you. The website uses no tracker or third-party audience measurement.</p>
+          <h3>Request limits</h3>
+          <ul>
+            <li><b>Data:</b> the IP address, and the fingerprint made of that address, the browser and the language it announces; the server only keeps them hashed, in memory, never in the database.</li>
+            <li><b>Purpose:</b> security: slowing down or refusing a source that sends too many requests.</li>
+            <li><b>Legal basis:</b> our legitimate interest in protecting the website (GDPR, article 6.1.f).</li>
+            <li><b>Retention:</b> 24 hours at most, and never beyond a restart of the server.</li>
+            <li><b>Recipients:</b> none.</li>
+          </ul>
           <h3>Server logs</h3>
           <p>Like any web server, our host's records for each request the IP address, the page asked for and the time. These logs only serve the security and proper working of the website (legal basis: legitimate interest, article 6.1.f). Our host, Clever Cloud, keeps them for 7 days, then deletes them.</p>
           <h3>Visit counts</h3>
@@ -135,7 +144,7 @@
           <h2>Your rights</h2>
           <p>You can ask to access your data, have it corrected or erased, restrict its processing, object to that processing, and receive your data in a machine-readable format (portability). Write to <a href="mailto:info@hephaistox.fr">info@hephaistox.fr</a> <button class="copy-mail" type="button" data-copy="info@hephaistox.fr" hidden>Copy address</button>; we answer within one month.</p>
           <p>If you believe your rights are not respected, you can complain to the French data protection authority, the <a class="external" href="https://www.cnil.fr/en/">CNIL<span class="ext-note"> (external site)</span></a>.</p>
-          <p class="w3-small">Updated on 11 December 2026.</p>
+          <p class="w3-small">Updated on 24 December 2026.</p>
         </article>
       </article>
     </div>
@@ -160,7 +169,7 @@
     </div>
 <!-- END:FOOTER -->
   </footer>
-<script src="/js/lang.js"></script>
+<script src="/js/preferences.js"></script>
 <script src="/js/printable.js"></script>
 <script src="/js/copy-mail.js"></script>
 </body>

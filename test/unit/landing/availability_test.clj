@@ -81,11 +81,35 @@
     (with-redefs [sut/fetch (fn [] (when (< 2 (swap! reads inc)) report))]
       (is (sut/refresh-with-retries! 5 1000 #(swap! slept conj %)))
       (is (= 3 @reads))
-      (is (= [1000 2000] @slept) "the wait doubles"))
+      (is (<= 1000 (first @slept) 1500 2000 (second @slept) 3000)
+          "the wait doubles, plus a random part"))
     (reset! slept [])
     (with-redefs [sut/fetch (constantly nil)]
       (is (nil? (sut/refresh-with-retries! 3 1000 #(swap! slept conj %))))
-      (is (= [1000 2000 4000] @slept) "bounded: the next daily read takes over"))))
+      (is (= 3 (count @slept)) "bounded: the next daily read takes over"))
+    (reset! slept [])
+    (with-redefs [sut/fetch (constantly :refused)]
+      (sut/refresh-with-retries! 3 1000 #(swap! slept conj %))
+      (is (= [] @slept) "an answer that would come back the same is not asked again"))))
+
+(deftest only-a-passing-failure-is-retried-test
+  ;; socle:REQ-EXP-006, against a local server
+  (let [status (atom 404)
+        server (com.sun.net.httpserver.HttpServer/create (java.net.InetSocketAddress. "127.0.0.1" 0)
+                                                         0)]
+    (.createContext
+     server
+     "/"
+     (reify
+      com.sun.net.httpserver.HttpHandler
+        (handle [_ exchange] (.sendResponseHeaders exchange @status -1) (.close exchange))))
+    (.start server)
+    (try (let [url (str "http://127.0.0.1:" (.getPort (.getAddress server)) "/availability.json")]
+           (is (= :refused (sut/fetch url)))
+           (doseq [s [429 500 503]]
+             (reset! status s)
+             (is (nil? (sut/fetch url)) (str s))))
+         (finally (.stop server 0)))))
 
 (deftest inject-test
   (let [page (str "<section>\n"

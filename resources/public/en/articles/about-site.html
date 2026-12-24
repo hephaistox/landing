@@ -38,7 +38,6 @@
   <link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/about-site.html"/>
   <link rel="alternate" hreflang="x-default" href="https://hephaistox.fr/fr/articles/about-site.html"/>
 <script src="/js/errors.js"></script>
-<script src="/js/theme.js"></script>
 </head>
 <body class="w3-large w3-row">
   <a class="skip-link" href="#article-content">Skip to content</a>
@@ -72,31 +71,25 @@
 <!-- END:LEFT-MENU -->
   </div>
   <div class="w3-col s12 m12 l10" id="article-content" role="main">
-      <header class="w3-panel w3-display-container w3-margin" id="header">
-      <div class="w3-display-left">
-        <div class="w3-bar">
-          <a class="menu-open w3-button w3-xlarge w3-hide-large w3-margin" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Open the menu</span></a>
-        </div>
-      </div>
-      <div class="w3-right">
-        <div class="w3-bar">
-          <a class="w3-button w3-right" href="/en/articles/about-site.html" hreflang="en" lang="en" aria-current="true" data-lang="en"><u>en</u><span class="sr-only"> (English)</span></a><a class="w3-button w3-right" href="/fr/articles/about-site.html" hreflang="fr" lang="fr" data-lang="fr">fr<span class="sr-only"> (Français)</span></a>
-        </div>
-      </div>
+    <!-- BEGIN:ARTICLE-HEADER -->
+    <header class="article-header" id="header">
+      <a class="menu-open w3-button w3-xlarge w3-hide-large" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Open the menu</span></a>
+      <!-- PREFERENCES -->
     </header>
+<!-- END:ARTICLE-HEADER -->
     <div>
       <article class="text w3-main w3-row st-f4ba24">
         <h1>Performance</h1>
-        <p>What this website commits to, what checks it, and what is not reached yet. Status on 11 December 2026.</p>
+        <p>What this website commits to, what checks it, and what is not reached yet. Status on 24 December 2026.</p>
         <h2>No banner, no tracker</h2>
         <p>The website does not ask for your consent: it sets no tracker that would need it (no advertising, no profiling, no third-party measurement tool). It counts its own visits, as anonymous totals, without any cookie or identifier for that.</p>
-        <p>It stores only two cookies and a draft. The cookies are <code>lang</code> and <code>theme</code>, set only when you choose a language other than your browser's or a light or dark mode; it keeps these choices for a year. It also keeps in your tab, under the name <code>contact-draft</code>, what you typed in the contact form, only when you reload that page once it is out of date; it deletes it as soon as the page is reloaded. YouTube can only set its own if you start the video on the Rivalis page. <a href="privacy.html">Privacy policy</a>.</p>
+        <p>It stores only two cookies, a draft and, on the Monte-Carlo page, the state of the demonstration. The cookies are <code>lang</code> and <code>theme</code>, set only when you choose a language other than your browser's or a light or dark mode; it keeps these choices for a year. It also keeps in your tab, under the name <code>contact-draft</code>, what you typed in the contact form, only when you reload that page once it is out of date; it deletes it as soon as the page is reloaded. The Monte-Carlo demonstration keeps in your browser the step, the voice, the settings and the level you are at. YouTube can only set its own if you start the video on the Rivalis page. <a href="privacy.html">Privacy policy</a>.</p>
         <h2>Personal data</h2>
-        <p>The only data collected is the contact form's, processed under the GDPR and hosted in France by Clever Cloud; its notification and the acknowledgment go through OVH's mail service, in France too. <a href="privacy.html">Privacy policy</a>.</p>
+        <p>The data you give us is the contact form's, processed under the GDPR and hosted in France by Clever Cloud; its notification and the acknowledgment go through OVH's mail service, in France too. For its security, the website also limits requests by address, kept hashed in memory for 24 hours at most. <a href="privacy.html">Privacy policy</a>.</p>
                 <h2>Accessibility</h2>
         <p>The website aims for WCAG 2.2 level AA and partially conforms to it. <a href="accessibility.html">Accessibility statement</a>, with the list of known defects. Every page of each version is checked automatically (axe-core, WCAG 2.2 A and AA rules) in light and dark mode, on large and small screens: see the measures below. This check does not replace a manual audit, which has not been done.</p>
         <h2>Sobriety</h2>
-        <p>Pages are static HTML files, with no JavaScript library; a few small scripts only add the language, the menu, printing, the video and copying e-mail addresses. Text uses the system fonts, icons are limited to those shown, images are compressed and loaded when needed. Each file is downloaded once for as long as it does not change. The weight, JavaScript, EcoIndex and share of the loaded code the page uses are measured at each version on each main page: see below. The pages measured are set by the <a class="external" href="https://github.com/hephaistox/landing/blob/main/specs/landing.sysreq">website's requirements<span class="ext-note"> (external site)</span></a>, written in French.</p>
+        <p>Pages are static HTML files, with no JavaScript library; a few small scripts only add the immediate change of language and mode, the menu, printing, the video and copying e-mail addresses. Text uses the system fonts, icons are limited to those shown, images are compressed and loaded when needed. Each file is downloaded once for as long as it does not change. The weight, JavaScript, EcoIndex and share of the loaded code the page uses are measured at each version on each main page: see below. The pages measured are set by the <a class="external" href="https://github.com/hephaistox/landing/blob/main/specs/landing.sysreq">website's requirements<span class="ext-note"> (external site)</span></a>, written in French.</p>
         <h2>Security</h2>
         <p>Every exchange is encrypted: the website enforces HTTPS and the database only accepts encrypted connections. The server refuses form submissions sent from another website, rate-limits requests and reveals no internal detail in its errors. A strict content security policy (CSP) is enforced: no inline script or style. A version is only deployed if none of its dependencies has a known vulnerability and all its links to other websites answer. The rate limits, the bounds on inputs and the content security policy are detailed in the <a class="external" href="https://github.com/hephaistox/landing/blob/main/specs/landing.sysreq">website's requirements<span class="ext-note"> (external site)</span></a>, written in French.</p>
         <h2>Every screen</h2>
@@ -118,9 +111,10 @@
           <li>Only the operator can read these logs, but the hosting provider does not record each reading. Nothing is planned: a single person has access, and they hold no contact request.</li>
           <li>Our trial environment sends its e-mails with the same account as the website: only the operator fills in the form there. Nothing is planned: a second sending account is not justified for a website run by one person.</li>
           <li>The contact form keeps what you typed in your tab, under the name <code>contact-draft</code>, while an out-of-date page is reloaded, whereas our rules only allow storing a visitor's display preferences. Nothing is planned to remove it: without it, what you typed would be lost on reload.</li>
-          <li>The rate limits, the security events and a few other states of the server are kept in memory only: a restart resets them, and if your contact request is sent again at that very moment, it may be stored twice. During a deployment two servers run for a few minutes: an alert or an acknowledgement may then be sent twice. Your request itself is stored in the database and is not lost. Nothing is planned: a duplicate shows when read and only costs one e-mail.</li>
+          <li>The rate limits, the security events and a few other states of the server are kept in memory only: a restart resets them, and if your contact request is sent again at that very moment, it may be stored twice. During a deployment two servers run for a few minutes: an alert or an acknowledgement may then be sent twice. Nothing is planned: a duplicate shows when read and only costs one e-mail.</li>
+          <li>When the database does not answer, your contact request is confirmed to you while it is still kept in memory only. It would only be lost if, at the same time, the e-mail that tells us did not leave and the server stopped before the database came back. Nothing is planned: a database without interruption would be out of proportion for a form so little used.</li>
+          <li>The Monte-Carlo page loads up to 240 KB of compressed JavaScript, for 50 KB aimed at on the other pages: the demonstration carries the libraries that run it. Nothing is planned: meeting that threshold would mean rewriting it without them.</li>
           <li>Older versions of the public source code still name the address of an application at our hosting provider; the current version holds none, nor any security limit in force. Nothing is planned: that address gives no access, and rewriting the code's history would not erase all its copies.</li>
-          <li>Without JavaScript, the choice between light, dark and automatic mode is not offered: the website then follows the mode of your device. Nothing is planned: offering it without JavaScript would take a round trip to the server for each choice.</li>
           <li>Each page only uses about 30% of the CSS and JavaScript code it loads, for 70% aimed at: the W3.CSS style sheet is loaded whole. Planned: cut it down to the rules the site uses, as we did for the icons.</li>
           <li>A version reaches our trial environment before its automated tests have finished; it only reaches this website once they have passed. We are working on it: the trial environment will also receive the version already tested.</li>
           <li>Some of our rules can only be checked at our hosting provider (hosting location, real retention of the logs, deployment without interruption) or by hand in a browser (text enlarged to 200%, spacing, forced colours): we observe them through a dated survey, not at each version. Nothing else is planned: doing it again at each version is out of proportion for a website run by one person.</li>
@@ -149,7 +143,7 @@
     </div>
 <!-- END:FOOTER -->
   </footer>
-<script src="/js/lang.js"></script>
+<script src="/js/preferences.js"></script>
 <script src="/js/printable.js"></script>
 </body>
 </html>

@@ -38,7 +38,6 @@
   <link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/about-site.html"/>
   <link rel="alternate" hreflang="x-default" href="https://hephaistox.fr/fr/articles/about-site.html"/>
 <script src="/js/errors.js"></script>
-<script src="/js/theme.js"></script>
 </head>
 <body class="w3-large w3-row">
   <a class="skip-link" href="#article-content">Aller au contenu</a>
@@ -71,31 +70,26 @@
     <script src="/js/menu.js"></script>
 <!-- END:LEFT-MENU -->
   </div>
-  <div class="w3-col s12 m12 l10" id="article-content" role="main">    <header class="w3-panel w3-display-container w3-margin" id="header">
-      <div class="w3-display-left">
-        <div class="w3-bar">
-          <a class="menu-open w3-button w3-xlarge w3-hide-large w3-margin" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Ouvrir le menu</span></a>
-        </div>
-      </div>
-      <div class="w3-right">
-        <div class="w3-bar">
-          <a class="w3-button w3-right" href="/en/articles/about-site.html" hreflang="en" lang="en" data-lang="en">en<span class="sr-only"> (English)</span></a><a class="w3-button w3-right" href="/fr/articles/about-site.html" hreflang="fr" lang="fr" aria-current="true" data-lang="fr"><u>fr</u><span class="sr-only"> (Français)</span></a>
-        </div>
-      </div>
+  <div class="w3-col s12 m12 l10" id="article-content" role="main">
+    <!-- BEGIN:ARTICLE-HEADER -->
+    <header class="article-header" id="header">
+      <a class="menu-open w3-button w3-xlarge w3-hide-large" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Ouvrir le menu</span></a>
+      <!-- PREFERENCES -->
     </header>
+<!-- END:ARTICLE-HEADER -->
     <div>
       <article class="text w3-main w3-row st-f4ba24">
         <h1>Performances</h1>
-        <p>Ce que ce site s'engage à respecter, ce qui le vérifie, et ce qui n'est pas encore atteint. État au 11 décembre 2026.</p>
+        <p>Ce que ce site s'engage à respecter, ce qui le vérifie, et ce qui n'est pas encore atteint. État au 24 décembre 2026.</p>
         <h2>Ni bandeau ni pisteur</h2>
         <p>Le site ne vous demande pas de consentement : il ne dépose aucun traceur qui en exigerait un (ni publicité, ni profilage, ni outil de mesure tiers). Il compte lui-même ses consultations, en totaux anonymes, sans cookie ni identifiant pour cela.</p>
-        <p>Il ne dépose que deux cookies et un brouillon. Les cookies sont <code>lang</code> et <code>theme</code>, déposés seulement quand vous choisissez une langue différente de celle de votre navigateur ou un mode clair ou sombre ; il garde ces choix un an. Il garde aussi dans votre onglet, sous le nom <code>contact-draft</code>, ce que vous avez saisi dans le formulaire de contact, seulement quand vous rechargez cette page devenue périmée ; il l'efface dès la page rechargée. YouTube ne peut déposer les siens que si vous lancez la vidéo de la page Rivalis. <a href="privacy.html">Politique de confidentialité</a>.</p>
+        <p>Il ne dépose que deux cookies, un brouillon et, sur la page Monte-Carlo, l'état de la démonstration. Les cookies sont <code>lang</code> et <code>theme</code>, déposés seulement quand vous choisissez une langue différente de celle de votre navigateur ou un mode clair ou sombre ; il garde ces choix un an. Il garde aussi dans votre onglet, sous le nom <code>contact-draft</code>, ce que vous avez saisi dans le formulaire de contact, seulement quand vous rechargez cette page devenue périmée ; il l'efface dès la page rechargée. La démonstration Monte-Carlo garde dans votre navigateur l'étape, la voix, les réglages et le niveau où vous en êtes. YouTube ne peut déposer les siens que si vous lancez la vidéo de la page Rivalis. <a href="privacy.html">Politique de confidentialité</a>.</p>
         <h2>Données personnelles</h2>
-        <p>Les seules données collectées sont celles du formulaire de contact, traitées selon le RGPD et hébergées en France par Clever Cloud ; leur notification et l'accusé de réception passent par la messagerie d'OVH, en France aussi. <a href="privacy.html">Politique de confidentialité</a>.</p>
+        <p>Les données que vous nous confiez sont celles du formulaire de contact, traitées selon le RGPD et hébergées en France par Clever Cloud ; leur notification et l'accusé de réception passent par la messagerie d'OVH, en France aussi. Pour sa sécurité, le site limite aussi le débit des requêtes par adresse, gardée hachée en mémoire 24 heures au plus. <a href="privacy.html">Politique de confidentialité</a>.</p>
         <h2>Accessibilité</h2>
         <p>Le site vise le niveau AA des WCAG 2.2 et y est partiellement conforme. <a href="accessibility.html">Déclaration d'accessibilité</a>, avec la liste des défauts connus. Chaque page de chaque version est contrôlée automatiquement (axe-core, règles WCAG 2.2 A et AA) en mode clair et en mode sombre, sur grand et sur petit écran : voir les mesures ci-dessous. Ce contrôle ne remplace pas un audit manuel, qui n'a pas été fait.</p>
         <h2>Sobriété</h2>
-        <p>Les pages sont des fichiers HTML statiques, sans bibliothèque JavaScript ; quelques petits scripts n'ajoutent que la langue, le menu, l'impression, la vidéo et la copie des adresses e-mail. Le texte utilise les polices du système, les icônes se limitent à celles affichées, les images sont compressées et chargées à la demande. Chaque fichier n'est téléchargé qu'une fois tant qu'il ne change pas. Le poids, le JavaScript, l'EcoIndex et la part du code chargé que la page utilise sont mesurés à chaque version sur chaque page principale : voir ci-dessous. Les pages mesurées sont fixées par les <a class="external" href="https://github.com/hephaistox/landing/blob/main/specs/landing.sysreq">exigences du site<span class="ext-note"> (site externe)</span></a>.</p>
+        <p>Les pages sont des fichiers HTML statiques, sans bibliothèque JavaScript ; quelques petits scripts n'ajoutent que le changement immédiat de langue et de mode, le menu, l'impression, la vidéo et la copie des adresses e-mail. Le texte utilise les polices du système, les icônes se limitent à celles affichées, les images sont compressées et chargées à la demande. Chaque fichier n'est téléchargé qu'une fois tant qu'il ne change pas. Le poids, le JavaScript, l'EcoIndex et la part du code chargé que la page utilise sont mesurés à chaque version sur chaque page principale : voir ci-dessous. Les pages mesurées sont fixées par les <a class="external" href="https://github.com/hephaistox/landing/blob/main/specs/landing.sysreq">exigences du site<span class="ext-note"> (site externe)</span></a>.</p>
         <h2>Sécurité</h2>
         <p>Tous les échanges sont chiffrés : le site impose HTTPS et la base de données n'accepte que des connexions chiffrées. Le serveur refuse les envois de formulaire venus d'un autre site, limite le débit des requêtes et ne révèle aucun détail interne dans ses erreurs. Une politique de sécurité du contenu (CSP) stricte est appliquée : aucun script ni style en ligne. Une version n'est déployée que si aucune de ses dépendances n'a de vulnérabilité connue et si tous ses liens vers d'autres sites répondent. Les limites de débit, les bornes des entrées et la politique de sécurité du contenu sont détaillées dans les <a class="external" href="https://github.com/hephaistox/landing/blob/main/specs/landing.sysreq">exigences du site<span class="ext-note"> (site externe)</span></a>.</p>
         <h2>Tous les écrans</h2>
@@ -117,9 +111,10 @@
           <li>Seul l'exploitant peut lire ces journaux, mais l'hébergeur ne trace pas chacune de ses lectures. Rien n'est prévu : une seule personne y a accès, et ils ne contiennent aucune demande de contact.</li>
           <li>Notre environnement d'essai envoie ses e-mails avec le même compte que le site : seul l'exploitant y remplit le formulaire. Rien n'est prévu : un second compte d'envoi ne se justifie pas pour un site tenu par une seule personne.</li>
           <li>Le formulaire de contact garde votre saisie dans votre onglet, sous le nom <code>contact-draft</code>, le temps de recharger une page périmée, alors que nos règles n'admettent, pour un visiteur, que le dépôt de ses préférences d'affichage. Rien n'est prévu pour le retirer : sans lui, votre saisie serait perdue au rechargement.</li>
-          <li>Les limites de débit, les événements de sécurité et quelques autres états du serveur ne sont gardés qu'en mémoire : un redémarrage les remet à zéro, et si votre demande de contact est renvoyée à cet instant, elle peut être enregistrée deux fois. Pendant un déploiement, deux serveurs tournent quelques minutes : une alerte ou un accusé de réception peut alors partir deux fois. Votre demande, elle, est enregistrée en base et ne se perd pas. Rien n'est prévu : un doublon se voit à la lecture et ne coûte qu'un e-mail.</li>
+          <li>Les limites de débit, les événements de sécurité et quelques autres états du serveur ne sont gardés qu'en mémoire : un redémarrage les remet à zéro, et si votre demande de contact est renvoyée à cet instant, elle peut être enregistrée deux fois. Pendant un déploiement, deux serveurs tournent quelques minutes : une alerte ou un accusé de réception peut alors partir deux fois. Rien n'est prévu : un doublon se voit à la lecture et ne coûte qu'un e-mail.</li>
+          <li>Quand la base de données ne répond pas, votre demande de contact vous est confirmée alors qu'elle n'est encore gardée qu'en mémoire. Elle ne se perdrait que si, en même temps, l'e-mail qui nous prévient ne partait pas et que le serveur s'arrêtait avant le retour de la base. Rien n'est prévu : une base sans interruption serait disproportionnée pour un formulaire si peu utilisé.</li>
+          <li>La page Monte-Carlo charge jusqu'à 240 Ko de JavaScript compressé, pour 50 Ko visés sur les autres pages : la démonstration embarque les bibliothèques qui la font tourner. Rien n'est prévu : tenir ce seuil demanderait de la réécrire sans elles.</li>
           <li>D'anciennes versions du code source public citent encore l'adresse d'une application chez notre hébergeur ; la version en cours n'en contient aucune, ni aucune limite de sécurité en vigueur. Rien n'est prévu : cette adresse ne donne aucun accès, et réécrire l'historique du code n'effacerait pas toutes ses copies.</li>
-          <li>Sans JavaScript, le choix entre mode clair, sombre et automatique n'est pas proposé : le site suit alors le mode de votre appareil. Rien n'est prévu : le proposer sans JavaScript demanderait un aller-retour au serveur à chaque choix.</li>
           <li>Chaque page n'utilise qu'environ 30 % du code CSS et JavaScript qu'elle charge, pour 70 % visés : la feuille de style W3.CSS est chargée en entier. Prévu : la réduire aux règles que le site utilise, comme nous l'avons fait pour les icônes.</li>
           <li>Une version arrive sur notre environnement d'essai avant la fin de ses tests automatiques ; elle n'atteint ce site qu'après les avoir réussis. Nous y travaillons : l'environnement d'essai recevra lui aussi la version déjà testée.</li>
           <li>Certaines de nos règles ne se vérifient que chez notre hébergeur (lieu d'hébergement, durée réelle des journaux, déploiement sans interruption) ou à la main dans un navigateur (texte agrandi à 200 %, espacements, couleurs imposées) : nous les constatons par un relevé daté, et non à chaque version. Rien d'autre n'est prévu : le refaire à chaque version est disproportionné pour un site tenu par une seule personne.</li>
@@ -148,7 +143,7 @@
     </div>
 <!-- END:FOOTER -->
   </footer>
-<script src="/js/lang.js"></script>
+<script src="/js/preferences.js"></script>
 <script src="/js/printable.js"></script>
 </body>
 </html>

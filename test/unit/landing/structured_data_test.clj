@@ -20,7 +20,7 @@
   [lang]
   (set (map second
             (re-seq #"href=\"(https://[^\"]+)\""
-                    (slurp (str "resources/fragments/footer." lang ".html"))))))
+                    (slurp (str "tools/fragments/footer." lang ".html"))))))
 
 (deftest home-declares-the-organization-test
   (doseq [lang ["fr" "en"]

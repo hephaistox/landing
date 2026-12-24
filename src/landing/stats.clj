@@ -6,6 +6,7 @@
   (:require
    [auto-core.log          :as core-log]
    [auto-web.domain.counts :as counts-rules]
+   [auto-web.middleware    :refer [exception-trace]]
    [auto-web.ops.stats     :as st]
    [landing.clock          :as clock]
    [landing.config         :as config]
@@ -19,7 +20,7 @@
 (def entry-points
   "The entry points counted under their own name."
   #{"/" "/contact" "/ping" "/health" "/csp-report" "/js-error" "/version" "/stats" "/vigie" "/api"
-    "/fr" "/en"})
+    "/preferences" "/fr" "/en"})
 
 (def bot? counts-rules/bot?)
 (def referrer-domain counts-rules/referrer-domain)
@@ -99,7 +100,7 @@
               (into {}
                     (map (fn [r] [[(str (:STATS/DAY r)) (:STATS/KIND r) (:STATS/NAME r)]
                                   (:STATS/COUNT r)]))))
-         (catch Exception e (core-log/warn (str "stats: not read: " (ex-message e))) {}))
+         (catch Exception e (core-log/warn (str "stats: not read: " (exception-trace e))) {}))
     {}))
 
 (defn stored-count
@@ -115,7 +116,7 @@
                      first
                      :STATS/COUNT)
              0)
-         (catch Exception e (core-log/warn (str "stats: not read: " (ex-message e))) 0))
+         (catch Exception e (core-log/warn (str "stats: not read: " (exception-trace e))) 0))
     0))
 
 (defn all-counts

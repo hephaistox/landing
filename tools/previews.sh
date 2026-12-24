@@ -17,11 +17,15 @@ max_bytes=300000
 chrome="${CHROME:-}"
 if [ -z "$chrome" ]; then
   for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" /usr/bin/google-chrome \
-           /usr/bin/google-chrome-stable /usr/bin/chromium /usr/bin/chromium-browser; do
-    if [ -x "$c" ]; then chrome="$c"; break; fi
+    /usr/bin/google-chrome-stable /usr/bin/chromium /usr/bin/chromium-browser; do
+    if [ -x "$c" ]; then
+      chrome="$c"; break
+    fi
   done
 fi
-[ -n "$chrome" ] || { echo "Chrome not found: set CHROME" >&2; exit 2; }
+[ -n "$chrome" ] || {
+  echo "Chrome not found: set CHROME" >&2; exit 2
+}
 
 if command -v magick > /dev/null; then im=magick; elif command -v convert > /dev/null; then im=convert; else im=""; fi
 

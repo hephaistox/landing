@@ -2,14 +2,12 @@ name: Links
 # Fails when a link to another site does not answer (`bb links`, socle:REQ-CHD-010). Sites that refuse robots are declared
 # in links-ignore.edn. « Deploy » asks for its success on the commit it promotes.
 on:
-  # By hand, by the robots on the branch they propose, whose pushes trigger nothing, and by claude-ship and
-  # claude-promote for a change of texts
+  # By hand, and by the robots on the branch they propose, whose pushes trigger nothing
   workflow_dispatch:
   push:
-    # Once per commit: la and main receive, as it is, a commit already checked on its branch
-    branches: ['**', '!main', '!la', '!measures']
-    # Texts only: nothing to check
-    paths-ignore: ['**.md', '**.org', 'docs/**']
+    # Every commit pushed, whatever the files it changes. On la, a commit already checked on its branch is not checked
+    # again, any other is (actions/accepted, socle:REQ-DPT-018). main only receives what la holds, which Deploy checks
+    branches: ['**', '!main', '!measures', '!gh-pages']
 concurrency:
   # A new push stops the check of the former one
   group: links-${{ github.ref }}
@@ -18,10 +16,17 @@ jobs:
   links:
     permissions:
       contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: commit
+        uses: ./.github/actions/accepted
+        with:
+          workflow: links.yml
       - uses: ./.github/actions/tools
+        if: steps.commit.outputs.accepted != 'true'
       - name: Every link to another site answers
+        if: steps.commit.outputs.accepted != 'true'
         run: bb links

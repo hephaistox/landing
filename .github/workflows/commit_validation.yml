@@ -2,14 +2,12 @@ name: Commit validation
 # Runs `bb gha`, and nothing else: a new check is added there, never here, so the same ones run on the developer's
 # computer (auto-build:REQ-QUA-013, socle:REQ-DPT-001).
 on:
-  # By hand, by the robots on the branch they propose, whose pushes trigger nothing, and by claude-ship and
-  # claude-promote for a change of texts
+  # By hand, and by the robots on the branch they propose, whose pushes trigger nothing
   workflow_dispatch:
   push:
-    # Once per commit: la and main receive, as it is, a commit already checked on its branch
-    branches: ['**', '!main', '!la', '!measures']
-    # Texts only: nothing to check
-    paths-ignore: ['**.md', '**.org', 'docs/**']
+    # Every commit pushed, whatever the files it changes. On la, a commit already checked on its branch is not checked
+    # again, any other is (actions/accepted, socle:REQ-DPT-018). main only receives what la holds, which Deploy checks
+    branches: ['**', '!main', '!measures', '!gh-pages']
 concurrency:
   # A new push stops the check of the former one
   group: validation-${{ github.ref }}
@@ -18,14 +16,25 @@ jobs:
   validation:
     permissions:
       contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - id: commit
+        uses: ./.github/actions/accepted
+        with:
+          workflow: commit_validation.yml
       - uses: ./.github/actions/tools
+        if: steps.commit.outputs.accepted != 'true'
+      - name: Install shellcheck
+        # `bb lint` reads the shell scripts with it, at the version of .github/tool-versions.env (socle:REQ-CHD-012)
+        if: steps.commit.outputs.accepted != 'true'
+        run: bash tools/ci-tools.sh shellcheck
       - name: bb gha
+        if: steps.commit.outputs.accepted != 'true'
         # A dependency source that refuses a download (429), fails (5xx) or does not answer is tried again, 30 then 60 s
         # later; a failing check is not (socle:REQ-CHD-011)
         run: |

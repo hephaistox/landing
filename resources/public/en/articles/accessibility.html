@@ -38,7 +38,6 @@
   <link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/accessibility.html"/>
   <link rel="alternate" hreflang="x-default" href="https://hephaistox.fr/fr/articles/accessibility.html"/>
 <script src="/js/errors.js"></script>
-<script src="/js/theme.js"></script>
 </head>
 <body class="w3-large w3-row">
   <a class="skip-link" href="#article-content">Skip to content</a>
@@ -71,18 +70,13 @@
     <script src="/js/menu.js"></script>
 <!-- END:LEFT-MENU -->
   </div>
-  <div class="w3-col s12 m12 l10" id="article-content" role="main">    <header class="w3-panel w3-display-container w3-margin" id="header">
-      <div class="w3-display-left">
-        <div class="w3-bar">
-          <a class="menu-open w3-button w3-xlarge w3-hide-large w3-margin" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Open the menu</span></a>
-        </div>
-      </div>
-      <div class="w3-right">
-        <div class="w3-bar">
-          <a class="w3-button w3-right" href="/en/articles/accessibility.html" hreflang="en" lang="en" aria-current="true" data-lang="en"><u>en</u><span class="sr-only"> (English)</span></a><a class="w3-button w3-right" href="/fr/articles/accessibility.html" hreflang="fr" lang="fr" data-lang="fr">fr<span class="sr-only"> (Français)</span></a>
-        </div>
-      </div>
+  <div class="w3-col s12 m12 l10" id="article-content" role="main">
+    <!-- BEGIN:ARTICLE-HEADER -->
+    <header class="article-header" id="header">
+      <a class="menu-open w3-button w3-xlarge w3-hide-large" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Open the menu</span></a>
+      <!-- PREFERENCES -->
     </header>
+<!-- END:ARTICLE-HEADER -->
     <div>
       <article class="text w3-main w3-row st-f4ba24">
         <article class="text">
@@ -96,16 +90,13 @@
           <ul>
             <li>The captions of the testimonial video, hosted by YouTube, have not been checked.</li>
             <li>The website has not been tested with screen readers (NVDA, VoiceOver, TalkBack): instead, an automated test checks at each version the structure and names they rely on.</li>
-            <li>The automated accessibility check covers the 32 pages, in light and dark mode, at 1366 and 320 pixels wide, but without hover or focus; no manual audit completes it.</li>
-            <li>Without JavaScript, the display mode cannot be chosen: the website then follows the light or dark mode of your device.</li>
-            <li>Outside the home page, on a wide screen, lines of text exceed 80 characters (up to about 130).</li>
-            <li>The text of the home page cannot be selected, which hinders copying it to a translation or reading tool.</li>
+            <li>The automated accessibility check covers the 36 pages, in light and dark mode, at 1366 and 320 pixels wide, but without hover or focus; no manual audit completes it.</li>
           </ul>
           <p>This statement is updated with each fix.</p>
           <h2>Report a problem</h2>
           <p>If you cannot use part of the website, write to us at <a data-link-name="info-mail" href="mailto:info@hephaistox.fr">info@hephaistox.fr</a> <button class="copy-mail" type="button" data-copy="info@hephaistox.fr" hidden>Copy address</button> or through the <a data-link-name="contacts" href="contacts.html">contact form</a>, describing the page and the difficulty. We will answer, and send you the information in another form if needed.</p>
           <p>If our answer does not satisfy you, you can refer the matter to the French <a class="external" data-link-name="defenseur-des-droits" href="https://www.defenseurdesdroits.fr/">Défenseur des droits<span class="ext-note"> (external site)</span></a>.</p>
-          <p class="w3-small">Statement updated on 11 December 2026.</p>
+          <p class="w3-small">Statement updated on 24 December 2026.</p>
         </article>
       </article>
     </div>
@@ -130,7 +121,7 @@
     </div>
 <!-- END:FOOTER -->
   </footer>
-<script src="/js/lang.js"></script>
+<script src="/js/preferences.js"></script>
 <script src="/js/printable.js"></script>
 <script src="/js/copy-mail.js"></script>
 </body>

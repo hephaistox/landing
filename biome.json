@@ -1,0 +1,10 @@
+{
+  "extends": ["./tools/biome-base.json"],
+  "files": {
+    "includes": [
+      "resources/public/js/*.js", "resources/public/css/*.css", "tools/**/*.mjs", "test/**/*.mjs",
+      "!resources/public/css/w3_*.css"
+    ]
+  },
+  "linter": { "rules": { "complexity": { "noImportantStyles": "off" }, "style": { "noDescendingSpecificity": "off" } } }
+}

@@ -3,22 +3,16 @@
 
   A response says what was wrong with the request, never how the server is built: no schema, no
   value received, no Java class. reitit's default handlers send all three, so they are replaced
-  here. The detail goes to the log only, and the log gets no value either (`without-message`)."
+  here. The detail goes to the log only, and the log gets no value either (`auto-web.middleware/exception-trace`)."
   (:require
-   [auto-core.log                    :as core-log]
-   [clojure.string                   :as str]
-   [landing.language                 :as language]
-   [landing.security                 :as security]
-   [reitit.coercion                  :as coercion]
-   [reitit.ring.middleware.exception :as exception]))
-
-(defn without-message
-  "`e` as the log may keep it (socle:REQ-JRN-004): its class and its stack trace, and those of its causes, but
-  none of their messages. The message of a database or mail error may quote a value a visitor typed."
-  ^Throwable [^Throwable e]
-  (let [cause (some-> (.getCause e)
-                      without-message)]
-    (doto (RuntimeException. (.getName (class e)) cause) (.setStackTrace (.getStackTrace e)))))
+   [auto-core.log                     :as core-log]
+   [auto-web.middleware               :refer [exception-trace]]
+   [clojure.string                    :as str]
+   [landing.endpoints.default-handler :refer [error-page wants-page?]]
+   [landing.language                  :as language]
+   [landing.security                  :as security]
+   [reitit.coercion                   :as coercion]
+   [reitit.ring.middleware.exception  :as exception]))
 
 (defn invalid-fields
   "Names of the request fields that failed coercion, sorted. A field name is part of the public
@@ -32,34 +26,32 @@
        sort
        vec))
 
-(def ^:private field-labels
-  {"fr" {"company" "Entreprise"
-         "name" "Nom"
-         "firstname" "Prénom"
-         "mail" "E-mail"
-         "phone" "Téléphone"
-         "message" "Message"}
-   "en" {"company" "Company"
-         "name" "Last name"
-         "firstname" "First name"
-         "mail" "E-mail"
-         "phone" "Phone"
-         "message" "Message"}})
-
-(defn- esc
-  [s]
-  (-> (str s)
-      (str/replace "&" "&amp;")
-      (str/replace "<" "&lt;")
-      (str/replace ">" "&gt;")))
+(def ^:private fields-shown
+  "Each field of the form, by language: its label, and what is wrong and expected, in the words of the contact
+  page's script (`js/contact-form.js`, FIELD_ERRORS)."
+  {"fr" {"company" ["Entreprise" "Indiquez le nom de votre entreprise."]
+         "name" ["Nom" "Indiquez votre nom."]
+         "firstname" ["Prénom" "Indiquez votre prénom."]
+         "mail" ["E-mail" "Indiquez une adresse e-mail valide, par exemple nom@exemple.fr."]
+         "phone"
+         ["Téléphone"
+          "Indiquez 0 et 9 chiffres, ou + suivi de l'indicatif du pays et du numéro, sans espace."]
+         "message" ["Message" "Votre message est trop long : 2000 caractères au plus."]}
+   "en" {"company" ["Company" "Enter the name of your company."]
+         "name" ["Last name" "Enter your last name."]
+         "firstname" ["First name" "Enter your first name."]
+         "mail" ["E-mail" "Enter a valid email address, for example name@example.com."]
+         "phone" ["Phone"
+                  "Enter 0 and 9 digits, or + with your country code and number, without spaces."]
+         "message" ["Message" "Your message is too long: 2,000 characters at most."]}})
 
 (defn refusal-page
-  "The page a browser without JavaScript gets when its form is refused (socle:REQ-SOB-001): the fields to
-  correct, by their label, and the way back to the form, in `lang`. A field the form does not have is not
-  named: the page it came from is out of date."
+  "The page a browser without JavaScript gets when its form is refused (socle:REQ-SOB-001): each field to correct,
+  by its label, with what is expected (socle:REQ-ACC-010), and the way back to the form, in `lang`. A field the
+  form does not have is not named: the page it came from is out of date."
   [lang fields]
   (let [fr? (= "fr" lang)
-        labels (keep (get field-labels lang) fields)]
+        shown (keep (get fields-shown lang) fields)]
     (str "<!doctype html><html lang=\""
          lang
          "\"><head><meta charset=\"utf-8\">"
@@ -69,11 +61,12 @@
          "</title></head><body><main><h1>"
          (if fr? "Votre demande n'a pas été envoyée" "Your request was not sent")
          "</h1>"
-         (if (seq labels)
+         (if (seq shown)
            (str "<p>"
                 (if fr? "Ces champs sont à corriger :" "These fields need correcting:")
                 "</p><ul>"
-                (apply str (map #(str "<li>" (esc %) "</li>") labels))
+                (str/join (for [[label correction] shown]
+                            (str "<li><b>" label (if fr? " :" ":") "</b> " correction "</li>")))
                 "</ul>")
            (str "<p>"
                 (if fr?
@@ -85,12 +78,6 @@
          "/articles/contacts.html\">"
          (if fr? "Revenir au formulaire de contact" "Back to the contact form")
          "</a></p></main></body></html>")))
-
-(defn- wants-page?
-  "Whether the request comes from a browser showing the answer as a page — a form posted without
-  JavaScript — and not from the contact page's script, which reads the fields itself."
-  [req]
-  (str/includes? (str (get-in req [:headers "accept"])) "text/html"))
 
 (defn- invalid-request
   [e req]
@@ -106,11 +93,16 @@
               :fields fields}})))
 
 (defn- internal-error
-  [e {:keys [uri]}]
-  (core-log/error-exception (without-message e) (str "Internal error on " uri))
-  {:status 500
-   :headers {}
-   :body {:message "internal error"}})
+  "The site's error page for a browser that shows the answer (socle:REQ-LAN-007), a short JSON for a script."
+  [e
+   {:keys [uri]
+    :as req}]
+  (core-log/error (str "Internal error on " uri ": " (exception-trace e)))
+  (if (wants-page? req)
+    (error-page req 500)
+    {:status 500
+     :headers {}
+     :body {:message "internal error"}}))
 
 (def handlers
   (merge exception/default-handlers

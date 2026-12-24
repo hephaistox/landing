@@ -14,7 +14,9 @@ cd "$(dirname "$0")/.."
 
 TOOLS="$PWD/target-tools"
 CLOJURE_VERSION="$(sed -n 's/^CLOJURE_CLI_VERSION=//p' .github/tool-versions.env)"
-[ -n "$CLOJURE_VERSION" ] || { echo "CLOJURE_CLI_VERSION is not in .github/tool-versions.env"; exit 1; }
+[ -n "$CLOJURE_VERSION" ] || {
+  echo "CLOJURE_CLI_VERSION is not in .github/tool-versions.env"; exit 1
+}
 
 JAVA_MAJOR=21
 
@@ -24,11 +26,13 @@ if [ -n "${APP_ID:-}${CI:-}" ]; then
   java_version="$(java -version 2>&1 | head -n1)"
   case "$java_version" in
     *\"$JAVA_MAJOR.*) echo "Java: $java_version" ;;
-    *) echo "Java $JAVA_MAJOR expected, the machine has: $java_version (set CC_JAVA_VERSION=$JAVA_MAJOR)"; exit 1 ;;
+    *)
+      echo "Java $JAVA_MAJOR expected, the machine has: $java_version (set CC_JAVA_VERSION=$JAVA_MAJOR)"; exit 1
+      ;;
   esac
 fi
 
-if { $pinned || ! command -v clojure >/dev/null 2>&1; } && [ ! -x "$TOOLS/clojure-$CLOJURE_VERSION/bin/clojure" ]; then
+if { $pinned || ! command -v clojure > /dev/null 2>&1; } && [ ! -x "$TOOLS/clojure-$CLOJURE_VERSION/bin/clojure" ]; then
   echo "Installing the Clojure CLI $CLOJURE_VERSION in $TOOLS/clojure-$CLOJURE_VERSION"
   installer="$(mktemp)"
   curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "$installer" \
@@ -36,13 +40,15 @@ if { $pinned || ! command -v clojure >/dev/null 2>&1; } && [ ! -x "$TOOLS/clojur
   bash "$installer" --prefix "$TOOLS/clojure-$CLOJURE_VERSION"
   rm -f "$installer"
 fi
-if $pinned || ! command -v clojure >/dev/null 2>&1; then
+if $pinned || ! command -v clojure > /dev/null 2>&1; then
   export PATH="$TOOLS/clojure-$CLOJURE_VERSION/bin:$PATH"
 fi
 
 for attempt in 1 2 3; do
   if clojure -T:build uber; then break; fi
-  if [ "$attempt" = 3 ]; then echo "The build failed 3 times"; exit 1; fi
+  if [ "$attempt" = 3 ]; then
+    echo "The build failed 3 times"; exit 1
+  fi
   echo "The build failed (attempt $attempt), run again in $((attempt * 30)) s"
   sleep $((attempt * 30))
 done

@@ -2,10 +2,11 @@ name: Previews
 # The link previews (og:image) kept up to date (socle:REQ-REF-007): each month, the home pages and the Monte-Carlo
 # demonstrator of the production site are captured again (tools/previews.sh). When a capture differs from the
 # image in the repository by more than 1 % of its pixels (a capture is never byte for byte the same), the new
-# images are proposed to la in a pull request, on the branch previews/update, kept up to date until it is merged.
+# images are proposed to la in a pull request, on the branch previews/update.
 #
-# A commit pushed with this workflow's token starts no workflow: merge the pull request in GitHub, which pushes
-# la in your name, so « Commit validation » and the others run on it, then Deploy as for any change.
+# As for the weekly update of the dependencies, every check is then run on that very commit, and la moves to it when
+# they all succeed (.github/scripts/integrate.sh, socle:REQ-DPT-001); then Deploy, as for any change. When one fails, the
+# pull request stays open.
 on:
   schedule:
     - cron: '0 6 1 * *'
@@ -23,6 +24,8 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      # the checks of the commit proposed are started by integrate.sh
+      actions: write
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout la, or the branch it is started on by hand
@@ -95,5 +98,6 @@ jobs:
           if [ -z "$(gh pr list --head previews/update --base la --state open --json number -q '.[].number')" ]; then
             gh pr create --base la --head previews/update \
               --title "Aperçu des liens : nouvelles captures" \
-              --body "Les pages publiées (accueil, démo Monte-Carlo) ont changé depuis les images d'aperçu (og:image) : nouvelles captures ($CHANGED), faites par le workflow Previews (socle:REQ-REF-007). Les fusionner dans GitHub lance la validation sur la ; puis Deploy."
+              --body "Les pages publiées (accueil, démo Monte-Carlo) ont changé depuis les images d'aperçu (og:image) : nouvelles captures ($CHANGED), faites par le workflow Previews (socle:REQ-REF-007). Les contrôles sont lancés sur ce commit ; la avance jusqu'à lui s'ils réussissent, puis Deploy."
           fi
+          .github/scripts/integrate.sh "$(gh pr list --head previews/update --base la --state open --json number -q '.[0].number')"

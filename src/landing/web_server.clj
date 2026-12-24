@@ -1,8 +1,8 @@
 (ns landing.web-server
   (:require
    [auto-core.log                     :as core-log]
+   [auto-web.middleware               :refer [exception-trace]]
    [landing.config                    :as config]
-   [landing.endpoints.api-error       :refer [without-message]]
    [landing.endpoints.default-handler :refer [exception-response]]
    [landing.handler]
    [landing.security                  :as security]
@@ -23,7 +23,7 @@
                                                             *err* err]
                                                     (println "Uncaught exception on "
                                                              (.getName thread))
-                                                    (println "exception :" ex)
+                                                    (println "exception :" (exception-trace ex))
                                                     (flush))))))
 
 (def oversized-events
@@ -49,7 +49,7 @@
                              :max-line (config/env-long "LANDING_MAX_LINE_BYTES" 8192)
                              :event-logger server-event!
                              :join? false})
-       (catch Exception e (core-log/error-exception e "Unable to start server"))))
+       (catch Exception e (core-log/error (str "Unable to start server: " (exception-trace e))))))
 
 (defn stop-server
   "Stop accepting connections, and give the requests in progress the longest a request may take
@@ -65,19 +65,9 @@
 
 (defn app
   [http-req]
-  (try
-    ((landing.handler/handler) http-req)
-    (catch Exception e
-      (let
-        [e-msg
-         "While running app routes an exception has happened, look into :error to find more information"]
-        (core-log/error-exception (without-message e) e-msg))
-      (exception-response http-req e))
-    (catch Error e
-      (core-log/fatal-exception
-       (without-message e)
-       "While running app routes an error has happened, look into :error to find more information")
-      (exception-response http-req e))))
+  (try ((landing.handler/handler) http-req)
+       (catch Exception e (exception-response http-req e))
+       (catch Error e (exception-response http-req e))))
 
 (defn- resolve-port
   "Look up `LANDING_PORT` as an env var first, then JVM system property, else 8080."
@@ -92,7 +82,9 @@
           :start (try (core-log/info "Starting http-server")
                       (start-server app (resolve-port))
                       (catch Throwable e
-                        (core-log/fatal-exception e "Unexpected error during web server starting")))
+                        (core-log/fatal (str "Unexpected error during web server starting: "
+                                             (exception-trace e)))))
           :stop (try (stop-server http-server)
                      (catch Throwable e
-                       (core-log/fatal-exception e "Unexepected error when closing http-server"))))
+                       (core-log/fatal (str "Unexpected error when closing http-server: "
+                                            (exception-trace e))))))

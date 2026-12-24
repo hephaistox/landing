@@ -19,10 +19,9 @@ top of the file to point at a local-acceptance URL.
 bb format 2>&1 | tail -2
 bb lint   2>&1 | tail -2
 bb clj-test test-clj 2>&1 | tail -3
-bb cljs-node-test all 2>&1 | tail -3
 #+end_src
 
-All four should end with =successful=. If the clj suite count drops
+All three should end with =successful=. If the clj suite count drops
 between runs, a regression was introduced — check the diff against the
 last passing baseline.
 
@@ -33,14 +32,14 @@ LANDING_PORT=8081 bb repl
 #+end_src
 Expected log: =Webserver started on http://localhost:8081= (env var must override the default 8080).
 
-* B. Browser-only — language switch
+* B. Browser-only — display mode and language
 
-** B1. Buttons swap the URL
-- [X] On =/fr/index.html=, click =en= → URL becomes =/en/index.html=, page renders in English
-- [X] On =/fr/index.html=, =fr= button shows =<u>fr</u>= as current
-- [X] On a FR article (e.g. =/fr/articles/rivalis.html=), click =en= → the matching EN article loads
-- [X] DevTools → Application → Cookies → =lang= is set to =:en= (or =:fr=)
-- [X] After visiting =/=, the chosen language is remembered (cookie redirect)
+** B1. The two lists of the header
+- [ ] On =/fr/index.html=, choose « English » → URL becomes =/en/index.html=, page renders in English
+- [ ] On a FR article (e.g. =/fr/articles/rivalis.html=), choose « English » → the matching EN article loads
+- [ ] After visiting =/=, the chosen language is remembered (cookie =lang=)
+- [ ] Choose « Sombre » → the page is dark, and stays so on the next page and after going back (cookie =theme=)
+- [ ] Without JavaScript, « Appliquer » is shown by the lists and does the same
 
 ** B2. Cross-page navigation
 - [ ] Top-menu links on home go to =/fr/articles/...= via relative paths
@@ -90,33 +89,9 @@ Expected log: =Webserver started on http://localhost:8081= (env var must overrid
 - [ ] DevTools → disable JS, reload contacts page, submit
 - [ ] Backend 302 → =/articles/contact-validated= → 301 → =/<lang>/articles/contact-validated.html= renders
 
-** C7. Honeypot (covered by integration test, but easy to spot-check)
-#+begin_src bash
-curl -s -o /dev/null -w "%{http_code}\n" \
-  -X POST "$BASE/contact" \
-  -F company=X -F firstname=Y -F name=Z -F mail=a@b.c -F phone=1 \
-  -F adress=spam
-#+end_src
-Expected: ~400~.
-
 * D. Browser-only — visuals
 
-** D2. SEO & static-asset spot-checks
-#+begin_src bash
-# Cache-Control buckets — set by landing.endpoints.resource/cache-control
-curl -sI "$BASE/custom.css"       | grep -i cache-control   # max-age=31536000, immutable
-curl -sI "$BASE/js/lang.js"       | grep -i cache-control   # max-age=31536000, immutable
-curl -sI "$BASE/fr/index.html"    | grep -i cache-control   # max-age=300
-curl -sI "$BASE/robots.txt"       | grep -i cache-control   # max-age=600
-
-# robots.txt should now disallow the four non-public routes
-curl -s  "$BASE/robots.txt"
-
-# sitemap.xml uses the xhtml namespace for hreflang alternates
-curl -s  "$BASE/sitemap.xml" | grep -E 'xmlns:xhtml|<xhtml:link' | head
-#+end_src
-
-** D3. Visual sanity
+** D1. Visual sanity
 - [ ] No console errors in DevTools on any static page
 - [ ] No 404s in Network panel when loading any page (css/fonts/images resolve)
 - [ ] Print stylesheet works (=Cmd/Ctrl-P=) on home and an article
@@ -129,19 +104,19 @@ curl -s  "$BASE/sitemap.xml" | grep -E 'xmlns:xhtml|<xhtml:link' | head
 #+begin_src bash
 bb clean   2>&1 | tail -2
 bb uberjar 2>&1 | tail -5
-ls -lh target/uberjar/landing.jar
+ls -lh target/landing.jar
 #+end_src
 
 ** E2. Run uberjar in isolation
 #+begin_src bash :eval no
-LANDING_PORT=8081 java -jar target/uberjar/landing.jar
+LANDING_PORT=8081 java -jar target/landing.jar
 #+end_src
 Then rebind =BASE="http://localhost:8081"= and rerun a couple of
 =curl= sanity checks (any of the existing blocks). Or rerun the clj
 test suite against the live jar by hitting the routes manually.
 
-** E3. Local acceptance push
+** E3. Local acceptance
 #+begin_src bash :eval no
-bb la
+bb claude-ship -m "…"
 #+end_src
 Visit the local-acceptance URL and run a smoke sample (B1, B2, C1, D1).

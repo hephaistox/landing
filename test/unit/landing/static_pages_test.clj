@@ -10,7 +10,7 @@
 
 (defn- pages
   []
-  (->> (concat (file-seq (io/file "resources/public")) (file-seq (io/file "resources/fragments")))
+  (->> (concat (file-seq (io/file "resources/public")) (file-seq (io/file "tools/fragments")))
        (filter #(re-find #"/(fr|en)/.*\.html$|\.(fr|en)\.html$" (.getPath %)))))
 
 (defn- external?
@@ -49,10 +49,21 @@
           :when (str/starts-with? path "resources/public/")
           :let [html (slurp f)]]
     (testing path
-      (is (re-find #"<script src=\"/js/theme\.js\"" html) "loads the choice of the display mode")
       (is
-       (re-find #"\sdata-lang=\"|<main\b|role=\"main\"" html)
-       "has a place for it: the language links, else the start of the content (socle:REQ-AFF-001)"))))
+       (= 1 (count (re-seq #"<!-- PREFERENCES -->" html)))
+       "has the place of the lists, display mode and language (socle:REQ-AFF-001, socle:REQ-LAN-009)")
+      (is (str/includes? html "<script src=\"/js/preferences.js\"") "applies a choice at once"))))
+
+(deftest every-page-has-the-menu-test
+  ;; socle:REQ-COD-003: one header and one menu, the fragments, on every page; the home and error pages have the
+  ;; header bar instead
+  (doseq [f (pages)
+          :let [path (.getPath f)]
+          :when (str/includes? path "/articles/")
+          :let [html (slurp f)]]
+    (testing path
+      (is (str/includes? html "BEGIN:ARTICLE-HEADER") "the common header")
+      (is (str/includes? html "id=\"menu-sidebar\"") "the common menu"))))
 
 (deftest a-video-is-reachable-without-javascript-test
   (doseq [f (pages)
@@ -121,6 +132,29 @@
             (str nav " has a name that tells it from the others")))
       (doseq [[_ tag attrs inner] (re-seq #"(?s)<(a|button)\b([^>]*)>(.*?)</\1>" html)]
         (is (not (str/blank? (accessible-name attrs inner))) (str "<" tag attrs "> has a name"))))))
+
+(deftest a-title-in-another-language-says-it-test
+  ;; socle:REQ-ACC-011: a screen reader reads it with that language's voice
+  (let [page #(slurp (str "resources/public/" % "/articles/publications.html"))]
+    (doseq [title ["A memetic algorithm for the job-shop"
+                   "An MILP for scheduling problems"
+                   "European Journal of Operational Research"]]
+      (is (re-find (re-pattern (str "lang=\"en\">" title)) (page "fr")) title))
+    (is (re-find #"lang=\"fr\">Le problème de jobshop" (page "en")))))
+
+(deftest every-text-can-be-selected-test
+  ;; socle:REQ-AFF-015: only a command's label may refuse it (the buttons of W3.CSS)
+  (doseq [css ["components" "custom" "home" "inline"]]
+    (is (not (re-find #"user-select:\s*none" (slurp (str "resources/public/css/" css ".css"))))
+        css)))
+
+(deftest the-policy-names-what-the-browser-keeps-test
+  ;; socle:REQ-LEG-004, socle:REQ-PRF-003
+  (doseq [lang ["fr" "en"]
+          :let [html (slurp (str "resources/public/" lang "/articles/privacy.html"))]]
+    (doseq [kept
+            ["<code>lang</code>" "<code>theme</code>" "<code>contact-draft</code>" "Monte-Carlo"]]
+      (is (str/includes? html kept) (str lang " " kept)))))
 
 (deftest stable-and-resizable-layout-test
   (doseq [f (pages)

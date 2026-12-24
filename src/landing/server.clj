@@ -5,6 +5,7 @@
    [landing.availability]
    [landing.endpoints.contact]
    [landing.retention]
+   [landing.startup   :as startup]
    [landing.vigie]
    [landing.web-server]
    [mount.core        :as mount]
@@ -19,11 +20,12 @@
        ;; on a stop signal (a redeploy), finish the requests in progress before exiting (socle:REQ-CMP-002)
        (.addShutdownHook (Runtime/getRuntime)
                          (Thread. ^Runnable (fn [] (core-log/info "Stop landing") (mount/stop))))
+       (startup/check!)
        (mount/start)
        (catch Throwable e
          ;; a server that cannot reach its database is not ready: exit, so the host keeps the running
          ;; version instead of switching to this one
-         (core-log/fatal-exception e "Landing could not start")
+         (core-log/fatal (str "Landing could not start: " (startup/reason e)))
          (System/exit 1))))
 
 (comment

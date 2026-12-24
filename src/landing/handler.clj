@@ -7,7 +7,8 @@
    [landing.config                    :as config]
    [landing.endpoints.contact         :refer [contact-route]]
    [landing.endpoints.csp-report      :refer [csp-report-route]]
-   [landing.endpoints.default-handler :refer [default-handler not-found-for-lang]]
+   [landing.endpoints.default-handler :refer
+                                      [default-handler error-page not-found-for-lang wants-page?]]
    [landing.endpoints.health          :refer [health-route]]
    [landing.endpoints.ping            :refer [ping-route]]
    [landing.endpoints.resource        :refer [resource-handler]]
@@ -16,6 +17,7 @@
    [landing.endpoints.version         :as version]
    [landing.language                  :refer [pick-lang]]
    [landing.limits                    :as limits]
+   [landing.preferences               :refer [preferences-route]]
    [landing.security                  :as security]
    [landing.stats                     :as stats]
    [landing.vigie                     :as vigie]
@@ -103,22 +105,23 @@
 
 (defn router
   []
-  (rring/router [(ping-route "/ping")
-                 (health-route "/health")
-                 (version/version-route "/version")
-                 (root-redirect-route "/")
-                 (lang-page-redirect-route "/index.html")
-                 (lang-page-redirect-route "/404.html")
-                 (lang-home-route "fr")
-                 (lang-home-route "en")
-                 (legacy-articles-route "/articles")
-                 (contact-route "/contact")
-                 (csp-report-route "/csp-report")
-                 (js-error-route "/js-error")
-                 (stats-route "/stats")
-                 (vigie/heartbeat-route "/vigie")
-                 (when (api-docs? env/env (System/getenv "LANDING_API_DOCS"))
-                   (api-swagger "/api"))]))
+  (rring/router
+   [(ping-route "/ping")
+    (health-route "/health")
+    (version/version-route "/version")
+    (root-redirect-route "/")
+    (lang-page-redirect-route "/index.html")
+    (lang-page-redirect-route "/404.html")
+    (lang-home-route "fr")
+    (lang-home-route "en")
+    (legacy-articles-route "/articles")
+    (contact-route "/contact")
+    (csp-report-route "/csp-report")
+    (preferences-route "/preferences")
+    (js-error-route "/js-error")
+    (stats-route "/stats")
+    (vigie/heartbeat-route "/vigie")
+    (when (api-docs? env/env (System/getenv "LANDING_API_DOCS")) (api-swagger "/api"))]))
 
 (def content-security-policy
   "What a page may load. Everything we serve is same-origin, so the policy is `'self'` plus deliberate
@@ -145,12 +148,18 @@
   (`interest-cohort` and `browsing-topics`, gone with FLoC and the Topics API)."
   (str/join ", "
             ["accelerometer=()"
+             "bluetooth=()"
              "camera=()"
+             "display-capture=()"
              "geolocation=()"
              "gyroscope=()"
+             "hid=()"
              "magnetometer=()"
              "microphone=()"
+             "midi=()"
              "payment=()"
+             "screen-wake-lock=()"
+             "serial=()"
              "usb=()"
              "autoplay=(\"https://www.youtube-nocookie.com\")"
              "encrypted-media=(\"https://www.youtube-nocookie.com\")"
@@ -253,9 +262,15 @@
   #"^[A-Za-z0-9._~&=%+-]*$")
 
 (defn- redirect-query
-  "`?` and the query string of `req` when it may follow a redirect (`query-re`), else nothing."
+  "`?` and the query string of `req`, to follow a redirect; nothing without one."
   [{:keys [query-string]}]
-  (when (and (seq query-string) (re-matches query-re query-string)) (str "?" query-string)))
+  (when (seq query-string) (str "?" query-string)))
+
+(defn- may-redirect?
+  "Whether the address of `req` may be copied into a redirection: its path (`site-path-re`) and its query string
+  (`query-re`) hold characters of the closed lists only (socle:REQ-LAN-005)."
+  [{:keys [uri query-string]}]
+  (and (re-matches site-path-re (str uri)) (re-matches query-re (str query-string))))
 
 (defn- lang-home
   "The home page of the language a path names alone (`/fr`, `/en/`), else nil."
@@ -264,7 +279,7 @@
 
 (defn wrap-canonical-host
   "Redirect (301) a read sent to one of `alias-hosts` to the same page on `canonical-host`, over HTTPS,
-  query string kept. Only a path of the site's shape (`site-path-re`) is redirected: any other is
+  query string kept. Only an address of the site's shape (`may-redirect?`) is redirected: any other is
   answered « page not found » where it arrived. Another method is served where it arrived: a redirect
   would lose its body."
   [handler]
@@ -273,7 +288,7 @@
                        str/lower-case
                        (str/replace #":\d+$" ""))]
       (if (and (contains? alias-hosts host) (#{:get :head} (:request-method req)))
-        (if (re-matches site-path-re (str (:uri req)))
+        (if (may-redirect? req)
           {:status 301
            :headers {"Location" (str "https://" canonical-host (:uri req) (redirect-query req))}}
           (not-found-for-lang req (pick-lang req)))
@@ -282,8 +297,8 @@
 (defn wrap-strip-trailing-slash
   "Give each page a single address: a read whose URI ends with a slash (except the root `/`) is
   redirected (301) to the slash-less form, query string kept, which is also the form each page's
-  `<link rel=canonical>` names; `/fr/` and `/en/` go to the home page of their language. Only a path of
-  the site's shape (`site-path-re`) is redirected: any other is answered « page not found », so the
+  `<link rel=canonical>` names; `/fr/` and `/en/` go to the home page of their language. Only an address of
+  the site's shape (`may-redirect?`) is redirected: any other is answered « page not found », so the
   redirect never leads out of the site. Another method is routed as if the slash were absent, a
   redirect would lose its body. The Swagger UI is exempt — it is served from the *directory* path
   `/api/api-docs/`, whose trailing slash is significant (stripping it 404s the docs)."
@@ -296,10 +311,10 @@
         (cond
           (not (#{:get :head} (:request-method req))) (handler
                                                        (assoc req :uri (str/replace uri #"/+$" "")))
-          (re-matches site-path-re uri)
-          {:status 301
-           :headers {"Location" (str (or (lang-home uri) (subs uri 0 (dec (count uri))))
-                                     (redirect-query req))}}
+          (may-redirect? req) {:status 301
+                               :headers {"Location" (str (or (lang-home uri)
+                                                             (subs uri 0 (dec (count uri))))
+                                                         (redirect-query req))}}
           :else (not-found-for-lang req (pick-lang req)))
         (handler req)))))
 
@@ -329,7 +344,8 @@
   (config/env-long "LANDING_REQUEST_TIMEOUT_MS" 7000))
 
 (defn wrap-request-timeout
-  "Interrupt a request that lasts longer than `timeout-ms` and answer 503, with when to come back: the
+  "Interrupt a request that lasts longer than `timeout-ms` and answer 503, with when to come back, by the site's error page
+  when a browser shows the answer (socle:REQ-LAN-007): the
   thread that serves it is interrupted, so a wait or a call to the database ends there. An exception of
   the handler is thrown again as it was."
   ([handler] (wrap-request-timeout handler (request-timeout-ms)))
@@ -345,11 +361,12 @@
                                               " ms: " (some-> (:request-method req)
                                                               name)
                                               " " (stats/counted-name (:uri req))))
-                         {:status 503
-                          :headers {"Content-Type" "text/plain; charset=utf-8"
-                                    "Retry-After" "10"
-                                    "Cache-Control" "no-store"}
-                          :body "The server took too long to answer"})
+                         (-> (if (wants-page? req)
+                                 (error-page req 503)
+                                 {:status 503
+                                  :headers {"Content-Type" "text/plain; charset=utf-8"}
+                                  :body "The server took too long to answer"})
+                             (update :headers assoc "Retry-After" "10" "Cache-Control" "no-store")))
          thrown (throw thrown)
          :else response)))))
 

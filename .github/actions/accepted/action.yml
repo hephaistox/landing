@@ -1,0 +1,27 @@
+name: Commit already accepted
+description: Says whether a workflow already succeeded on this very commit, on the branch that proposed it
+inputs:
+  workflow:
+    description: The file of the workflow, in .github/workflows
+    required: true
+outputs:
+  accepted:
+    description: "true when it did"
+    value: ${{ steps.runs.outputs.accepted }}
+runs:
+  using: composite
+  steps:
+    - id: runs
+      # la receives, as it is, a commit already checked on its branch: checking it again would teach nothing. One that
+      # did not pass there, pushed by hand, is checked on arrival (socle:REQ-DPT-018)
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        WORKFLOW: ${{ inputs.workflow }}
+      run: |
+        n=0
+        if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_NAME" = la ]; then
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?head_sha=$GITHUB_SHA&status=success" -q .total_count)
+        fi
+        echo "Successful runs of $WORKFLOW on $GITHUB_SHA: $n"
+        if [ "$n" -gt 0 ]; then echo "accepted=true"; else echo "accepted=false"; fi >> "$GITHUB_OUTPUT"

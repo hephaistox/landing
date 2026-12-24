@@ -7,8 +7,9 @@
   "version": "1.0.0",
   "author": "Hephaistox <info@hephaistox.fr>",
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@fortawesome/fontawesome-free": "7.3.1",
-    "axe-core": "^4.14.1",
-    "shadow-cljs": "^3.7.1"
+    "@wasm-fmt/shfmt": "0.3.0",
+    "axe-core": "^4.14.1"
   }
 }
