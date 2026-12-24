@@ -1,6 +1,6 @@
 // The link preview (og:image) of the Monte-Carlo demonstrator, in each language (socle:REQ-REF-007): its last scene,
 // once the 500 000 draws are done, rather than its empty first scene. Chrome, driven through its debugging protocol,
-// clicks « Go to the end », waits for the draws to end, and captures the page at 1600 × 840 pixels (the layout
+// opens it at its last scene, waits for the draws to end, and captures the page at 1600 × 840 pixels (the layout
 // visitors see on a computer); tools/previews.sh then brings it to 1200 × 630 and compresses it. The pages
 // articles/montecarlo.html and articles/automaton.html declare it.
 //
@@ -44,14 +44,16 @@ async function capture(lang) {
   );
   try {
     let tabs;
-    for (let i = 0; i < 100 && !tabs; i++) {
+    // Chrome answers before its first page is there
+    for (let i = 0; i < 100 && !tabs?.some(t => t.type === "page"); i++) {
       try {
         tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
       } catch {
-        await sleep(200);
+        // Not started yet
       }
+      await sleep(200);
     }
-    if (!tabs) throw new Error("Chrome did not start");
+    if (!tabs?.some(t => t.type === "page")) throw new Error("Chrome did not start");
     const ws = new WebSocket(tabs.find(t => t.type === "page").webSocketDebuggerUrl);
     await new Promise((r, reject) => {
       ws.onopen = r;
@@ -82,27 +84,16 @@ async function capture(lang) {
     await send("Emulation.setDeviceMetricsOverride", { width: 1600, height: 840, deviceScaleFactor: 1, mobile: false });
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
     await send("Page.enable");
-    const url = `${base}/${lang}/articles/montecarlo.html`;
+    // Its last scene, asked by the address, without the question about the level of reading nor the voice
+    const url = `${base}/${lang}/articles/montecarlo.html?scene=17&level=discovery&voice=off`;
     await send("Page.navigate", { url });
-    // The demonstrator is mounted once its script has run: wait for its buttons
-    let ready = false;
-    for (let i = 0; i < 60 && !ready; i++) {
-      ready = await evaluate("document.querySelectorAll('#demo-montecarlo button').length > 4");
-      if (!ready) await sleep(500);
-    }
-    if (!ready) throw new Error(`${url}: the demonstrator did not start`);
-    // « Go to the end » is the fifth button of its control bar, whatever the language
-    await evaluate("document.querySelectorAll('#demo-montecarlo button')[4].click()");
-    // Its draw counter, the « n / total » with the largest total (the scene counter reads « 17 / 17 » first),
-    // reads « total / total » once every draw is done
+    // Its draws are done once the number of the newest one, the first of the table, stays the same for 3 s
     let done = false;
-    for (let i = 0; i < 120 && !done; i++) {
-      done = await evaluate(`(() => {
-        const counters = [...document.getElementById('demo-montecarlo').innerText.replace(/\\s/g, '')
-                                     .matchAll(/(\\d+)\\/(\\d+)/g)].map(m => [+m[1], +m[2]]);
-        if (!counters.length) return false;
-        const [n, total] = counters.reduce((a, b) => (b[1] > a[1] ? b : a));
-        return total > 0 && n === total; })()`);
+    for (let i = 0, last = 0, still = 0; i < 180 && !done; i++) {
+      const n = await evaluate("+document.querySelector('#demo-montecarlo tbody td')?.textContent || 0");
+      still = n > 0 && n === last ? still + 1 : 0;
+      last = n;
+      done = still >= 6;
       if (!done) await sleep(500);
     }
     if (!done) throw new Error(`${url}: the draws did not end`);

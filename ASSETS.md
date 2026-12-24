@@ -46,7 +46,7 @@ jeton, et met à jour la version ci-dessous.
 
 | Fichiers | Provenance | Licence |
 |---|---|---|
-| `resources/public/demos/montecarlo/js/montecarlo.js` | Démonstrateur Monte-Carlo d'auto-sim, version 0.1.6 : son code et celui des bibliothèques qu'il embarque, dont React | auto-sim : AGPL 3.0, propriété de l'éditeur ; React : MIT |
+| `resources/public/demos/montecarlo/js/montecarlo.js` | Démonstrateur Monte-Carlo d'auto-sim, version 0.1.7-rc.1 : son code et celui des bibliothèques qu'il embarque, dont React | auto-sim : AGPL 3.0, propriété de l'éditeur ; React : MIT |
 | `resources/public/demos/montecarlo/voice/`, fichiers nommés plus bas | Voix du récit, produite par Piper dans auto-sim (`bb voice`) | Voix SIWIS (CC BY 4.0) en français et LJ Speech (domaine public) en anglais ; le crédit figure dans le démonstrateur |
 
 Les enregistrements de la voix, un par texte du récit, par langue et par niveau :
