@@ -179,7 +179,7 @@
     :statut :ecart
     :issue 303
     :raison
-    "99,19 % mesurés en décembre 2026 (hephaistox/vigie-mesures) pour 99,5 % visés : coupures quotidiennes de la base DEV (EXPLOITATION.md) ; à décider par l'exploitant"
+    "99,19 % au 23 décembre 2026 pour 99,5 % visés, moyenne des 30 derniers jours, en hausse (98,23 % au 11). 97 des 206 minutes de panne datent du 7 décembre et sortent de la moyenne début janvier. Depuis le 22, une coupure de la base ne compte plus comme panne : le site sert ses pages et garde la demande en mémoire (REQ-CTC-015). Rien à décider : à relire en janvier"
     :le "2026-12-24"
     :lu "a44ce4e5d7ea"}
    "REQ-EXP-004"
@@ -258,7 +258,7 @@
     :statut :ecart
     :issue 303
     :raison
-    "La purge (retention.clj) n'efface que la base ; la durée de conservation de l'e-mail de notification dans la boîte de l'exploitant n'est connue que de lui"
+    "Base : effacée à trois ans par retention.clj. E-mail de notification : la politique promet trois ans au plus, mais l'effacement mensuel par l'exploitant (EXPLOITATION.md, « Durée de conservation ») n'est pas encore en place"
     :le "2026-12-24"
     :lu "291236664a57"}
    "REQ-JRN-001"
@@ -566,10 +566,10 @@
     :lu "efa57035ee14"}
    "REQ-SEC-013"
    {:titre "Journal des événements de sécurité"
-    :statut :ecart
-    :issue 303
+    :statut :derogation
+    :par "REQ-LND-030"
     :raison
-    "Refus journalisés avec date, source hachée, point d'entrée et raison, sauf ceux que http-kit prononce avant tout code du site (413 et 414), dont il ne donne ni la source ni l'adresse"
+    "Refus journalisés avec date, source hachée, point d'entrée et raison, sauf 413 et 414, que http-kit prononce avant le code du site sans en donner la source"
     :le "2026-12-24"
     :lu "9116c5df6f06"}
    "REQ-SEC-015"
@@ -646,10 +646,10 @@
     :lu "7ef2b4456d08"}
    "REQ-TRC-001"
    {:titre "Traceurs autorisés"
-    :statut :ecart
-    :issue 303
+    :statut :derogation
+    :par "REQ-LND-029"
     :raison
-    "La démonstration Monte-Carlo garde son état dans localStorage dès l'affichage, sans choix du visiteur ; à corriger dans auto-sim, ou dérogation à décider par l'exploitant"
+    "État de la démonstration Monte-Carlo gardé dans localStorage dès l'affichage, jusqu'à la correction de https://github.com/hephaistox/auto-sim/issues/100 ; brouillon du formulaire : REQ-LND-024"
     :le "2026-12-24"
     :lu "5cb45660f17c"}
    "REQ-TRC-002"
@@ -720,7 +720,7 @@
     :statut :ecart
     :issue 303
     :raison
-    "Les données de l'environnement d'essai ne sont pas toutes synthétiques : effacement à faire par l'exploitant"
+    "Ni copie de la production ni demande réelle sur la (réponse de l'exploitant, 2026-12-24), mais 6 essais de l'exploitant sous son propre nom y étaient au relevé du 2026-12-12 (EXPLOITATION.md) : ni synthétiques ni anonymisés, à effacer de la base de la"
     :le "2026-12-24"
     :lu "6d56b74f6393"}
    "REQ-TST-003"
@@ -961,7 +961,7 @@
    "REQ-SOB-001"
    {:titre "Pages publiques sans JavaScript"
     :statut :ecart
-    :issue 278
+    :issue 305
     :raison
     "Sans JavaScript, pages, liens, formulaire, mode d'affichage et langue marchent ; la démonstration Monte-Carlo n'est qu'un message"
     :le "2026-12-24"
@@ -1343,10 +1343,9 @@
     :lu "5781fa42600b"}
    "REQ-EXP-002"
    {:titre "Licence des ressources livrées"
-    :statut :ecart
-    :issue 303
-    :raison
-    "ASSETS.md : un portrait dont l'auteur, la licence et l'accord de la personne sont à établir par l'exploitant"
+    :statut :tenue
+    :preuve
+    "ASSETS.md : chaque ressource livrée avec provenance et droit d'usage, contrôlé par bb resources ; le portrait de Mati Mazurczak est une photo prise par Mati Mazurczak, utilisée avec son accord (réponse de l'exploitant, 2026-12-24)"
     :le "2026-12-24"
     :lu "0f47f21d5184"}
    "REQ-EXP-015"
@@ -1368,16 +1367,17 @@
     :statut :ecart
     :issue 303
     :raison
-    "Aucun workflow ne publie les spécifications : GitHub Pages n'est pas activé sur ce dépôt, réglage à décider par l'exploitant"
+    "documentation.yml, appelé par deploy.yml, publie bb docs sur GitHub Pages, activé le 2026-12-24 ; jamais lancé : la première publication attend la prochaine mise en production"
     :le "2026-12-24"
     :lu "11d8efd1b9c4"}
-   "REQ-LIV-006" {:titre "Code documenté à chaque livraison"
-                  :statut :ecart
-                  :issue 303
-                  :raison
-                  "Aucune documentation du code publiée : attend GitHub Pages, comme REQ-LIV-005"
-                  :le "2026-12-24"
-                  :lu "1f3c559f8625"}
+   "REQ-LIV-006"
+   {:titre "Code documenté à chaque livraison"
+    :statut :ecart
+    :issue 303
+    :raison
+    "Code lu par codox, avec un lien vers chaque source (tools/docs.bb), essayé en local le 2026-12-24 ; publié avec les spécifications à la prochaine mise en production"
+    :le "2026-12-24"
+    :lu "1f3c559f8625"}
    "REQ-LIV-007"
    {:titre "Fichier construit fidèle à ses sources"
     :statut :tenue
@@ -1385,12 +1385,13 @@
     "bb gha : bb update-website --check (fragments dans les pages), bb demos --check (fichiers du démonstrateur comparés à la version publiée), delivered_files_test.clj:the-icons-delivered-are-those-the-pages-use-test et the-icon-font-is-the-version-the-updates-follow-test"
     :le "2026-12-24"
     :lu "6744ac2713db"}
-   "REQ-LIV-008" {:titre "Documentation incomplète jamais publiée"
-                  :statut :ecart
-                  :issue 303
-                  :raison "Rien n'est publié : attend GitHub Pages, comme REQ-LIV-005"
-                  :le "2026-12-24"
-                  :lu "98cbae1914b6"}
+   "REQ-LIV-008"
+   {:titre "Documentation incomplète jamais publiée"
+    :statut :tenue
+    :preuve
+    "tools/docs.bb échoue sur une spécification impossible à convertir ou un espace de noms que codox laisse de côté (essais du 2026-12-24) ; documentation.yml ne publie qu'après ce succès"
+    :le "2026-12-24"
+    :lu "98cbae1914b6"}
    "REQ-LIV-009"
    {:titre "Exemples de la documentation exécutés"
     :statut :sans-objet
@@ -1500,10 +1501,10 @@
   "socle_interface.sysreq"
   {"REQ-ACC-001"
    {:titre "Niveau d'accessibilité"
-    :statut :ecart
-    :issue 303
+    :statut :derogation
+    :par "REQ-LND-028"
     :raison
-    "Audit axe-core sans défaut sur les 36 pages, en modes clair et sombre, à 1366 et 320 px (2026-12-24) ; restent les sous-titres d'une vidéo hébergée par YouTube, non vérifiés, et l'absence d'audit manuel, dits par accessibility.html"
+    "Audit manuel, sous-titres de la vidéo compris, remis à plus tard ; bb audit sans défaut sur les 36 pages (2026-12-24)"
     :le "2026-12-24"
     :lu "ea65bd8161ac"}
    "REQ-ACC-002"

@@ -34,6 +34,7 @@ bb bp                  # fast tests, before a push: bb format, bb lint, bb test
 bb gha                 # every check, exactly what « Commit validation » runs: a new one is added there
 bb vulns               # known vulnerabilities of the dependencies
 bb links               # links to other sites
+bb docs                # the code and the specs as web pages, in target/site (specy to install); Deploy publishes them on GitHub Pages
 bb previews            # capture the link previews (og:image) of the published home pages and Monte-Carlo demo
 
 # Build

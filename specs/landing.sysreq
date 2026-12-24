@@ -344,6 +344,41 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      page et au moins une fois par an, les exigences du socle qui ne se vérifient que chez son hébergeur ou à
      la main dans un navigateur."
     priority must
+
+  REQ-LND-028 "Dérogation à socle:REQ-ACC-001 : audit d'accessibilité manuel remis à plus tard" : ubiquitous
+    depends-on REQ-LND-001, REQ-LND-012
+    source "resources/public/fr/articles/accessibility.html, resources/public/en/articles/accessibility.html"
+    :: "Écarte socle:REQ-ACC-001 (socle_interface.sysreq) pour ce que seul un audit manuel constate : la conformité à
+        tous les critères A et AA de WCAG 2.2, sous-titres de la vidéo de témoignage compris. Le contrôle
+        automatique (bb audit) échoue sur tout défaut qu'il voit. L'audit manuel sera fait plus tard ; la
+        dérogation est à retirer ce jour-là. Décidé par l'exploitant, 2026-12-24 (#303)"
+    "Le site doit dire, dans sa déclaration d'accessibilité, qu'aucun audit manuel n'a encore été fait et que les
+     sous-titres de sa vidéo n'ont pas été vérifiés, tant que cet audit ne l'a pas été."
+    priority must
+
+  REQ-LND-029 "Dérogation à socle:REQ-TRC-001 : état de la démonstration Monte-Carlo gardé dès l'affichage" : ubiquitous
+    depends-on REQ-LND-001, REQ-DEM-001
+    source "resources/public/demos/montecarlo/js/montecarlo.js"
+    :: "Écarte socle:REQ-TRC-001 (socle_web.sysreq) pour une seule donnée : l'état de la démonstration (scène, voix,
+        réglages, niveau), que le code d'auto-sim écrit dans le stockage local dès que la page s'affiche, avant
+        toute action du visiteur. Il ne quitte jamais l'appareil et n'identifie personne ; la politique de
+        confidentialité et la page Performances le disent. À retirer quand
+        https://github.com/hephaistox/auto-sim/issues/100 sera corrigée et la version corrigée livrée ici. Décidé par
+        l'exploitant, 2026-12-24"
+    "Le site doit ne déposer, en plus des traceurs de socle:REQ-TRC-001 et de REQ-LND-024, que l'état de la
+     démonstration Monte-Carlo, dans le stockage local, et sur la page de cette démonstration seulement."
+    priority must
+
+  REQ-LND-030 "Dérogation à socle:REQ-SEC-013 : refus du serveur HTTP journalisés sans leur source" : unwanted
+    depends-on REQ-LND-001
+    source "src/landing/web_server.clj"
+    :: "Écarte socle:REQ-SEC-013 (socle_application.sysreq) pour deux refus seulement : 413 (corps trop gros) et 414
+        (adresse trop longue). http-kit les prononce avant tout code du site et n'en donne ni la source ni le point
+        d'entrée. La requête est bien refusée, et le refus inscrit au journal avec sa date et son statut. Décidé par
+        l'exploitant, 2026-12-24"
+    "Si le serveur HTTP refuse lui-même une requête trop grosse ou à l'adresse trop longue, alors le site peut
+     journaliser ce refus sans sa source ni son point d'entrée."
+    priority must
 }
 
 // -----------------------------------------------------------------------------
@@ -441,7 +476,9 @@ requirements "Contact" scoped-to Contact {
     depends-on REQ-CTC-001
     source "src/landing/retention.clj:purge-schedule"
     :: "La politique de confidentialité promet cette durée, recommandée par la CNIL pour les prospects. La date est
-        celle de l'horloge du site (socle:REQ-TST-005), la durée se règle par LANDING_CONTACT_RETENTION_YEARS"
+        celle de l'horloge du site (socle:REQ-TST-005), la durée se règle par LANDING_CONTACT_RETENTION_YEARS. L'e-mail
+        de notification est tenu à la même durée par un geste de l'exploitant (EXPLOITATION.md, « Durée de
+        conservation »)"
     "Quand le serveur démarre, puis toutes les 24 heures, le site doit effacer les demandes de contact envoyées il
      y a plus de trois ans."
     priority must

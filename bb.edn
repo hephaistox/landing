@@ -68,6 +68,11 @@
              :requires [[auto-build.tasks.deps-used :as build-deps-used]]
              :task (-> (build-deps-used/deps-used level1-header "." ["src"])
                        exit)}
+  docs
+  {:doc
+   "Write in target/site the documentation Deploy publishes: the code by codox, the specs as pages (tools/docs.bb)"
+   :requires [[auto-build.tasks.docs] [auto-build.os.cmd]]
+   :task (exit ((load-file "tools/docs.bb") level1-header))}
   format
   {:doc
    "Put the fragments in the pages, then format the source code: Clojure, JavaScript, style sheets, shell scripts"
