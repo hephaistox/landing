@@ -1,47 +1,68 @@
-html { scroll-behavior: smooth;}
+html {
+  scroll-behavior: smooth;
+}
 /* A link to an anchor lands below the fixed page header (57 px), with some air, not under it. */
-html { scroll-padding-top: 80px;}
+html {
+  scroll-padding-top: 80px;
+}
 
 @media (prefers-color-scheme: dark) {
   :where(html:not([data-theme])) body,
-:where(html:not([data-theme])) .w3-sidebar,
-:where(html:not([data-theme])) .force-bg {
-    color: #FFFFFF !important;
-    background-color: #111111 !important;}
+  :where(html:not([data-theme])) .w3-sidebar,
+  :where(html:not([data-theme])) .force-bg {
+    color: #ffffff !important;
+    background-color: #111111 !important;
+  }
   :where(html:not([data-theme])) input,
-  :where(html:not([data-theme])) textarea {background-color: #444444 !important; color: #FFFFFF;}
+  :where(html:not([data-theme])) textarea {
+    background-color: #444444 !important;
+    color: #ffffff;
+  }
   :where(html:not([data-theme])) .fill-bg-color {
-    fill: #111111 !important;}}
-/* the same, when the visitor chose dark mode (theme.js) */
+    fill: #111111 !important;
+  }
+}
+/* the same, when the visitor chose dark mode */
 :where(html[data-theme="dark"]) body,
 :where(html[data-theme="dark"]) .w3-sidebar,
 :where(html[data-theme="dark"]) .force-bg {
-    color: #FFFFFF !important;
-    background-color: #111111 !important;}
+  color: #ffffff !important;
+  background-color: #111111 !important;
+}
 :where(html[data-theme="dark"]) input,
-:where(html[data-theme="dark"]) textarea {background-color: #444444 !important; color: #FFFFFF;}
+:where(html[data-theme="dark"]) textarea {
+  background-color: #444444 !important;
+  color: #ffffff;
+}
 :where(html[data-theme="dark"]) .fill-bg-color {
-    fill: #111111 !important;}
+  fill: #111111 !important;
+}
 
 @media (prefers-color-scheme: light) {
   :where(html:not([data-theme])) body,
-:where(html:not([data-theme])) .w3-sidebar,
-:where(html:not([data-theme])) .force-bg {
+  :where(html:not([data-theme])) .w3-sidebar,
+  :where(html:not([data-theme])) .force-bg {
     color: #111111 !important;
-    background-color: #FFFFFF !important;}
+    background-color: #ffffff !important;
+  }
   :where(html:not([data-theme])) .fill-bg-color {
-    fill: #FFFFFF !important;}}
-/* the same, when the visitor chose light mode (theme.js) */
+    fill: #ffffff !important;
+  }
+}
+/* the same, when the visitor chose light mode */
 :where(html[data-theme="light"]) body,
 :where(html[data-theme="light"]) .w3-sidebar,
 :where(html[data-theme="light"]) .force-bg {
-    color: #111111 !important;
-    background-color: #FFFFFF !important;}
+  color: #111111 !important;
+  background-color: #ffffff !important;
+}
 :where(html[data-theme="light"]) .fill-bg-color {
-    fill: #FFFFFF !important;}
+  fill: #ffffff !important;
+}
 
 @keyframes heartbeat {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
     opacity: 0.9;
   }
@@ -73,103 +94,147 @@ html { scroll-padding-top: 80px;}
    so between 993px and ~1200px the sidebar overlaps the content column. Pin
    the in-flow column to match the sidebar width. */
 @media (min-width: 993px) {
-  #left-menu-placeholder { width: 200px; }
-  #article-content       { width: calc(100% - 200px); }
+  #left-menu-placeholder {
+    width: 200px;
+  }
+  #article-content {
+    width: calc(100% - 200px);
+  }
   /* A gap between the menu panel and the content, wider on wider screens. */
-  #article-content       { padding-left: clamp(1.5rem, 4vw, 5rem); }
+  #article-content {
+    padding-left: clamp(1.5rem, 4vw, 5rem);
+  }
 }
 
 /* Left menu: a light panel, sections, the current page marked. */
 #menu-sidebar {
   padding: 1.5em 0.75em !important;
-  border-right: 1px solid #e3e6ea;}
+  border-right: 1px solid #e3e6ea;
+}
 #menu-sidebar .menu-section {
   margin: 1.4em 12px 0.4em;
   font-size: 0.8em;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #8a9099;}
+  color: #8a9099;
+}
 @media (prefers-color-scheme: light) {
   :where(html:not([data-theme])) #menu-sidebar .menu-section {
-    color: #5c636d;}}
-/* the same, when the visitor chose light mode (theme.js) */
+    color: #5c636d;
+  }
+}
+/* the same, when the visitor chose light mode */
 :where(html[data-theme="light"]) #menu-sidebar .menu-section {
-    color: #5c636d;}
+  color: #5c636d;
+}
 #menu-sidebar .w3-bar-item {
   overflow-wrap: anywhere;
   margin: 2px 0;
   padding: 8px 12px;
   border-left: 3px solid transparent;
   border-radius: 0 6px 6px 0;
-  transition: background-color 0.15s, border-color 0.15s;}
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
 #menu-sidebar .w3-bar-item i {
   margin-right: 6px;
-  color: #f44336;}
+  color: #f44336;
+}
 /* The hovered link keeps the text colour of the panel: w3 would turn it black, unreadable on the dark panel. */
 #menu-sidebar .w3-bar-item:hover {
   color: inherit !important;
   background-color: rgba(244, 67, 54, 0.08) !important;
-  border-left-color: rgba(244, 67, 54, 0.5);}
+  border-left-color: rgba(244, 67, 54, 0.5);
+}
 #menu-sidebar .w3-bar-item[aria-current="page"] {
   background-color: rgba(244, 67, 54, 0.12) !important;
   border-left-color: #f44336;
-  font-weight: 600;}
+  font-weight: 600;
+}
 /* Two levels: the home page and the services stand out; « About » and « This website », below a rule, are
    smaller and muted, still readable (4.5:1 on the panel in both modes). */
 #menu-sidebar > .w3-bar-item {
-  font-size: 1.15em;}
+  font-size: 1.15em;
+}
 #menu-sidebar .menu-section--main {
-  color: #f44336;}
+  color: #f44336;
+}
 @media (prefers-color-scheme: light) {
   :where(html:not([data-theme])) #menu-sidebar .menu-section--main {
-    color: #c62828;}}
-/* the same, when the visitor chose light mode (theme.js) */
+    color: #c62828;
+  }
+}
+/* the same, when the visitor chose light mode */
 :where(html[data-theme="light"]) #menu-sidebar .menu-section--main {
-    color: #c62828;}
+  color: #c62828;
+}
 #menu-sidebar .menu-minor {
   margin-top: 1.6em;
   padding-top: 0.4em;
-  border-top: 1px solid #2a2d33;}
+  border-top: 1px solid #2a2d33;
+}
 #menu-sidebar .menu-minor .menu-section {
   margin-top: 1em;
-  font-size: 0.75em;}
+  font-size: 0.75em;
+}
 #menu-sidebar .menu-minor .w3-bar-item {
   margin: 0;
   padding: 4px 12px;
-  color: #a7adb5;}
+  color: #a7adb5;
+}
 #menu-sidebar .menu-minor .w3-bar-item i {
   color: inherit;
-  opacity: 0.8;}
+  opacity: 0.8;
+}
 #menu-sidebar .menu-minor .w3-bar-item:hover,
 #menu-sidebar .menu-minor .w3-bar-item[aria-current="page"] {
-  color: #FFFFFF !important;}
+  color: #ffffff !important;
+}
 @media (prefers-color-scheme: light) {
-  :where(html:not([data-theme])) #menu-sidebar .menu-minor {border-top-color: #e3e6ea;}
-  :where(html:not([data-theme])) #menu-sidebar .menu-minor .w3-bar-item {color: #5c636d;}
+  :where(html:not([data-theme])) #menu-sidebar .menu-minor {
+    border-top-color: #e3e6ea;
+  }
+  :where(html:not([data-theme])) #menu-sidebar .menu-minor .w3-bar-item {
+    color: #5c636d;
+  }
   :where(html:not([data-theme])) #menu-sidebar .menu-minor .w3-bar-item:hover,
   :where(html:not([data-theme])) #menu-sidebar .menu-minor .w3-bar-item[aria-current="page"] {
-    color: #111111 !important;}}
-/* the same, when the visitor chose light mode (theme.js) */
-:where(html[data-theme="light"]) #menu-sidebar .menu-minor {border-top-color: #e3e6ea;}
-:where(html[data-theme="light"]) #menu-sidebar .menu-minor .w3-bar-item {color: #5c636d;}
+    color: #111111 !important;
+  }
+}
+/* the same, when the visitor chose light mode */
+:where(html[data-theme="light"]) #menu-sidebar .menu-minor {
+  border-top-color: #e3e6ea;
+}
+:where(html[data-theme="light"]) #menu-sidebar .menu-minor .w3-bar-item {
+  color: #5c636d;
+}
 :where(html[data-theme="light"]) #menu-sidebar .menu-minor .w3-bar-item:hover,
 :where(html[data-theme="light"]) #menu-sidebar .menu-minor .w3-bar-item[aria-current="page"] {
-    color: #111111 !important;}
+  color: #111111 !important;
+}
 @media (prefers-color-scheme: light) {
   :where(html:not([data-theme])) #menu-sidebar {
-    background-color: #f7f8fa !important;}}
-/* the same, when the visitor chose light mode (theme.js) */
+    background-color: #f7f8fa !important;
+  }
+}
+/* the same, when the visitor chose light mode */
 :where(html[data-theme="light"]) #menu-sidebar {
-    background-color: #f7f8fa !important;}
+  background-color: #f7f8fa !important;
+}
 @media (prefers-color-scheme: dark) {
   :where(html:not([data-theme])) #menu-sidebar {
     background-color: #1b1d22 !important;
-    border-right-color: #2a2d33;}}
-/* the same, when the visitor chose dark mode (theme.js) */
+    border-right-color: #2a2d33;
+  }
+}
+/* the same, when the visitor chose dark mode */
 :where(html[data-theme="dark"]) #menu-sidebar {
-    background-color: #1b1d22 !important;
-    border-right-color: #2a2d33;}
+  background-color: #1b1d22 !important;
+  border-right-color: #2a2d33;
+}
 
 /* Link to the reviews on Trustpilot: plain link, nothing loaded from
    Trustpilot until the visitor clicks. Readable in light and dark mode. */
@@ -184,21 +249,26 @@ html { scroll-padding-top: 80px;}
   color: inherit;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.2s;}
+  transition: background-color 0.2s;
+}
 .review-link .fa-star {
-  color: #00b67a;}
+  color: #00b67a;
+}
 .review-link:hover {
-  background-color: rgba(0, 182, 122, 0.12);}
+  background-color: rgba(0, 182, 122, 0.12);
+}
 
 /* Who runs an offer: round portraits with the first name underneath. */
 .person-thumbs {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 1.2em;}
+  gap: 1.2em;
+}
 .person-thumb {
   margin: 0;
-  text-align: center;}
+  text-align: center;
+}
 .person-thumb img {
   display: block;
   width: 6.5em;
@@ -206,102 +276,210 @@ html { scroll-padding-top: 80px;}
   object-fit: cover;
   border-radius: 50%;
   border: 3px solid #ffffff;
-  box-shadow: 0 0 0 3px #ff9800, 0 10px 24px rgba(0, 0, 0, 0.2);}
+  box-shadow:
+    0 0 0 3px #ff9800,
+    0 10px 24px rgba(0, 0, 0, 0.2);
+}
 /* A thumbnail that leads to the person's profile (home page). */
-a.person-thumb {display: block; color: inherit; text-decoration: none;}
-a.person-thumb figure {margin: 0;}
-a.person-thumb img {transition: transform 0.2s, box-shadow 0.2s;}
-a.person-thumb:hover img, a.person-thumb:focus-visible img {
+a.person-thumb {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+a.person-thumb figure {
+  margin: 0;
+}
+a.person-thumb img {
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+a.person-thumb:hover img,
+a.person-thumb:focus-visible img {
   transform: scale(1.06);
-  box-shadow: 0 0 0 3px #ff9800, 0 14px 30px rgba(0, 0, 0, 0.3);}
-a.person-thumb:hover figcaption {text-decoration: underline;}
+  box-shadow:
+    0 0 0 3px #ff9800,
+    0 14px 30px rgba(0, 0, 0, 0.3);
+}
+a.person-thumb:hover figcaption {
+  text-decoration: underline;
+}
 .person-thumb figcaption {
   margin-top: 0.6em;
   font-size: 0.85em;
-  font-weight: 600;}
+  font-weight: 600;
+}
 
 /* Small screens: the opened menu must sit above the page header (burger and
    language switch), or the header swallows the clicks on the menu's first
    links and on its close cross. */
 @media (max-width: 992px) {
-  #menu-sidebar { z-index: 10 !important; }}
+  #menu-sidebar {
+    z-index: 10 !important;
+  }
+}
 
 /* Contrast (socle:REQ-AFF-003, socle:REQ-ACC-002). The w3 orange, red and grey are too light on a light
    background, so light mode uses darker shades reaching 4.5:1; on dark backgrounds (dark mode,
    midnight-blue blocks) the original shades already do. */
 @media (prefers-color-scheme: light) {
-  :where(html:not([data-theme])) .w3-text-orange {color: #b35900 !important;}
-  :where(html:not([data-theme])) .w3-text-red {color: #c62828 !important;}
-  :where(html:not([data-theme])) .w3-text-grey {color: #616161 !important;}
-  :where(html:not([data-theme])) .w3-text-green {color: #2e7d32 !important;}}
-/* the same, when the visitor chose light mode (theme.js) */
-:where(html[data-theme="light"]) .w3-text-orange {color: #b35900 !important;}
-:where(html[data-theme="light"]) .w3-text-red {color: #c62828 !important;}
-:where(html[data-theme="light"]) .w3-text-grey {color: #616161 !important;}
-:where(html[data-theme="light"]) .w3-text-green {color: #2e7d32 !important;}
-.w3-flat-midnight-blue .w3-text-orange {color: #ff9800 !important;}
-.w3-flat-midnight-blue .w3-text-red {color: #ff8a80 !important;}
+  :where(html:not([data-theme])) .w3-text-orange {
+    color: #b35900 !important;
+  }
+  :where(html:not([data-theme])) .w3-text-red {
+    color: #c62828 !important;
+  }
+  :where(html:not([data-theme])) .w3-text-grey {
+    color: #616161 !important;
+  }
+  :where(html:not([data-theme])) .w3-text-green {
+    color: #2e7d32 !important;
+  }
+}
+/* the same, when the visitor chose light mode */
+:where(html[data-theme="light"]) .w3-text-orange {
+  color: #b35900 !important;
+}
+:where(html[data-theme="light"]) .w3-text-red {
+  color: #c62828 !important;
+}
+:where(html[data-theme="light"]) .w3-text-grey {
+  color: #616161 !important;
+}
+:where(html[data-theme="light"]) .w3-text-green {
+  color: #2e7d32 !important;
+}
+.w3-flat-midnight-blue .w3-text-orange {
+  color: #ff9800 !important;
+}
+.w3-flat-midnight-blue .w3-text-red {
+  color: #ff8a80 !important;
+}
 /* Dark mode: the w3 grey is too dark on a dark background; the lighter shade reaches 4.5:1. */
 @media (prefers-color-scheme: dark) {
-  :where(html:not([data-theme])) .w3-text-grey {color: #9e9e9e !important;}}
-:where(html[data-theme="dark"]) .w3-text-grey {color: #9e9e9e !important;}
+  :where(html:not([data-theme])) .w3-text-grey {
+    color: #9e9e9e !important;
+  }
+}
+:where(html[data-theme="dark"]) .w3-text-grey {
+  color: #9e9e9e !important;
+}
 /* A white card: inside it, the light-mode shades. */
-.w3-white .w3-text-orange {color: #b35900 !important;}
-.w3-white .w3-text-red {color: #c62828 !important;}
-.w3-white .w3-text-grey {color: #616161 !important;}
+.w3-white .w3-text-orange {
+  color: #b35900 !important;
+}
+.w3-white .w3-text-red {
+  color: #c62828 !important;
+}
+.w3-white .w3-text-grey {
+  color: #616161 !important;
+}
 /* In dark mode a card turns dark, the panel colour of the menu, so it does not glare on the page; inside it
    the dark-mode shades come back, each at least 4.5:1 on #1b1d22. A picture's empty background goes dark
    too, and a drawing on white (.card-drawing) is inverted, its white becoming the card's dark. */
 @media (prefers-color-scheme: dark) {
   :where(html:not([data-theme])) .w3-card.w3-white {
     background-color: #1b1d22 !important;
-    color: #FFFFFF !important;
-    border: 1px solid #2a2d33;}
-  :where(html:not([data-theme])) .w3-card.w3-white .w3-text-orange {color: #ff9800 !important;}
-  :where(html:not([data-theme])) .w3-card.w3-white .w3-text-red {color: #f44336 !important;}
-  :where(html:not([data-theme])) .w3-card.w3-white .w3-text-grey {color: #9e9e9e !important;}
-  :where(html:not([data-theme])) .w3-card.w3-white img {background-color: #22252b !important;}
+    color: #ffffff !important;
+    border: 1px solid #2a2d33;
+  }
+  :where(html:not([data-theme])) .w3-card.w3-white .w3-text-orange {
+    color: #ff9800 !important;
+  }
+  :where(html:not([data-theme])) .w3-card.w3-white .w3-text-red {
+    color: #f44336 !important;
+  }
+  :where(html:not([data-theme])) .w3-card.w3-white .w3-text-grey {
+    color: #9e9e9e !important;
+  }
+  :where(html:not([data-theme])) .w3-card.w3-white img {
+    background-color: #22252b !important;
+  }
   :where(html:not([data-theme])) .w3-card.w3-white img.card-drawing {
     background-color: transparent !important;
-    filter: invert(0.88);}}
-/* the same, when the visitor chose dark mode (theme.js) */
+    filter: invert(0.88);
+  }
+}
+/* the same, when the visitor chose dark mode */
 :where(html[data-theme="dark"]) .w3-card.w3-white {
-    background-color: #1b1d22 !important;
-    color: #FFFFFF !important;
-    border: 1px solid #2a2d33;}
-:where(html[data-theme="dark"]) .w3-card.w3-white .w3-text-orange {color: #ff9800 !important;}
-:where(html[data-theme="dark"]) .w3-card.w3-white .w3-text-red {color: #f44336 !important;}
-:where(html[data-theme="dark"]) .w3-card.w3-white .w3-text-grey {color: #9e9e9e !important;}
-:where(html[data-theme="dark"]) .w3-card.w3-white img {background-color: #22252b !important;}
+  background-color: #1b1d22 !important;
+  color: #ffffff !important;
+  border: 1px solid #2a2d33;
+}
+:where(html[data-theme="dark"]) .w3-card.w3-white .w3-text-orange {
+  color: #ff9800 !important;
+}
+:where(html[data-theme="dark"]) .w3-card.w3-white .w3-text-red {
+  color: #f44336 !important;
+}
+:where(html[data-theme="dark"]) .w3-card.w3-white .w3-text-grey {
+  color: #9e9e9e !important;
+}
+:where(html[data-theme="dark"]) .w3-card.w3-white img {
+  background-color: #22252b !important;
+}
 :where(html[data-theme="dark"]) .w3-card.w3-white img.card-drawing {
-    background-color: transparent !important;
-    filter: invert(0.88);}
-.w3-red {background-color: #c62828 !important;}
-.w3-blue {background-color: #1565c0 !important;}
+  background-color: transparent !important;
+  filter: invert(0.88);
+}
+.w3-red {
+  background-color: #c62828 !important;
+}
+.w3-blue {
+  background-color: #1565c0 !important;
+}
 /* Field borders at 3:1 against the page, in both modes. */
-input.w3-border, textarea.w3-border, select.w3-border {border-color: #767676 !important;}
+input.w3-border,
+textarea.w3-border,
+select.w3-border {
+  border-color: #767676 !important;
+}
 
 /* A link inside running text is underlined: its colour alone does not set it apart (socle:REQ-ACC-003). */
-p a:link, p a:visited, li a:link, li a:visited, td a:link, td a:visited, dd a:link, dd a:visited {
-  text-decoration: underline;}
-p a.w3-button, li a.w3-button, p a.review-link, li a.w3-bar-item {text-decoration: none;}
+p a:link,
+p a:visited,
+li a:link,
+li a:visited,
+td a:link,
+td a:visited,
+dd a:link,
+dd a:visited {
+  text-decoration: underline;
+}
+p a.w3-button,
+li a.w3-button,
+p a.review-link,
+li a.w3-bar-item {
+  text-decoration: none;
+}
 
 /* Forced colours (socle:REQ-WAC-004): the system palette replaces the backgrounds, so buttons and cards
    keep a border to stay visible as such. */
 @media (forced-colors: active) {
-  .w3-button, .home-button, .review-link, .w3-card, .home-offer__label {border: 1px solid ButtonText;}}
+  .w3-button,
+  .home-button,
+  .review-link,
+  .w3-card,
+  .home-offer__label {
+    border: 1px solid ButtonText;
+  }
+}
 
 /* --- external links: an arrow, and a text read by screen readers ----------- */
 
 a.external::after {
-  /* The second declaration hides the arrow from screen readers, which read the text instead; a browser that
-     does not know its syntax keeps the first. */
   content: "\2197";
-  content: "\2197" / "";
   display: inline-block;
   margin-left: 0.15em;
   font-size: 0.75em;
   text-decoration: none;
+}
+
+/* Hidden from screen readers, which read the text instead, by a browser that knows this syntax. */
+@supports (content: "\2197" / "") {
+  a.external::after {
+    content: "\2197" / "";
+  }
 }
 
 /* A card that leads to another site: its arrow in the bottom right corner, by « Voir le site », not left alone
@@ -328,10 +506,22 @@ a.external.w3-card::after {
 
 /* --- Performances: the measures of the version (build.clj), scrolled sideways on a narrow screen --- */
 
-.measures {overflow-x: auto;}
-.measures table {border-collapse: collapse; width: 100%;}
-.measures th, .measures td {padding: 0.4em 0.6em; border-bottom: 1px solid currentColor; text-align: left;}
-.measures td:not(:first-child) {white-space: nowrap;}
+.measures {
+  overflow-x: auto;
+}
+.measures table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.measures th,
+.measures td {
+  padding: 0.4em 0.6em;
+  border-bottom: 1px solid currentColor;
+  text-align: left;
+}
+.measures td:not(:first-child) {
+  white-space: nowrap;
+}
 
 /* --- who-are-we: the resume and the certifications, side by side --------------------------------- */
 
@@ -343,15 +533,37 @@ a.external.w3-card::after {
   gap: 1.5em;
 }
 
-.profile-docs__resume {width: 12.5em; max-width: 100%; text-align: center;}
+.profile-docs__resume {
+  width: 12.5em;
+  max-width: 100%;
+  text-align: center;
+}
 
 /* The degree and the certifications: a short list beside the resume, in the text size of the page. */
-.credentials {max-width: 24em;}
-.credentials__title {margin: 0 0 0.4em; font-weight: bold;}
-.credentials ul {margin: 0; padding: 0; list-style: none;}
-.credentials li {margin-bottom: 0.6em; padding-left: 0.6em; border-left: 3px solid currentColor;}
-.credentials__name {font-weight: bold;}
-.credentials__detail {display: block; font-size: 0.85em;}
+.credentials {
+  max-width: 24em;
+}
+.credentials__title {
+  margin: 0 0 0.4em;
+  font-weight: bold;
+}
+.credentials ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.credentials li {
+  margin-bottom: 0.6em;
+  padding-left: 0.6em;
+  border-left: 3px solid currentColor;
+}
+.credentials__name {
+  font-weight: bold;
+}
+.credentials__detail {
+  display: block;
+  font-size: 0.85em;
+}
 
 /* --- the « Printable version » button (js/printable.js), at the end of the footer --- */
 
@@ -476,21 +688,49 @@ body {
   font-size: 0.9375rem;
 }
 
-h1 { font-size: 2.25rem; }
-h2 { font-size: 1.875rem; }
-h3 { font-size: 1.5rem; }
-h4 { font-size: 1.25rem; }
-h5 { font-size: 1.125rem; }
-h6 { font-size: 1rem; }
+h1 {
+  font-size: 2.25rem;
+}
+h2 {
+  font-size: 1.875rem;
+}
+h3 {
+  font-size: 1.5rem;
+}
+h4 {
+  font-size: 1.25rem;
+}
+h5 {
+  font-size: 1.125rem;
+}
+h6 {
+  font-size: 1rem;
+}
 
-.w3-tiny { font-size: 0.625rem !important; }
-.w3-small { font-size: 0.75rem !important; }
-.w3-medium { font-size: 0.9375rem !important; }
-.w3-large { font-size: 1.125rem !important; }
-.w3-xlarge { font-size: 1.5rem !important; }
-.w3-xxlarge { font-size: 2.25rem !important; }
-.w3-xxxlarge { font-size: 3rem !important; }
-.w3-jumbo { font-size: 4rem !important; }
+.w3-tiny {
+  font-size: 0.625rem !important;
+}
+.w3-small {
+  font-size: 0.75rem !important;
+}
+.w3-medium {
+  font-size: 0.9375rem !important;
+}
+.w3-large {
+  font-size: 1.125rem !important;
+}
+.w3-xlarge {
+  font-size: 1.5rem !important;
+}
+.w3-xxlarge {
+  font-size: 2.25rem !important;
+}
+.w3-xxxlarge {
+  font-size: 3rem !important;
+}
+.w3-jumbo {
+  font-size: 4rem !important;
+}
 
 /* --- reduced motion (socle:REQ-ACC-018): no heartbeat, no entrance animation, no smooth scrolling --- */
 
@@ -503,13 +743,24 @@ h6 { font-size: 1rem; }
   [class*="w3-animate-"] {
     animation: none !important;
   }
+
+  a.person-thumb img,
+  a.person-thumb:hover img,
+  a.person-thumb:focus-visible img {
+    transform: none;
+    transition: none;
+  }
 }
 
-/* --- reading width (socle:REQ-ACC-019): running text lines stay under about 80 characters ---------- */
+/* --- reading width (socle:REQ-ACC-019): running text lines stay under 80 characters: 52ch,
+   a letter being narrower on average than the 0 that gives the unit --- */
 
 .text p,
-.text li {
-  max-width: 80ch;
+.text li,
+#article-content p,
+#article-content li,
+#article-content dd {
+  max-width: 52ch;
 }
 
 /* Images carry width and height so the browser reserves their place before they load (socle:REQ-AFF-013);
@@ -518,23 +769,87 @@ img {
   height: auto;
 }
 
-/* Mode chosen by the visitor (theme.js): native controls and scrollbars follow it. */
-:root[data-theme="dark"] {color-scheme: dark;}
-:root[data-theme="light"] {color-scheme: light;}
+/* Mode chosen by the visitor: native controls and scrollbars follow it. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
 /* In automatic mode too, once the system is dark. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {color-scheme: dark;}}
-/* The mode list is drawn as the panel of the menu, not as a white native control on a dark page; its
-   border keeps 3:1 against the page in both modes. */
-.theme-choice {margin: 8px 4px; padding: 4px; border-radius: 4px; font: inherit;
-  color: #111111; background-color: #f7f8fa; border: 1px solid #767676;}
+  :root:not([data-theme]) {
+    color-scheme: dark;
+  }
+}
+/* The two lists of the header, display mode and language (landing.preferences): each beside its label, on as many
+   lines as the screen needs. They are drawn as the panel of the menu, not as a white native control on a dark page;
+   their border keeps 3:1 against the page in both modes. */
+.preferences {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 16px;
+  margin-left: auto;
+  font-size: 0.875rem;
+}
+.preferences label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5em;
+}
+.preferences select,
+.preferences button {
+  min-height: 32px;
+  padding: 4px;
+  border-radius: 4px;
+  font: inherit;
+  color: #111111;
+  background-color: #f7f8fa;
+  border: 1px solid #767676;
+}
 @media (prefers-color-scheme: dark) {
-  :where(html:not([data-theme])) .theme-choice {color: #FFFFFF; background-color: #1b1d22;}}
-/* the same, when the visitor chose dark mode (theme.js) */
-:where(html[data-theme="dark"]) .theme-choice {color: #FFFFFF; background-color: #1b1d22;}
-@media print {.theme-choice {display: none !important;}}
-html.printable .theme-choice {display: none !important;}
-.cf-message {resize: vertical; min-height: 6em;}
+  :where(html:not([data-theme])) .preferences :is(select, button) {
+    color: #ffffff;
+    background-color: #1b1d22;
+  }
+}
+/* the same, when the visitor chose dark mode */
+:where(html[data-theme="dark"]) .preferences :is(select, button) {
+  color: #ffffff;
+  background-color: #1b1d22;
+}
+
+/* A link alone on its line, or around a button: at least 24px high for a finger (socle:REQ-AFF-011). A link in a
+   sentence keeps the height of its line, as WCAG 2.5.8 allows. */
+.lone-link,
+.w3-button > a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
+.block-link {
+  display: inline-block;
+}
+
+/* What copy-mail.js says once an address is copied: empty until then, it must not stick out of a narrow screen. */
+body > .sr-only {
+  left: 0;
+}
+
+/* The header of every page but the home and error ones: the menu's button, on a small screen, and the two lists. */
+.article-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 16px;
+}
+
+.cf-message {
+  resize: vertical;
+  min-height: 6em;
+}
 
 /* --- enlarged text, wider spacing (socle:REQ-AFF-012, socle:REQ-ACC-013) ----------------------------------
    A word longer than its line is cut rather than pushed out of the screen: a visitor who doubles the text
@@ -556,7 +871,10 @@ body {
   font-size: 0.85em;
   cursor: pointer;
 }
-.mail-address {user-select: all; overflow-wrap: anywhere;}
+.mail-address {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
 
 /* --- Offer page of the industrial solutions (articles/automaton.html) ------------------------------------- */
 /* The introduction beside the team's thumbnails, which go under it on a small screen. */
@@ -564,14 +882,19 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1.5em 2.5em;}
-.offer-intro > p {flex: 1 1 24em; margin: 0;}
+  gap: 1.5em 2.5em;
+}
+.offer-intro > p {
+  flex: 1 1 24em;
+  margin: 0;
+}
 /* A list whose items each carry an icon, in a card of the page's colours. */
 .offer-steps {
   list-style: none;
   padding: 0;
   display: grid;
-  gap: 0.8em;}
+  gap: 0.8em;
+}
 .offer-steps li {
   display: flex;
   gap: 0.9em;
@@ -579,12 +902,27 @@ body {
   padding: 0.8em 1em;
   border-left: 3px solid #ff9800;
   border-radius: 0 10px 10px 0;
-  background-color: rgba(255, 152, 0, 0.08);}
-.offer-steps li > i {margin-top: 0.25em; color: #b35900;}
+  background-color: rgba(255, 152, 0, 0.08);
+}
+.offer-steps li > i {
+  margin-top: 0.25em;
+  color: #b35900;
+}
 @media (prefers-color-scheme: dark) {
-  :where(html:not([data-theme])) .offer-steps li > i {color: #ff9800;}}
-/* the same, when the visitor chose dark mode (theme.js) */
-:where(html[data-theme="dark"]) .offer-steps li > i {color: #ff9800;}
+  :where(html:not([data-theme])) .offer-steps li > i {
+    color: #ff9800;
+  }
+}
+/* the same, when the visitor chose dark mode */
+:where(html[data-theme="dark"]) .offer-steps li > i {
+  color: #ff9800;
+}
 /* The demo's card: its capture whole, at most the width of a reading column. */
-.offer-demo {max-width: 40em;}
-.offer-demo__shot {display: block; width: 100%; height: auto;}
+.offer-demo {
+  max-width: 40em;
+}
+.offer-demo__shot {
+  display: block;
+  width: 100%;
+  height: auto;
+}

@@ -1,0 +1,1751 @@
+{:adopte ["socle_application_web.sysreq"]
+ :exigences
+ {"socle_application.sysreq"
+  {"REQ-ACC-020"
+   {:titre "E-mails accessibles"
+    :statut :tenue
+    :preuve
+    "Tous les e-mails partent en texte brut seul (:body chaîne de postal, src/landing/mail.clj:send-to!) : accusé (src/landing/endpoints/contact.clj:acknowledgments), notification, alertes ; aucun n'a de version HTML."
+    :le "2026-12-23"
+    :lu "51413ce9bb13"}
+   "REQ-ACC-021"
+   {:titre "Déclaration d'accessibilité"
+    :statut :tenue
+    :preuve
+    "resources/public/{fr,en}/articles/accessibility.html : niveau AA visé, « partiellement conforme », défauts connus, contact et Défenseur des droits ; lien en pied de page. À rafraîchir : elle dit 32 pages contrôlées, audit.json en liste 36."
+    :le "2026-12-23"
+    :lu "2553e59b347d"}
+   "REQ-AFF-001"
+   {:titre "Choix du mode d'affichage"
+    :statut :tenue
+    :preuve
+    "landing.preferences, sur auto-web.http-request.preferences : listes dans l'en-tête de chaque page, avec ou sans JavaScript ; preferences_test.clj:the-page-is-drawn-in-the-mode-chosen-test, static_pages_test.clj:every-page-offers-the-display-mode-test"
+    :le "2026-12-24"
+    :lu "06c312d8132d"}
+   "REQ-AFF-002"
+   {:titre "Mode automatique"
+    :statut :tenue
+    :preuve
+    "Sans attribut data-theme, les feuilles suivent prefers-color-scheme (resources/public/css/components.css:23) ; js/theme.js retire l'attribut en mode automatique."
+    :le "2026-12-23"
+    :lu "438f497d06c8"}
+   "REQ-CHD-004"
+   {:titre "Contrôle d'accessibilité automatique"
+    :statut :tenue
+    :preuve
+    ".github/workflows/audit.yml (bb audit, tools/audit.mjs) : axe-core sur les 36 pages d'audit.json, clair et sombre, à 1366 et 320 px, nombre de défauts dans audit-report.json publié sur la branche measures."
+    :le "2026-12-23"
+    :lu "22df786a63aa"}
+   "REQ-CHD-005"
+   {:titre "Mesure de la sobriété"
+    :statut :tenue
+    :preuve
+    "Étape « bb audit » d'audit.yml : poids, JavaScript, EcoIndex et code utile des 14 pages principales (seuils d'audit.json), publiés pour 40832a9 sur la page Performances."
+    :le "2026-12-23"
+    :lu "84be4864ff9f"}
+   "REQ-CHD-006"
+   {:titre "Mesures livrées avec la version"
+    :statut :tenue
+    :preuve
+    "build.clj:inject-measures! écrit dans la page Performances le rapport audit-<commit>.json (valeur, seuil, date) ; Deploy refuse un commit sans rapport (étape « The head of la has its measures »)."
+    :le "2026-12-23"
+    :lu "266b1e80cef5"}
+   "REQ-CHD-007"
+   {:titre "La avant la production"
+    :statut :tenue
+    :preuve
+    "deploy.yml, étape « The la app runs the head of la, and its services answer » : /version de la = commit promu et /health = 200, avant l'avance de main ; dernier Deploy réussi le 2026-12-23."
+    :le "2026-12-23"
+    :lu "ab4f5e42e701"}
+   "REQ-CHD-008"
+   {:titre "Une branche par environnement"
+    :statut :tenue
+    :preuve
+    "Relevé du 2026-12-12 (EXPLOITATION.md, API de Clever) : la production déploie main, la déploie la ; Deploy vérifie ensuite que chacune tourne sur le commit de sa branche."
+    :le "2026-12-23"
+    :lu "6b9ca3ea5929"}
+   "REQ-CHD-009"
+   {:titre "main ne reçoit que ce qui est passé par la"
+    :statut :tenue
+    :preuve
+    "Règle GitHub « Main » (update, non_fast_forward, deletion ; seule une clé de déploiement passe), vérifiée par Deploy ; tâche main-came-through-la en erreur si le commit n'est pas sur la."
+    :le "2026-12-23"
+    :lu "80f66a0db3ec"}
+   "REQ-CHD-010"
+   {:titre "Liens sortants vérifiés"
+    :statut :tenue
+    :preuve
+    "links.yml (bb links, reprises et délai des 429, sites déclarés avec raison dans links-ignore.edn) ; Deploy exige son succès sur le commit promu."
+    :le "2026-12-23"
+    :lu "b2a178353132"}
+   "REQ-CHD-013"
+   {:titre "Réglages tenus hors du dépôt vérifiés"
+    :statut :derogation
+    :par "REQ-LND-026"
+    :raison
+    "Deploy vérifie HTTPS imposé, API absente, horloge, limites et seuils ; branche déployée, conservation des journaux et données de la (must) ne le sont que par un relevé daté fait à la main."
+    :le "2026-12-23"
+    :lu "e2dec79592af"}
+   "REQ-CHD-014"
+   {:titre "Fichiers déployés contrôlés"
+    :statut :tenue
+    :preuve
+    "build.clj:check-jar! (jar-must-not-contain : sources, fragments, ClojureScript, cartes, tests, documents) fait échouer la construction du jar, celle de Clever comprise (clevercloud/build.sh)."
+    :le "2026-12-23"
+    :lu "f0c97902b5b1"}
+   "REQ-CHD-017"
+   {:titre "Production constatée après la livraison"
+    :statut :tenue
+    :preuve
+    "deploy.yml, étape « Production runs the commit promoted, in good health » : /version puis /health de la production, échec après 20 puis 5 minutes"
+    :le "2026-12-24"
+    :lu "8063a9ad662c"}
+   "REQ-CMP-001"
+   {:titre "État conservé en base de données"
+    :statut :derogation
+    :par "REQ-LND-021"
+    :raison
+    "État d'exploitation gardé en mémoire ; REQ-LND-027 y ajoute la demande de contact reçue pendant une coupure de la base."
+    :le "2026-12-23"
+    :lu "2aca96f1c661"}
+   "REQ-CMP-002"
+   {:titre "Déploiement sans interruption"
+    :statut :tenue
+    :preuve
+    "Relevé du 2026-12-12 (EXPLOITATION.md) : 97 requêtes sans échec pendant un redéploiement de la ; arrêt propre dans src/landing/server.clj (addShutdownHook) et web_server.clj:stop-server, départ refusé sans base (db.clj:schema)."
+    :le "2026-12-23"
+    :lu "f92f290643ab"}
+   "REQ-CMP-003"
+   {:titre "Deux versions sur la même base"
+    :statut :tenue
+    :preuve
+    "src/landing/db.clj:migrations n'ajoute que des tables et des colonnes à valeur par défaut ou NULL ; test/unit/landing/db_test.clj:migrations-test refuse DROP, RENAME, MODIFY, CHANGE."
+    :le "2026-12-23"
+    :lu "659341ac9275"}
+   "REQ-CMP-004"
+   {:titre "Lecture des anciens formats"
+    :statut :tenue
+    :preuve
+    "Les colonnes ajoutées sont NULL ou par défaut, et les lectures l'admettent (db.clj:unnotified-query écarte SUBMISSION_KEY nul, contact.clj:notification-body un message vide) ; migrations rejouées au démarrage."
+    :le "2026-12-23"
+    :lu "d8bcd4b46fb1"}
+   "REQ-CMP-005"
+   {:titre "Retour à la version précédente"
+    :statut :tenue
+    :preuve
+    "Migrations seulement additives (db_test.clj:migrations-test) : la version précédente écrit et lit la même table, NOTIFIED valant 1 par défaut."
+    :le "2026-12-23"
+    :lu "79b92ac3610b"}
+   "REQ-CMP-006"
+   {:titre "Client d'une version antérieure"
+    :statut :tenue
+    :preuve
+    "Un champ inconnu rend 400 ; resources/public/js/contact-form.js:showStale propose de recharger et saveDraft/restoreDraft gardent la saisie ; sans JavaScript, page de refus (api_error.clj:refusal-page)."
+    :le "2026-12-23"
+    :lu "88ddc73c36e6"}
+   "REQ-CMP-007"
+   {:titre "Demande exécutée une seule fois"
+    :statut :derogation
+    :par "REQ-LND-021"
+    :raison
+    "Clé d'envoi reconnue une heure (contact_test.clj:a-submission-is-stored-once-test), mais en mémoire : une demande renvoyée après un redémarrage est enregistrée deux fois."
+    :le "2026-12-23"
+    :lu "7abe83ac0456"}
+   "REQ-CMP-008"
+   {:titre "Tâche automatique sans doublon"
+    :statut :derogation
+    :par "REQ-LND-021"
+    :raison
+    "Deux instances pendant un déploiement peuvent envoyer deux fois une alerte, un accusé ou une notification rejouée ; accepté par l'exploitant."
+    :le "2026-12-23"
+    :lu "e5131e8f6414"}
+   "REQ-CMP-009"
+   {:titre "Action interrompue"
+    :statut :derogation
+    :par "REQ-LND-027"
+    :raison
+    "Notification rejouée depuis la base (contact.clj:replay-notifications!), sauf une demande confirmée pendant une coupure de la base, gardée en mémoire seulement."
+    :le "2026-12-23"
+    :lu "a90c5026e050"}
+   "REQ-EXP-001"
+   {:titre "Hébergement dans l'Union européenne"
+    :statut :tenue
+    :preuve
+    "Relevé du 2026-12-12 (EXPLOITATION.md) : applications et bases en zone par (Paris) ; courrier par ssl0.ovh.net, en France (src/landing/mail.clj:smtp-config)."
+    :le "2026-12-23"
+    :lu "60b8ee290b01"}
+   "REQ-EXP-003"
+   {:titre "Disponibilité"
+    :statut :ecart
+    :issue 303
+    :raison
+    "99,19 % mesurés en décembre 2026 (hephaistox/vigie-mesures) pour 99,5 % visés : coupures quotidiennes de la base DEV (EXPLOITATION.md) ; à décider par l'exploitant"
+    :le "2026-12-24"
+    :lu "a44ce4e5d7ea"}
+   "REQ-EXP-004"
+   {:titre "Sauvegarde"
+    :statut :derogation
+    :par "REQ-LND-014"
+    :raison
+    "Base des contacts sans sauvegarde : l'e-mail de notification est la trace de référence."
+    :le "2026-12-23"
+    :lu "88e634cf0844"}
+   "REQ-EXP-005"
+   {:titre "Durée de conservation des sauvegardes"
+    :statut :sans-objet
+    :raison
+    "Aucune sauvegarde n'existe (offre DEV, REQ-LND-014), donc aucune à effacer avant 30 jours."
+    :le "2026-12-23"
+    :lu "b9ed7b7191f3"}
+   "REQ-EXP-006"
+   {:titre "Reprise des appels extérieurs"
+    :statut :tenue
+    :preuve
+    "availability.clj:refresh-with-retries! : attente doublée plus une part aléatoire, seules les causes passagères sont reprises ; availability_test.clj:a-failed-read-is-retried-test, only-a-passing-failure-is-retried-test ; e-mails : mail.clj"
+    :le "2026-12-24"
+    :lu "13d8d31d458d"}
+   "REQ-EXP-007"
+   {:titre "Pages indépendantes des services externes"
+    :statut :tenue
+    :preuve
+    "Pages statiques servies depuis la mémoire ; disponibilité relue hors requête (availability.clj:refresher), e-mails envoyés en future (contact.clj:store-contact!)."
+    :le "2026-12-23"
+    :lu "2082ffbc5723"}
+   "REQ-EXP-008"
+   {:titre "Surveillance indépendante des applications"
+    :statut :tenue
+    :preuve
+    "La vigie tourne en service sur un ordinateur de l'exploitant, hors de Clever (EXPLOITATION.md, relevé du 2026-12-12) ; bilan du 2026-12-22 publié dans hephaistox/vigie-mesures."
+    :le "2026-12-23"
+    :lu "283eed3ed2bc"}
+   "REQ-EXP-009"
+   {:titre "Sonde de disponibilité"
+    :statut :tenue
+    :preuve
+    "src/landing/endpoints/ping.clj répond « pong » sans accès aux données (ping_test.clj) ; 3 requêtes en 7 s par adresse (limits.clj, règle :ping)."
+    :le "2026-12-23"
+    :lu "543d0cf9f757"}
+   "REQ-EXP-010"
+   {:titre "Surveillance surveillée"
+    :statut :tenue
+    :preuve
+    "src/landing/vigie.clj:check! ; vigie_test.clj:silence-past-the-delay-alerts-once-test (une alerte au silence, une au retour)."
+    :le "2026-12-23"
+    :lu "8b8b15bb435a"}
+   "REQ-EXP-011"
+   {:titre "Service de surveillance reconnu par un secret"
+    :statut :tenue
+    :preuve
+    "X-Vigie-Token comparé en temps constant (auto-web.ops.vigie:vigie-request?) ; limites propres et compte à part : vigie_test.clj:the-token-alone-says-it-is-the-vigie-test et the-vigie-has-its-own-limits-test."
+    :le "2026-12-23"
+    :lu "df0007240aea"}
+   "REQ-EXP-012"
+   {:titre "Licence des sources de données"
+    :statut :sans-objet
+    :raison
+    "Le site n'utilise aucune source de données de tiers : seule est lue sa propre disponibilité, publiée par l'éditeur. Les ressources livrées relèvent de REQ-EXP-002 (ASSETS.md)."
+    :le "2026-12-23"
+    :lu "97780248053a"}
+   "REQ-EXP-013"
+   {:titre "Surveillance décrite"
+    :statut :tenue
+    :preuve
+    "EXPLOITATION.md « Disponibilité », que README.org range parmi les spécifications, et REQ-LND-017 : la vigie, son dépôt, ce qu'elle vérifie, chaque minute, mail après 3 minutes. Deux noms de secrets y sont périmés (#295)."
+    :le "2026-12-23"
+    :lu "ee2829e735df"}
+   "REQ-EXP-014"
+   {:titre "Données reçues sans compte effacées à leur terme"
+    :statut :ecart
+    :issue 303
+    :raison
+    "La purge (retention.clj) n'efface que la base ; la durée de conservation de l'e-mail de notification dans la boîte de l'exploitant n'est connue que de lui"
+    :le "2026-12-24"
+    :lu "291236664a57"}
+   "REQ-JRN-001"
+   {:titre "Journal des actions des utilisateurs connectés"
+    :statut :sans-objet
+    :raison
+    "Aucun compte ni utilisateur connecté (REQ-LND-001) ; les essais ratés sur /stats relèvent de REQ-SEC-013."
+    :le "2026-12-23"
+    :lu "860f46d782b8"}
+   "REQ-JRN-002"
+   {:titre "Fréquentation anonyme"
+    :statut :tenue
+    :preuve
+    "src/landing/stats.clj sur auto-web.ops.stats : consultations, requêtes, codes et temps par jour et par page ou point d'entrée, sans adresse ; stats_test.clj:responses-are-counted-test et counted-name-test."
+    :le "2026-12-23"
+    :lu "e50b36a134dc"}
+   "REQ-JRN-003"
+   {:titre "Consultations non rattachées aux personnes"
+    :statut :tenue
+    :preuve
+    "Les comptes sont des totaux {[jour sorte nom] n} sans identifiant (stats.clj) ; seuls les événements de sécurité portent une source, hachée avec un sel gardé en mémoire (auto-web.ops.security-events)."
+    :le "2026-12-23"
+    :lu "9d8cc0ac570b"}
+   "REQ-JRN-004"
+   {:titre "Contenu exclu des journaux"
+    :statut :tenue
+    :preuve
+    "security_test.clj:an-event-logs-nothing-a-request-carries-test ; exceptions journalisées par auto-web.middleware/exception-trace, type et pile sans message (api_error.clj, default_handler.clj, stats.clj, web_server.clj, startup.clj)"
+    :le "2026-12-24"
+    :lu "b4be3e72f716"}
+   "REQ-JRN-005"
+   {:titre "Durée de conservation des journaux"
+    :statut :tenue
+    :preuve
+    "Journaux gardés 7 jours par l'hébergeur, puis effacés : relevé du 2026-12-12 (clever logs --since, EXPLOITATION.md « Journaux »)."
+    :le "2026-12-23"
+    :lu "98b84368fc86"}
+   "REQ-JRN-006"
+   {:titre "Usage limité des journaux"
+    :statut :tenue
+    :preuve
+    "Relecture du 2026-12-23 de src/ : aucun code ne relit les journaux ; la politique de confidentialité (« Les journaux du serveur ») les limite à la sécurité et au fonctionnement."
+    :le "2026-12-23"
+    :lu "d7f4ff040e0d"}
+   "REQ-JRN-007"
+   {:titre "Accès aux journaux"
+    :statut :derogation
+    :par "REQ-LND-025"
+    :raison
+    "Lecture réservée aux membres de l'organisation chez l'hébergeur, qui ne trace pas chaque lecture."
+    :le "2026-12-23"
+    :lu "0afab1aeb7dd"}
+   "REQ-JRN-008"
+   {:titre "Journaux infalsifiables"
+    :statut :derogation
+    :par "REQ-LND-019"
+    :raison
+    "Journaux de l'hébergeur seul, sans garantie documentée contre leur modification ni copie."
+    :le "2026-12-23"
+    :lu "91e0d32d5f1c"}
+   "REQ-JRN-009"
+   {:titre "Droit d'accès à ses traces"
+    :statut :sans-objet
+    :raison
+    "Sans compte, aucune entrée du journal du site ne se rattache à une personne : la source y est un hachage dont le sel disparaît au redémarrage ; les journaux d'accès de l'hébergeur sont effacés en 7 jours, avant le délai de 30."
+    :le "2026-12-23"
+    :lu "1d0d8dd40590"}
+   "REQ-JRN-010" {:titre "Journaux et suppression du compte"
+                  :statut :sans-objet
+                  :raison "Aucun compte à supprimer."
+                  :le "2026-12-23"
+                  :lu "276efe6545cb"}
+   "REQ-JRN-011"
+   {:titre "Alerte de sécurité"
+    :statut :tenue
+    :preuve
+    "src/landing/security.clj : un seuil par sorte (LANDING_ALERT_THRESHOLDS), une alerte par sorte et par heure ; security_test.clj:thresholds-are-landings-test. REQ-LND-010 oublie la sorte plain-http-write."
+    :le "2026-12-23"
+    :lu "f3916dabc793"}
+   "REQ-JRN-012"
+   {:titre "Consultation de la mesure"
+    :statut :tenue
+    :preuve
+    "GET /stats : fréquentation et événements de sécurité par page et point d'entrée ; stats_test.clj:the-view-is-reserved-test, security_test.clj:events-are-counted-for-the-reserved-view-test."
+    :le "2026-12-23"
+    :lu "cf38d013405f"}
+   "REQ-JRN-013"
+   {:titre "Contenu de l'alerte de sécurité"
+    :statut :tenue
+    :preuve
+    "auto-web.domain.security-events/message, envoyé par security.clj:tracker : nombre et seuil, répartition par règle ou point d'entrée, part de la première source, aucune nommée."
+    :le "2026-12-23"
+    :lu "80b3112f0a45"}
+   "REQ-LEG-001"
+   {:titre "Accès aux informations légales"
+    :statut :tenue
+    :preuve
+    "Pied de page (tools/fragments/footer.{fr,en}.html) vérifié le 2026-12-23 dans les 36 pages ; handler_test.clj:legal-information-reachable-test ; HTML statique, sans JavaScript."
+    :le "2026-12-23"
+    :lu "c01fd273b524"}
+   "REQ-LEG-002"
+   {:titre "Contenu des mentions légales"
+    :statut :tenue
+    :preuve
+    "resources/public/{fr,en}/articles/legal-notice.html, page française relue le 2026-12-23 : SASU, 1 000 €, siège, SIRET et RCS, TVA, e-mail, téléphone, directeur, hébergeur avec adresse et téléphone."
+    :le "2026-12-23"
+    :lu "2043f5359656"}
+   "REQ-LEG-003"
+   {:titre "Contenu de la politique de confidentialité"
+    :statut :tenue
+    :preuve
+    "privacy.html, fr et en : formulaire, limitation des requêtes, journaux, comptes, avec finalité, base légale, durée et destinataires ; relu le 2026-12-24 avec src/landing/limits.clj"
+    :le "2026-12-24"
+    :lu "a886f1f1247f"}
+   "REQ-LEG-004"
+   {:titre "Liste des traceurs utilisés"
+    :statut :tenue
+    :preuve
+    "privacy.html : lang, theme, contact-draft et l'état de la démonstration Monte-Carlo ; static_pages_test.clj:the-policy-names-what-the-browser-keeps-test"
+    :le "2026-12-24"
+    :lu "b32a4298b879"}
+   "REQ-LEG-005"
+   {:titre "Services tiers déclarés"
+    :statut :tenue
+    :preuve
+    "privacy.html « Services tiers » : Clever Cloud et OVHcloud (France), YouTube de Google (États-Unis, décision d'adéquation), usage et lien vers la politique de chacun."
+    :le "2026-12-23"
+    :lu "8930959a798c"}
+   "REQ-LEG-006"
+   {:titre "Information sans acceptation"
+    :statut :tenue
+    :preuve
+    "privacy.html : « Vous n'avez rien à accepter : elle vous informe » ; handler_test.clj:privacy-policy-informs-without-asking-test ; le formulaire n'a pas de case à cocher."
+    :le "2026-12-23"
+    :lu "ca25b54bd75c"}
+   "REQ-LEG-007" {:titre "Information des changements"
+                  :statut :sans-objet
+                  :raison "Aucun utilisateur inscrit à prévenir."
+                  :le "2026-12-23"
+                  :lu "9d42b4e8de48"}
+   "REQ-LEG-008"
+   {:titre "Mention de droit d'auteur"
+    :statut :tenue
+    :preuve
+    "src/landing/copyright.clj, année calculée à l'envoi (heure de Paris, horloge réglable) et Last-Modified recalé au 1er janvier ; handler_test.clj:copyright-year-computed-at-delivery-test."
+    :le "2026-12-23"
+    :lu "f8ccbc66fb30"}
+   "REQ-LIV-001"
+   {:titre "Pas de sources ni de fichiers de développement"
+    :statut :tenue
+    :preuve
+    "build.clj:jar-must-not-contain, contrôlé sur chaque jar par check-jar! ; les originaux restent dans assets/, hors du jar."
+    :le "2026-12-23"
+    :lu "ad3f77640f22"}
+   "REQ-LIV-002"
+   {:titre "Pas d'asset inutilisé"
+    :statut :tenue
+    :preuve
+    "delivered_files_test.clj:every-published-file-is-cited-test ; build.clj:drop-unnamed-originals! ; les voix du démonstrateur, exemptées du test, sont nommées par son code."
+    :le "2026-12-23"
+    :lu "e5079fa7c94a"}
+   "REQ-LIV-004"
+   {:titre "Pas de fonction de test en production"
+    :statut :tenue
+    :preuve
+    "handler_test.clj:api-docs-only-in-development-and-acceptance-test ; Deploy refuse une production avec /api ou l'horloge décalée ; /version de production relu le 2026-12-23 : api-docs false, clock system."
+    :le "2026-12-23"
+    :lu "4a29ab68cde0"}
+   "REQ-PRF-001"
+   {:titre "Accès à la page « Performances »"
+    :statut :tenue
+    :preuve
+    "handler_test.clj:performance-page-reachable-from-every-page-test ; lien vers about-site.html vérifié le 2026-12-23 dans les 36 pages."
+    :le "2026-12-23"
+    :lu "cf0668adbb4f"}
+   "REQ-PRF-002"
+   {:titre "Engagements présentés"
+    :statut :tenue
+    :preuve
+    "resources/public/{fr,en}/articles/about-site.html : ni bandeau ni pisteur, données personnelles (France), accessibilité AA, sobriété, sécurité, tous les écrans."
+    :le "2026-12-23"
+    :lu "1d88089bbdbc"}
+   "REQ-PRF-003"
+   {:titre "Liste des traceurs"
+    :statut :tenue
+    :preuve
+    "about-site.html, fr et en : lang, theme, contact-draft et l'état de la démonstration, avec leur moment ; relu le 2026-12-24"
+    :le "2026-12-24"
+    :lu "d756024c63a3"}
+   "REQ-PRF-004"
+   {:titre "Mesures publiées"
+    :statut :tenue
+    :preuve
+    "Page en production relue le 2026-12-23 : poids, JavaScript, EcoIndex, code utile et défauts d'accessibilité du commit 40832a9, avec seuils et date ; disponibilité avec objectif (availability_test.clj:availability-html-test)."
+    :le "2026-12-23"
+    :lu "25d55626d79b"}
+   "REQ-PRF-005"
+   {:titre "Renvoi aux documents de référence"
+    :statut :tenue
+    :preuve
+    "about-site.html : traceurs et données vers privacy.html, accessibilité et écrans vers accessibility.html ; sobriété et sécurité, qu'aucun de ces documents ne détaille, vers les exigences du site."
+    :le "2026-12-23"
+    :lu "5dc6283b469c"}
+   "REQ-PRF-006"
+   {:titre "Écarts déclarés"
+    :statut :tenue
+    :preuve
+    "about-site.html, « Écarts connus » : relu le 2026-12-24 face aux dérogations de landing.sysreq, REQ-LND-027 et REQ-DEM-003 comprises"
+    :le "2026-12-24"
+    :lu "ac709245549b"}
+   "REQ-PRF-007"
+   {:titre "Pas de label non obtenu"
+    :statut :tenue
+    :preuve
+    "about-site.html : « Le site ne se prévaut d'aucun label ni d'aucune certification » ; accessibility.html dit l'absence d'audit indépendant."
+    :le "2026-12-23"
+    :lu "8239acaec79c"}
+   "REQ-PRF-008"
+   {:titre "Page exemplaire"
+    :statut :ecart
+    :issue 276
+    :raison
+    "Aucun composant tiers, mais la page elle-même utilise 29 % du CSS et 61 % du JavaScript qu'elle charge pour 70 % affichés (mesure du 2026-12-23) : W3.CSS est chargée entière."
+    :le "2026-12-23"
+    :lu "48d672f7c64e"}
+   "REQ-PRF-009"
+   {:titre "Couverture d'une mesure"
+    :statut :tenue
+    :preuve
+    "availability.clj:coverage et qualified ; availability_test.clj:coverage-test ; en production : « 99,14 %, mesuré sur 92 % du temps »."
+    :le "2026-12-23"
+    :lu "e776ef41eaab"}
+   "REQ-SEC-001"
+   {:titre "Échanges chiffrés"
+    :statut :tenue
+    :preuve
+    "Production : TLS 1.0 et 1.1 refusés, 1.2 accepté (essai du 2026-12-23) ; base en sslMode=REQUIRED (db.clj:url), courrier en STARTTLS exigé (config_test.clj:mail-is-encrypted-or-not-sent-test)"
+    :le "2026-12-24"
+    :lu "1920c11c4405"}
+   "REQ-SEC-002"
+   {:titre "Refus des connexions non chiffrées"
+    :statut :tenue
+    :preuve
+    "handler.clj:wrap-refuse-plain-http-writes (handler_test.clj:plain-http-writes-refused-test) ; en production, GET /health et POST /js-error en HTTP reçoivent 301 sans atteindre l'application (essai du 2026-12-23)."
+    :le "2026-12-23"
+    :lu "3b8024717cf6"}
+   "REQ-SEC-003"
+   {:titre "Contrôle d'accès à chaque requête"
+    :statut :tenue
+    :preuve
+    "Seule donnée non publique servie, /stats exige son mot de passe à chaque requête, comparé en temps constant (stats_test.clj:the-view-is-reserved-test) ; aucune route ne lit CONTACTS. Moyen dérogatoire : REQ-LND-018."
+    :le "2026-12-23"
+    :lu "f78252314a51"}
+   "REQ-SEC-004"
+   {:titre "Validation et coercition des entrées"
+    :statut :tenue
+    :preuve
+    "Schémas fermés de /contact, /js-error, /csp-report et /preferences ; entries_test.clj:the-reserved-view-test et the-heartbeat-of-the-vigie-test, properties_test.clj:a-field-the-form-does-not-have-is-refused"
+    :le "2026-12-24"
+    :lu "67c1306a0771"}
+   "REQ-SEC-005"
+   {:titre "Protection contre les injections"
+    :statut :tenue
+    :preuve
+    "SQL paramétré (contact_test.clj:contact-sql-is-parameterized-test) ; en-tête Location limité à une forme sûre (handler_test.clj:redirects-stay-on-the-site-test) ; fichiers servis par liste (published.clj, only-published-files-served-test)."
+    :le "2026-12-23"
+    :lu "7109b5ad93cf"}
+   "REQ-SEC-006"
+   {:titre "Limites de taille"
+    :statut :tenue
+    :preuve
+    "web_server.clj:start-server (corps 1 Mo, ligne 8 Ko), handler_test.clj:oversized-headers-are-refused-test (16 Ko), contact_test.clj:closed-and-bounded-form-test (champs)."
+    :le "2026-12-23"
+    :lu "5a65a4ba77cd"}
+   "REQ-SEC-007"
+   {:titre "Limites de débit par source"
+    :statut :tenue
+    :preuve
+    "limits.clj : adresse (préfixe /64 en IPv6) et empreinte, sur seconde, minute, heure et jour, 429 avec Retry-After ; limits_test.clj:the-site-applies-its-limits-test ; contact, /stats et sonde plus bas (REQ-LND-011)."
+    :le "2026-12-23"
+    :lu "fbfcb6bf20cf"}
+   "REQ-SEC-008"
+   {:titre "Durée maximale de traitement"
+    :statut :tenue
+    :preuve
+    "handler.clj:wrap-request-timeout, 7 s puis 503 ; handler_test.clj:a-request-is-interrupted-past-its-maximum-test."
+    :le "2026-12-23"
+    :lu "9fb4c8559656"}
+   "REQ-SEC-009" {:titre "Nouvelle session à la connexion"
+                  :statut :sans-objet
+                  :raison "Ni connexion ni session."
+                  :le "2026-12-23"
+                  :lu "e272906813f6"}
+   "REQ-SEC-010" {:titre "Invalidation de la session côté serveur"
+                  :statut :sans-objet
+                  :raison "Ni connexion ni session."
+                  :le "2026-12-23"
+                  :lu "c18c15a60095"}
+   "REQ-SEC-011"
+   {:titre "Erreurs sans détail interne"
+    :statut :tenue
+    :preuve
+    "contact_test.clj:contact-errors-reveal-nothing-internal-test, default_handler_test.clj:exception-response-test ; 404 de production relu le 2026-12-23 : aucune version (Server: http-kit seul)."
+    :le "2026-12-23"
+    :lu "efa57035ee14"}
+   "REQ-SEC-013"
+   {:titre "Journal des événements de sécurité"
+    :statut :ecart
+    :issue 303
+    :raison
+    "Refus journalisés avec date, source hachée, point d'entrée et raison, sauf ceux que http-kit prononce avant tout code du site (413 et 414), dont il ne donne ni la source ni l'adresse"
+    :le "2026-12-24"
+    :lu "9116c5df6f06"}
+   "REQ-SEC-015"
+   {:titre "Limites par cible"
+    :statut :tenue
+    :preuve
+    "Sans compte, la seule cible d'authentification est le mot de passe de /stats : 100 demandes par heure, toutes sources confondues (limits.clj, :stats-global) ; un seul accusé par adresse e-mail et par 24 h (contact.clj:claim-acknowledgment!)."
+    :le "2026-12-23"
+    :lu "ef32bb11c275"}
+   "REQ-SEC-016"
+   {:titre "Limite globale par point d'entrée"
+    :statut :tenue
+    :preuve
+    "limits_test.clj:every-entry-point-declares-its-capacity-test ; refus 429 avec Retry-After (auto-web.middleware.rate-limits:too-many-requests)."
+    :le "2026-12-23"
+    :lu "8fa7620e2c54"}
+   "REQ-SEC-017"
+   {:titre "Ralentissement avant le refus"
+    :statut :tenue
+    :preuve
+    "limits.clj:limiter-options (:slow-ratio 0,8 par défaut, 2 s au plus) sur auto-web.domain.limits:hit, dont le délai croît avec les requêtes."
+    :le "2026-12-23"
+    :lu "897d5d1d2b40"}
+   "REQ-SEC-018"
+   {:titre "Preuve de calcul avant le refus"
+    :statut :tenue
+    :preuve
+    "limits.clj (:proof-ratio 0,9 par défaut) sur auto-web.middleware.rate-limits ; js/proof.js calcule la preuve pour le formulaire ; un client qui ne le peut pas est ralenti."
+    :le "2026-12-23"
+    :lu "fd71ded0e33f"}
+   "REQ-SEC-019"
+   {:titre "Données de limitation réservées à la sécurité"
+    :statut :tenue
+    :preuve
+    "auto-web.middleware.rate-limits:source-key (SHA-256 salé, en mémoire) et auto-web.domain.limits:sweep, qui oublie un compteur dès sa fenêtre finie ; contact_test.clj:the-acknowledgment-ceiling-keeps-no-address-test."
+    :le "2026-12-23"
+    :lu "f1d4f381619c"}
+   "REQ-SEC-020"
+   {:titre "Exploitants habilités"
+    :statut :derogation
+    :par "REQ-LND-018"
+    :raison
+    "Site sans compte : la seule fonction d'exploitation, /stats, s'ouvre par un mot de passe de configuration."
+    :le "2026-12-23"
+    :lu "b9fb3818b43f"}
+   "REQ-SEC-021"
+   {:titre "Valeurs de production hors d'un dépôt public"
+    :statut :derogation
+    :par "REQ-LND-023"
+    :raison
+    "D'anciens commits citent l'adresse d'une application ; l'arbre courant n'en a aucune (git grep du 2026-12-23), adresse de la dans la variable LA_URL, limites et seuils réglés chez l'hébergeur et vérifiés par Deploy."
+    :le "2026-12-23"
+    :lu "c403c6361d45"}
+   "REQ-SEC-022"
+   {:titre "Adresse de la source vue par le relais"
+    :statut :tenue
+    :preuve
+    "auto-web.domain.limits/client-ip : dernière adresse publique de X-Forwarded-For, celle qu'ajoute le relais de l'hébergeur ; limits_test.clj"
+    :le "2026-12-24"
+    :lu "f2b74efdd8eb"}
+   "REQ-SEC-023"
+   {:titre "Secrets comparés en temps constant"
+    :statut :tenue
+    :preuve
+    "auto-web.secret/same? pour la vue réservée, la vigie et la preuve de calcul ; aucune autre comparaison de secret dans src/ (relu le 2026-12-24)"
+    :le "2026-12-24"
+    :lu "54c2b50341ac"}
+   "REQ-SEC-024"
+   {:titre "Accès réservé fermé sans son secret"
+    :statut :tenue
+    :preuve
+    "entries_test.clj : sans LANDING_STATS_PASSWORD, /stats répond 404 ; sans LANDING_VIGIE_TOKEN, aucun pouls n'est reconnu"
+    :le "2026-12-24"
+    :lu "7ef2b4456d08"}
+   "REQ-TRC-001"
+   {:titre "Traceurs autorisés"
+    :statut :ecart
+    :issue 303
+    :raison
+    "La démonstration Monte-Carlo garde son état dans localStorage dès l'affichage, sans choix du visiteur ; à corriger dans auto-sim, ou dérogation à décider par l'exploitant"
+    :le "2026-12-24"
+    :lu "5cb45660f17c"}
+   "REQ-TRC-002"
+   {:titre "Mémorisation des préférences d'affichage"
+    :statut :tenue
+    :preuve
+    "resources/public/js/lang.js:switchLang et js/theme.js:choose écrivent les cookies lang et theme au choix du visiteur."
+    :le "2026-12-23"
+    :lu "36b9befa9c34"}
+   "REQ-TRC-003"
+   {:titre "Pas de traceur pour les préférences par défaut"
+    :statut :tenue
+    :preuve
+    "js/lang.js et js/theme.js effacent le cookie (max-age=0) au retour au défaut ; handler_test.clj:no-cookie-leak-on-404-test : le serveur n'en dépose pas."
+    :le "2026-12-23"
+    :lu "9fde937c0cf5"}
+   "REQ-TRC-004"
+   {:titre "Contenu du traceur de préférences"
+    :statut :tenue
+    :preuve
+    "Cookies lang (fr ou en) et theme (light ou dark), rien d'autre : js/lang.js, js/theme.js."
+    :le "2026-12-23"
+    :lu "0d46b61660d5"}
+   "REQ-TRC-005"
+   {:titre "Aucune demande de consentement aux traceurs"
+    :statut :tenue
+    :preuve
+    "Aucun bandeau dans les pages ni les fragments (relecture du 2026-12-23) ; engagement écrit sur la page Performances."
+    :le "2026-12-23"
+    :lu "5ca4f4a918c8"}
+   "REQ-TRC-006"
+   {:titre "Avertissement des liens externes"
+    :statut :ecart
+    :issue 277
+    :raison
+    "Les liens vers d'autres sites sont annoncés (static_pages_test.clj:external-links-are-announced-test), mais pas les liens mailto: et tel:, qui ouvrent une autre application."
+    :le "2026-12-23"
+    :lu "bbf31982aa30"}
+   "REQ-TRC-007"
+   {:titre "Composants et services tiers activés au clic"
+    :statut :tenue
+    :preuve
+    "Seul composant tiers, la vidéo de rivalis.html : emplacement nommant YouTube, clic valant acceptation, liens vers ses conditions ; js/video-consent.js ne crée le cadre qu'au clic."
+    :le "2026-12-23"
+    :lu "3fa242ebc60b"}
+   "REQ-TRC-008" {:titre "Durée du traceur temporaire de connexion"
+                  :statut :sans-objet
+                  :raison "Aucune connexion, donc aucun traceur temporaire de connexion."
+                  :le "2026-12-23"
+                  :lu "31463de71c6c"}
+   "REQ-TRC-009"
+   {:titre "Durée du traceur de formulaire"
+    :statut :tenue
+    :preuve
+    "contact-draft (js/contact-form.js:saveDraft, restoreDraft) : champs du formulaire seulement, déposé au rechargement demandé, effacé dès sa lecture, au plus tard à la fermeture de l'onglet (sessionStorage)."
+    :le "2026-12-23"
+    :lu "404275393e99"}
+   "REQ-TST-001"
+   {:titre "Environnement la séparé de la production"
+    :statut :derogation
+    :par "REQ-LND-020"
+    :raison
+    "Application, base et réglages propres à la, mais même compte d'envoi d'e-mails que la production."
+    :le "2026-12-23"
+    :lu "4239a3bd35f4"}
+   "REQ-TST-002"
+   {:titre "Pas de données personnelles réelles sur la"
+    :statut :ecart
+    :issue 303
+    :raison
+    "Les données de l'environnement d'essai ne sont pas toutes synthétiques : effacement à faire par l'exploitant"
+    :le "2026-12-24"
+    :lu "6d56b74f6393"}
+   "REQ-TST-003"
+   {:titre "Aucun envoi réel depuis la"
+    :statut :derogation
+    :par "REQ-LND-020"
+    :raison
+    "la envoie vraiment, à l'exploitant et à l'adresse saisie, sans liste de destinataires de test."
+    :le "2026-12-23"
+    :lu "cceb998a668e"}
+   "REQ-TST-004"
+   {:titre "Services externes simulables"
+    :statut :tenue
+    :preuve
+    "SMTP_HOST et SMTP_PORT, MYSQL_ADDON_*, LANDING_AVAILABILITY_URL désignent chaque service externe sans toucher au code (src/landing/config.clj)."
+    :le "2026-12-23"
+    :lu "51d9d0ec9f32"}
+   "REQ-TST-005"
+   {:titre "Horloge réglable sur la"
+    :statut :tenue
+    :preuve
+    "LANDING_CLOCK_OFFSET_MS (src/landing/clock.clj), lue par limites, clés, alertes, purge et année ; config_test.clj:the-clock-is-a-setting-test, limits_test.clj:the-limits-read-the-site-clock-test."
+    :le "2026-12-23"
+    :lu "57e8006e3456"}
+   "REQ-TST-006"
+   {:titre "Valeurs chiffrées réglables"
+    :statut :ecart
+    :issue 303
+    :raison
+    "Tableau de src/landing/config.clj, objectif de disponibilité compris ; reste la durée d'un an des cookies de préférence, constante d'auto-web"
+    :le "2026-12-24"
+    :lu "0d0a7d931be2"}
+   "REQ-TST-007"
+   {:titre "État de santé"
+    :statut :tenue
+    :preuve
+    "GET /health : base et serveur de mail, 200 ou 503, sans donnée personnelle ; endpoints/health_test.clj:health-route-test ; production : 200 le 2026-12-23."
+    :le "2026-12-23"
+    :lu "bd224016550f"}
+   "REQ-TST-008"
+   {:titre "Réglage dangereux refusé au démarrage"
+    :statut :tenue
+    :preuve
+    "startup.clj:check! et db.clj:migrate-encrypted! ; startup_test.clj:a-moved-clock-with-real-mail-is-refused-test et a-start-failure-names-the-setting-test"
+    :le "2026-12-24"
+    :lu "3522ffca549f"}}
+  "socle_application_web.sysreq"
+  {"REQ-DEP-001"
+   {:titre "Ressources à jour après un déploiement"
+    :statut :tenue
+    :preuve
+    "build.clj, fingerprint-assets! ; resource_test, cache-control-test : no-cache et revalidation sous un nom stable, un an sous un nom à empreinte"
+    :le "2026-12-23"
+    :lu "cd4eddb6d5de"}
+   "REQ-DEP-002"
+   {:titre "Adresses des pages stables"
+    :statut :tenue
+    :preuve
+    "build.clj ne change le nom que des ressources ; l'historique ne montre aucune page publique renommée ou retirée"
+    :le "2026-12-23"
+    :lu "371f3c9189b1"}
+   "REQ-IMP-001"
+   {:titre "Mode imprimable"
+    :statut :tenue
+    :preuve
+    "print.css masque menus, listes d'en-tête, « Les trois offres », commandes, fenêtre et pied du démonstrateur ; vu le 2026-12-24 en média d'impression"
+    :le "2026-12-24"
+    :lu "adcb8d167b49"}
+   "REQ-IMP-002"
+   {:titre "Impression d'une page"
+    :statut :tenue
+    :preuve
+    "print.css, bloc @media print, mêmes règles que le mode imprimable ; static_pages_test, every-page-has-the-printable-mode-test"
+    :le "2026-12-23"
+    :lu "e2deceebc28d"}
+   "REQ-IMP-003"
+   {:titre "Sortie du mode imprimable"
+    :statut :tenue
+    :preuve
+    "printable.js, bouton « Quitter la version imprimable », masqué à l'impression par print.css ; affiché sur les 36 pages le 2026-12-23"
+    :le "2026-12-23"
+    :lu "f4e48a313117"}
+   "REQ-JRW-001"
+   {:titre "Provenance des visites"
+    :statut :tenue
+    :preuve
+    "landing.stats sur auto-web.ops.stats, compteur referrer-page par page et par domaine ; stats_test, responses-are-counted-test"
+    :le "2026-12-23"
+    :lu "330bbabc4bda"}
+   "REQ-JRW-002"
+   {:titre "Violations de la politique de contenu"
+    :statut :tenue
+    :preuve
+    "csp_report_test, csp-reports-are-counted-test ; handler.clj, report-uri et report-to /csp-report"
+    :le "2026-12-23"
+    :lu "34a5faec2950"}
+   "REQ-JRW-003" {:titre "Robots comptés à part"
+                  :statut :tenue
+                  :preuve "stats_test, responses-are-counted-test : « a robot is counted apart »"
+                  :le "2026-12-23"
+                  :lu "1d87776eb646"}
+   "REQ-JRW-004"
+   {:titre "Erreurs dans le navigateur"
+    :statut :tenue
+    :preuve
+    "js/errors.js sur chaque page ; stats_test, js-errors-are-counted-test ; tools/js-error-e2e.mjs dans audit.yml"
+    :le "2026-12-23"
+    :lu "03695e05a0c8"}
+   "REQ-JRW-005"
+   {:titre "Alerte des erreurs dans le navigateur"
+    :statut :tenue
+    :preuve
+    "js_errors_test, the-operator-gets-the-mail-test ; seuils dans REQ-LND-016 ; tools/js-error-e2e.mjs lève une vraie erreur dans Chrome"
+    :le "2026-12-23"
+    :lu "48eea98985fb"}
+   "REQ-LAN-001"
+   {:titre "Langue servie à l'arrivée"
+    :statut :tenue
+    :preuve
+    "language_test, pick-lang-precedence-test et accept-lang-test ; langues dans REQ-LND-003"
+    :le "2026-12-23"
+    :lu "7cbb149a4be3"}
+   "REQ-LAN-002"
+   {:titre "Adresse sans langue"
+    :statut :tenue
+    :preuve
+    "handler_test, root-redirect-test et routing-integration-test : /, /index.html et /articles/<nom> mènent à la langue du visiteur"
+    :le "2026-12-23"
+    :lu "f666d20a0f3a"}
+   "REQ-LAN-003"
+   {:titre "Anciennes adresses redirigées"
+    :statut :ecart
+    :issue 277
+    :raison
+    "/articles/<nom> est bien redirigé en 301, mais perd les paramètres, redirige aussi un nom inexistant et répond 405 à HEAD (constaté en production)"
+    :le "2026-12-23"
+    :lu "a88ccdd6181e"}
+   "REQ-LAN-004"
+   {:titre "Une seule forme d'adresse"
+    :statut :tenue
+    :preuve
+    "handler_test, one-address-per-page-test et alias-hosts-redirect-to-the-canonical-one-test : 301, paramètres conservés"
+    :le "2026-12-23"
+    :lu "396ad7485b81"}
+   "REQ-LAN-005"
+   {:titre "Redirection sans injection"
+    :statut :tenue
+    :preuve
+    "handler.clj:may-redirect? ; handler_test.clj:redirects-stay-on-the-site-test, properties_test.clj:a-redirection-never-leaves-the-site"
+    :le "2026-12-24"
+    :lu "1b80693ff5ef"}
+   "REQ-LAN-006"
+   {:titre "Page introuvable dans sa langue"
+    :statut :tenue
+    :preuve "handler_test, lang-prefixed-unknown-path-test et default-handler-status-codes-test"
+    :le "2026-12-23"
+    :lu "fd2afadefb04"}
+   "REQ-LAN-007"
+   {:titre "Erreur interne dans sa langue"
+    :statut :tenue
+    :preuve
+    "default_handler_test ; api_error.clj:internal-error et handler.clj:wrap-request-timeout montrent la page d'erreur du site, dans la langue du visiteur, à un navigateur ; preferences_test.clj:an-error-page-has-the-lists-too-test"
+    :le "2026-12-24"
+    :lu "860a151fa6f8"}
+   "REQ-LAN-008"
+   {:titre "Méthode ou format refusé"
+    :statut :tenue
+    :preuve
+    "default_handler.clj, inline-error-html en noindex ; handler_test, default-handler-status-codes-test"
+    :le "2026-12-23"
+    :lu "10ac2c776273"}
+   "REQ-LAN-009"
+   {:titre "Éléments communs à toutes les pages"
+    :statut :tenue
+    :preuve
+    "tools/fragments : un en-tête, un menu et un pied de page par langue ; static_pages_test.clj:every-page-has-the-menu-test, bb update-website --check dans bb gha"
+    :le "2026-12-24"
+    :lu "74578b274c0a"}
+   "REQ-LAN-010"
+   {:titre "Icône de l'application"
+    :statut :tenue
+    :preuve
+    "handler_test, app-icons-test : déclarations, tailles et opacité ; favicon.ico servi ; aucun logo vectoriel dans le dépôt"
+    :le "2026-12-23"
+    :lu "7826320ea263"}
+   "REQ-LAN-011"
+   {:titre "État visible dans l'onglet"
+    :statut :sans-objet
+    :raison
+    "Aucune page ne montre un état suivi en direct : la disponibilité publiée est relue une fois par jour"
+    :le "2026-12-23"
+    :lu "58f9e420dd8e"}
+   "REQ-REF-001"
+   {:titre "Une adresse par contenu"
+    :statut :tenue
+    :preuve "handler_test, one-address-per-page-test : canonical et og:url de chaque page publique"
+    :le "2026-12-23"
+    :lu "577a42841159"}
+   "REQ-REF-002"
+   {:titre "Titre et description de chaque page"
+    :statut :tenue
+    :preuve
+    "Relecture du 2026-12-23 des 36 pages : titres et descriptions tous présents et différents ; aucun test ne le garde"
+    :le "2026-12-23"
+    :lu "3de1bc387d18"}
+   "REQ-REF-003"
+   {:titre "Structure des titres"
+    :statut :tenue
+    :preuve "static_pages_test, exposed-to-screen-readers-test : un seul h1, aucun niveau sauté"
+    :le "2026-12-23"
+    :lu "0fe628fdefb6"}
+   "REQ-REF-004"
+   {:titre "Plan du site"
+    :statut :tenue
+    :preuve
+    "resources/public/sitemap.xml : les 30 pages publiques, sans les pages d'erreur et de confirmation, seules à porter noindex (relu le 2026-12-24) ; handler_test, seo-artifacts-test"
+    :le "2026-12-24"
+    :lu "a7338ff4b247"}
+   "REQ-REF-005" {:titre "Pages privées exclues de l'indexation"
+                  :statut :sans-objet
+                  :raison "Le site n'a pas d'utilisateurs connectés"
+                  :le "2026-12-23"
+                  :lu "0b4bc952a79e"}
+   "REQ-REF-006"
+   {:titre "Une adresse par langue"
+    :statut :tenue
+    :preuve
+    "handler_test, seo-artifacts-test : hreflang fr et en sur chaque page publique et dans le plan du site"
+    :le "2026-12-23"
+    :lu "457f535c3a2c"}
+   "REQ-REF-007"
+   {:titre "Aperçu des liens partagés"
+    :statut :tenue
+    :preuve
+    "previews.yml, chaque mois ; quatre images de 1200 × 630, 293 Ko au plus, dans la langue de la page"
+    :le "2026-12-23"
+    :lu "7bf826a075b9"}
+   "REQ-SOB-001"
+   {:titre "Pages publiques sans JavaScript"
+    :statut :ecart
+    :issue 278
+    :raison
+    "Sans JavaScript, pages, liens, formulaire, mode d'affichage et langue marchent ; la démonstration Monte-Carlo n'est qu'un message"
+    :le "2026-12-24"
+    :lu "78a761bf6497"}
+   "REQ-SOB-002"
+   {:titre "Poids d'une page"
+    :statut :tenue
+    :preuve
+    "audit.yml : 250 Ko au plus sur les pages principales ; mesuré le 2026-12-23 sur les autres : 278 Ko au plus (Monte-Carlo, en production)"
+    :le "2026-12-23"
+    :lu "4d8743c80be2"}
+   "REQ-SOB-003"
+   {:titre "Poids du JavaScript"
+    :statut :derogation
+    :par "REQ-DEM-003"
+    :raison
+    "Le démonstrateur Monte-Carlo embarque React et ClojureScript ; les autres pages chargent 16 Ko au plus à l'audit du 2026-12-24"
+    :le "2026-12-24"
+    :lu "08514fc5ea4d"}
+   "REQ-SOB-005"
+   {:titre "Score d'écoconception"
+    :statut :tenue
+    :preuve
+    "audit.yml sur 40832a9 : A sur treize des quatorze pages principales, B sur fr/articles/rivalis.html ; pages dans REQ-LND-012"
+    :le "2026-12-23"
+    :lu "f9467cadcea7"}
+   "REQ-SOB-006"
+   {:titre "Ressources statiques en cache"
+    :statut :tenue
+    :preuve
+    "resource_test, cache-control-test : un an pour les fichiers à empreinte, 304 sinon (wrap-not-modified)"
+    :le "2026-12-23"
+    :lu "4891052469ea"}
+   "REQ-SWB-001"
+   {:titre "Redirection vers HTTPS"
+    :statut :tenue
+    :preuve
+    "deploy.yml, étape « The site still forces HTTPS » ; constaté le 2026-12-23 : 301 vers la même adresse"
+    :le "2026-12-23"
+    :lu "71b6d3508e32"}
+   "REQ-SWB-002"
+   {:titre "HTTPS imposé aux visites suivantes"
+    :statut :tenue
+    :preuve
+    "handler.clj, Strict-Transport-Security max-age=31536000 en production ; en-tête lu sur hephaistox.fr le 2026-12-23"
+    :le "2026-12-23"
+    :lu "3bec89972019"}
+   "REQ-SWB-003" {:titre "Jeton anti-falsification"
+                  :statut :sans-objet
+                  :raison "Le site n'a ni compte ni session"
+                  :le "2026-12-23"
+                  :lu "55ad0e4a2bbf"}
+   "REQ-SWB-004"
+   {:titre "Attributs des cookies"
+    :statut :tenue
+    :preuve
+    "js/lang.js et js/theme.js : Secure et SameSite=Lax sur lang et theme, seuls cookies du site"
+    :le "2026-12-23"
+    :lu "73cd4e263b79"}
+   "REQ-SWB-005"
+   {:titre "Politique de sécurité du contenu"
+    :statut :tenue
+    :preuve
+    "handler_test, content-security-policy-test ; static_pages_test, usable-with-a-keyboard-test : ni script, ni style, ni attribut on… dans les pages"
+    :le "2026-12-23"
+    :lu "d07bc84e7369"}
+   "REQ-SWB-007"
+   {:titre "Pas d'affichage dans le cadre d'un autre site"
+    :statut :tenue
+    :preuve
+    "handler.clj, frame-ancestors 'none' et X-Frame-Options DENY ; handler_test, security-headers-on-every-response-test"
+    :le "2026-12-23"
+    :lu "7ed3b23d577b"}
+   "REQ-SWB-010"
+   {:titre "Adresse transmise aux autres sites"
+    :statut :tenue
+    :preuve
+    "handler.clj, Referrer-Policy strict-origin-when-cross-origin, lu en production le 2026-12-23"
+    :le "2026-12-23"
+    :lu "9a2519bcac4c"}
+   "REQ-SWB-011"
+   {:titre "Redirections limitées aux adresses autorisées"
+    :statut :tenue
+    :preuve
+    "handler_test, redirects-stay-on-the-site-test ; contact_test, confirmation-in-the-page-language-test : langue inconnue refusée"
+    :le "2026-12-23"
+    :lu "18ae25c30a1e"}
+   "REQ-SWB-012" {:titre "Type des ressources imposé"
+                  :statut :tenue
+                  :preuve
+                  "handler.clj, X-Content-Type-Options nosniff ; handler_test, content-type-test"
+                  :le "2026-12-23"
+                  :lu "fce54e6c4dd4"}
+   "REQ-SWB-013"
+   {:titre "Fonctions du navigateur désactivées"
+    :statut :tenue
+    :preuve
+    "handler.clj:permissions-policy, relu le 2026-12-24 : éteint capteurs, capture, périphériques, paiement et verrou d'écran, qu'aucune page n'utilise"
+    :le "2026-12-24"
+    :lu "d217a7c273cc"}
+   "REQ-SWB-014"
+   {:titre "Fichiers explicitement publiés"
+    :statut :tenue
+    :preuve
+    "landing.published et published_files.edn ; handler_test, only-published-files-served-test"
+    :le "2026-12-23"
+    :lu "fa93aea58b16"}
+   "REQ-SWB-015" {:titre "Ouvrir un lien d'e-mail ne déclenche rien"
+                  :statut :sans-objet
+                  :raison "Aucun e-mail du site ne contient de lien à jeton"
+                  :le "2026-12-23"
+                  :lu "0123959e0c05"}
+   "REQ-SWB-016" {:titre "Écritures venues d'un autre site refusées"
+                  :statut :tenue
+                  :preuve "handler_test, cross-site-writes-refused-test"
+                  :le "2026-12-23"
+                  :lu "4006acdaee5b"}
+   "REQ-SWB-017"
+   {:titre "Piège à robots des formulaires publics"
+    :statut :tenue
+    :preuve
+    "Champ check_field caché ; contact_test, contact-server-side-validation-test : « Filled honeypot is rejected »"
+    :le "2026-12-23"
+    :lu "451d2c53d600"}
+   "REQ-SWB-018"
+   {:titre "Envoi d'un formulaire qui n'aboutit pas"
+    :statut :tenue
+    :preuve
+    "contact-form.js, postWithRetry : 8 s, une reprise, saisie gardée, adresse e-mail proposée (REQ-LND-005) ; vérifié à la main par TESTING.org, C4"
+    :le "2026-12-23"
+    :lu "103655ebfae4"}
+   "REQ-SWB-019"
+   {:titre "Accusé de réception d'un formulaire public"
+    :statut :tenue
+    :preuve
+    "contact.clj, send-acknowledgment, texte fixe ; contact_test, the-visitor-is-acknowledged-test : un par adresse et par 24 heures"
+    :le "2026-12-23"
+    :lu "8492c2b38c08"}
+   "REQ-SWB-020"
+   {:titre "Composant intégré venu d'un autre projet"
+    :statut :tenue
+    :preuve
+    "ASSETS.md nomme la version 0.1.6, copiée sous resources/public/demos ; auto-sim la vérifie sous la politique du site (test/browser/montecarlo_landing.mjs, audit.yml)"
+    :le "2026-12-23"
+    :lu "727c5b50295b"}
+   "REQ-SWB-022"
+   {:titre "Tous les noms du site mènent au site"
+    :statut :tenue
+    :preuve
+    "handler_test, alias-hosts-redirect-to-the-canonical-one-test ; constaté le 2026-12-23 : www et .com, en HTTP et HTTPS, 301 jusqu'à https://hephaistox.fr, certificats valides"
+    :le "2026-12-23"
+    :lu "e332174f58c3"}
+   "REQ-SWB-023"
+   {:titre "Noms, redirections et certificats surveillés"
+    :statut :tenue
+    :preuve
+    "Vigie, src/vigie/targets.clj : chaque nom en HTTP et HTTPS chaque minute, certificats chaque heure (EXPLOITATION.md)"
+    :le "2026-12-23"
+    :lu "b79962e24747"}
+   "REQ-WAC-001"
+   {:titre "Accès direct au contenu"
+    :statut :tenue
+    :preuve
+    "static_pages_test, usable-with-a-keyboard-test : premier lien de chaque page vers son contenu"
+    :le "2026-12-23"
+    :lu "df4629df4c84"}
+   "REQ-WAC-002"
+   {:titre "Zoom non bloqué"
+    :statut :tenue
+    :preuve "Relecture du 2026-12-23 des 36 pages : viewport sans user-scalable ni maximum-scale"
+    :le "2026-12-23"
+    :lu "e65446ea0d21"}}
+  "socle_depot.sysreq"
+  {"REQ-CHD-001"
+   {:titre "Livraison par la chaîne seulement"
+    :statut :tenue
+    :preuve
+    "deploy.yml, seul à avancer main (règle « Main » : update refusé sauf à la clé de déploiement) ; Clever ne construit que main et la, relevé du 2026-12-12 dans EXPLOITATION.md"
+    :le "2026-12-23"
+    :lu "f7e5948b63a2"}
+   "REQ-CHD-002"
+   {:titre "Tests réussis avant de livrer"
+    :statut :tenue
+    :preuve
+    "deploy.yml, étape « The head of la passed every check » : Commit validation, Vulnerabilities, Dependencies up to date, Audit et Links réussis sur le commit promu"
+    :le "2026-12-23"
+    :lu "1bbdf77db2cd"}
+   "REQ-CHD-003"
+   {:titre "Contenu livré contrôlé"
+    :statut :tenue
+    :preuve
+    "build.clj, check-jar! (jar-must-not-contain, unused-libraries) fait échouer la construction ; deploy.yml exige Vulnerabilities, relancé chaque matin sur la tête de la"
+    :le "2026-12-23"
+    :lu "ddb1bac47a56"}
+   "REQ-CHD-011"
+   {:titre "Téléchargements qui résistent aux refus passagers"
+    :statut :tenue
+    :preuve
+    "bb.edn et deps.edn : miroir de Maven Central puis Maven Central ; reprises dans commit_validation.yml, dependencies.yml, clevercloud/build.sh et tools/ci-tools.sh"
+    :le "2026-12-24"
+    :lu "36779601f262"}
+   "REQ-CHD-012"
+   {:titre "Outils de la chaîne à version fixée"
+    :statut :tenue
+    :preuve
+    ".github/tool-versions.env, tools/ci-tools.sh (Chrome, ImageMagick, Inter, avec SHA-256), actions fixées par commit, package-lock.json, image ubuntu-24.04"
+    :le "2026-12-23"
+    :lu "ecb4dae8731a"}
+   "REQ-CHD-015"
+   {:titre "Essai avant la livraison"
+    :statut :tenue
+    :preuve
+    "deploy.yml, étape « The la app runs the head of la, and its services answer » : /version de la rend le commit promu et /health répond 200"
+    :le "2026-12-23"
+    :lu "b9fe6d0c5f66"}
+   "REQ-CHD-016"
+   {:titre "Droits minimaux de la chaîne"
+    :statut :ecart
+    :issue 299
+    :raison
+    "Le réglage du dépôt donne l'écriture par défaut (default_workflow_permissions: write) ; chaque tâche déclare déjà ses droits"
+    :le "2026-12-23"
+    :lu "07a60e6388bc"}
+   "REQ-CHD-018"
+   {:titre "Outil téléchargé contrôlé par son empreinte"
+    :statut :ecart
+    :issue 303
+    :raison
+    "fd, Chrome, shellcheck, ImageMagick et Inter sont contrôlés (tools/ci-tools.sh) ; pas l'installateur de la CLI Clojure de clevercloud/build.sh : l'empreinte fixée au dépôt doit être tenue à jour par bb deps, qui ne la connaît pas encore (auto-build, tool_versions.clj)"
+    :le "2026-12-24"
+    :lu "6b8f306d7edd"}
+   "REQ-CHD-019"
+   {:titre "Programmes d'exécution fixés et suivis"
+    :statut :sans-objet
+    :raison
+    "Java et MySQL sont fournis par l'hébergeur ; le serveur n'appelle aucun autre programme (src/ relu le 2026-12-24)"
+    :le "2026-12-24"
+    :lu "b7c45b640560"}
+   "REQ-COD-001"
+   {:titre "Code sans historique des modifications"
+    :statut :tenue
+    :preuve
+    "Relecture du 2026-12-24 des commentaires de src/, tools/, test/, .github/ et des feuilles de style et scripts de resources/public"
+    :le "2026-12-24"
+    :lu "bc96822f00fb"}
+   "REQ-COD-002"
+   {:titre "Bibliothèques de l'organisation d'abord"
+    :statut :tenue
+    :preuve
+    "bb vulns, bb resources et bb deps-used d'auto-build ; préférences, limites, comptes, vigie et secrets d'auto-web ; ce qui reste local : REQ-COD-003"
+    :le "2026-12-24"
+    :lu "efa04c48422f"}
+   "REQ-COD-003"
+   {:titre "Version locale suivie jusqu'à sa reprise"
+    :statut :tenue
+    :preuve
+    "Issue 303 : tools/audit-accessibility.mjs, à porter dans auto-web (option de tools/audit.mjs)"
+    :le "2026-12-24"
+    :lu "ff8c512ca632"}
+   "REQ-DPT-001"
+   {:titre "Chaque changement vérifié"
+    :statut :tenue
+    :preuve
+    "commit_validation.yml, à chaque push, la compris, quels que soient les fichiers : bb gha ; previews.yml passe par .github/scripts/integrate.sh"
+    :le "2026-12-24"
+    :lu "c420d42bb2b5"}
+   "REQ-DPT-002" {:titre "Licence déclarée"
+                  :statut :tenue
+                  :preuve "LICENSE.md, tous droits réservés ; package.json : UNLICENSED"
+                  :le "2026-12-23"
+                  :lu "167d8b21514b"}
+   "REQ-DPT-003" {:titre "Dépendances utilisées seulement"
+                  :statut :tenue
+                  :preuve "bb deps-used, dans bb gha ; deps.edn n'a plus d'alias sans usage"
+                  :le "2026-12-24"
+                  :lu "6e1ec0036c51"}
+   "REQ-DPT-004"
+   {:titre "Conformité au socle tenue à jour"
+    :statut :tenue
+    :preuve
+    "specs/socle.edn relu le 2026-12-24 sur le main du socle ; bb deps-check le contrôle à chaque push"
+    :le "2026-12-24"
+    :lu "bc22d03ddbeb"}
+   "REQ-DPT-005" {:titre "Dépôt propre en fin de travail"
+                  :statut :tenue
+                  :preuve
+                  "bb tidy contrôle chaque clause ; à lancer quand un travail est déclaré terminé"
+                  :le "2026-12-24"
+                  :lu "ea545825bf1d"}
+   "REQ-DPT-006"
+   {:titre "Images livrées sans donnée personnelle cachée"
+    :statut :tenue
+    :preuve
+    "Relecture du 2026-12-23 par exiftool de toutes les images de resources/public et d'assets : ni position, ni numéro d'appareil, ni nom de personne"
+    :le "2026-12-23"
+    :lu "0d22ea01b9d5"}
+   "REQ-DPT-007"
+   {:titre "Même structure de dossiers dans chaque projet"
+    :statut :tenue
+    :preuve
+    "src/, resources/ (livrés), test/unit, test/browser, env/dev, env/prod, tools/ (fragments, originaux des images, scripts), docs/, specs/ ; relu le 2026-12-24"
+    :le "2026-12-24"
+    :lu "c2384b964e61"}
+   "REQ-DPT-008"
+   {:titre "Badges en tête du README"
+    :statut :tenue
+    :preuve
+    "README.org : un badge par workflow, sur la, où chacun tourne (.github/actions/accepted)"
+    :le "2026-12-24"
+    :lu "e9140f6a603f"}
+   "REQ-DPT-009"
+   {:titre "Branche d'intégration protégée"
+    :statut :tenue
+    :preuve
+    "Règle « la » du dépôt, active et sans exception : suppression et historique réécrit refusés, historique linéaire ; une fusion sur la ne livre pas le site"
+    :le "2026-12-23"
+    :lu "450e635280e5"}
+   "REQ-DPT-010"
+   {:titre "Termes du socle lus selon la nature du projet"
+    :statut :tenue
+    :preuve
+    "specs/socle.edn adopte socle_application_web.sysreq : livrer est déployer main en production (deploy.yml), la branche d'intégration est la, l'étape d'essai l'environnement la"
+    :le "2026-12-24"
+    :lu "c4c194ff12f4"}
+   "REQ-DPT-011"
+   {:titre "Ni test ni autre environnement livré"
+    :statut :tenue
+    :preuve
+    "build.clj : base de deps.edn avec le seul alias :env-prod ; check-jar! refuse un test ou un fichier de env/ dans le jar"
+    :le "2026-12-24"
+    :lu "a541eb864c0d"}
+   "REQ-DPT-012"
+   {:titre "Preuve de chaque exigence tenue"
+    :statut :tenue
+    :preuve
+    "Relecture du 2026-12-24 des entrées reclassées ce jour : chaque test, étape ou fichier nommé existe ; les autres entrées portent la date de leur relecture"
+    :le "2026-12-24"
+    :lu "c908baca838f"}
+   "REQ-DPT-013"
+   {:titre "Rien en attente de décision en fin de travail"
+    :statut :tenue
+    :preuve
+    "bb tidy échoue tant qu'une issue, une pull request, une exigence à classer ou un écart reste ; à lancer en fin de travail"
+    :le "2026-12-24"
+    :lu "ac49ba409f85"}
+   "REQ-DPT-014"
+   {:titre "Chaîne verte en fin de travail"
+    :statut :tenue
+    :preuve
+    "bb tidy échoue quand la dernière exécution d'un workflow sur la n'a pas réussi ; à lancer en fin de travail"
+    :le "2026-12-24"
+    :lu "d5939549943c"}
+   "REQ-DPT-015" {:titre "Une seule tâche pour les contrôles"
+                  :statut :tenue
+                  :preuve
+                  "commit_validation.yml ne lance que bb gha, la même tâche que sur le poste"
+                  :le "2026-12-24"
+                  :lu "ff3966f5d923"}
+   "REQ-DPT-016"
+   {:titre "Socle cité, jamais copié"
+    :statut :tenue
+    :preuve
+    "bb deps-check refuse une exigence citée absente du main du socle ; aucun fichier du socle dans le dépôt (relu le 2026-12-24)"
+    :le "2026-12-24"
+    :lu "c3a78940c012"}
+   "REQ-DPT-017"
+   {:titre "Exigence non classée bloquante"
+    :statut :tenue
+    :preuve
+    "deps_check.yml, à chaque push : bb deps-check échoue sur une exigence non classée ou un écart sans issue ouverte"
+    :le "2026-12-24"
+    :lu "3199e28de748"}
+   "REQ-DPT-018"
+   {:titre "Commit non accepté signalé"
+    :statut :tenue
+    :preuve
+    "commit_validation.yml, audit.yml et links.yml tournent sur la, et n'y passent un commit que s'il a déjà réussi (.github/actions/accepted) ; vulnerabilities.yml et deps_check.yml tournent à chaque push"
+    :le "2026-12-24"
+    :lu "5781fa42600b"}
+   "REQ-EXP-002"
+   {:titre "Licence des ressources livrées"
+    :statut :ecart
+    :issue 303
+    :raison
+    "ASSETS.md : un portrait dont l'auteur, la licence et l'accord de la personne sont à établir par l'exploitant"
+    :le "2026-12-24"
+    :lu "0f47f21d5184"}
+   "REQ-EXP-015"
+   {:titre "Liste des ressources contrôlée par la chaîne"
+    :statut :tenue
+    :preuve
+    "bb resources, dans bb gha : échoue sur une image, police ou voix de resources/ ou docs/ qu'ASSETS.md ne nomme pas par son chemin"
+    :le "2026-12-24"
+    :lu "45ff8d52dc11"}
+   "REQ-LIV-003"
+   {:titre "Pas de dépendance inutile livrée"
+    :statut :tenue
+    :preuve
+    "build.clj : jar construit avec le seul alias :env-prod, unused-libraries et jar-must-not-contain refusent les bibliothèques et outils inutiles"
+    :le "2026-12-23"
+    :lu "f33eb56854c2"}
+   "REQ-LIV-005"
+   {:titre "Spécifications publiées à chaque livraison"
+    :statut :ecart
+    :issue 303
+    :raison
+    "Aucun workflow ne publie les spécifications : GitHub Pages n'est pas activé sur ce dépôt, réglage à décider par l'exploitant"
+    :le "2026-12-24"
+    :lu "11d8efd1b9c4"}
+   "REQ-LIV-006" {:titre "Code documenté à chaque livraison"
+                  :statut :ecart
+                  :issue 303
+                  :raison
+                  "Aucune documentation du code publiée : attend GitHub Pages, comme REQ-LIV-005"
+                  :le "2026-12-24"
+                  :lu "1f3c559f8625"}
+   "REQ-LIV-007"
+   {:titre "Fichier construit fidèle à ses sources"
+    :statut :tenue
+    :preuve
+    "bb gha : bb update-website --check (fragments dans les pages), bb demos --check (fichiers du démonstrateur comparés à la version publiée), delivered_files_test.clj:the-icons-delivered-are-those-the-pages-use-test et the-icon-font-is-the-version-the-updates-follow-test"
+    :le "2026-12-24"
+    :lu "6744ac2713db"}
+   "REQ-LIV-008" {:titre "Documentation incomplète jamais publiée"
+                  :statut :ecart
+                  :issue 303
+                  :raison "Rien n'est publié : attend GitHub Pages, comme REQ-LIV-005"
+                  :le "2026-12-24"
+                  :lu "98cbae1914b6"}
+   "REQ-LIV-009"
+   {:titre "Exemples de la documentation exécutés"
+    :statut :sans-objet
+    :raison
+    "La documentation ne présente aucun exemple de code dont elle écrit le résultat : README.org et TESTING.org ne donnent que des commandes (relu le 2026-12-24)"
+    :le "2026-12-24"
+    :lu "4e6dacaf7698"}
+   "REQ-LIV-010"
+   {:titre "Parcours de livraison commun"
+    :statut :tenue
+    :preuve
+    "Comparaison du 2026-12-24 avec la section « Applications » de la page : bb try, bb bp (format, lint, test), bb gha seul dans Commit validation, bb claude-ship jusqu'à la, bb claude-promote après accord, cinq contrôles exigés, refus si la n'est pas en bonne santé, réglages et commit de production constatés (deploy.yml)"
+    :le "2026-12-24"
+    :lu "2f87c9377b7a"}
+   "REQ-MAJ-001"
+   {:titre "Mise à jour des dépendances"
+    :statut :ecart
+    :issue 303
+    :raison
+    "bb deps met à jour dépendances, outils et démonstrateur, Dependabot npm et les étapes tierces ; W3.CSS, publié dans aucun registre, se vérifie à la main (ASSETS.md), et les fichiers partagés se recopient à la main (bb copy lit des clones voisins, que la chaîne n'a pas)"
+    :le "2026-12-24"
+    :lu "5a3e419f741d"}
+   "REQ-MAJ-002"
+   {:titre "Mises à jour proposées chaque semaine"
+    :statut :tenue
+    :preuve
+    "dependencies.yml, chaque lundi, pull request sur deps/weekly ; .github/dependabot.yml, chaque semaine"
+    :le "2026-12-23"
+    :lu "746f01d1a768"}
+   "REQ-MAJ-003"
+   {:titre "Correctifs de sécurité proposés automatiquement"
+    :statut :tenue
+    :preuve
+    "vulnerabilities.yml, copié d'auto-build : lance Dependencies en correctif pour une dépendance livrée comme pour un outil dont le correctif est publié"
+    :le "2026-12-24"
+    :lu "5451af40da0b"}
+   "REQ-MAJ-004"
+   {:titre "Failles cherchées à chaque changement"
+    :statut :tenue
+    :preuve
+    "vulnerabilities.yml, à chaque push et chaque matin : bb vulns d'auto-build, dépendances Maven, git et npm, outils et étapes tierces"
+    :le "2026-12-24"
+    :lu "0d4698e53563"}
+   "REQ-MAJ-005"
+   {:titre "Mise à jour vérifiée avant d'être fusionnée"
+    :statut :tenue
+    :preuve
+    ".github/scripts/integrate.sh : un contrôle en échec ou non exécuté laisse la pull request ouverte, la n'avance pas"
+    :le "2026-12-24"
+    :lu "849d16467596"}
+   "REQ-MAJ-006"
+   {:titre "Mise à jour validée fusionnée sur la branche d'intégration"
+    :statut :tenue
+    :preuve
+    ".github/scripts/integrate.sh avance la sur le commit vérifié ; constaté le 2026-12-24 : 8a1d287, mise à jour hebdomadaire, intégré par le robot"
+    :le "2026-12-24"
+    :lu "c365eb507e1f"}
+   "REQ-MAJ-007"
+   {:titre "Délai avant d'adopter une version externe"
+    :statut :tenue
+    :preuve
+    "bb deps --security d'auto-build (690dde5) : seule la version qui corrige passe sans les 7 jours ; Dependabot : cooldown de 7 jours"
+    :le "2026-12-24"
+    :lu "727f6356942e"}
+   "REQ-MAJ-008"
+   {:titre "Chaîne d'intégration hors de portée des mises à jour automatiques"
+    :statut :tenue
+    :preuve
+    ".github/tool-versions.env : versions et empreintes de tous les outils, tenues à jour par bb deps ; tools/ci-tools.sh les lit"
+    :le "2026-12-24"
+    :lu "85793f7bbfaa"}
+   "REQ-MAJ-009"
+   {:titre "Dépendances internes à jour exigées sur la branche d'intégration"
+    :statut :tenue
+    :preuve "deps_check.yml, copié d'auto-build : bb deps-check échoue vers la, branche par défaut"
+    :le "2026-12-24"
+    :lu "61054d0cd02c"}
+   "REQ-MAJ-010"
+   {:titre "Mise à jour en retard reprise"
+    :statut :tenue
+    :preuve
+    ".github/scripts/integrate.sh : la pull request en retard est rebasée, vérifiée de nouveau, puis la avance"
+    :le "2026-12-24"
+    :lu "f0e1bebbb795"}
+   "REQ-SEC-012"
+   {:titre "Aucun secret exposé"
+    :statut :ecart
+    :issue 299
+    :raison
+    "La protection des envois (push protection) est désactivée ; aucun autre contrôle avant l'envoi"
+    :le "2026-12-23"
+    :lu "8fb0e5bc3d27"}
+   "REQ-SEC-014"
+   {:titre "Pas de dépendance vulnérable livrée"
+    :statut :tenue
+    :preuve
+    "build.clj:check-jar! refuse outil et dépendance inutiles ; vulnerabilities.yml exigé par deploy.yml sur le commit promu"
+    :le "2026-12-24"
+    :lu "cdd3b3af54fa"}
+   "REQ-STR-001"
+   {:titre "Tests par propriété pour ce qui vaut pour toute entrée"
+    :statut :tenue
+    :preuve
+    "properties_test.clj, avec test.check : bornes des champs, champ non prévu, redirections, langue, mode d'affichage"
+    :le "2026-12-24"
+    :lu "daa74c1d8720"}}
+  "socle_interface.sysreq"
+  {"REQ-ACC-001"
+   {:titre "Niveau d'accessibilité"
+    :statut :ecart
+    :issue 303
+    :raison
+    "Audit axe-core sans défaut sur les 36 pages, en modes clair et sombre, à 1366 et 320 px (2026-12-24) ; restent les sous-titres d'une vidéo hébergée par YouTube, non vérifiés, et l'absence d'audit manuel, dits par accessibility.html"
+    :le "2026-12-24"
+    :lu "ea65bd8161ac"}
+   "REQ-ACC-002"
+   {:titre "Contraste des éléments non textuels"
+    :statut :tenue
+    :preuve
+    "Relecture du 2026-12-23 de custom.css et home.css : bords de champs #767676, contour :focus-visible sombre à liseré clair, teintes propres à chaque mode ; non mesuré dans le démonstrateur"
+    :le "2026-12-23"
+    :lu "d7dd0f48c2f9"}
+   "REQ-ACC-003"
+   {:titre "Pas d'information par la couleur seule"
+    :statut :tenue
+    :preuve
+    "custom.css souligne les liens du texte ; relecture du 2026-12-23 : erreurs de champ écrites, page en cours en gras, langue en cours soulignée"
+    :le "2026-12-23"
+    :lu "77197544616e"}
+   "REQ-ACC-004"
+   {:titre "Alternative textuelle"
+    :statut :tenue
+    :preuve
+    "static_pages_test, exposed-to-screen-readers-test (icônes et SVG cachés ou nommés) ; audit.yml, règles axe sur les 36 pages : 0 défaut sur 40832a9"
+    :le "2026-12-23"
+    :lu "e85176f829d1"}
+   "REQ-ACC-005"
+   {:titre "Nom, rôle et état des éléments"
+    :statut :tenue
+    :preuve
+    "static_pages_test, exposed-to-screen-readers-test (nom de chaque lien et bouton) ; menu.js tient aria-expanded ; axe : 0 défaut"
+    :le "2026-12-23"
+    :lu "b4a694b965fd"}
+   "REQ-ACC-006"
+   {:titre "Annonce des changements"
+    :statut :tenue
+    :preuve
+    "contacts.html, #contact-status en role=status ; copy-mail.js annonce « Adresse copiée » de même"
+    :le "2026-12-23"
+    :lu "2c90336feb73"}
+   "REQ-ACC-007"
+   {:titre "Ordre de lecture et de parcours"
+    :statut :tenue
+    :preuve
+    "Relecture du 2026-12-23 des pages : ordre du HTML égal à l'ordre affiché, aucun tabindex positif ; menu.js rend le focus à la fermeture"
+    :le "2026-12-23"
+    :lu "99ba7e0e0494"}
+   "REQ-ACC-008"
+   {:titre "Structure exposée"
+    :statut :tenue
+    :preuve
+    "static_pages_test, exposed-to-screen-readers-test : un h1, régions main et nav nommées, aucun niveau sauté ; mesures en tableau à en-têtes (build.clj)"
+    :le "2026-12-23"
+    :lu "19d16dba0216"}
+   "REQ-ACC-009" {:titre "Étiquette des champs"
+                  :statut :tenue
+                  :preuve "contacts.html, une étiquette label visible par champ ; axe : 0 défaut"
+                  :le "2026-12-23"
+                  :lu "a870753aef40"}
+   "REQ-ACC-010"
+   {:titre "Erreurs de saisie"
+    :statut :tenue
+    :preuve
+    "Avec JavaScript, contact-form.js ; sans, api_error.clj:refusal-page donne le libellé, la raison et la correction ; contact_test.clj:a-form-refused-without-javascript-gets-a-page-test"
+    :le "2026-12-24"
+    :lu "105d525dd891"}
+   "REQ-ACC-011"
+   {:titre "Langue déclarée"
+    :statut :tenue
+    :preuve
+    "static_pages_test.clj:a-title-in-another-language-says-it-test : titres d'articles, revues et thèse de la page Publications"
+    :le "2026-12-24"
+    :lu "ae4f3a3e16ff"}
+   "REQ-ACC-012"
+   {:titre "Pas de clignotement dangereux"
+    :statut :tenue
+    :preuve
+    "Relecture du 2026-12-23 des CSS et scripts : seule animation répétée, heartbeat, d'une période de 1,8 s ; démonstrateur non chronométré"
+    :le "2026-12-23"
+    :lu "5559655ebc20"}
+   "REQ-ACC-013"
+   {:titre "Espacement du texte"
+    :statut :tenue
+    :preuve
+    "Relevé du 2026-12-12 (EXPLOITATION.md) ; refait le 2026-12-23 sur les 36 pages à 1366 et 320 px : rien de coupé ni hors de l'écran"
+    :le "2026-12-23"
+    :lu "7dd1490ea5a4"}
+   "REQ-ACC-014"
+   {:titre "Gestes simples"
+    :statut :tenue
+    :preuve
+    "Relecture du 2026-12-23 des scripts du site : aucun glisser ni geste ; le démonstrateur n'emploie que boutons, choix et curseur natif"
+    :le "2026-12-23"
+    :lu "e273a832a7d0"}
+   "REQ-ACC-015"
+   {:titre "Authentification accessible"
+    :statut :tenue
+    :preuve
+    "Seule page réservée, /stats : invite du navigateur, qu'un gestionnaire de mots de passe remplit (auto-web.ops.stats-view, REQ-LND-018)"
+    :le "2026-12-23"
+    :lu "080a0a3d572f"}
+   "REQ-ACC-016" {:titre "Temps limité"
+                  :statut :sans-objet
+                  :raison "Aucune action de l'utilisateur n'est limitée dans le temps"
+                  :le "2026-12-23"
+                  :lu "c49a76b5d2d6"}
+   "REQ-ACC-017"
+   {:titre "Médias"
+    :statut :sans-objet
+    :raison
+    "Le site ne diffuse aucune vidéo à lui : le témoignage est servi par YouTube ; le démonstrateur n'a qu'une voix"
+    :le "2026-12-23"
+    :lu "8a1ce5b32c9c"}
+   "REQ-ACC-018"
+   {:titre "Animations réduites"
+    :statut :tenue
+    :preuve
+    "custom.css, chargé par toutes les pages : sous prefers-reduced-motion, ni animation ni agrandissement des portraits (a.person-thumb)"
+    :le "2026-12-24"
+    :lu "48269238f22a"}
+   "REQ-ACC-019"
+   {:titre "Mise en forme lisible"
+    :statut :tenue
+    :preuve
+    "custom.css et home.css : texte courant borné à 52ch ; mesuré le 2026-12-24 dans Chrome à 1366 px sur 32 pages, en français et en anglais : aucune ligne de paragraphe, de liste ou de tableau au-delà de 80 caractères"
+    :le "2026-12-24"
+    :lu "30b4c60f035d"}
+   "REQ-AFF-003"
+   {:titre "Lisibilité des modes clair et sombre"
+    :statut :tenue
+    :preuve
+    "audit.yml, contraste contrôlé par axe en modes clair et sombre sur les 36 pages : 0 défaut sur 40832a9"
+    :le "2026-12-23"
+    :lu "0d7c8dbe050f"}
+   "REQ-AFF-007"
+   {:titre "Toutes largeurs d'écran"
+    :statut :tenue
+    :preuve
+    "Mesuré le 2026-12-23 sur les 36 pages, de 320 à 1920 px : aucun défilement horizontal possible, rien hors de l'écran à 320 px"
+    :le "2026-12-23"
+    :lu "ea2ffefe3a78"}
+   "REQ-AFF-008"
+   {:titre "Portrait et paysage"
+    :statut :tenue
+    :preuve
+    "Relecture du 2026-12-23 : aucune orientation imposée, ni par manifest.json ni par les CSS ; pages mesurées de 320 à 1920 px"
+    :le "2026-12-23"
+    :lu "c4cb1792687f"}
+   "REQ-AFF-009"
+   {:titre "Utilisation sans pointeur"
+    :statut :tenue
+    :preuve
+    "static_pages_test, usable-with-a-keyboard-test ; custom.css, :focus-visible ; menu.js (Entrée, Espace, Échap)"
+    :le "2026-12-23"
+    :lu "b16e3a4c2f0e"}
+   "REQ-AFF-010"
+   {:titre "Pas de fonction réservée au survol"
+    :statut :tenue
+    :preuve
+    "Relecture du 2026-12-23 des règles :hover : effets décoratifs seulement ; noms des réseaux toujours affichés"
+    :le "2026-12-23"
+    :lu "db7ad1fb99a5"}
+   "REQ-AFF-011"
+   {:titre "Taille des cibles"
+    :statut :tenue
+    :preuve
+    "custom.css : 24 px au moins pour un lien seul sur sa ligne ou autour d'un bouton ; mesuré le 2026-12-24 dans Chrome à 1366 px sur 13 pages françaises : aucune cible plus petite, les choix du démonstrateur étant pris par leur libellé, de 51 à 71 px"
+    :le "2026-12-24"
+    :lu "af39a91c9601"}
+   "REQ-AFF-012"
+   {:titre "Agrandissement du texte"
+    :statut :tenue
+    :preuve
+    "static_pages_test, font-sizes-follow-the-browser-test ; relevé du 2026-12-12, refait le 2026-12-23 sur les 36 pages, texte doublé à 1366 px : rien de coupé"
+    :le "2026-12-23"
+    :lu "55d6ccdd02c9"}
+   "REQ-AFF-013"
+   {:titre "Mise en page stable au chargement"
+    :statut :tenue
+    :preuve
+    "static_pages_test.clj:stable-and-resizable-layout-test ; components.css réserve la hauteur du démonstrateur ; décalage cumulé mesuré le 2026-12-24 à 1366 px : 0 sur la page Monte-Carlo, 0,015 au plus sur 12 autres"
+    :le "2026-12-24"
+    :lu "8d4a2bc39c21"}
+   "REQ-AFF-014"
+   {:titre "Police stable à l'affichage"
+    :statut :tenue
+    :preuve
+    "static_pages_test, icon-fonts-never-replace-a-displayed-text-test : font-display optional et préchargement ; le texte utilise les polices du système"
+    :le "2026-12-23"
+    :lu "0acd815ca047"}
+   "REQ-AFF-015"
+   {:titre "Texte sélectionnable"
+    :statut :tenue
+    :preuve
+    "static_pages_test.clj:every-text-can-be-selected-test ; seuls les libellés des boutons de W3.CSS ne se sélectionnent pas"
+    :le "2026-12-24"
+    :lu "c2c9826304af"}}
+  "socle_web.sysreq"
+  {"REQ-SOB-004"
+   {:titre "Code chargé utile"
+    :statut :ecart
+    :issue 276
+    :raison
+    "De 29 à 34 % du code chargé est utilisé sur les pages principales (audit de 40832a9), pour 70 % demandés"
+    :le "2026-12-23"
+    :lu "a9409072ff01"}
+   "REQ-SWB-006"
+   {:titre "Données affichées comme du texte"
+    :statut :tenue
+    :preuve
+    "Relecture du 2026-12-23 de resources/public/js : textContent partout, aucun innerHTML ; api_error.clj échappe et n'écrit que des libellés connus"
+    :le "2026-12-23"
+    :lu "54bb455fe97e"}
+   "REQ-SWB-008"
+   {:titre "Scripts et styles servis par l'application"
+    :statut :tenue
+    :preuve
+    "handler_test, content-security-policy-test : script-src et style-src 'self' ; Font Awesome, W3.CSS et démonstrateur servis par le site"
+    :le "2026-12-23"
+    :lu "139fe1792425"}
+   "REQ-SWB-009"
+   {:titre "Pas de jeton dans les adresses ni dans le stockage du navigateur"
+    :statut :tenue
+    :preuve
+    "Relecture du 2026-12-23 des scripts : seuls lang et theme en cookies et contact-draft en stockage de session, aucun jeton ; /stats par l'invite du navigateur"
+    :le "2026-12-23"
+    :lu "3e36f61fbfaa"}
+   "REQ-WAC-003" {:titre "Finalité des champs personnels"
+                  :statut :tenue
+                  :preuve
+                  "contacts.html, autocomplete sur entreprise, prénom, nom, e-mail et téléphone"
+                  :le "2026-12-23"
+                  :lu "95d8816cb2bb"}
+   "REQ-WAC-004"
+   {:titre "Couleurs imposées par l'utilisateur"
+    :statut :tenue
+    :preuve
+    "custom.css, bloc forced-colors ; relevé du 2026-12-12 sur Accueil, Contact, Conseil aux TPE et Réalisations (EXPLOITATION.md)"
+    :le "2026-12-23"
+    :lu "ca9851e20a95"}
+   "REQ-WAC-005"
+   {:titre "Liseurs d'écran sur le web"
+    :statut :derogation
+    :par "REQ-LND-002"
+    :raison
+    "Pas de campagne aux liseurs d'écran, dit par accessibility.html ; bb audit échoue sur tout défaut A ou AA (tools/audit-accessibility.mjs)"
+    :le "2026-12-24"
+    :lu "c82252b5e1a1"}}}}

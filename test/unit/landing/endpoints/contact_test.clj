@@ -347,11 +347,12 @@
             body (str (:body resp))]
         (is (= 400 (:status resp)))
         (is (re-find #"text/html" (get-in resp [:headers "Content-Type"])))
-        (is (str/includes? body "<li>E-mail</li>"))
-        (is (str/includes? body "<li>Téléphone</li>"))
+        (is (str/includes? body "<li><b>E-mail :</b> Indiquez une adresse e-mail valide"))
+        (is (str/includes? body "<li><b>Téléphone :</b> Indiquez 0 et 9 chiffres"))
         (is (str/includes? body "href=\"/fr/articles/contacts.html\""))
         (is (not (str/includes? body "nope")) "nothing received is echoed"))
-      (is (str/includes? (str (:body (post "text/html" "en"))) "<li>Phone</li>")))
+      (is (str/includes? (str (:body (post "text/html" "en")))
+                         "<li><b>Phone:</b> Enter 0 and 9 digits")))
     (testing "the contact page's script still gets the fields as JSON"
       (let [resp (post "*/*" "fr")]
         (is (= 400 (:status resp)))

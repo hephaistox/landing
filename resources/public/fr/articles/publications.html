@@ -38,7 +38,6 @@
   <link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/publications.html"/>
   <link rel="alternate" hreflang="x-default" href="https://hephaistox.fr/fr/articles/publications.html"/>
 <script src="/js/errors.js"></script>
-<script src="/js/theme.js"></script>
 </head>
 <body class="w3-large w3-row">
   <a class="skip-link" href="#article-content">Aller au contenu</a>
@@ -71,18 +70,13 @@
     <script src="/js/menu.js"></script>
 <!-- END:LEFT-MENU -->
   </div>
-  <div class="w3-col s12 m12 l10" id="article-content" role="main">    <header class="w3-panel w3-display-container w3-margin" id="header">
-      <div class="w3-display-left">
-        <div class="w3-bar">
-          <a class="menu-open w3-button w3-xlarge w3-hide-large w3-margin" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Ouvrir le menu</span></a>
-        </div>
-      </div>
-      <div class="w3-right">
-        <div class="w3-bar">
-          <a class="w3-button w3-right" href="/en/articles/publications.html" hreflang="en" lang="en" data-lang="en">en<span class="sr-only"> (English)</span></a><a class="w3-button w3-right" href="/fr/articles/publications.html" hreflang="fr" lang="fr" aria-current="true" data-lang="fr"><u>fr</u><span class="sr-only"> (Français)</span></a>
-        </div>
-      </div>
+  <div class="w3-col s12 m12 l10" id="article-content" role="main">
+    <!-- BEGIN:ARTICLE-HEADER -->
+    <header class="article-header" id="header">
+      <a class="menu-open w3-button w3-xlarge w3-hide-large" href="#menu-sidebar" aria-controls="menu-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Ouvrir le menu</span></a>
+      <!-- PREFERENCES -->
     </header>
+<!-- END:ARTICLE-HEADER -->
     <div>
       <article class="text w3-main w3-row st-f4ba24">
         <div class="w3-row w3-row-padding">
@@ -96,7 +90,7 @@
                   <h3 class="w3-text-red st-09a299">Le problème de jobshop avec contraintes : modélisation et optimisation</h3>
                   <p class="w3-text-grey w3-small">Doctorat en recherche opérationnelle · Clermont-Ferrand (aujourd'hui Université Clermont Auvergne) · 2006</p>
                   <p>Comment ordonnancer un atelier quand la réalité ajoute ses contraintes au modèle d'école : délais minimum et maximum entre deux opérations, transport des pièces d'une machine à l'autre. La thèse propose des modèles de ces contraintes et des méthodes d'optimisation pour les résoudre.</p>
-                  <p><a class="external w3-text-orange" data-link-name="these-hal" href="https://theses.hal.science/tel-00713587/document" rel="noopener" target="_blank">Lire la thèse sur HAL <i class="fa fas fa-arrow-right" aria-hidden="true"></i><span class="ext-note"> (site externe, nouvel onglet)</span></a></p>
+                  <p><a class="external lone-link w3-text-orange" data-link-name="these-hal" href="https://theses.hal.science/tel-00713587/document" rel="noopener" target="_blank">Lire la thèse sur HAL <i class="fa fas fa-arrow-right" aria-hidden="true"></i><span class="ext-note"> (site externe, nouvel onglet)</span></a></p>
                 </div>
             </div>
             <h2 class="w3-xxlarge st-60fef0">Articles en revue internationale</h2>
@@ -104,27 +98,27 @@
             <div class="w3-row-padding st-eb9922">
               <div class="w3-half w3-margin-bottom">
                 <div class="w3-card w3-white w3-text-black w3-padding st-fae3b5">
-                  <p class="w3-text-orange w3-small st-4782eb"><i class="fa fas fa-book-open fa-fw" aria-hidden="true"></i> Computers & Operations Research · 2008</p>
-                  <h3 class="w3-text-red st-09a299">A memetic algorithm for the job-shop with time-lags</h3>
+                  <p class="w3-text-orange w3-small st-4782eb"><i class="fa fas fa-book-open fa-fw" aria-hidden="true"></i> <span lang="en">Computers &amp; Operations Research</span> · 2008</p>
+                  <h3 class="w3-text-red st-09a299" lang="en">A memetic algorithm for the job-shop with time-lags</h3>
                   <p class="w3-text-grey w3-small">A. Caumond, P. Lacomme, N. Tchernev · vol. 35 (7), p. 2331–2356</p>
                   <p>Un algorithme mémétique (génétique et recherche locale) pour le jobshop avec délais minimum et maximum entre opérations.</p>
-                  <p><a class="external w3-text-orange" data-link-name="doi-cor" href="https://doi.org/10.1016/j.cor.2006.11.007" rel="noopener" target="_blank">Lire l'article (DOI 10.1016/j.cor.2006.11.007) <i class="fa fas fa-arrow-right" aria-hidden="true"></i><span class="ext-note"> (site externe, nouvel onglet)</span></a></p>
+                  <p><a class="external lone-link w3-text-orange" data-link-name="doi-cor" href="https://doi.org/10.1016/j.cor.2006.11.007" rel="noopener" target="_blank">Lire l'article (DOI 10.1016/j.cor.2006.11.007) <i class="fa fas fa-arrow-right" aria-hidden="true"></i><span class="ext-note"> (site externe, nouvel onglet)</span></a></p>
                 </div>
               </div>
               <div class="w3-half w3-margin-bottom">
                 <div class="w3-card w3-white w3-text-black w3-padding st-fae3b5">
-                  <p class="w3-text-orange w3-small st-4782eb"><i class="fa fas fa-book-open fa-fw" aria-hidden="true"></i> European Journal of Operational Research · 2009</p>
-                  <h3 class="w3-text-red st-09a299">An MILP for scheduling problems in an FMS with one vehicle</h3>
+                  <p class="w3-text-orange w3-small st-4782eb"><i class="fa fas fa-book-open fa-fw" aria-hidden="true"></i> <span lang="en">European Journal of Operational Research</span> · 2009</p>
+                  <h3 class="w3-text-red st-09a299" lang="en">An MILP for scheduling problems in an FMS with one vehicle</h3>
                   <p class="w3-text-grey w3-small">A. Caumond, P. Lacomme, A. Moukrim, N. Tchernev · vol. 199 (3), p. 706–722</p>
                   <p>Un programme linéaire en nombres entiers pour ordonnancer un atelier flexible où un seul véhicule transporte les pièces.</p>
-                  <p><a class="external w3-text-orange" data-link-name="doi-ejor" href="https://doi.org/10.1016/j.ejor.2008.03.051" rel="noopener" target="_blank">Lire l'article (DOI 10.1016/j.ejor.2008.03.051) <i class="fa fas fa-arrow-right" aria-hidden="true"></i><span class="ext-note"> (site externe, nouvel onglet)</span></a></p>
+                  <p><a class="external lone-link w3-text-orange" data-link-name="doi-ejor" href="https://doi.org/10.1016/j.ejor.2008.03.051" rel="noopener" target="_blank">Lire l'article (DOI 10.1016/j.ejor.2008.03.051) <i class="fa fas fa-arrow-right" aria-hidden="true"></i><span class="ext-note"> (site externe, nouvel onglet)</span></a></p>
                 </div>
               </div>
             </div>
             <p>Retrouvez aussi mes travaux sur <a class="external w3-text-orange" data-link-name="academia" href="https://independent.academia.edu/AnthonyCAUMOND" rel="noopener" target="_blank">mon profil Academia<span class="ext-note"> (site externe, nouvel onglet)</span></a>.</p>
             <h2 class="w3-xxlarge st-60fef0">Et aujourd'hui ?</h2>
             <p>Ces travaux sont à l'origine de ce que propose Hephaistox : modéliser un atelier réel, avec ses vraies contraintes, pour aider à décider.</p>
-            <p><a class="w3-text-orange" data-link-name="hephaistox" href="../articles/hephaistox.html">Découvrir Hephaistox <i class="fa fas fa-arrow-right" aria-hidden="true"></i></a></p>
+            <p><a class="lone-link w3-text-orange" data-link-name="hephaistox" href="../articles/hephaistox.html">Découvrir Hephaistox <i class="fa fas fa-arrow-right" aria-hidden="true"></i></a></p>
           </div>
         </div>
       </article>
@@ -150,7 +144,7 @@
     </div>
 <!-- END:FOOTER -->
   </footer>
-<script src="/js/lang.js"></script>
+<script src="/js/preferences.js"></script>
 <script src="/js/printable.js"></script>
 </body>
 </html>

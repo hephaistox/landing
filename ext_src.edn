@@ -9,8 +9,11 @@
                                            ".github/workflows/vulnerabilities.yml"]}
  com.github.hephaistox/auto-web
  {:files ["tools/audit.mjs"
-          "tools/js-error-e2e.mjs"
+          ["tools/js-error-e2e.mjs" "test/browser/js-error-e2e.mjs"]
+          "tools/scripts.mjs"
+          "tools/biome-base.json"
           "tools/ci-tools.sh"
           ["resources/auto_web/js/errors.js" "resources/public/js/errors.js"]
+          ["resources/auto_web/js/preferences.js" "resources/public/js/preferences.js"]
           ["resources/auto_web/js/proof.js" "resources/public/js/proof.js"]
           ["resources/auto_web/js/proof-solver.js" "resources/public/js/proof-solver.js"]]}}

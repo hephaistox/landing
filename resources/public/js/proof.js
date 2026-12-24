@@ -4,5 +4,10 @@
 // (socle:REQ-SOB-004). It is looked for beside this file; when it cannot be loaded, the request goes without proof.
 // Both are copied into each site by `bb copy` (ext_src.edn): change them in auto-web.
 window.fetchWithProof = function (url, init) {
-  return import("./proof-solver.js").then(m => m.fetchWithProof, () => fetch).then(send => send(url, init));
+  return import("./proof-solver.js")
+    .then(
+      m => m.fetchWithProof,
+      () => fetch,
+    )
+    .then(send => send(url, init));
 };

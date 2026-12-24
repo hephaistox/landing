@@ -291,7 +291,7 @@
       (let [resp (h (mock/request :get "/css/custom.css"))]
         (is (re-find #"text/css" (get-in resp [:headers "Content-Type"])))))
     (testing "JS carries application/javascript or text/javascript"
-      (let [resp (h (mock/request :get "/js/lang.js"))]
+      (let [resp (h (mock/request :get "/js/menu.js"))]
         (is (re-find #"(application|text)/javascript" (get-in resp [:headers "Content-Type"])))))))
 
 (deftest lang-prefixed-unknown-path-test
@@ -416,9 +416,10 @@
         (let [resp (get-uri uri)]
           (is (= 404 (:status resp)) uri)
           (is (nil? (get-in resp [:headers "Location"])) uri))))
-    (testing "a query string outside the closed list does not follow the redirect"
+    (testing "a query string outside the closed list is not redirected"
       (let [resp (h (assoc (mock/request :get "/") :uri "/fr/index.html/" :query-string "a=<b>"))]
-        (is (= "/fr/index.html" (get-in resp [:headers "Location"])))))
+        (is (= 404 (:status resp)))
+        (is (nil? (get-in resp [:headers "Location"])))))
     (testing "the bare address of a language leads to its home page"
       (doseq [[uri home] [["/fr/" "/fr/index.html"]
                           ["/en/" "/en/index.html"]

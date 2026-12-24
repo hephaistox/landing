@@ -24,9 +24,6 @@ updates:
       day: monday
     cooldown:
       default-days: 7
-    ignore:
-      # Aligned on the thheller/shadow-cljs jar by `bb deps` (auto-build:REQ-MNT-010 of auto-build), never upgraded alone
-      - dependency-name: shadow-cljs
     groups:
       npm:
         patterns: ['*']

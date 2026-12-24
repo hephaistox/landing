@@ -7,17 +7,14 @@
 // data-endpoint, where the errors go, "/js-error" by default; data-per-page, how many a page sends at most,
 // 3 by default. Sent as the browser can (sendBeacon, which does not delay the page); reporting never breaks the page.
 (function () {
-  var set = (document.currentScript || {}).dataset || {};
-  var endpoint = set.endpoint || "/js-error";
-  var left = /^\d+$/.test(set.perPage) ? Number(set.perPage) : 3;
-  function report(message) {
-    if (left-- > 0) try {
-      var body = JSON.stringify({ page: location.pathname, message: String(message || "").slice(0, 200) });
-      navigator.sendBeacon(endpoint, new Blob([body], { type: "text/plain" }));
-    } catch (e) { }
+  const { endpoint = "/js-error", perPage = "" } = (document.currentScript || {}).dataset || {};
+  let left = /^\d+$/.test(perPage) ? Number(perPage) : 3;
+  function report(e) {
+    if (left-- <= 0) return;
+    const text = e.type === "error" ? e.message : "Unhandled rejection: " + ((e.reason || {}).message || e.reason);
+    const body = JSON.stringify({ page: location.pathname, message: String(text || "").slice(0, 200) });
+    navigator.sendBeacon(endpoint, new Blob([body], { type: "text/plain" }));
   }
-  window.addEventListener("error", function (e) { report(e.message); });
-  window.addEventListener("unhandledrejection", function (e) {
-    report("Unhandled rejection: " + ((e.reason && e.reason.message) || e.reason));
-  });
+  addEventListener("error", report);
+  addEventListener("unhandledrejection", report);
 })();

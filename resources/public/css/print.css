@@ -14,20 +14,24 @@
   .home-button,
   .home-cta,
   .home-next,
+  .home-jumps,
+  .preferences,
+  #demo-montecarlo :is(dialog, footer, input),
   [data-video-consent],
   iframe,
   .print-toggle {
     display: none !important;
   }
 
-  html, html body {
+  html,
+  html body {
     background: #fff !important;
   }
 
   html body * {
     color: #111 !important;
     background: transparent !important;
-  min-height: 0 !important;
+    min-height: 0 !important;
     border-color: #999 !important;
     box-shadow: none !important;
     text-shadow: none !important;
@@ -60,13 +64,17 @@ html.printable .w3-button,
 html.printable .home-button,
 html.printable .home-cta,
 html.printable .home-next,
+html.printable .home-jumps,
+html.printable .preferences,
+html.printable #demo-montecarlo :is(dialog, footer, input),
 html.printable [data-video-consent],
 html.printable iframe,
 html.printable .print-toggle {
   display: none !important;
 }
 
-html.printable, html.printable body {
+html.printable,
+html.printable body {
   background: #fff !important;
 }
 

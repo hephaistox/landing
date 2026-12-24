@@ -115,17 +115,26 @@ jobs:
         run: |
           echo "OLD_MAIN=$(git rev-parse origin/main)" >> "$GITHUB_ENV"
           git push origin "$SHA:refs/heads/main"
-      - name: Production runs the commit promoted
-        # socle:REQ-CHD-001, socle:REQ-CHD-007: Clever builds and deploys main; this says it did, from the branch
+      - name: Production runs the commit promoted, in good health
+        # socle:REQ-CHD-001, socle:REQ-CHD-007, socle:REQ-CHD-017: Clever builds and deploys main; this says it did, from the branch
         # expected. Up to 20 minutes, then a failure: main has moved, production has not.
+        # /health then says whether its database and its mail server answer: up to 5 more minutes, the time of a passing cut.
         run: |
           for i in $(seq 40); do
             # `|| true`: until the new version answers, /version is a 404 page, which jq refuses
             running=$(curl -s https://hephaistox.fr/version | jq -r '.commit // empty' 2>/dev/null || true)
-            [ "$running" = "$SHA" ] && { echo "Production runs $SHA"; exit 0; }
+            [ "$running" = "$SHA" ] && break
             sleep 30
           done
-          echo "::error::production still runs ${running:-an unknown commit}, not $SHA: see Clever's deployment logs"; exit 1
+          [ "$running" = "$SHA" ] || { echo "::error::production still runs ${running:-an unknown commit}, not $SHA: see Clever's deployment logs"; exit 1; }
+          echo "Production runs $SHA"
+          for i in $(seq 10); do
+            health=$(curl -s -m 20 -w ' %{http_code}' https://hephaistox.fr/health || true)
+            echo "production /health: $health"
+            case "$health" in *' 200') exit 0 ;; esac
+            sleep 30
+          done
+          echo "::error::production runs $SHA, but its health is not good: $health"; exit 1
       - name: Close the issues these commits close
         # Closed here, each with the commit that closes it, whether or not GitHub closes them itself on
         # the push: an issue already closed is left alone.

@@ -214,11 +214,9 @@
   #"^(clj_http|org/apache/http|taoensso/sente|ns_tracker|clj_stacktrace|ring/middleware/(reload|stacktrace|lint)|reitit/(frontend|dev|coercion/(spec|schema)|http|interceptor/sieppari)|spec_tools|schema|lambdaisland/deep_diff|expound|puget|fipp|clojure/test/check|clojure/tools/namespace|leiningen)(/|\.clj)")
 
 (def jar-must-not-contain
-  "Patterns of entries the jar must never carry: landing's sources, the fragments its pages are built
-  from, ClojureScript and its compiler, linter configuration, source maps, Finder files, office
+  "Patterns of entries the jar must never carry: landing's sources, ClojureScript and its compiler, linter configuration, source maps, Finder files, office
   documents, the Java sources, protocol files and READMEs libraries ship, a test, an unused library."
   {"a source of landing" #"^(landing|env)/.*\.clj[sc]?$"
-   "a build fragment" #"^fragments/"
    "ClojureScript" #"\.cljs$|^cljs/core\.|^goog/|^com/google/javascript/"
    "linter configuration" #"clj-kondo\.exports/"
    "a source map" #"\.map$"
@@ -454,11 +452,9 @@
   (clean nil)
   (let [basis (b/create-basis {:project "deps.edn"
                                :aliases [:env-prod]})]
-    ;; resources only: the code is AOT-compiled below, its sources are not delivered (socle:REQ-LIV-001),
-    ;; nor the fragments `bb update-website` builds the pages from
+    ;; resources only: the code is AOT-compiled below, its sources are not delivered (socle:REQ-LIV-001)
     (b/copy-dir {:src-dirs ["resources"]
                  :target-dir class-dir})
-    (b/delete {:path (str class-dir "/fragments")})
     ;; the commit this jar is, which `/version` tells (socle:REQ-CHD-007)
     (spit (io/file class-dir "commit.txt") (or (build-commit) "unknown"))
     (inject-measures!)

@@ -3,14 +3,12 @@ name: Audit
 # Clever Cloud builds it, started, and its pages measured in light and dark mode (`bb audit`). The report, each measure
 # with its threshold and the date, is published for the Performances page of this version (socle:REQ-CHD-004 to 006).
 on:
-  # By hand, by the robots on the branch they propose, whose pushes trigger nothing, and by claude-ship and
-  # claude-promote for a change of texts
+  # By hand, and by the robots on the branch they propose, whose pushes trigger nothing
   workflow_dispatch:
   push:
-    # Once per commit: la and main receive, as it is, a commit already checked on its branch
-    branches: ['**', '!main', '!la', '!measures']
-    # Texts only: nothing to check
-    paths-ignore: ['**.md', '**.org', 'docs/**']
+    # Every commit pushed, whatever the files it changes. On la, a commit already checked on its branch is not checked
+    # again, any other is (actions/accepted, socle:REQ-DPT-018). main only receives what la holds, which Deploy checks
+    branches: ['**', '!main', '!measures', '!gh-pages']
 concurrency:
   # A new push stops the check of the former one
   group: audit-${{ github.ref }}
@@ -20,25 +18,35 @@ jobs:
     permissions:
       # write: the report is published on the branch « measures »
       contents: write
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: commit
+        uses: ./.github/actions/accepted
+        with:
+          workflow: audit.yml
       - uses: ./.github/actions/tools
+        if: steps.commit.outputs.accepted != 'true'
       - name: Install Chrome
+        if: steps.commit.outputs.accepted != 'true'
         # At the version tools/ci-tools.sh fixes, not the runner's (socle:REQ-CHD-012)
         run: bash tools/ci-tools.sh chrome
       - name: Build the jar as Clever Cloud does
+        if: steps.commit.outputs.accepted != 'true'
         run: bash clevercloud/build.sh
       - name: bb audit
+        if: steps.commit.outputs.accepted != 'true'
         run: bb audit
       - name: Keep the report with the run
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.commit.outputs.accepted != 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: audit-report-${{ github.sha }}
           path: audit-report.json
       - name: Publish the report, for the Performances page of this version
+        if: steps.commit.outputs.accepted != 'true'
         # On the « measures » branch, one file per commit: build.clj reads audit-<commit>.json there
         # (raw.githubusercontent.com, no token) when Clever builds the commit, and Deploy refuses a commit
         # whose report is missing (socle:REQ-CHD-006). A push made with this token starts no workflow.

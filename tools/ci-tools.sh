@@ -1,21 +1,14 @@
 #!/usr/bin/env bash
 # Installs, in a workflow, the tools no setup action provides, each at a fixed version and checked against its
-# SHA-256 (socle:REQ-CHD-012): fd's version is in .github/tool-versions.env, the others' are here,
-# all kept up to date by `bb deps`, with their SHA-256. A refused or failed download is tried again, 5 times, 5 s more
-# apart each time (socle:REQ-CHD-011).
+# SHA-256, both in .github/tool-versions.env (socle:REQ-CHD-012, socle:REQ-CHD-018): `bb deps` upgrades them there, never
+# this script, which is part of the chain (socle:REQ-MAJ-008). A refused or failed download is tried again 10, 20, 40
+# then 80 s later (socle:REQ-CHD-011). Copied into each site by `bb copy` (ext_src.edn): change it in auto-web.
 #
-#   bash tools/ci-tools.sh fd chrome imagemagick inter
+#   bash tools/ci-tools.sh fd chrome imagemagick inter shellcheck
 set -euo pipefail
 
 # shellcheck source=/dev/null
 . "$(dirname "$0")/../.github/tool-versions.env"
-# Chrome for Testing, the build the audits and the previews run
-CHROME_VERSION=159.0.8154.107
-CHROME_SHA256=76051ef38b0273029d6593f9a6667e626dc7b7ae1651d036c62986782777bc6c
-IMAGEMAGICK_VERSION=7.1.2-38
-IMAGEMAGICK_SHA256=77cd33eca32b54057a507887b65587c8f30356b8816695f141cad3d9eddc7585
-INTER_VERSION=4.1
-INTER_SHA256=9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e
 
 bin="$HOME/.local/bin"
 tmp="$(mktemp -d)"
@@ -23,7 +16,13 @@ mkdir -p "$bin"
 [ -n "${GITHUB_PATH:-}" ] && echo "$bin" >> "$GITHUB_PATH"
 
 fetch() { # url sha256 file
-  curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o "$3" "$1"
+  local delay
+  for delay in 10 20 40 80 0; do
+    curl -fsSL --connect-timeout 30 -o "$3" "$1" && break
+    [ "$delay" = 0 ] && return 1
+    echo "::warning::$1 could not be downloaded, tried again in $delay s"
+    sleep "$delay"
+  done
   echo "$2  $3" | sha256sum -c --quiet -
 }
 
@@ -55,7 +54,15 @@ for tool in "$@"; do
       unzip -q -o "$tmp/inter.zip" InterVariable.ttf InterVariable-Italic.ttf -d "$HOME/.local/share/fonts"
       fc-cache -f > /dev/null
       ;;
-    *) echo "Unknown tool: $tool" >&2; exit 2 ;;
+    shellcheck)
+      fetch "https://github.com/koalaman/shellcheck/releases/download/v$SHELLCHECK_VERSION/shellcheck-v$SHELLCHECK_VERSION.linux.x86_64.tar.gz" \
+        "$SHELLCHECK_SHA256" "$tmp/shellcheck.tgz"
+      tar xzf "$tmp/shellcheck.tgz" -C "$tmp"
+      cp "$tmp/shellcheck-v$SHELLCHECK_VERSION/shellcheck" "$bin/shellcheck"
+      ;;
+    *)
+      echo "Unknown tool: $tool" >&2; exit 2
+      ;;
   esac
   echo "Installed $tool"
 done

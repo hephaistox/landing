@@ -9,7 +9,7 @@
 
 (def ^:private static-assets
   ["/css/custom.css"
-   "/js/lang.js"
+   "/js/menu.js"
    "/fontawesome/css/brands.css"
    "/font/Roboto.woff2"
    "/images/foo.png"

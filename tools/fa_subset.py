@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
 """Font Awesome cut down to the icons the pages use (socle:REQ-SOB-004).
 
-The full Font Awesome Free lives in assets/fontawesome/ (its version: ASSETS.md), outside what the site serves. This script
-keeps, in resources/public/fontawesome/, only the CSS rules and the glyphs of the icons that a page, a
+The full Font Awesome Free is the npm package package.json names, installed by `npm ci`. This script keeps, in resources/public/fontawesome/, only the CSS rules and the glyphs of the icons that a page, a
 fragment or a script of resources/public names (`fa-<icon>`), as woff2 only.
 
-Run it after adding or removing an icon:  pip install fonttools brotli && python3 tools/fa_subset.py
+Run it after adding or removing an icon, or updating the package:  pip install fonttools brotli && python3 tools/fa_subset.py
 """
 import glob
 import re
 import subprocess
 
-SRC, DST = "assets/fontawesome", "resources/public/fontawesome"
+SRC, DST = "node_modules/@fortawesome/fontawesome-free", "resources/public/fontawesome"
 FONTS = {"fontawesome.css": None, "solid.css": "fa-solid-900", "brands.css": "fa-brands-400"}
 
 used = set()
 for pattern in ("resources/public/fr/**/*.html", "resources/public/en/**/*.html",
-                "resources/fragments/*.html", "resources/public/js/*.js"):
+                "tools/fragments/*.html", "resources/public/js/*.js"):
     for f in glob.glob(pattern, recursive=True):
         used |= set(re.findall(r"\bfa-([a-z0-9-]+)", open(f, encoding="utf-8").read()))
 

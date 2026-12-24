@@ -75,10 +75,12 @@
 
 (defn serve
   "Pick the right body variant for `request`, strip the bookkeeping key, and
-  set `Vary: Accept-Encoding` so intermediate caches behave."
+  add `Accept-Encoding` to what the response varies with, so intermediate caches behave."
   [resp request]
   (when resp
-    (let [vary {"Vary" "Accept-Encoding"}]
+    (let [vary {"Vary" (str (some-> (get-in resp [:headers "Vary"])
+                                    (str ", "))
+                            "Accept-Encoding")}]
       (if (and (:gzipped resp) (accepts-gzip? request))
         (-> resp
             (assoc :body (:gzipped resp))

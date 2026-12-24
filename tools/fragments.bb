@@ -3,21 +3,25 @@
 ;;
 ;; `update-website`: for each page in resources/public/{fr,en}, replace
 ;; the content between BEGIN/END markers with the matching fragment from
-;; resources/fragments/, substituting {LANG_ROOT} based on the page's
+;; tools/fragments/, substituting {LANG_ROOT} based on the page's
 ;; depth from the language root.
+;;
+;; `update-website --check`, in `bb gha`: writes nothing, fails when a page does not hold the current fragments
+;; (socle:REQ-LIV-007).
 
 (ns fragments
   (:require [babashka.fs :as fs]
             [clojure.string :as str]))
 
 (def public-root "resources/public")
-(def frag-root   "resources/fragments")
+(def frag-root   "tools/fragments")
 
 (def langs ["fr" "en"])
 
 (def fragments-spec
-  {"HEADER"    {}
-   "FOOTER"    {}
+  {"HEADER" {}
+   "ARTICLE-HEADER" {}
+   "FOOTER" {}
    "LEFT-MENU" {}})
 
 (defn page-depth
@@ -41,7 +45,8 @@
               (str replacement (when-not (str/ends-with? replacement "\n") "\n")))]
     (str/replace s pat (str "$1" repl "$2"))))
 
-(defn update-page!
+(defn updated-page
+  "The content of `page-path` with the current fragments."
   [page-path lang]
   (let [content (slurp (str page-path))
         rel    (str (fs/relativize public-root page-path))
@@ -56,14 +61,28 @@
                            (substitute-lang-root prefix))]
               (recur (replace-between-markers content name frag) rest))
             (recur content rest)))
-        (when (not= content (slurp (str page-path)))
-          (spit (str page-path) content)
-          (println "  updated" rel))))))
+        content))))
+
+(defn stale-pages
+  "The pages whose fragments are not the current ones, each with its content once updated."
+  []
+  (for [lang langs
+        page (fs/glob (fs/path public-root lang) "**.html")
+        :let [content (updated-page page lang)]
+        :when (not= content (slurp (str page)))]
+    [(str page) content]))
 
 (defn update-website! []
   (println "update-website: injecting fragments…")
-  (doseq [lang langs
-          page (fs/glob (fs/path public-root lang) "**.html")]
-    (update-page! page lang)))
+  (doseq [[page content] (stale-pages)]
+    (spit page content)
+    (println "  updated" page)))
 
-(update-website!)
+(defn check! []
+  (if-let [stale (seq (map first (stale-pages)))]
+    (do (println "Pages without the current fragments, run bb update-website:")
+        (run! #(println " " %) stale)
+        (System/exit 1))
+    (println "Every page holds the current fragments")))
+
+(if (= ["--check"] *command-line-args*) (check!) (update-website!))

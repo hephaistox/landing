@@ -185,8 +185,29 @@
         (core-log/info (str "Database: migration " id " applied - " description)))
       (core-log/info (str "Database: schema at version " (apply max (map :id migrations)))))))
 
+(defn encryption-refused?
+  "Whether `e` says the database does not take an encrypted connection."
+  [e]
+  (boolean (some #(and (instance? java.sql.SQLException %)
+                       (re-find #"(?i)\b(ssl|tls)\b" (str (ex-message %))))
+                 (take-while some? (iterate ex-cause e)))))
+
+(defn- migrate-encrypted!
+  "`migrate!`; a database that refuses to encrypt stops the start with the setting that names it
+  (socle:REQ-TST-008)."
+  [ds]
+  (try (migrate! ds)
+       (catch java.sql.SQLException e
+         (throw (if (encryption-refused? e)
+                  (ex-info
+                   "The database refuses an encrypted connection"
+                   {:refusal
+                    "MYSQL_ADDON_HOST names a database that refuses an encrypted connection (TLS)"}
+                   e)
+                  e)))))
+
 (defstate schema
           ;; A failure stops the start: the server is declared ready only on a reachable database at the
           ;; right version (socle:REQ-CMP-002). Without a database configured (development), nothing to do.
           :start
-          (when db-name (migrate! ds) :ready))
+          (when db-name (migrate-encrypted! ds) :ready))

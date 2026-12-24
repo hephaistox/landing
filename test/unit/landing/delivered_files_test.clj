@@ -1,10 +1,12 @@
 (ns landing.delivered-files-test
   "What the site publishes is what its pages use (socle:REQ-LIV-002), and each third-party file is one the
-  updates follow (socle:REQ-MAJ-001) and `ASSETS.md` names (socle:REQ-EXP-002)."
+  updates follow (socle:REQ-MAJ-001). That `ASSETS.md` names each of them is checked by `bb resources`
+  (socle:REQ-EXP-015)."
   (:require
    [clojure.java.io :as io]
+   [clojure.set     :as set]
    [clojure.string  :as str]
-   [clojure.test    :refer [deftest is testing]]
+   [clojure.test    :refer [deftest is]]
    [jsonista.core   :as json]))
 
 (def ^:private public (io/file "resources/public"))
@@ -27,25 +29,10 @@
             :when (not (or (str/ends-with? p ".html")
                            (fetched-by-address p)
                            (str/starts-with? p "demos/montecarlo/voice/")))]
-      (is
-       (some (fn [[from text]] (and (not= from (.getPath f)) (str/includes? text (.getName f))))
-             texts)
-       (str p " is published and nothing cites it: remove it, or keep its source under assets/")))))
-
-(deftest every-delivered-file-has-its-provenance-test
-  (let [assets (slurp "ASSETS.md")]
-    (doseq [^java.io.File f (files public)
-            :let [p (path f)]
-            :when (re-find #"\.(png|jpe?g|webp|gif|svg|ico|pdf|woff2?|ttf)$" p)]
-      (is (or (str/includes? assets (str "`resources/public/" p "`"))
-              (some (fn [[_ dir]] (str/starts-with? p dir))
-                    (re-seq #"`resources/public/([^`*]+/)\*\*?`" assets))
-              (some (fn [[_ stem]] (str/starts-with? p stem))
-                    (re-seq #"`resources/public/([^`*]+)\.\*`" assets)))
-          (str p " is delivered and ASSETS.md does not say where it comes from")))
-    (testing "the third-party stylesheets too"
-      (is (str/includes? assets "`resources/public/css/w3_schools.css`"))
-      (is (str/includes? assets "`resources/public/css/w3_colors_flat.css`")))))
+      (is (some (fn [[from text]] (and (not= from (.getPath f)) (str/includes? text (.getName f))))
+                texts)
+          (str p
+               " is published and nothing cites it: remove it, or keep its source under tools/")))))
 
 (deftest the-icon-font-is-the-version-the-updates-follow-test
   (let [wanted (get-in (json/read-value (slurp "package.json"))
@@ -58,7 +45,7 @@
              delivered
              ", package.json asks for "
              wanted
-             ": refresh assets/fontawesome and run tools/fa_subset.py (ASSETS.md)"))))
+             ": run npm ci then tools/fa_subset.py (ASSETS.md)"))))
 
 (deftest every-page-is-checked-for-accessibility-test
   ;; socle:REQ-ACC-001: the Audit runs axe-core on every published page, not on the main pages only
@@ -68,3 +55,22 @@
             :when (str/ends-with? p ".html")]
       (is (listed (str "/" p))
           (str "/" p " is published and audit.json's a11yPages does not list it")))))
+
+(deftest the-icons-delivered-are-those-the-pages-use-test
+  ;; socle:REQ-LIV-007: the reduced style sheets are committed, not built: they must follow the pages
+  (let [icons (fn [re texts] (set (map second (mapcat #(re-seq re %) texts))))
+        named (icons #"\bfa-([a-z0-9-]+)"
+                     (for [^java.io.File f (concat (files public)
+                                                   (files (io/file "tools/fragments")))
+                           :when (re-find #"\.html$|/js/[^/]+\.js$" (.getPath f))
+                           :when (not (str/includes? (.getPath f) "/demos/"))]
+                       (slurp f)))
+        ruled (fn [dir]
+                (icons #"(?s)\.fa-([a-z0-9-]+)(?=(?:,\s*\.fa-[a-z0-9-]+)*\s*\{\s*--fa:)"
+                       (for [css ["fontawesome" "brands" "solid"]]
+                         (slurp (io/file dir (str css ".css"))))))
+        source (ruled "node_modules/@fortawesome/fontawesome-free/css")
+        delivered (ruled (io/file public "fontawesome/css"))]
+    (is (seq delivered))
+    (is (= (set/intersection named source) delivered)
+        "the icons changed: run tools/fa_subset.py and deliver its files")))

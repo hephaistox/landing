@@ -1,6 +1,6 @@
 # landing
 
-[[https://github.com/hephaistox/landing/actions/workflows/commit_validation.yml][https://github.com/hephaistox/landing/actions/workflows/commit_validation.yml/badge.svg?branch=la]] [[https://github.com/hephaistox/landing/actions/workflows/deps_check.yml][https://github.com/hephaistox/landing/actions/workflows/deps_check.yml/badge.svg?branch=la]] [[https://github.com/hephaistox/landing/actions/workflows/vulnerabilities.yml][https://github.com/hephaistox/landing/actions/workflows/vulnerabilities.yml/badge.svg?branch=la]] [[https://github.com/hephaistox/landing/actions/workflows/dependencies.yml][https://github.com/hephaistox/landing/actions/workflows/dependencies.yml/badge.svg?branch=la]] [[https://github.com/hephaistox/landing/actions/workflows/audit.yml][https://github.com/hephaistox/landing/actions/workflows/audit.yml/badge.svg?branch=la]] [[https://github.com/hephaistox/landing/actions/workflows/links.yml][https://github.com/hephaistox/landing/actions/workflows/links.yml/badge.svg?branch=la]] [[https://github.com/hephaistox/landing/actions/workflows/deploy.yml][https://github.com/hephaistox/landing/actions/workflows/deploy.yml/badge.svg?branch=la]]
+[[https://github.com/hephaistox/landing/actions/workflows/commit_validation.yml][https://github.com/hephaistox/landing/actions/workflows/commit_validation.yml/badge.svg?branch=la]] [[https://github.com/hephaistox/landing/actions/workflows/deps_check.yml][https://github.com/hephaistox/landing/actions/workflows/deps_check.yml/badge.svg?branch=la]] [[https://github.com/hephaistox/landing/actions/workflows/vulnerabilities.yml][https://github.com/hephaistox/landing/actions/workflows/vulnerabilities.yml/badge.svg?branch=la]] [[https://github.com/hephaistox/landing/actions/workflows/dependencies.yml][https://github.com/hephaistox/landing/actions/workflows/dependencies.yml/badge.svg?branch=la]] [[https://github.com/hephaistox/landing/actions/workflows/audit.yml][https://github.com/hephaistox/landing/actions/workflows/audit.yml/badge.svg?branch=la]] [[https://github.com/hephaistox/landing/actions/workflows/links.yml][https://github.com/hephaistox/landing/actions/workflows/links.yml/badge.svg?branch=la]] [[https://github.com/hephaistox/landing/actions/workflows/deploy.yml][https://github.com/hephaistox/landing/actions/workflows/deploy.yml/badge.svg?branch=la]] [[https://github.com/hephaistox/landing/actions/workflows/previews.yml][https://github.com/hephaistox/landing/actions/workflows/previews.yml/badge.svg?branch=la]]
 
 [[https://github.com/hephaistox/hephaistox/wiki][https://img.shields.io/badge/wiki-hephaistox-blue.svg]] [[https://github.com/hephaistox/landing/discussions][https://img.shields.io/badge/discussions-blue.svg]]
 [[https://github.com/hephaistox/landing/tree/la/specs][https://img.shields.io/badge/documentation-blue.svg]]
@@ -22,14 +22,14 @@ export LANDING_PORT="8080"
 bb try                 # the site as production runs it, on http://localhost:8080
 bb repl                # REPL with the dev environment
 bb update-website      # inject the fragments into the pages
-bb demos 0.1.1         # replace the Monte-Carlo demonstrator by that version of auto-sim's bundle (no token)
+bb demos latest        # replace the Monte-Carlo demonstrator by auto-sim's last bundle, or by the version named (no token)
 
 # Tests and quality
 bb test                # Clojure tests
-bb cljs-node-test all  # ClojureScript tests (Node.js)
-bb cljs-browser-test   # ClojureScript tests in a browser (port 9651)
-bb format              # fragments in the pages, then zprint
-bb lint                # clj-kondo
+bb format              # fragments in the pages, then zprint, Biome (JavaScript, style sheets) and shfmt
+bb lint                # clj-kondo, Biome, shfmt and shellcheck (to install: brew install shellcheck)
+bb deps-used           # a delivered dependency the code does not use
+bb resources           # a delivered font, image or recording ASSETS.md does not name
 bb bp                  # fast tests, before a push: bb format, bb lint, bb test
 bb gha                 # every check, exactly what « Commit validation » runs: a new one is added there
 bb vulns               # known vulnerabilities of the dependencies
@@ -38,7 +38,7 @@ bb previews            # capture the link previews (og:image) of the published h
 
 # Build
 bb uberjar             # target/landing.jar, exactly as Clever Cloud builds it
-bb audit               # accessibility and sobriety of the main pages, on that jar
+bb audit               # accessibility (a defect fails) and sobriety of the pages, on that jar
 
 # Deliver, the same path as agora and box63
 bb claude-ship -m "…"  # to la: one commit, bb bp, a pull request, the checks of GitHub, then la moves to that very commit
@@ -46,7 +46,7 @@ bb claude-promote      # to production, after the trial on la and an agreement: 
 
 # Maintenance
 bb clean               # remove build artifacts
-bb deps                # pin the hephaistox dependencies on their main and upgrade the Clojure ones (npm: Dependabot)
+bb deps                # pin the hephaistox dependencies on their main and upgrade the Clojure ones and the demonstrator (npm: Dependabot)
 bb copy                # copy the files of ext_src.edn from auto-web and auto-build
 #+END_SRC
 

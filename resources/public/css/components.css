@@ -1,54 +1,120 @@
-body, h1, h2, h3, h4, h5, h6, p {
-  font-family: ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    sans-serif,
+    Apple Color Emoji,
+    Segoe UI Emoji,
+    Segoe UI Symbol,
+    Noto Color Emoji;
 }
 
-h1,h2,h3,h4,h5,h6,p,div,li,ul{
-  user-select: none;
-}
-
-.text *, .text, .detailed-list li, .detailed-list p{
-  user-select: text;
-}
-
-body
-{
+body {
   min-height: 100vh;
 }
 
-a:link, a:visited, a:hover, a:active {text-decoration: none;}
+a:link,
+a:visited,
+a:hover,
+a:active {
+  text-decoration: none;
+}
 
-.hidden-light{display: none;}
-.hidden-dark{display: block;}
+.hidden-light {
+  display: none;
+}
+.hidden-dark {
+  display: block;
+}
 
 @media (prefers-color-scheme: dark) {
-  :where(html:not([data-theme])) .hidden-light {display: block;}
-  :where(html:not([data-theme])) .hidden-dark {display: none;}}
-/* the same, when the visitor chose dark mode (theme.js) */
-:where(html[data-theme="dark"]) .hidden-light {display: block;}
-:where(html[data-theme="dark"]) .hidden-dark {display: none;}
+  :where(html:not([data-theme])) .hidden-light {
+    display: block;
+  }
+  :where(html:not([data-theme])) .hidden-dark {
+    display: none;
+  }
+}
+/* the same, when the visitor chose dark mode */
+:where(html[data-theme="dark"]) .hidden-light {
+  display: block;
+}
+:where(html[data-theme="dark"]) .hidden-dark {
+  display: none;
+}
 
 /* A demonstrator of auto-sim (articles/montecarlo.html): wider than the text, which stops at 1000px; it draws
    its own screen in the element it fills */
-.demo-frame {margin: 0 auto; padding: 0 16px;}
-/* its page has no side menu: the content takes the whole width (custom.css leaves 200px to the menu), with
-   a home link and the title on the left, the display mode and the languages on the right */
-.demo-page #article-content {width: 100%; padding-left: 0;}
-.demo-header {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 16px;}
-.demo-head {display: flex; align-items: center; gap: 8px;}
-.demo-title {margin: 0; font-size: 1.6em;}
-.demo-after {padding-top: 24px; padding-bottom: 24px;}
+.demo-frame {
+  margin: 0 auto;
+  padding: 0 16px;
+}
+/* It takes the whole width: the menu of the site is the drawer of the small screens, opened by the button of the
+   header, at every width (custom.css leaves 200px to the menu elsewhere). */
+.demo-page #article-content {
+  width: 100%;
+  padding-left: 0;
+}
+.demo-page #menu-sidebar:not(:target, [style*="block"]) {
+  display: none !important;
+}
+.demo-page :is(.menu-open, .menu-close) {
+  display: inline-block !important;
+}
+/* Its place before the script draws it, about its height: the text under it does not move (socle:REQ-AFF-013) */
+#demo-montecarlo {
+  min-height: 1000px;
+}
+.demo-title {
+  margin: 0 16px;
+  font-size: 1.6em;
+}
+.demo-after {
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
 /* Dark mode of the demonstrator: it reads its colors from the --mc-* variables, its light palette when they are
    unset. Every text reaches 4.5:1 on the card, the soft background and the page (socle:REQ-ACC-002); the accent,
    light here, carries dark text (--mc-on-accent). Set on the root, where the demonstrator reads them for its canvas. */
 @media (prefers-color-scheme: dark) {
   :where(html:not([data-theme])) {
-    --mc-text: #e8eaed; --mc-muted: #a0a7b1; --mc-accent: #ff9f43; --mc-on-accent: #111111;
-    --mc-accent-soft: #3a2a17; --mc-green: #66bb6a; --mc-red: #f06a6a; --mc-faded-green: #2f5d33;
-    --mc-faded-red: #6e3535; --mc-line: #3a3f47; --mc-card: #1b1d22; --mc-soft: #22252b; --mc-band: #5a3d1a;
-    --mc-curve: #e8eaed;}}
-/* the same, when the visitor chose dark mode (theme.js) */
+    --mc-text: #e8eaed;
+    --mc-muted: #a0a7b1;
+    --mc-accent: #ff9f43;
+    --mc-on-accent: #111111;
+    --mc-accent-soft: #3a2a17;
+    --mc-green: #66bb6a;
+    --mc-red: #f06a6a;
+    --mc-faded-green: #2f5d33;
+    --mc-faded-red: #6e3535;
+    --mc-line: #3a3f47;
+    --mc-card: #1b1d22;
+    --mc-soft: #22252b;
+    --mc-band: #5a3d1a;
+    --mc-curve: #e8eaed;
+  }
+}
+/* the same, when the visitor chose dark mode */
 :where(html[data-theme="dark"]) {
-    --mc-text: #e8eaed; --mc-muted: #a0a7b1; --mc-accent: #ff9f43; --mc-on-accent: #111111;
-    --mc-accent-soft: #3a2a17; --mc-green: #66bb6a; --mc-red: #f06a6a; --mc-faded-green: #2f5d33;
-    --mc-faded-red: #6e3535; --mc-line: #3a3f47; --mc-card: #1b1d22; --mc-soft: #22252b; --mc-band: #5a3d1a;
-    --mc-curve: #e8eaed;}
+  --mc-text: #e8eaed;
+  --mc-muted: #a0a7b1;
+  --mc-accent: #ff9f43;
+  --mc-on-accent: #111111;
+  --mc-accent-soft: #3a2a17;
+  --mc-green: #66bb6a;
+  --mc-red: #f06a6a;
+  --mc-faded-green: #2f5d33;
+  --mc-faded-red: #6e3535;
+  --mc-line: #3a3f47;
+  --mc-card: #1b1d22;
+  --mc-soft: #22252b;
+  --mc-band: #5a3d1a;
+  --mc-curve: #e8eaed;
+}

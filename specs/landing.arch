@@ -147,13 +147,14 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // Pages : resources/public/{fr,en}/**.html. Chaque page est écrite une fois par langue, dans deux fichiers
     // distincts : la duplication du corps des pages entre langues est voulue. La factoriser casserait les outils HTML
     // (chaque dossier de langue est un site lisible tel quel), et le contenu peut différer d'une langue à l'autre.
-    // Seuls l'en-tête, le pied de page et le menu ont une source unique. Les fragments communs (resources/fragments/{header,footer,left-menu}.{fr,en}.html)
-    // sont injectés par `bb update-website` entre les marqueurs <!-- BEGIN:NOM --> et <!-- END:NOM --> de chaque page ;
-    // les articles ont leur propre <header>, d'où des marqueurs HEADER seulement dans index.html, 404.html et 500.html.
+    // L'en-tête, le pied de page et le menu ont une source unique (socle:REQ-LAN-009). Les fragments communs
+    // (tools/fragments/{header,article-header,footer,left-menu}.{fr,en}.html) sont injectés par `bb update-website` entre les
+    // marqueurs <!-- BEGIN:NOM --> et <!-- END:NOM --> de chaque page : HEADER, la barre de l'accueil et des pages d'erreur ;
+    // ARTICLE-HEADER et LEFT-MENU, sur toutes les autres. Les deux en-têtes portent le marqueur <!-- PREFERENCES -->, que le
+    // serveur remplace par les listes du mode d'affichage et de la langue.
     // Chaque widget est un petit fichier JavaScript de resources/public/js/, nommé d'après son rôle, inclus seulement par
-    // les pages qui en ont besoin ; ClojureScript est réservé aux futurs widgets complexes (une build shadow-cljs chacun) :
-    // aujourd'hui shadow-cljs ne lance que les tests.
-    container PagesStatiques :: "Pages HTML statiques FR/EN, fragments communs et petits scripts par widget (lang, menu, contact-form, printable, video-consent, copy-mail, errors)"
+    // les pages qui en ont besoin.
+    container PagesStatiques :: "Pages HTML statiques FR/EN, fragments communs et petits scripts par widget (preferences, menu, contact-form, printable, video-consent, copy-mail, errors)"
         technology "HTML, CSS, JavaScript sans bibliothèque"
         satisfies [REQ-LND-005] {
       requires FormulaireDeContact
@@ -297,15 +298,16 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // Personne ne pousse main à la main : un commit de main absent de la met deploy.yml en rouge.
     //
     // Workflows (.github/workflows). Commit validation, Vulnerabilities, Dependencies up to date, Links et Audit
-    // contrôlent un commit une fois, sur sa branche ; la et main le reçoivent tel quel.
-    //   commit_validation.yml — `bb gha`, et rien d'autre : format, lint, tests clj et cljs. Les étapes d'installation des cinq
+    // contrôlent un commit une fois, sur sa branche ; la et main le reçoivent tel quel. Un commit arrivé sur la sans avoir
+    // réussi ces contrôles y est contrôlé (.github/actions/accepted, socle:REQ-DPT-018).
+    //   commit_validation.yml — `bb gha`, et rien d'autre : format, lint (Clojure, JavaScript, CSS, shell), tests, dépendances utilisées, ressources nommées. Les étapes d'installation des cinq
     //                           sont dans .github/actions/tools.
-    //   vulnerabilities.yml   — `bb vulns` (socle:REQ-MAJ-004) : chaque dépendance Maven du jar dans OSV.dev, et npm audit ; une alerte
+    //   vulnerabilities.yml   — `bb vulns` (socle:REQ-MAJ-004) : les dépendances du jar et de npm, git compris, et les outils de la chaîne ; une alerte
     //                           acceptée après examen va dans vulns-ignore.edn avec sa raison ; une dépendance
     //                           transitive vulnérable se corrige en épinglant une version corrigée dans les :deps de
     //                           deps.edn, retirée quand la bibliothèque la demande d'elle-même.
     //   deps_check.yml        — `bb deps-check` (copié d'auto-build) : pins Hephaistox sur leur main, aucun local,
-    //                           shadow-cljs identique en npm et en Clojure, exigences du socle citées présentes dans
+    //                           exigences du socle citées présentes dans
     //                           son main.
     //   links.yml             — `bb links` : chaque lien vers un autre site doit répondre ; un site qui refuse les
     //                           robots va dans links-ignore.edn avec sa raison, un lien mort se corrige.
@@ -321,12 +323,12 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     //                           montecarlo-{fr,en}.png, socle:REQ-REF-007) : `bb previews` capture en 1200 × 630 les pages
     //                           d'accueil publiées, et la démo Monte-Carlo à sa dernière scène (tools/previews_demo.mjs, que
     //                           déclarent sa page et Solutions pour l'industrie) ; si plus de 1 % des pixels d'une image
-    //                           diffère, une pull request previews/update les propose à la. Ses commits,
-    //                           poussés par le jeton du workflow, ne lancent rien : la fusionner dans GitHub, puis Deploy.
+    //                           diffère, une pull request previews/update les propose à la, qui avance sur ce commit une fois ses
+    //                           contrôles réussis (.github/scripts/integrate.sh) ; puis Deploy.
     // Deploy (deploy.yml) refuse un commit dont l'un des cinq contrôles n'a pas réussi, sans mesures, si la ne tourne pas sur ce commit (/version) ou que ses services ne répondent pas, si main a
     // perdu sa règle de branche, si la production sert la documentation de l'API, a une horloge décalée ou n'a pas
     // ses limites et seuils réglés (/version), ou si le site ne force plus HTTPS. Une fois main avancée, il attend que
-    // la production tourne sur le commit promu.
+    // la production tourne sur le commit promu et que son état de santé est bon (socle:REQ-CHD-017).
     //
     // Dépendances : les dépendances Clojure sont montées chaque semaine par « Dependencies » (`bb deps` : antq, et le
     // pin d'auto-build), qui rafraîchit aussi les fichiers copiés d'auto-web et d'auto-build (`bb copy`) ; ce qui
@@ -341,7 +343,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // CLI Clojure, bb et outils par setup-clojure, Node par setup-node, paquets npm par package-lock.json (npm ci),
     // fd, Chrome, ImageMagick et Inter par tools/ci-tools.sh (contrôlés par leur SHA-256). Chez l'hébergeur,
     // clevercloud/build.sh installe la même CLI Clojure et refuse un autre Java que 21. Téléchargements repris :
-    // Maven par son miroir puis Central, npm (.npmrc), ci-tools.sh, OSV.dev (vulns.bb), le rapport de mesures
+    // Maven par son miroir puis Central, npm (.npmrc), ci-tools.sh, OSV.dev (bb vulns), le rapport de mesures
     // (build.clj), et la commande entière quand une source refuse (Commit validation, build.sh).
 
     // ─────────────────────────────────────────────────────────────────────

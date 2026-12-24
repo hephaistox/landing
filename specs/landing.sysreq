@@ -115,10 +115,10 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      empreinte, 50 par seconde, 300 par minute, 3 000 par heure, 20 000 par jour ; une adresse, 2 demandes de
      contact en 6 secondes (REQ-CTC-009), 10 par heure, 20 par jour, 3 interrogations de la sonde en 7 secondes
      (REQ-LND-004), 6 lectures de l'état de santé par minute, 10 erreurs JavaScript remontées par minute, 10
-     demandes de la vue réservée par minute, 20 rapports de violation de CSP par minute, 60 requêtes par minute à
+     demandes de la vue réservée par minute, 30 choix du mode d'affichage ou de la langue par minute, 20 rapports de violation de CSP par minute, 60 requêtes par minute à
      la documentation de l'API ; en tout, 100 demandes de contact par heure, 300 interrogations de la sonde par
      minute, 60 lectures de l'état de santé par minute, 1 000 erreurs JavaScript par heure, 2 000 rapports de
-     violation par heure ; la vigie reconnue, 200 requêtes par minute et 6 000 par heure (REQ-LND-017). En
+     violation par heure, 1 000 choix du mode ou de la langue par minute ; la vigie reconnue, 200 requêtes par minute et 6 000 par heure (REQ-LND-017). En
      production et sur la, les limites en vigueur sont fixées par la
      configuration de l'hébergeur (LANDING_LIMITS) et ne sont pas publiées."
     priority must
@@ -129,7 +129,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     :: "Paramètre de socle:REQ-CHD-004, socle:REQ-CHD-005 et socle:REQ-SOB-001 à 005 : les pages par lesquelles passe un
         visiteur qui juge Hephaistox puis prend contact, et la page Performances, qui tient elle-même les seuils
         qu'elle publie (socle:REQ-PRF-008). Elles sont mesurées à chaque version (workflow Audit), sur la branche du changement : la, que
-        Clever construit, puis main reçoivent tel quel ce commit déjà mesuré. Toutes les pages du site passent en plus le contrôle d'accessibilité, à 1366 et 320 pixels de large (audit.json)"
+        Clever construit, puis main reçoivent tel quel ce commit déjà mesuré. Toutes les pages du site passent en plus le contrôle d'accessibilité, à 1366 et 320 pixels de large (audit.json) : un
+        défaut y arrête la version (socle:REQ-WAC-005), les autres seuils sont publiés, tenus ou non"
     "Le site doit retenir comme pages principales, en français et en anglais, l'accueil, Conseil aux TPE (rivalis),
      Projets informatiques, Solutions pour l'industrie (automaton), Réalisations, Contact et Performances."
     priority must
@@ -192,7 +193,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         plus par heure (LANDING_JS_ERROR_MAX_NEW, LANDING_JS_ERROR_WINDOW_MIN) ; un mail par heure au plus
         quand elles sont nombreuses. Un robot se reconnaît à son
         User-Agent (un navigateur sans écran : l'Audit, un scanner). L'Audit lève une vraie erreur dans une page
-        publiée et vérifie qu'elle est comptée (tools/js-error-e2e.mjs, copié d'auto-web), avant de publier les mesures que
+        publiée et vérifie qu'elle est comptée (test/browser/js-error-e2e.mjs, copié d'auto-web), avant de publier les mesures que
         Deploy exige"
     "Quand une page remonte une erreur JavaScript jamais vue ce jour-là, ou plus de 50 en une heure
      (LANDING_JS_ERROR_MAX_PER_HOUR), le site doit envoyer une alerte par e-mail à l'exploitant, qui donne la
@@ -251,7 +252,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         sa propre base et ses propres réglages, mais un second compte d'envoi ne se justifie pas pour un site
         d'une personne ; essayer le formulaire sur la, c'est vérifier que l'e-mail part vraiment. La notification
         va à l'exploitant ; l'accusé de réception (REQ-CTC-014) va à l'adresse saisie : sur la, on ne saisit
-        que la sienne"
+        que la sienne. Pour un essai de durée, qui décale l'horloge (LANDING_CLOCK_OFFSET_MS), on retire d'abord le
+        compte d'envoi de la : le serveur refuse de démarrer avec les deux (socle:REQ-TST-008, landing.startup)"
     "Le site doit envoyer depuis la les mêmes e-mails que depuis la production, avec le même compte d'envoi."
     priority must
 
@@ -470,8 +472,8 @@ requirements "Démonstrateurs" scoped-to Demonstrateurs {
     source "tools/demos.bb"
     :: "Paramètre de socle:REQ-SWB-020. Un démonstrateur se construit chez auto-sim, qui joint son webjar à
         une release GitHub, téléchargeable sans jeton (bb demos <version>) ; le site ne construit aucun
-        JavaScript d'auto-sim, et aucun outil d'auto-sim n'entre dans son deps.edn, son package.json ou son
-        shadow-cljs.edn. Copiés tels quels sous resources/public, ses fichiers sont publiés et mis en cache comme
+        JavaScript d'auto-sim, et aucun outil d'auto-sim n'entre dans son deps.edn ou son
+        package.json. Copiés tels quels sous resources/public, ses fichiers sont publiés et mis en cache comme
         les autres (socle:REQ-SWB-014, socle:REQ-DEP-001) ; le contrôle du jar refuse un jar sans le démonstrateur (#269)"
     "Le site doit livrer chaque démonstrateur tel que le webjar d'auto-sim le contient, copié sous
      resources/public/demos, la version copiée étant nommée dans ASSETS.md."

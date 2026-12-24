@@ -17,35 +17,65 @@ const dir = process.argv[3] || "resources/public/images/preview";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function chromePath() {
-  return [process.env.CHROME, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome",
-    "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => p && existsSync(p));
+  return [
+    process.env.CHROME,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+  ].find(p => p && existsSync(p));
 }
 
 async function capture(lang) {
   const port = 9400 + Math.floor(Math.random() * 500);
-  const chrome = spawn(chromePath(), ["--headless=new", `--remote-debugging-port=${port}`, "--no-sandbox",
-    "--hide-scrollbars", "--force-device-scale-factor=1", `--user-data-dir=${mkdtempSync(join(tmpdir(), "preview"))}`,
-    "about:blank"], { stdio: "ignore" });
+  const chrome = spawn(
+    chromePath(),
+    [
+      "--headless=new",
+      `--remote-debugging-port=${port}`,
+      "--no-sandbox",
+      "--hide-scrollbars",
+      "--force-device-scale-factor=1",
+      `--user-data-dir=${mkdtempSync(join(tmpdir(), "preview"))}`,
+      "about:blank",
+    ],
+    { stdio: "ignore" },
+  );
   try {
     let tabs;
     for (let i = 0; i < 100 && !tabs; i++) {
-      try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(200); }
+      try {
+        tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+      } catch {
+        await sleep(200);
+      }
     }
     if (!tabs) throw new Error("Chrome did not start");
     const ws = new WebSocket(tabs.find(t => t.type === "page").webSocketDebuggerUrl);
-    await new Promise((r, reject) => { ws.onopen = r; ws.onerror = reject; });
+    await new Promise((r, reject) => {
+      ws.onopen = r;
+      ws.onerror = reject;
+    });
     let id = 0;
     const pending = new Map();
     ws.onmessage = e => {
       const m = JSON.parse(e.data);
-      if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+      if (m.id && pending.has(m.id)) {
+        pending.get(m.id)(m);
+        pending.delete(m.id);
+      }
     };
-    const send = (method, params = {}) => new Promise((r, reject) => {
-      const i = ++id;
-      const timer = setTimeout(() => reject(new Error(`No answer from Chrome to ${method} in 60 s`)), 60000);
-      pending.set(i, m => { clearTimeout(timer); m.error ? reject(new Error(m.error.message)) : r(m.result); });
-      ws.send(JSON.stringify({ id: i, method, params }));
-    });
+    const send = (method, params = {}) =>
+      new Promise((r, reject) => {
+        const i = ++id;
+        const timer = setTimeout(() => reject(new Error(`No answer from Chrome to ${method} in 60 s`)), 60000);
+        pending.set(i, m => {
+          clearTimeout(timer);
+          m.error ? reject(new Error(m.error.message)) : r(m.result);
+        });
+        ws.send(JSON.stringify({ id: i, method, params }));
+      });
     const evaluate = async expression =>
       (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
 

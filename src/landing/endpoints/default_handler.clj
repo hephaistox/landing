@@ -9,12 +9,14 @@
     small inline bilingual page with the correct status."
   (:require
    [auto-core.log                     :as core-log]
+   [auto-web.middleware               :refer [exception-trace]]
    [clojure.java.io                   :as io]
+   [clojure.string                    :as str]
    [landing.copyright                 :as copyright]
-   [landing.endpoints.api-error       :refer [without-message]]
    [landing.endpoints.cached-response :as cr]
    [landing.language                  :as lang]
    [landing.page-settings             :as page-settings]
+   [landing.preferences               :as preferences]
    [reitit.ring                       :as rring]))
 
 ;; ---------------------------------------------------------------------------
@@ -23,56 +25,70 @@
 
 (defn- build-error-response
   "Construct a *prepared* error response for the given status and language, its copyright mention
-  set to `year` and the settings of its scripts written in."
-  [status lang filename fallback-html year]
+  set to `year`, the settings of its scripts and the lists of its header, in the display `mode`, written in."
+  [status lang filename fallback-html year mode]
   (cr/prepare {:status status
-               :headers {"Content-Type" "text/html; charset=utf-8"}
+               :headers {"Content-Type" "text/html; charset=utf-8"
+                         "Vary" "Accept-Language, Cookie"}
                :body (or (some-> (io/resource (str "public/" lang "/" filename))
                                  slurp
                                  page-settings/stamp
-                                 (copyright/stamp year))
+                                 (copyright/stamp year)
+                                 (preferences/stamp nil lang mode))
                          fallback-html)}))
 
 (def ^:private prepared-error-page
-  "[status lang filename fallback year] → prepared response."
-  (cr/cache-fn build-error-response (fn [status lang filename _ year] [status lang filename year])))
+  "[status lang filename fallback year mode] → prepared response."
+  (cr/cache-fn build-error-response
+               (fn [status lang filename _ year mode] [status lang filename year mode])))
 
 (defn- static-error-response
-  [req status filename fallback-html]
+  [req status lang filename fallback-html]
   (-> (prepared-error-page status
-                           (lang/pick-lang req)
+                           lang
                            filename
                            fallback-html
-                           (copyright/current-year))
+                           (copyright/current-year)
+                           (preferences/mode req))
       (cr/serve req)))
-
-(defn not-found
-  "The page « not found » of the site, in the visitor's language: what an address the site does not serve
-  gets, an entry point refusing to say it exists included (the reserved view, the vigie's heartbeat)."
-  [req]
-  (static-error-response req 404 "404.html" "<!doctype html><title>404</title><h1>Not found</h1>"))
 
 (defn not-found-for-lang
   "Public 404 response that ignores cookie/Accept-Language and forces the
   given language. Useful when the URL path itself signals language intent
   (e.g. an unknown resource under `/en/...`)."
   [req lang]
-  (-> (prepared-error-page 404
-                           lang
-                           "404.html"
-                           "<!doctype html><title>404</title><h1>Not found</h1>"
-                           (copyright/current-year))
-      (cr/serve req)))
-
-(defn exception-response
-  "Log the exception server-side and return the static `/<lang>/500.html` page
-  with a 500 status. Never echoes exception details to the client."
-  [req e]
-  (core-log/error-exception (without-message e) "Unhandled exception while serving request")
   (static-error-response req
-                         500
+                         404 lang
+                         "404.html" "<!doctype html><title>404</title><h1>Not found</h1>"))
+
+(defn not-found
+  "The page « not found » of the site, in the visitor's language: what an address the site does not serve
+  gets, an entry point refusing to say it exists included (the reserved view, the vigie's heartbeat)."
+  [req]
+  (not-found-for-lang req (lang/pick-lang req)))
+
+(defn wants-page?
+  "Whether the request comes from a browser showing the answer as a page — a link, a form posted without
+  JavaScript — and not from a script, which reads the answer itself."
+  [req]
+  (str/includes? (str (get-in req [:headers "accept"])) "text/html"))
+
+(defn error-page
+  "The page « unexpected error » of the site, in the visitor's language, with `status`: 500, or 503 when the
+  request took too long. It says nothing of the error (socle:REQ-LAN-007)."
+  [req status]
+  (static-error-response req
+                         status
+                         (lang/pick-lang req)
                          "500.html"
                          "<!doctype html><title>500</title><h1>Unexpected error</h1>"))
+
+(defn exception-response
+  "Log the exception server-side and return the page of an unexpected error with a 500 status. Never echoes
+  exception details to the client."
+  [req e]
+  (core-log/error (str "Unhandled exception while serving request: " (exception-trace e)))
+  (error-page req 500))
 
 ;; ---------------------------------------------------------------------------
 ;; Inline error pages (405 / 406)

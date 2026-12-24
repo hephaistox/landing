@@ -1,11 +1,12 @@
-{:deps {com.github.hephaistox/auto-build {:git/sha "d69580fa3a9e33819c3fb27d0f86c60d9866fff1"}}
- :paths ["scripts"]
+{:deps {com.github.hephaistox/auto-build {:git/sha "6380265754945bcc9d98aed6be9169a00808c1dd"}}
+ :mvn/repos {"central" {:url "https://maven-central.storage-download.googleapis.com/maven2/"}
+             "maven-central" {:url "https://repo1.maven.org/maven2/"}}
+ :paths []
  :tasks
  {:init (def path
           {:kind :application
            :checks ["Commit validation" "Vulnerabilities" "Dependencies up to date" "Audit" "Links"]
-           :deploy "Deploy"
-           :texts "\\.(md|org)$|^docs/"})
+           :deploy "Deploy"})
   :requires [[auto-build.os.exiting :refer [exit]] [auto-build.echo :refer [level1-header]]]
   audit
   {:doc
@@ -32,13 +33,7 @@
          :task (-> (task-clean/clean level1-header
                                      "."
                                      [".DS_Store"]
-                                     ["resources/public/js/compiled"
-                                      "logs"
-                                      ".cpcache"
-                                      ".shadow-cljs"
-                                      "target"
-                                      "node_modules"
-                                      ".clj-kondo/.cache"]
+                                     ["logs" ".cpcache" "target" "node_modules" ".clj-kondo/.cache"]
                                      (current-task))
                    exit)}
   clj-test {:doc "Test with clj"
@@ -48,17 +43,6 @@
               ["test-clj"]
               (build-clj-test/clj-test level1-header "." "clj-test-runner:env-dev" (current-task))
               exit)}
-  cljs-browser-test
-  {:doc "Test with cljs in browser"
-   :requires [[auto-build.tasks.cljs-browser-test :as build-cljs-browser]]
-   :task (->
-           (build-cljs-browser/cljs-browser-test level1-header "." (current-task) ["browser-test"])
-           exit)}
-  cljs-node-test
-  {:doc "Test with cljs"
-   :requires [[auto-build.tasks.cljs-node-test :as build-cljs-node-test]]
-   :task (-> (build-cljs-node-test/cljs-node-test level1-header "." (current-task) ["ltest"])
-             exit)}
   copy {:doc "Copy the files shared by the hephaistox projects (ext_src.edn)"
         :requires [[auto-build.tasks.copy :as tc] [auto-build.echo :refer [level1-header]]]
         :task (tc/run level1-header "ext_src.edn")}
@@ -68,26 +52,42 @@
    :task (load-file "tools/demos.bb")}
   deps
   {:doc
-   "Upgrade the hephaistox pins, the clojure dependencies and the tools of the chain, those published since 7 days (at once with --security); npm and GitHub actions are left to Dependabot"
+   "Upgrade the hephaistox pins, the clojure dependencies, the tools of the chain and the demonstrator, those published since 7 days (at once with --security); npm and GitHub actions are left to Dependabot"
    :requires [[auto-build.tasks.maintenance :as maintenance]]
-   :task (exit (maintenance/upgrade level1-header
-                                    "."
-                                    (boolean (some #{"--security" "-s"} *command-line-args*))))}
+   :task (let [security? (boolean (some #{"--security" "-s"} *command-line-args*))
+               code (or (maintenance/upgrade level1-header "." security?) 0)]
+           (when (and (zero? code) (not security?)) (shell "bb demos latest"))
+           (exit code))}
   deps-check
   {:doc
-   "Check the hephaistox pins are on their main, and shadow-cljs the same in npm (auto-build:REQ-MNT-001, auto-build:REQ-MNT-010)"
+   "Check the hephaistox pins are on their main, none local, and the socle registry well formed (auto-build:REQ-MNT-001, auto-build:REQ-MNT-018)"
    :requires [[auto-build.tasks.maintenance :as maintenance]]
    :task (-> (or (maintenance/check level1-header ".") 0)
              exit)}
-  format {:doc "Put the fragments in the pages, then format the source code"
-          :requires [[auto-build.tasks.formatting :as task-format]]
-          :task (do (run 'update-website)
-                    (exit (task-format/format level1-header "." (current-task))))}
+  deps-used {:doc "Fail when a delivered dependency is not used by the code"
+             :requires [[auto-build.tasks.deps-used :as build-deps-used]]
+             :task (-> (build-deps-used/deps-used level1-header "." ["src"])
+                       exit)}
+  format
+  {:doc
+   "Put the fragments in the pages, then format the source code: Clojure, JavaScript, style sheets, shell scripts"
+   :requires [[auto-build.tasks.formatting :as task-format]]
+   :task (do (run 'update-website)
+             (let [code (task-format/format level1-header "." (current-task))]
+               (when-not (zero? code) (exit code))
+               (shell "node tools/scripts.mjs format")))}
   gha {:doc "Every check, exactly what « Commit validation » runs: a new one is added here"
        :requires [[auto-build.tasks.gha :as gha]
                   [auto-build.echo :refer [level1-header]]
                   [auto-build.os.exiting :refer [exit]]]
-       :task (exit (gha/gha level1-header "." ["bb lint" "bb test" "bb cljs-node-test all -v"]))}
+       :task (exit (gha/gha level1-header
+                            "."
+                            ["bb lint"
+                             "bb test"
+                             "bb deps-used"
+                             "bb resources"
+                             "bb update-website --check"
+                             "bb demos --check"]))}
   heph-info {:doc "Hephaistox project info"
              :requires [[auto-build.tasks.heph-info :as heph-info]]
              :task (-> (heph-info/heph-info level1-header (current-task) ".")
@@ -100,10 +100,11 @@
                                        :files ["src/landing/availability.clj"]
                                        :own-hosts ["hephaistox.fr"]})
                    exit)}
-  lint {:doc "Lint source code"
+  lint {:doc "Lint source code: Clojure, JavaScript, style sheets, shell scripts"
         :requires [[auto-build.tasks.lint :as task-lint]]
-        :task (-> (task-lint/lint level1-header ["src" "test" "tools"] "." (current-task))
-                  exit)}
+        :task (let [code (task-lint/lint level1-header ["src" "test" "tools"] "." (current-task))]
+                (when-not (zero? code) (exit code))
+                (shell "node tools/scripts.mjs lint"))}
   previews
   {:doc
    "Capture the link previews (og:image) of the published home pages and Monte-Carlo demo (tools/previews.sh)"
@@ -113,6 +114,14 @@
         :requires [[auto-build.tasks.repl :as build-repl]]
         :task (-> (build-repl/repl level1-header "." (current-task) [:env-dev :test-clj] 7051)
                   exit)}
+  resources {:doc
+             "Fail when an image, a font or a sound is not listed with its licence in ASSETS.md"
+             :requires [[auto-build.tasks.resources :as build-resources]]
+             :task (-> (build-resources/resources level1-header
+                                                  "."
+                                                  {:dirs ["resources" "docs"]
+                                                   :lists ["ASSETS.md"]})
+                       exit)}
   socle {:doc "Requirements of the socle to classify in specs/socle.edn, with the entry to write"
          :requires [[auto-build.tasks.socle-registry :as socle-registry]]
          :task (exit (or (socle-registry/pending level1-header "." (current-task)) 0))}
@@ -132,5 +141,9 @@
            :task (shell "bash clevercloud/build.sh")}
   update-website {:doc "Re-inject fragments into resources/public/<lang>/*.html"
                   :task (load-file "tools/fragments.bb")}
-  vulns {:doc "Fail when a Clojure or npm dependency has a known vulnerability (tools/vulns.bb)"
-         :task (load-file "tools/vulns.bb")}}}
+  vulns
+  {:doc
+   "Fail when a delivered dependency has a published vulnerability of critical or high severity; tells those of the tools"
+   :requires [[auto-build.tasks.vulns :as build-vulns]]
+   :task (-> (build-vulns/vulns level1-header "." {:aliases [:env-prod]})
+             exit)}}}
