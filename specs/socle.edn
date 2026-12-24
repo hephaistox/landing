@@ -1187,10 +1187,9 @@
     :lu "07a60e6388bc"}
    "REQ-CHD-018"
    {:titre "Outil téléchargé contrôlé par son empreinte"
-    :statut :ecart
-    :issue 303
-    :raison
-    "fd, Chrome, shellcheck, ImageMagick et Inter sont contrôlés (tools/ci-tools.sh) ; pas l'installateur de la CLI Clojure de clevercloud/build.sh : l'empreinte fixée au dépôt doit être tenue à jour par bb deps, qui ne la connaît pas encore (auto-build, tool_versions.clj)"
+    :statut :tenue
+    :preuve
+    "fd, Chrome, shellcheck, ImageMagick et Inter : tools/ci-tools.sh, fetch ; installateur de la CLI Clojure : clevercloud/build.sh ; tous comparés par sha256sum -c à leur empreinte de .github/tool-versions.env, que bb deps tient à jour"
     :le "2026-12-24"
     :lu "6b8f306d7edd"}
    "REQ-CHD-019"
@@ -1213,14 +1212,14 @@
     :preuve
     "bb vulns, bb resources et bb deps-used d'auto-build ; préférences, limites, comptes, vigie et secrets d'auto-web ; ce qui reste local : REQ-COD-003"
     :le "2026-12-24"
-    :lu "efa04c48422f"}
+    :lu "4f6a0b3f1c7b"}
    "REQ-COD-003"
    {:titre "Version locale suivie jusqu'à sa reprise"
     :statut :tenue
     :preuve
     "Issue 303 : tools/audit-accessibility.mjs, à porter dans auto-web (option de tools/audit.mjs)"
     :le "2026-12-24"
-    :lu "ff8c512ca632"}
+    :lu "638070d39d9a"}
    "REQ-DPT-001"
    {:titre "Chaque changement vérifié"
     :statut :tenue
@@ -1244,13 +1243,13 @@
     :preuve
     "specs/socle.edn relu le 2026-12-24 sur le main du socle ; bb deps-check le contrôle à chaque push"
     :le "2026-12-24"
-    :lu "bc22d03ddbeb"}
+    :lu "8ad7326104ae"}
    "REQ-DPT-005" {:titre "Dépôt propre en fin de travail"
                   :statut :tenue
                   :preuve
                   "bb tidy contrôle chaque clause ; à lancer quand un travail est déclaré terminé"
                   :le "2026-12-24"
-                  :lu "ea545825bf1d"}
+                  :lu "d1a68f39aea5"}
    "REQ-DPT-006"
    {:titre "Images livrées sans donnée personnelle cachée"
     :statut :tenue
@@ -1306,14 +1305,14 @@
     :preuve
     "bb tidy échoue tant qu'une issue, une pull request, une exigence à classer ou un écart reste ; à lancer en fin de travail"
     :le "2026-12-24"
-    :lu "ac49ba409f85"}
+    :lu "eeebf414c9b4"}
    "REQ-DPT-014"
    {:titre "Chaîne verte en fin de travail"
     :statut :tenue
     :preuve
     "bb tidy échoue quand la dernière exécution d'un workflow sur la n'a pas réussi ; à lancer en fin de travail"
     :le "2026-12-24"
-    :lu "d5939549943c"}
+    :lu "b45956a55856"}
    "REQ-DPT-015" {:titre "Une seule tâche pour les contrôles"
                   :statut :tenue
                   :preuve
@@ -1481,8 +1480,8 @@
     :statut :ecart
     :issue 299
     :raison
-    "La protection des envois (push protection) est désactivée ; aucun autre contrôle avant l'envoi"
-    :le "2026-12-23"
+    "Protection des envois de GitHub (push protection) désactivée sur le dépôt ; bb claude-ship cherche déjà les secrets de forme connue avant l'envoi (auto-build, REQ-SHP-009)"
+    :le "2026-12-24"
     :lu "8fb0e5bc3d27"}
    "REQ-SEC-014"
    {:titre "Pas de dépendance vulnérable livrée"
@@ -1594,10 +1593,10 @@
     :lu "7dd1490ea5a4"}
    "REQ-ACC-014"
    {:titre "Gestes simples"
-    :statut :tenue
-    :preuve
-    "Relecture du 2026-12-23 des scripts du site : aucun glisser ni geste ; le démonstrateur n'emploie que boutons, choix et curseur natif"
-    :le "2026-12-23"
+    :statut :sans-objet
+    :raison
+    "Aucune fonction du site n'utilise un glisser ni un geste à plusieurs doigts (relecture des scripts du 2026-12-23)"
+    :le "2026-12-24"
     :lu "e273a832a7d0"}
    "REQ-ACC-015"
    {:titre "Authentification accessible"
@@ -1727,10 +1726,10 @@
     :lu "139fe1792425"}
    "REQ-SWB-009"
    {:titre "Pas de jeton dans les adresses ni dans le stockage du navigateur"
-    :statut :tenue
-    :preuve
-    "Relecture du 2026-12-23 des scripts : seuls lang et theme en cookies et contact-draft en stockage de session, aucun jeton ; /stats par l'invite du navigateur"
-    :le "2026-12-23"
+    :statut :sans-objet
+    :raison
+    "Aucun jeton d'authentification côté navigateur : le site n'a pas de compte ; /stats passe par l'invite du navigateur ; seuls langue, thème et brouillon de contact sont gardés"
+    :le "2026-12-24"
     :lu "3e36f61fbfaa"}
    "REQ-WAC-003" {:titre "Finalité des champs personnels"
                   :statut :tenue

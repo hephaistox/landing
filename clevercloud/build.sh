@@ -17,6 +17,10 @@ CLOJURE_VERSION="$(sed -n 's/^CLOJURE_CLI_VERSION=//p' .github/tool-versions.env
 [ -n "$CLOJURE_VERSION" ] || {
   echo "CLOJURE_CLI_VERSION is not in .github/tool-versions.env"; exit 1
 }
+CLOJURE_SHA256="$(sed -n 's/^CLOJURE_CLI_SHA256=//p' .github/tool-versions.env)"
+[ -n "$CLOJURE_SHA256" ] || {
+  echo "CLOJURE_CLI_SHA256 is not in .github/tool-versions.env"; exit 1
+}
 
 JAVA_MAJOR=21
 
@@ -37,6 +41,8 @@ if { $pinned || ! command -v clojure > /dev/null 2>&1; } && [ ! -x "$TOOLS/cloju
   installer="$(mktemp)"
   curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "$installer" \
     "https://github.com/clojure/brew-install/releases/download/$CLOJURE_VERSION/linux-install.sh"
+  # Never run when its content is not the one fixed with the version (socle:REQ-CHD-018)
+  echo "$CLOJURE_SHA256  $installer" | sha256sum -c --quiet -
   bash "$installer" --prefix "$TOOLS/clojure-$CLOJURE_VERSION"
   rm -f "$installer"
 fi
