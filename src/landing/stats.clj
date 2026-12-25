@@ -1,20 +1,20 @@
 (ns landing.stats
   "Anonymous counts of what the site serves (socle:REQ-JRN-002, socle:REQ-JRW-001, socle:REQ-JRW-003, socle:REQ-JRW-004,
-  `auto-web.ops.stats`, which tells the kinds counted). Landing says what a name is — a page it publishes,
+  `auto-core.web.ops.stats`, which tells the kinds counted). Landing says what a name is — a page it publishes,
   one of its entry points, or one of a few groups: `(fichiers)` for the other static files, `(inconnu)` for
   anything else — and stores the counts in its `STATS` table, every minute."
   (:require
-   [auto-core.log          :as core-log]
-   [auto-web.domain.counts :as counts-rules]
-   [auto-web.middleware    :refer [exception-trace]]
-   [auto-web.ops.stats     :as st]
-   [landing.clock          :as clock]
-   [landing.config         :as config]
-   [landing.db             :as db]
-   [landing.published      :as published]
-   [landing.vigie-id       :as vigie-id]
-   [mount.core             :refer [defstate]]
-   [next.jdbc              :as jdbc])
+   [auto-core.log               :as core-log]
+   [auto-core.web.domain.counts :as counts-rules]
+   [auto-core.web.middleware    :refer [exception-trace]]
+   [auto-core.web.ops.stats     :as st]
+   [landing.clock               :as clock]
+   [landing.config              :as config]
+   [landing.db                  :as db]
+   [landing.published           :as published]
+   [landing.vigie-id            :as vigie-id]
+   [mount.core                  :refer [defstate]]
+   [next.jdbc                   :as jdbc])
   (:import (java.util.concurrent Executors ScheduledExecutorService TimeUnit)))
 
 (def entry-points

@@ -14,7 +14,7 @@ conventions:
     Protection: landing.handler
     Routage: landing.handler, landing.language
     FichiersStatiques: landing.endpoints.resource, landing.endpoints.cached-response, landing.published, landing.copyright, landing.availability
-    Preferences: landing.preferences, sur auto-web.http-request.preferences
+    Preferences: landing.preferences, sur auto-core.web.http-request.preferences
     PagesDErreur: landing.endpoints.default-handler, landing.endpoints.api-error
     ReceptionContact: landing.endpoints.contact, landing.mail, landing.page-settings
     Purge: landing.retention
@@ -54,7 +54,7 @@ protocols:
 # Composant → bibliothèque (deps.edn, :deps)
 libraries:
   langage:       { lib: org.clojure/clojure, version: "fournie par la CLI 1.12.8.1686" }
-  autoWeb:       { lib: com.github.hephaistox/auto-web, version: "git, épinglé sur main (auto-build:REQ-MNT-001)" }    # limites, exploitation, erreurs, langues
+  autoCore:      { lib: com.github.hephaistox/auto-core, version: "git, épinglé sur main (auto-build:REQ-MNT-001)" }    # limites, exploitation, erreurs, langues
   serveurHttp:   { lib: http-kit/http-kit, version: "2.9.0" }
   ring:          { lib: ring/ring-core, version: "1.15.6" }
   routeur:       { lib: metosin/reitit-ring, version: "0.11.0", avec: "reitit-core, reitit-malli, reitit-middleware" }
@@ -110,7 +110,7 @@ chainePublication:
 
 # Workflows périodiques
 periodiques:
-  dependances: { workflow: dependencies.yml, cadence: "hebdomadaire", outil: "bb deps (auto-build, auto-web, antq)", fusion: ".github/scripts/integrate.sh, vers la, si les cinq contrôles réussissent" }
+  dependances: { workflow: dependencies.yml, cadence: "hebdomadaire", outil: "bb deps (auto-build, auto-core, antq)", fusion: ".github/scripts/integrate.sh, vers la, si les cinq contrôles réussissent" }
   apercus:     { workflow: previews.yml, cadence: "mensuelle", outil: "bb previews", fusion: ".github/scripts/integrate.sh, vers la, si les cinq contrôles réussissent", exigences: "socle:REQ-REF-007" }
 
 # Fichiers copiés par bb copy : liste dans ext_src.edn ; les changer dans leur projet d'origine

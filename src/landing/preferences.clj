@@ -1,16 +1,16 @@
 (ns landing.preferences
   "The display mode and the language a visitor chooses, in the header of every page (socle:REQ-AFF-001,
-  socle:REQ-LAN-001): the two lists of `auto-web.http-request.preferences`. The pages hold the marker `slot` where
+  socle:REQ-LAN-001): the two lists of `auto-core.web.http-request.preferences`. The pages hold the marker `slot` where
   the lists go; the server writes them there, with the mode chosen on the `html` element, so that a page is right
   from its first drawing and the choice works without JavaScript (socle:REQ-SOB-001)."
   (:require
-   [auto-web.http-request.preferences :as prefs]
-   [auto-web.lang                     :as lang]
-   [clojure.string                    :as str]
-   [landing.language                  :as language]
-   [landing.security                  :as security]
-   [ring.middleware.cookies           :refer [cookies-request wrap-cookies]]
-   [ring.middleware.params            :refer [wrap-params]]))
+   [auto-core.web.http-request.preferences :as prefs]
+   [auto-core.web.lang                     :as lang]
+   [clojure.string                         :as str]
+   [landing.language                       :as language]
+   [landing.security                       :as security]
+   [ring.middleware.cookies                :refer [cookies-request wrap-cookies]]
+   [ring.middleware.params                 :refer [wrap-params]]))
 
 (def slot
   "Where a page, or the fragment it is built from, asks for the lists."

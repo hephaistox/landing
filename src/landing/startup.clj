@@ -2,10 +2,10 @@
   "The settings the server refuses to start with (socle:REQ-TST-008). A refused start leaves the previous version in
   service; an accepted one acts on real people before anybody notices."
   (:require
-   [auto-web.middleware :refer [exception-trace]]
-   [clojure.string      :as str]
-   [landing.clock       :as clock]
-   [landing.mail        :as mail]))
+   [auto-core.web.middleware :refer [exception-trace]]
+   [clojure.string           :as str]
+   [landing.clock            :as clock]
+   [landing.mail             :as mail]))
 
 (defn dangerous-settings
   "Why the server must not start with a clock moved by `offset-ms` and the mail account of `smtp`, naming the

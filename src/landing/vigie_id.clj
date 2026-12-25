@@ -3,8 +3,8 @@
   `X-Vigie-Token`). Apart from `landing.vigie`, which alerts and so needs the mail: the counts and the
   rate limits only need to recognise it."
   (:require
-   [auto-web.ops.vigie :as v]
-   [landing.config     :as config]))
+   [auto-core.web.ops.vigie :as v]
+   [landing.config          :as config]))
 
 (defn token [] (config/env-string "LANDING_VIGIE_TOKEN" nil))
 

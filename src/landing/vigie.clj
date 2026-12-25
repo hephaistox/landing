@@ -1,6 +1,6 @@
 (ns landing.vigie
   "Watching the vigie, the operator's own monitor that probes the site from outside (hephaistox/vigie;
-  socle:REQ-EXP-010, socle:REQ-EXP-011, `auto-web.ops.vigie`).
+  socle:REQ-EXP-010, socle:REQ-EXP-011, `auto-core.web.ops.vigie`).
 
   Its heartbeat comes each minute to `POST /vigie`, with its token (`LANDING_VIGIE_TOKEN`). Past
   `LANDING_VIGIE_SILENCE_MIN` minutes (5 by default) without one, the operator gets one mail, and one more
@@ -8,8 +8,8 @@
   development receive no heartbeat. A heartbeat without the token is refused (404) and counted as a
   security event."
   (:require
-   [auto-web.domain.vigie             :as vigie]
-   [auto-web.ops.vigie                :as v]
+   [auto-core.web.domain.vigie        :as vigie]
+   [auto-core.web.ops.vigie           :as v]
    [landing.clock                     :as clock]
    [landing.config                    :as config]
    [landing.endpoints.default-handler :as default-handler]

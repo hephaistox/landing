@@ -1,13 +1,13 @@
 (ns landing.limits
   "The site's rate limits (socle:REQ-SEC-007, socle:REQ-SEC-016 to socle:REQ-SEC-019, values in REQ-LND-011):
   by address, by caller fingerprint, and globally per entry point. Counting, slowing down, proof of work,
-  refusal, the socle's values and the fingerprint are `auto-web.domain.limits` and `auto-web.middleware.rate-limits`; only the entry
+  refusal, the socle's values and the fingerprint are `auto-core.web.domain.limits` and `auto-core.web.middleware.rate-limits`; only the entry
   points' values are landing's.
 
   Landing has no account, so it has two of the socle's three levels: the address (generous, an address
   may be shared) and the fingerprint (address, browser, language: stricter, it tells apart the people
   behind one address). The fingerprint lacks the TLS fingerprint: TLS ends at the host's proxy. The vigie
-  goes apart (`auto-web.ops.vigie`).
+  goes apart (`auto-core.web.ops.vigie`).
 
   Every entry point declares its capacity (socle:REQ-SEC-016), a `:scope :global` rule: its own, or the one of
   the whole site (`:site-second`, `:site-minute`) for the pages and their files.
@@ -15,15 +15,15 @@
   The two limiters sign their proofs of work with one secret, and share the delay they put on a request
   near a limit: a request waits `max-delay-ms` at most in all (REQ-LND-007), and answers one challenge."
   (:require
-   [auto-core.log                   :as core-log]
-   [auto-web.domain.limits          :as limits]
-   [auto-web.domain.vigie           :as vigie]
-   [auto-web.middleware.rate-limits :as rl]
-   [auto-web.ops.vigie              :as v]
-   [landing.clock                   :as clock]
-   [landing.config                  :as config]
-   [landing.security                :as security]
-   [landing.vigie-id                :as vigie-id])
+   [auto-core.log                        :as core-log]
+   [auto-core.web.domain.limits          :as limits]
+   [auto-core.web.domain.vigie           :as vigie]
+   [auto-core.web.middleware.rate-limits :as rl]
+   [auto-core.web.ops.vigie              :as v]
+   [landing.clock                        :as clock]
+   [landing.config                       :as config]
+   [landing.security                     :as security]
+   [landing.vigie-id                     :as vigie-id])
   (:import (java.security SecureRandom)))
 
 (def ^:private minute-ms (* 60 1000))
@@ -199,7 +199,7 @@
   (rl/rate-limiter (tuned fingerprint-rules) (assoc limiter-options :source-fn limits/fingerprint)))
 
 (def vigie-rules
-  "The vigie's own limits, in place of the others (`auto-web.domain.vigie/vigie-rules`)."
+  "The vigie's own limits, in place of the others (`auto-core.web.domain.vigie/vigie-rules`)."
   vigie/vigie-rules)
 
 (def by-vigie

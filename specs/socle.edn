@@ -19,7 +19,7 @@
    {:titre "Choix du mode d'affichage"
     :statut :tenue
     :preuve
-    "landing.preferences, sur auto-web.http-request.preferences : listes dans l'en-tête de chaque page, avec ou sans JavaScript ; preferences_test.clj:the-page-is-drawn-in-the-mode-chosen-test, static_pages_test.clj:every-page-offers-the-display-mode-test"
+    "landing.preferences, sur auto-core.web.http-request.preferences : listes dans l'en-tête de chaque page, avec ou sans JavaScript ; preferences_test.clj:the-page-is-drawn-in-the-mode-chosen-test, static_pages_test.clj:every-page-offers-the-display-mode-test"
     :le "2026-12-24"
     :lu "06c312d8132d"}
    "REQ-AFF-002"
@@ -236,7 +236,7 @@
    {:titre "Service de surveillance reconnu par un secret"
     :statut :tenue
     :preuve
-    "X-Vigie-Token comparé en temps constant (auto-web.ops.vigie:vigie-request?) ; limites propres et compte à part : vigie_test.clj:the-token-alone-says-it-is-the-vigie-test et the-vigie-has-its-own-limits-test."
+    "X-Vigie-Token comparé en temps constant (auto-core.web.ops.vigie:vigie-request?) ; limites propres et compte à part : vigie_test.clj:the-token-alone-says-it-is-the-vigie-test et the-vigie-has-its-own-limits-test."
     :le "2026-12-23"
     :lu "df0007240aea"}
    "REQ-EXP-012"
@@ -272,21 +272,21 @@
    {:titre "Fréquentation anonyme"
     :statut :tenue
     :preuve
-    "src/landing/stats.clj sur auto-web.ops.stats : consultations, requêtes, codes et temps par jour et par page ou point d'entrée, sans adresse ; stats_test.clj:responses-are-counted-test et counted-name-test."
+    "src/landing/stats.clj sur auto-core.web.ops.stats : consultations, requêtes, codes et temps par jour et par page ou point d'entrée, sans adresse ; stats_test.clj:responses-are-counted-test et counted-name-test."
     :le "2026-12-23"
     :lu "e50b36a134dc"}
    "REQ-JRN-003"
    {:titre "Consultations non rattachées aux personnes"
     :statut :tenue
     :preuve
-    "Les comptes sont des totaux {[jour sorte nom] n} sans identifiant (stats.clj) ; seuls les événements de sécurité portent une source, hachée avec un sel gardé en mémoire (auto-web.ops.security-events)."
+    "Les comptes sont des totaux {[jour sorte nom] n} sans identifiant (stats.clj) ; seuls les événements de sécurité portent une source, hachée avec un sel gardé en mémoire (auto-core.web.ops.security-events)."
     :le "2026-12-23"
     :lu "9d8cc0ac570b"}
    "REQ-JRN-004"
    {:titre "Contenu exclu des journaux"
     :statut :tenue
     :preuve
-    "security_test.clj:an-event-logs-nothing-a-request-carries-test ; exceptions journalisées par auto-web.middleware/exception-trace, type et pile sans message (api_error.clj, default_handler.clj, stats.clj, web_server.clj, startup.clj)"
+    "security_test.clj:an-event-logs-nothing-a-request-carries-test ; exceptions journalisées par auto-core.web.middleware/exception-trace, type et pile sans message (api_error.clj, default_handler.clj, stats.clj, web_server.clj, startup.clj)"
     :le "2026-12-24"
     :lu "b4be3e72f716"}
    "REQ-JRN-005"
@@ -349,7 +349,7 @@
    {:titre "Contenu de l'alerte de sécurité"
     :statut :tenue
     :preuve
-    "auto-web.domain.security-events/message, envoyé par security.clj:tracker : nombre et seuil, répartition par règle ou point d'entrée, part de la première source, aucune nommée."
+    "auto-core.web.domain.security-events/message, envoyé par security.clj:tracker : nombre et seuil, répartition par règle ou point d'entrée, part de la première source, aucune nommée."
     :le "2026-12-23"
     :lu "80b3112f0a45"}
    "REQ-LEG-001"
@@ -583,28 +583,28 @@
    {:titre "Limite globale par point d'entrée"
     :statut :tenue
     :preuve
-    "limits_test.clj:every-entry-point-declares-its-capacity-test ; refus 429 avec Retry-After (auto-web.middleware.rate-limits:too-many-requests)."
+    "limits_test.clj:every-entry-point-declares-its-capacity-test ; refus 429 avec Retry-After (auto-core.web.middleware.rate-limits:too-many-requests)."
     :le "2026-12-23"
     :lu "8fa7620e2c54"}
    "REQ-SEC-017"
    {:titre "Ralentissement avant le refus"
     :statut :tenue
     :preuve
-    "limits.clj:limiter-options (:slow-ratio 0,8 par défaut, 2 s au plus) sur auto-web.domain.limits:hit, dont le délai croît avec les requêtes."
+    "limits.clj:limiter-options (:slow-ratio 0,8 par défaut, 2 s au plus) sur auto-core.web.domain.limits:hit, dont le délai croît avec les requêtes."
     :le "2026-12-23"
     :lu "897d5d1d2b40"}
    "REQ-SEC-018"
    {:titre "Preuve de calcul avant le refus"
     :statut :tenue
     :preuve
-    "limits.clj (:proof-ratio 0,9 par défaut) sur auto-web.middleware.rate-limits ; js/proof.js calcule la preuve pour le formulaire ; un client qui ne le peut pas est ralenti."
+    "limits.clj (:proof-ratio 0,9 par défaut) sur auto-core.web.middleware.rate-limits ; js/proof.js calcule la preuve pour le formulaire ; un client qui ne le peut pas est ralenti."
     :le "2026-12-23"
     :lu "fd71ded0e33f"}
    "REQ-SEC-019"
    {:titre "Données de limitation réservées à la sécurité"
     :statut :tenue
     :preuve
-    "auto-web.middleware.rate-limits:source-key (SHA-256 salé, en mémoire) et auto-web.domain.limits:sweep, qui oublie un compteur dès sa fenêtre finie ; contact_test.clj:the-acknowledgment-ceiling-keeps-no-address-test."
+    "auto-core.web.middleware.rate-limits:source-key (SHA-256 salé, en mémoire) et auto-core.web.domain.limits:sweep, qui oublie un compteur dès sa fenêtre finie ; contact_test.clj:the-acknowledgment-ceiling-keeps-no-address-test."
     :le "2026-12-23"
     :lu "f1d4f381619c"}
    "REQ-SEC-020"
@@ -627,14 +627,14 @@
    {:titre "Adresse de la source vue par le relais"
     :statut :tenue
     :preuve
-    "auto-web.domain.limits/client-ip : dernière adresse publique de X-Forwarded-For, celle qu'ajoute le relais de l'hébergeur ; limits_test.clj"
+    "auto-core.web.domain.limits/client-ip : dernière adresse publique de X-Forwarded-For, celle qu'ajoute le relais de l'hébergeur ; limits_test.clj"
     :le "2026-12-24"
     :lu "f2b74efdd8eb"}
    "REQ-SEC-023"
    {:titre "Secrets comparés en temps constant"
     :statut :tenue
     :preuve
-    "auto-web.secret/same? pour la vue réservée, la vigie et la preuve de calcul ; aucune autre comparaison de secret dans src/ (relu le 2026-12-24)"
+    "auto-core.web.secret/same? pour la vue réservée, la vigie et la preuve de calcul ; aucune autre comparaison de secret dans src/ (relu le 2026-12-24)"
     :le "2026-12-24"
     :lu "54c2b50341ac"}
    "REQ-SEC-024"
@@ -750,7 +750,7 @@
     :statut :ecart
     :issue 303
     :raison
-    "Tableau de src/landing/config.clj, objectif de disponibilité compris ; reste la durée d'un an des cookies de préférence, constante d'auto-web"
+    "Tableau de src/landing/config.clj, objectif de disponibilité compris ; reste la durée d'un an des cookies de préférence, constante d'auto-core"
     :le "2026-12-24"
     :lu "0d0a7d931be2"}
    "REQ-TST-007"
@@ -807,7 +807,7 @@
    {:titre "Provenance des visites"
     :statut :tenue
     :preuve
-    "landing.stats sur auto-web.ops.stats, compteur referrer-page par page et par domaine ; stats_test, responses-are-counted-test"
+    "landing.stats sur auto-core.web.ops.stats, compteur referrer-page par page et par domaine ; stats_test, responses-are-counted-test"
     :le "2026-12-23"
     :lu "330bbabc4bda"}
    "REQ-JRW-002"
@@ -1210,14 +1210,14 @@
    {:titre "Bibliothèques de l'organisation d'abord"
     :statut :tenue
     :preuve
-    "bb vulns, bb resources et bb deps-used d'auto-build ; préférences, limites, comptes, vigie et secrets d'auto-web ; ce qui reste local : REQ-COD-003"
+    "bb vulns, bb resources et bb deps-used d'auto-build ; préférences, limites, comptes, vigie et secrets d'auto-core ; ce qui reste local : REQ-COD-003"
     :le "2026-12-24"
     :lu "4f6a0b3f1c7b"}
    "REQ-COD-003"
    {:titre "Version locale suivie jusqu'à sa reprise"
     :statut :tenue
     :preuve
-    "Issue 303 : tools/audit-accessibility.mjs, à porter dans auto-web (option de tools/audit.mjs)"
+    "Issue 303 : tools/audit-accessibility.mjs, à porter dans auto-core (option de tools/audit.mjs)"
     :le "2026-12-24"
     :lu "638070d39d9a"}
    "REQ-DPT-001"
@@ -1602,7 +1602,7 @@
    {:titre "Authentification accessible"
     :statut :tenue
     :preuve
-    "Seule page réservée, /stats : invite du navigateur, qu'un gestionnaire de mots de passe remplit (auto-web.ops.stats-view, REQ-LND-018)"
+    "Seule page réservée, /stats : invite du navigateur, qu'un gestionnaire de mots de passe remplit (auto-core.web.ops.stats-view, REQ-LND-018)"
     :le "2026-12-23"
     :lu "080a0a3d572f"}
    "REQ-ACC-016" {:titre "Temps limité"

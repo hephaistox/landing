@@ -1,15 +1,15 @@
 (ns landing.js-errors
   "The operator is told by e-mail of the JavaScript errors the visitors' browsers report (REQ-LND-016,
-  `auto-web.ops.js-errors` of socle:REQ-JRW-005): a new error once a day, many errors — more than
+  `auto-core.web.ops.js-errors` of socle:REQ-JRW-005): a new error once a day, many errors — more than
   `LANDING_JS_ERROR_MAX_PER_HOUR`, 50 by default, in an hour — at most once an hour. An error already counted
   today in the database (before a restart) is not new."
   (:require
-   [auto-web.ops.js-errors :as js]
-   [landing.clock          :as clock]
-   [landing.config         :as config]
-   [landing.mail           :as mail]
-   [landing.stats          :as stats]
-   [landing.vigie-id       :as vigie-id]))
+   [auto-core.web.ops.js-errors :as js]
+   [landing.clock               :as clock]
+   [landing.config              :as config]
+   [landing.mail                :as mail]
+   [landing.stats               :as stats]
+   [landing.vigie-id            :as vigie-id]))
 
 (defn max-per-hour [] (config/env-long "LANDING_JS_ERROR_MAX_PER_HOUR" 50))
 

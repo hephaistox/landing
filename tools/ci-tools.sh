@@ -2,7 +2,7 @@
 # Installs, in a workflow, the tools no setup action provides, each at a fixed version and checked against its
 # SHA-256, both in .github/tool-versions.env (socle:REQ-CHD-012, socle:REQ-CHD-018): `bb deps` upgrades them there, never
 # this script, which is part of the chain (socle:REQ-MAJ-008). A refused or failed download is tried again 10, 20, 40
-# then 80 s later (socle:REQ-CHD-011). Copied into each site by `bb copy` (ext_src.edn): change it in auto-web.
+# then 80 s later (socle:REQ-CHD-011). Copied into each site by `bb copy` (ext_src.edn): change it in auto-core.
 #
 #   bash tools/ci-tools.sh fd chrome imagemagick inter shellcheck
 set -euo pipefail

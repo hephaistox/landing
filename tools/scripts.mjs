@@ -1,6 +1,6 @@
 // Formats and lints what clj-kondo and zprint do not read: the JavaScript, the style sheets and the shell scripts
 // (socle:REQ-DPT-001). Copied into each site by `bb copy` (ext_src.edn), with tools/biome-base.json: change both in
-// auto-web.
+// auto-core.
 //
 //   node tools/scripts.mjs format      rewrites them, called by `bb format`
 //   node tools/scripts.mjs lint        fails on a defect, called by `bb lint`

@@ -10,7 +10,7 @@
    [landing.web-server]
    [ring.mock.request :as mock]))
 
-;; the hash, the threshold and the alert's text are tested with `auto-web.ops.security-events`
+;; the hash, the threshold and the alert's text are tested with `auto-core.web.ops.security-events`
 
 (deftest thresholds-are-landings-test
   (is (= 20 (get-in sut/thresholds [:honeypot :max])))

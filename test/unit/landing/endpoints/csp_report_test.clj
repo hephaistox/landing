@@ -1,5 +1,5 @@
 (ns landing.endpoints.csp-report-test
-  "How a report is read is tested with `auto-web.ops.csp-report`; here, that landing routes the reports
+  "How a report is read is tested with `auto-core.web.ops.csp-report`; here, that landing routes the reports
   to it and counts their violations as security events."
   (:require
    [clojure.test      :refer [deftest is testing]]

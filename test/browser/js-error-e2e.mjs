@@ -2,7 +2,7 @@
 // published page, an error is raised in it, and the site's counter of that page's errors must count it. Copied
 // into an application by its ext_src.edn, run by its Audit workflow against the jar it built; the error is raised
 // by this test, so no test page is published. STATS_PASSWORD is the password of the reserved view of the counts
-// (auto-web.ops.stats-view).
+// (auto-core.web.ops.stats-view).
 //
 //   STATS_PASSWORD=… node tools/js-error-e2e.mjs http://localhost:8080 /fr/index.html
 //

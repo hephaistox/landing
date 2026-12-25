@@ -1,7 +1,7 @@
 (ns landing.web-server
   (:require
    [auto-core.log                     :as core-log]
-   [auto-web.middleware               :refer [exception-trace]]
+   [auto-core.web.middleware          :refer [exception-trace]]
    [landing.config                    :as config]
    [landing.endpoints.default-handler :refer [exception-response]]
    [landing.handler]

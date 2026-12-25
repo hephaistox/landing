@@ -1,12 +1,12 @@
 (ns landing.security
-  "Landing's security events (socle:REQ-SEC-013, socle:REQ-JRN-011, `auto-web.ops.security-events`): its
+  "Landing's security events (socle:REQ-SEC-013, socle:REQ-JRN-011, `auto-core.web.ops.security-events`): its
   thresholds (REQ-LND-010), and the alert sent by e-mail to the operator."
   (:require
-   [auto-web.ops.security-events :as sec]
-   [landing.clock                :as clock]
-   [landing.config               :as config]
-   [landing.mail                 :as mail]
-   [landing.stats                :as stats]))
+   [auto-core.web.ops.security-events :as sec]
+   [landing.clock                     :as clock]
+   [landing.config                    :as config]
+   [landing.mail                      :as mail]
+   [landing.stats                     :as stats]))
 
 (def default-thresholds
   "Events of a kind over `window-ms` beyond which the operator is alerted (REQ-LND-010). Set well above

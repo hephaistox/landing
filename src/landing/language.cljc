@@ -8,8 +8,8 @@
   The helpers (`default-lang`, `supported-langs`, `pick-lang`, …) are used by handlers that build
   URL paths or pick a static file under `resources/public/<lang>/`."
   (:require
-   [auto-web.lang  :as lang]
-   [clojure.string :as str]))
+   [auto-core.web.lang :as lang]
+   [clojure.string     :as str]))
 
 (def languages
   "Supported language codes (ISO 639-1), in display order. The first is the default."
@@ -60,11 +60,11 @@
           str/lower-case))
 
 (def ^:private lang-ids
-  "The supported codes as auto-web's language keywords."
+  "The supported codes as auto-core's language keywords."
   (mapv keyword languages))
 
 (defn accept-lang
-  "The supported language `Accept-Language` prefers, by auto-web's rule (`auto-web.lang/accepted-lang`): by
+  "The supported language `Accept-Language` prefers, by auto-core's rule (`auto-core.web.lang/accepted-lang`): by
   decreasing weight (`q`), in their order when weights are equal, a range refused with `q=0` left out. Only the
   language of a range is compared, never its region: `de-FR` asks for German, not French."
   [req]
@@ -74,7 +74,7 @@
           name))
 
 (defn pick-lang
-  "Resolve a request's language: cookie → Accept-Language → `default-lang` (`auto-web.lang/preferred-lang`)."
+  "Resolve a request's language: cookie → Accept-Language → `default-lang` (`auto-core.web.lang/preferred-lang`)."
   [req]
   (name (lang/preferred-lang (some-> (cookie-lang req)
                                      keyword)

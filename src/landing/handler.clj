@@ -25,7 +25,7 @@
 
 (def ^:private varies-with-visitor
   "The header of a response that depends on the visitor's language, so that a cache keeps one per language
-  (auto-web's `lang-redirect` says the same)."
+  (auto-core's `lang-redirect` says the same)."
   {"Vary" "Accept-Language, Cookie"})
 
 (defn root-redirect-route

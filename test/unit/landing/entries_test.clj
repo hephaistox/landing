@@ -1,5 +1,5 @@
 (ns landing.entries-test
-  "The entry points that come from auto-web refuse what they do not expect (socle:REQ-SEC-004), and stay closed without
+  "The entry points that come from auto-core refuse what they do not expect (socle:REQ-SEC-004), and stay closed without
   the secret that protects them (socle:REQ-SEC-024)."
   (:require
    [clojure.test      :refer [deftest is testing]]

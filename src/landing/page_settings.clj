@@ -11,7 +11,7 @@
   | `contact-retry-delay-ms` | `LANDING_CONTACT_RETRY_DELAY_MS`| 300     | first delay between them, then doubled |
 
   The JavaScript errors a page reports, `LANDING_JS_ERRORS_PER_PAGE`, 3 by default, go to the `data-per-page`
-  of the tag of `js/errors.js`, the script auto-web gives, which reads it there."
+  of the tag of `js/errors.js`, the script auto-core gives, which reads it there."
   (:require
    [clojure.string :as str]
    [landing.config :as config]))
