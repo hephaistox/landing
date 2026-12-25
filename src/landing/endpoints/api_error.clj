@@ -3,10 +3,10 @@
 
   A response says what was wrong with the request, never how the server is built: no schema, no
   value received, no Java class. reitit's default handlers send all three, so they are replaced
-  here. The detail goes to the log only, and the log gets no value either (`auto-web.middleware/exception-trace`)."
+  here. The detail goes to the log only, and the log gets no value either (`auto-core.web.middleware/exception-trace`)."
   (:require
    [auto-core.log                     :as core-log]
-   [auto-web.middleware               :refer [exception-trace]]
+   [auto-core.web.middleware          :refer [exception-trace]]
    [clojure.string                    :as str]
    [landing.endpoints.default-handler :refer [error-page wants-page?]]
    [landing.language                  :as language]

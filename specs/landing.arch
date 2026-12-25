@@ -172,7 +172,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
         boundedContext ProtectionDuServeur
       }
 
-      component Routage :: "Choix de la langue et redirections : / vers /<langue>/index.html (cookie, Accept-Language, puis fr), /index.html et /404.html vers leur langue, anciennes adresses /articles/:slug en 301, barre oblique finale retirée en 301, autres noms du site (www.hephaistox.fr, hephaistox.com et son www) redirigés en 301 vers hephaistox.fr, paramètres conservés ; une redirection selon la langue porte Vary: Accept-Language, Cookie (landing.handler, landing.language sur les règles d'auto-web.lang)"
+      component Routage :: "Choix de la langue et redirections : / vers /<langue>/index.html (cookie, Accept-Language, puis fr), /index.html et /404.html vers leur langue, anciennes adresses /articles/:slug en 301, barre oblique finale retirée en 301, autres noms du site (www.hephaistox.fr, hephaistox.com et son www) redirigés en 301 vers hephaistox.fr, paramètres conservés ; une redirection selon la langue porte Vary: Accept-Language, Cookie (landing.handler, landing.language sur les règles d'auto-core.web.lang)"
         satisfies [REQ-LND-003] {
         boundedContext LangueEtAdresses
         provides PagesWeb
@@ -192,7 +192,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
         provides PagesWeb
       }
 
-      // La page 500 vient de wrap-exception-handling (auto-web) → default-handler/exception-response → 500.html, et du même
+      // La page 500 vient de wrap-exception-handling (auto-core) → default-handler/exception-response → 500.html, et du même
       // exception-response en dernier filet dans landing.web-server ; aucun point d'entrée ne sert à la provoquer : le statut,
       // la page dans la bonne langue et l'absence de détail de l'exception sont vérifiés par default-handler-test.
       component PagesDErreur :: "404, 500, 405, 406 dans la langue du visiteur (landing.endpoints.default-handler)" {
@@ -219,29 +219,29 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
         provides Sonde
       }
 
-      component EtatDeSante :: "GET /health : la base et le serveur de mail répondent-ils ? ok, failed ou not configured pour chacun, 503 si l'un a échoué ; Deploy le lit sur la avant de promouvoir (auto-web.ops.health ; landing.endpoints.health donne ses deux services). GET /version, lu par Deploy : le commit qui tourne et ses réglages (landing.endpoints.version)" {
+      component EtatDeSante :: "GET /health : la base et le serveur de mail répondent-ils ? ok, failed ou not configured pour chacun, 503 si l'un a échoué ; Deploy le lit sur la avant de promouvoir (auto-core.web.ops.health ; landing.endpoints.health donne ses deux services). GET /version, lu par Deploy : le commit qui tourne et ses réglages (landing.endpoints.version)" {
         boundedContext ProtectionDuServeur
       }
 
-      component JournalDeSecurite :: "Événements de sécurité journalisés, comptés, alertés par e-mail au-delà d'un seuil (landing.security, ses seuils, sur auto-web.ops.security-events) ; limites de débit (landing.limits, ses règles, sur auto-web.middleware.rate-limits) ; POST /csp-report, violations de la politique de contenu (auto-web.ops.csp-report, branché par landing.endpoints.csp-report) ; chaque événement compté par type et par page ou point d'entrée"
+      component JournalDeSecurite :: "Événements de sécurité journalisés, comptés, alertés par e-mail au-delà d'un seuil (landing.security, ses seuils, sur auto-core.web.ops.security-events) ; limites de débit (landing.limits, ses règles, sur auto-core.web.middleware.rate-limits) ; POST /csp-report, violations de la politique de contenu (auto-core.web.ops.csp-report, branché par landing.endpoints.csp-report) ; chaque événement compté par type et par page ou point d'entrée"
         satisfies [REQ-LND-008, REQ-LND-009, REQ-LND-010, REQ-LND-011] {
         boundedContext ProtectionDuServeur
         requires EnvoiEmail
       }
 
-      component Frequentation :: "Comptes anonymes par jour (auto-web.ops.stats ; landing.stats nomme les pages et range les comptes dans STATS) ; GET /stats, vue réservée par l'invite de mot de passe du navigateur, page introuvable du site sans LANDING_STATS_PASSWORD (auto-web.ops.stats-view, branché par landing.endpoints.stats)"
+      component Frequentation :: "Comptes anonymes par jour (auto-core.web.ops.stats ; landing.stats nomme les pages et range les comptes dans STATS) ; GET /stats, vue réservée par l'invite de mot de passe du navigateur, page introuvable du site sans LANDING_STATS_PASSWORD (auto-core.web.ops.stats-view, branché par landing.endpoints.stats)"
         satisfies [REQ-LND-015, REQ-LND-018] {
         boundedContext ProtectionDuServeur
         requires Stockage
       }
 
-      component ErreursJavaScript :: "POST /js-error : erreurs remontées par js/errors.js (copié d'auto-web, au plus data-per-page par page), comptées, alertées par e-mail quand nouvelles ou nombreuses (auto-web.ops.js-errors, branché par landing.endpoints.stats et landing.js-errors)"
+      component ErreursJavaScript :: "POST /js-error : erreurs remontées par js/errors.js (copié d'auto-core, au plus data-per-page par page), comptées, alertées par e-mail quand nouvelles ou nombreuses (auto-core.web.ops.js-errors, branché par landing.endpoints.stats et landing.js-errors)"
         satisfies [REQ-LND-015, REQ-LND-016] {
         boundedContext ProtectionDuServeur
         requires EnvoiEmail
       }
 
-      component Vigie :: "POST /vigie : pouls de la vigie, reconnue à son jeton (X-Vigie-Token) ; alerte quand il se tait, là où LANDING_VIGIE_WATCH=true ; page introuvable du site sans jeton (auto-web.ops.vigie, branché par landing.vigie)"
+      component Vigie :: "POST /vigie : pouls de la vigie, reconnue à son jeton (X-Vigie-Token) ; alerte quand il se tait, là où LANDING_VIGIE_WATCH=true ; page introuvable du site sans jeton (auto-core.web.ops.vigie, branché par landing.vigie)"
         satisfies [REQ-LND-017] {
         boundedContext ProtectionDuServeur
         requires EnvoiEmail
@@ -331,7 +331,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // la production tourne sur le commit promu et que son état de santé est bon (socle:REQ-CHD-017).
     //
     // Dépendances : les dépendances Clojure sont montées chaque semaine par « Dependencies » (`bb deps` : antq, et le
-    // pin d'auto-build), qui rafraîchit aussi les fichiers copiés d'auto-web et d'auto-build (`bb copy`) ; ce qui
+    // pin d'auto-build), qui rafraîchit aussi les fichiers copiés d'auto-core et d'auto-build (`bb copy`) ; ce qui
     // change dans .github/workflows, que son jeton ne peut pas pousser, est cité dans sa pull request, à reporter à la
     // main. Les actions GitHub et les paquets npm, Font Awesome compris, le sont par Dependabot (.github/dependabot.yml),
     // sur la, branche par défaut du dépôt, où vont aussi ses correctifs de sécurité. Vulnerabilities tourne à chaque

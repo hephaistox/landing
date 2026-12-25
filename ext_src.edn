@@ -7,13 +7,13 @@
                                            ".github/workflows/dependabot_merge.yml"
                                            ".github/workflows/deps_check.yml"
                                            ".github/workflows/vulnerabilities.yml"]}
- com.github.hephaistox/auto-web
+ com.github.hephaistox/auto-core
  {:files ["tools/audit.mjs"
           ["tools/js-error-e2e.mjs" "test/browser/js-error-e2e.mjs"]
           "tools/scripts.mjs"
           "tools/biome-base.json"
           "tools/ci-tools.sh"
-          ["resources/auto_web/js/errors.js" "resources/public/js/errors.js"]
-          ["resources/auto_web/js/preferences.js" "resources/public/js/preferences.js"]
-          ["resources/auto_web/js/proof.js" "resources/public/js/proof.js"]
-          ["resources/auto_web/js/proof-solver.js" "resources/public/js/proof-solver.js"]]}}
+          ["resources/auto_core/web/js/errors.js" "resources/public/js/errors.js"]
+          ["resources/auto_core/web/js/preferences.js" "resources/public/js/preferences.js"]
+          ["resources/auto_core/web/js/proof.js" "resources/public/js/proof.js"]
+          ["resources/auto_core/web/js/proof-solver.js" "resources/public/js/proof-solver.js"]]}}

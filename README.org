@@ -48,7 +48,7 @@ bb claude-promote      # to production, after the trial on la and an agreement: 
 # Maintenance
 bb clean               # remove build artifacts
 bb deps                # pin the hephaistox dependencies on their main and upgrade the Clojure ones and the demonstrator (npm: Dependabot)
-bb copy                # copy the files of ext_src.edn from auto-web and auto-build
+bb copy                # copy the files of ext_src.edn from auto-core and auto-build
 #+END_SRC
 
 The shell that runs these commands must not hold the production settings (~MYSQL_ADDON_*~, ~SMTP_*~): a test or a local jar started with them writes to the production database.

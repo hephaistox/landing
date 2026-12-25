@@ -1,5 +1,5 @@
 // Accessibility and eco-design audit of a site's main pages (socle:REQ-CHD-004, socle:REQ-CHD-005, socle:REQ-CHD-006).
-// Copied into each site by `bb copy` (ext_src.edn): change it in auto-web.
+// Copied into each site by `bb copy` (ext_src.edn): change it in auto-core.
 //
 //   node tools/audit.mjs audit.json report.json
 //

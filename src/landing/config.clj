@@ -18,7 +18,7 @@
   | `LANDING_MAX_HEADERS_BYTES`        | 16 KiB            | all headers of a request (`landing.handler`) |
   | `LANDING_LIMITS_FACTOR`            | 1                 | multiplies every rate limit |
   | `LANDING_LIMITS`                   | none              | EDN, per rule: `{:contact {:max 5}}` (`landing.limits`) |
-  | `LANDING_LIMITS_SLOW_RATIO`…       | auto-web's        | with `_PROOF_RATIO`, `_MAX_DELAY_MS`, `_PROOF_BITS`: slowing down and proof of work near a limit |
+  | `LANDING_LIMITS_SLOW_RATIO`…       | auto-core's        | with `_PROOF_RATIO`, `_MAX_DELAY_MS`, `_PROOF_BITS`: slowing down and proof of work near a limit |
   | `LANDING_ALERT_THRESHOLDS`         | none              | EDN, per kind of security event: `{:honeypot {:max 5}}` (`landing.security`) |
   | `LANDING_ALERT_EVERY_MIN`          | 60                | minutes between two security alerts of a kind |
   | `LANDING_FIELD_MAX_CHARS`          | 100               | longest company, name, first name (`landing.endpoints.contact`) |

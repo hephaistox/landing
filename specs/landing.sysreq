@@ -193,7 +193,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         plus par heure (LANDING_JS_ERROR_MAX_NEW, LANDING_JS_ERROR_WINDOW_MIN) ; un mail par heure au plus
         quand elles sont nombreuses. Un robot se reconnaît à son
         User-Agent (un navigateur sans écran : l'Audit, un scanner). L'Audit lève une vraie erreur dans une page
-        publiée et vérifie qu'elle est comptée (test/browser/js-error-e2e.mjs, copié d'auto-web), avant de publier les mesures que
+        publiée et vérifie qu'elle est comptée (test/browser/js-error-e2e.mjs, copié d'auto-core), avant de publier les mesures que
         Deploy exige"
     "Quand une page remonte une erreur JavaScript jamais vue ce jour-là, ou plus de 50 en une heure
      (LANDING_JS_ERROR_MAX_PER_HOUR), le site doit envoyer une alerte par e-mail à l'exploitant, qui donne la
@@ -397,8 +397,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
 // Ces exigences ne répètent pas le socle (REQ-LND-001) : n'y figure que ce qui est propre à landing, et les
 // paramètres que le socle laisse à l'application (débits, reprises, durée de conservation).
 // Identifiants réservés, à ne pas attribuer : REQ-CTC-004, 005, 010, 012 ; REQ-STA-001 à 014 ; REQ-PRO-001 à 008 ;
-// REQ-MEP-001 à 005 ; REQ-DIA-001 à 006. Le préfixe LNG est celui d'auto-web : landing ne l'emploie pas.
-// Une exigence d'un autre projet est citée avec le nom de ce projet : socle:REQ-…, auto-build:REQ-…, auto-web:REQ-…
+// REQ-MEP-001 à 005 ; REQ-DIA-001 à 006. Le préfixe LNG est celui d'auto-core : landing ne l'emploie pas.
+// Une exigence d'un autre projet est citée avec le nom de ce projet : socle:REQ-…, auto-build:REQ-…, auto-core:REQ-…
 // -----------------------------------------------------------------------------
 
 requirements "Contact" scoped-to Contact {

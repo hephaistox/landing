@@ -9,7 +9,7 @@
     small inline bilingual page with the correct status."
   (:require
    [auto-core.log                     :as core-log]
-   [auto-web.middleware               :refer [exception-trace]]
+   [auto-core.web.middleware          :refer [exception-trace]]
    [clojure.java.io                   :as io]
    [clojure.string                    :as str]
    [landing.copyright                 :as copyright]
