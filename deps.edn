@@ -31,13 +31,13 @@
         com.fasterxml.jackson.core/jackson-core {:mvn/version "2.23.1"}
         com.fasterxml.jackson.core/jackson-databind {:mvn/version "2.23.1"}
         com.fasterxml.jackson.datatype/jackson-datatype-jsr310 {:mvn/version "2.23.1"}
-        com.github.hephaistox/auto-core {:hephaistox/dir "../auto_core"
-                                         :hephaistox/url "https://github.com/hephaistox/auto-core"
-                                         :git/sha "696e702436f4833c85a50803f6fbc7b4fac6d251"}
+        com.github.hephaistox/auto-core {:git/sha "b4f227fa2b74937984eb61328b821c18b3375561"
+                                         :git/url "https://github.com/hephaistox/auto-core"
+                                         :hephaistox/dir "../auto_core"
+                                         :hephaistox/url "https://github.com/hephaistox/auto-core"}
         com.github.seancorfield/next.jdbc {:mvn/version "1.4.72"}
         com.mysql/mysql-connector-j {:mvn/version "26.10.0"}
-        ;; stays in 1.6: 2.x renames javax.mail to jakarta.mail, and postal still calls javax.mail
-        com.sun.mail/jakarta.mail ^{:antq/exclude ["2.x"]} {:mvn/version "1.6.8"}
+        com.sun.mail/jakarta.mail {:mvn/version "1.6.8"}
         http-kit/http-kit {:mvn/version "2.9.0"}
         metosin/jsonista {:mvn/version "1.1.1"}
         metosin/malli {:exclusions [fipp/fipp org.clojure/test.check]
