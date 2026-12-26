@@ -292,8 +292,8 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // resources/ est copié) ni aucun ClojureScript : aucune dépendance n'en tire
     // (auto-core l'exclut de colossal-squuid) ; .cljs, clj-kondo.exports, cartes de sources et .DS_Store sont exclus de l'archive.
     //
-    // Chaque changement passe par la : `bb claude-ship` le propose par une pull request, attend les contrôles de GitHub, puis
-    // avance la sur ce même commit ; il est essayé sur l'application la, puis `bb claude-promote` lance Deploy, qui
+    // Chaque changement passe par la : `bb la` le propose par une pull request, attend les contrôles de GitHub, puis
+    // avance la sur ce même commit ; il est essayé sur l'application la, puis `bb prod` lance Deploy, qui
     // avance main sur la tête de la par avance rapide.
     // Personne ne pousse main à la main : un commit de main absent de la met deploy.yml en rouge.
     //

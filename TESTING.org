@@ -117,6 +117,6 @@ test suite against the live jar by hitting the routes manually.
 
 ** E3. Local acceptance
 #+begin_src bash :eval no
-bb claude-ship -m "…"
+bb la -m "…"
 #+end_src
 Visit the local-acceptance URL and run a smoke sample (B1, B2, C1, D1).

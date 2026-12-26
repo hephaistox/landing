@@ -103,7 +103,7 @@ chaineCI:
   - { etape: liens,            outil: "bb links",                                               bloque: oui, workflow: links.yml, exigences: "REQ-LND-013" }
   - { etape: mesures,          outil: "bb audit (tools/audit.mjs, test/browser/js-error-e2e.mjs)",     bloque: oui, workflow: audit.yml, exigences: "REQ-LND-012, REQ-LND-016" }
 
-# Mise en production, lancée par bb claude-promote : main avancée sur la tête de la
+# Mise en production, lancée par bb prod : main avancée sur la tête de la
 chainePublication:
   - { etape: promotion, outil: "deploy.yml", condition: "Les cinq contrôles réussis, mesures publiées, la tournant sur ce commit ; ensuite, commit et état de santé constatés en production" }
   - { etape: documentation, outil: "documentation.yml, bb docs (codox, specy)", condition: "Production sur ce commit et en bonne santé ; publiée sur GitHub Pages", exigences: "socle:REQ-LIV-005, socle:REQ-LIV-006, socle:REQ-LIV-008" }

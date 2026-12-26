@@ -1,4 +1,4 @@
-{:deps {com.github.hephaistox/auto-build {:git/sha "6ca859cac47416a855992547af4538836d7f5be6"}}
+{:deps {com.github.hephaistox/auto-build {:git/sha "517da28997345100055ea311f9ef7019788dbf76"}}
  :mvn/repos {"central" {:url "https://maven-central.storage-download.googleapis.com/maven2/"}
              "maven-central" {:url "https://repo1.maven.org/maven2/"}}
  :paths []
@@ -12,22 +12,8 @@
   {:doc
    "Accessibility and sobriety of the main pages, and a JavaScript error counted, on the jar built (bb uberjar): tools/audit.sh, in audit-report.json"
    :task (shell "bash tools/audit.sh")}
-  bp {:doc "Fast tests before a push, run by claude-ship"
+  bp {:doc "Fast tests before a push, run by bb la"
       :task (do (shell "bb format") (shell "bb lint") (shell "bb test"))}
-  claude-promote
-  {:doc
-   "After the trial on la, and once agreed: start « Deploy », which moves main to the commit of la and follows production"
-   :requires [[auto-build.tasks.ship :as ship]
-              [auto-build.echo :refer [level1-header]]
-              [auto-build.os.exiting :refer [exit]]]
-   :task (exit (ship/promote level1-header "." path))}
-  claude-ship
-  {:doc
-   "Deliver the work to la: one commit, tested, proposed by a pull request, validated, then la moves to that very commit"
-   :requires [[auto-build.tasks.ship :as ship]
-              [auto-build.echo :refer [level1-header]]
-              [auto-build.os.exiting :refer [exit]]]
-   :task (exit (ship/ship level1-header "." path))}
   clean {:doc "Remove temporary build files"
          :requires [[auto-build.tasks.clean :as task-clean]]
          :task (-> (task-clean/clean level1-header
@@ -93,10 +79,13 @@
                              "bb resources"
                              "bb update-website --check"
                              "bb demos --check"]))}
-  heph-info {:doc "Hephaistox project info"
-             :requires [[auto-build.tasks.heph-info :as heph-info]]
-             :task (-> (heph-info/heph-info level1-header (current-task) ".")
-                       exit)}
+  la
+  {:doc
+   "Deliver the work to la: one commit, tested, proposed by a pull request, validated, then la moves to that very commit"
+   :requires [[auto-build.tasks.ship :as ship]
+              [auto-build.echo :refer [level1-header]]
+              [auto-build.os.exiting :refer [exit]]]
+   :task (exit (ship/ship level1-header "." path))}
   links {:doc "Fail when a link to another site does not answer (socle:REQ-CHD-010)"
          :requires [[auto-build.tasks.links :as build-links]]
          :task (-> (build-links/links level1-header
@@ -110,10 +99,21 @@
         :task (let [code (task-lint/lint level1-header ["src" "test" "tools"] "." (current-task))]
                 (when-not (zero? code) (exit code))
                 (shell "node tools/scripts.mjs lint"))}
+  local
+  {:doc
+   "Trial by hand before delivering: the jar built as Clever Cloud does, on http://localhost:8080"
+   :task (do (shell "bash clevercloud/build.sh") (shell "java -jar target/landing.jar"))}
   previews
   {:doc
    "Capture the link previews (og:image) of the published home pages and Monte-Carlo demo (tools/previews.sh)"
    :task (apply shell "bash tools/previews.sh" *command-line-args*)}
+  prod
+  {:doc
+   "After the trial on la, and once agreed: start « Deploy », which moves main to the commit of la and follows production"
+   :requires [[auto-build.tasks.ship :as ship]
+              [auto-build.echo :refer [level1-header]]
+              [auto-build.os.exiting :refer [exit]]]
+   :task (exit (ship/promote level1-header "." path))}
   repl {:doc "Clojure repl"
         :override-builtin true
         :requires [[auto-build.tasks.repl :as build-repl]]
@@ -137,10 +137,6 @@
    "Check the work is over: nothing uncommitted, unpushed, no stray branch, issue or PR, the chain green"
    :requires [[auto-build.tasks.tidy :as build-tidy]]
    :task (exit (build-tidy/tidy level1-header "." "la" ["main"]))}
-  try
-  {:doc
-   "Trial by hand before delivering: the jar built as Clever Cloud does, on http://localhost:8080"
-   :task (do (shell "bash clevercloud/build.sh") (shell "java -jar target/landing.jar"))}
   uberjar {:doc "Build target/landing.jar as Clever Cloud does (clevercloud/build.sh)"
            :override-builtin true
            :task (shell "bash clevercloud/build.sh")}

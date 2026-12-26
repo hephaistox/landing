@@ -1650,7 +1650,7 @@
    {:titre "Parcours de livraison commun"
     :statut :tenue
     :preuve
-    "Comparaison du 2026-12-24 avec la section « Applications » de la page : bb try, bb bp (format, lint, test), bb gha seul dans Commit validation, bb claude-ship jusqu'à la, bb claude-promote après accord, cinq contrôles exigés, refus si la n'est pas en bonne santé, réglages et commit de production constatés (deploy.yml)"
+    "Comparaison du 2026-12-24 avec la section « Applications » de la page : bb local, bb bp (format, lint, test), bb gha seul dans Commit validation, bb la jusqu'à la, bb prod après accord, cinq contrôles exigés, refus si la n'est pas en bonne santé, réglages et commit de production constatés (deploy.yml)"
     :raison
     "Le projet suit les étapes que la page décrit pour sa nature, avec les commandes communes d'auto-build"
     :le "2026-12-24"
@@ -1751,9 +1751,9 @@
     :issue 299
     :le "2026-12-24"
     :detail
-    "Protection des envois de GitHub (push protection) désactivée sur le dépôt ; bb claude-ship cherche déjà les secrets de forme connue avant l'envoi (auto-build, REQ-SHP-009)"
+    "Protection des envois de GitHub (push protection) désactivée sur le dépôt ; bb la cherche déjà les secrets de forme connue avant l'envoi (auto-build, REQ-SHP-009)"
     :raison
-    "Aucun secret dans le dépôt ni dans ce qui est livré, et un secret reconnu est refusé avant d'arriver sur GitHub : par bb claude-ship, et par GitHub quand le dépôt est public"
+    "Aucun secret dans le dépôt ni dans ce qui est livré, et un secret reconnu est refusé avant d'arriver sur GitHub : par bb la, et par GitHub quand le dépôt est public"
     :lu "8fb0e5bc3d27"}
    "REQ-SEC-014"
    {:titre "Pas de dépendance vulnérable livrée"
