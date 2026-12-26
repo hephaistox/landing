@@ -709,11 +709,12 @@
     :lu "d87b33635182"}
    "REQ-SEC-021"
    {:titre "Valeurs de production hors d'un dépôt public"
-    :statut :derogation
-    :par "REQ-LND-023"
+    :statut :ecart
+    :issue 316
+    :le "2026-12-26"
+    :detail "L'arbre courant est propre ; l'historique est à nettoyer"
     :raison
-    "D'anciens commits citent l'adresse d'une application ; l'arbre courant n'en a aucune (git grep du 2026-12-23), adresse de la dans la variable LA_URL, limites et seuils réglés chez l'hébergeur et vérifiés par Deploy."
-    :le "2026-12-23"
+    "Ni le dépôt ni son historique ne donnent une valeur de production : limites, seuils, identifiants chez l'hébergeur, adresse de la"
     :lu "c403c6361d45"}
    "REQ-SEC-022"
    {:titre "Adresse de la source vue par le relais"
@@ -1842,12 +1843,13 @@
     :lu "19d16dba0216"}
    "REQ-ACC-009"
    {:titre "Étiquette des champs"
-    :statut :derogation
-    :par "REQ-LND-031"
+    :statut :tenue
+    :preuve
+    "Une étiquette visible par champ dans contacts.html ; dans l'en-tête, src/landing/preferences.clj : étiquettes lues sans être affichées, chaque choix nomme le mode ou la langue (REQ-LND-031, preferences_test.clj)"
     :raison
-    "Une étiquette visible par champ dans contacts.html ; celles des deux listes de l'en-tête, mode et langue, sont lues par les lecteurs d'écran sans être affichées"
-    :le "2026-12-24"
-    :lu "a870753aef40"}
+    "Chaque champ a une étiquette toujours visible ; dans l'en-tête, celles du mode et de la langue sont lues par les liseurs d'écran sans être affichées"
+    :le "2026-12-26"
+    :lu "3541a774003a"}
    "REQ-ACC-010"
    {:titre "Erreurs de saisie"
     :statut :tenue

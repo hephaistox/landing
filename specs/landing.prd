@@ -209,14 +209,14 @@ product "Site vitrine Hephaistox" {
     context "Déclarées dans landing.sysreq : base sans sauvegarde (REQ-LND-014), vue
              réservée par mot de passe (REQ-LND-018), journaux de l'hébergeur (REQ-LND-019), compte d'envoi commun à
              la et à la production (REQ-LND-020), clé d'envoi gardée en mémoire (REQ-LND-021), la déployée avant la
-             fin des tests (REQ-LND-022), adresses de l'hébergeur dans l'historique du dépôt (REQ-LND-023), brouillon du
+             fin des tests (REQ-LND-022), brouillon du
              formulaire en stockage de session (REQ-LND-024), lectures des journaux non tracées (REQ-LND-025), constats
              faits à la main (REQ-LND-026), demande gardée en mémoire quand la base est coupée (REQ-LND-027), poids du JavaScript de la page Monte-Carlo (REQ-DEM-003). Sans objet : la preuve de calcul est en place (REQ-LND-011), les
              notifications partent d'un serveur en France (OVH), le site n'a pas de page de diagnostic."
     owner "Exploitant"
     deadline 2027-01-15
     status resolved
-    resolution "Les dérogations déclarées ci-dessus, et aucune autre ; REQ-LND-022 reste une dérogation (exploitant, 2026-12-17, #279) ; REQ-DEM-003 ajoutée (exploitant, 2026-12-19, #271) ; REQ-LND-002 n'est plus une dérogation : socle:REQ-WAC-005 n'exige plus d'essais à la main (exploitant, 2026-12-26)."
+    resolution "Les dérogations déclarées ci-dessus, et aucune autre ; REQ-LND-022 reste une dérogation (exploitant, 2026-12-17, #279) ; REQ-DEM-003 ajoutée (exploitant, 2026-12-19, #271) ; REQ-LND-002 n'est plus une dérogation : socle:REQ-WAC-005 n'exige plus d'essais à la main (exploitant, 2026-12-26) ; REQ-LND-023 retirée, #316 (exploitant, 2026-12-26)."
   }
 
   open-question "Objectif de demandes de contact" {

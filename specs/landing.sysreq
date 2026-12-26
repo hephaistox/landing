@@ -290,19 +290,6 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      push."
     priority must
 
-  REQ-LND-023 "Dérogation à socle:REQ-SEC-021 : adresses de l'hébergeur dans l'historique du dépôt" : ubiquitous
-    depends-on REQ-LND-001
-    source "EXPLOITATION.md"
-    :: "Écarte socle:REQ-SEC-021 (socle_commun.sysreq) pour l'historique seulement : d'anciens commits du dépôt public
-        citent encore l'adresse d'une application chez l'hébergeur. L'arbre courant n'en contient aucune, ni
-        limite ni seuil de production (LANDING_LIMITS et LANDING_ALERT_THRESHOLDS sont réglés chez
-        l'hébergeur). Raison : une adresse d'application ne donne aucun accès, l'historique a déjà été réécrit
-        une fois, et le réécrire encore obligerait à réinitialiser chaque copie du dépôt sans effacer les
-        copies que GitHub garde des demandes de fusion. Décidé par l'exploitant"
-    "Le site doit tenir hors de l'arbre courant de son dépôt les valeurs que vise socle:REQ-SEC-021, sans réécrire
-     l'historique qui en contient encore."
-    priority should
-
   REQ-LND-024 "Dérogation à socle:REQ-TRC-001 : brouillon du formulaire de contact dans le stockage de session" : ubiquitous
     depends-on REQ-LND-001, REQ-LND-005
     source "resources/public/js/contact-form.js"
@@ -379,10 +366,10 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      journaliser ce refus sans sa source ni son point d'entrée."
     priority must
 
-  REQ-LND-031 "Dérogation à socle:REQ-ACC-009 : étiquettes des listes de l'en-tête non affichées" : ubiquitous
+  REQ-LND-031 "Étiquettes des listes de l'en-tête non affichées" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/preferences.clj:texts, resources/public/css/custom.css"
-    :: "Écarte socle:REQ-ACC-009 (socle_interface.sysreq) pour deux listes seulement, le mode d'affichage et la langue :
+    :: "Précise socle:REQ-ACC-009 (socle_interface.sysreq) pour deux listes, le mode d'affichage et la langue :
         leur étiquette à côté de chacune alourdissait l'en-tête de chaque page. Le choix affiché dit seul de quoi il
         s'agit (« Mode sombre », « Français »), et l'étiquette reste lue par les lecteurs d'écran. Les champs du
         formulaire de contact gardent la leur. Décidé par l'exploitant, 2026-12-24"
