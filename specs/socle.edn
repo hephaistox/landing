@@ -1148,7 +1148,7 @@
     :preuve
     "Application ou site : le déploiement ne met en production qu'un commit dont les contrôles ont réussi ; il s'arrête si l'un d'eux échoue"
     :le "2026-12-26"
-    :lu "1bbdf77db2cd"}
+    :lu "d2f2a204e566"}
    "REQ-CHD-003"
    {:titre "Contenu livré contrôlé"
     :statut :tenue
@@ -1176,7 +1176,7 @@
     :preuve
     "Application : main n'avance que sur le commit que la fait tourner en bonne santé, sans modification"
     :le "2026-12-26"
-    :lu "0b89558cbd60"}
+    :lu "d79e7ec0c3d0"}
    "REQ-CHD-016"
    {:titre "Droits minimaux de la chaîne"
     :statut :ecart
@@ -1275,16 +1275,16 @@
    {:titre "Branche d'intégration protégée"
     :statut :tenue
     :preuve
-    "Règle « la » du dépôt, active et sans exception : suppression et historique réécrit refusés, historique linéaire ; une fusion sur la ne livre pas le site"
-    :le "2026-12-23"
-    :lu "450e635280e5"}
+    "Livré après la branche d'intégration : GitHub y refuse la suppression et la réécriture de l'historique, administrateurs compris ; les contrôles sont exigés plus tard, avant de livrer"
+    :le "2026-12-26"
+    :lu "c348861d803a"}
    "REQ-DPT-010"
    {:titre "Termes du socle lus selon la nature du projet"
     :statut :tenue
     :preuve
-    "specs/socle.edn adopte socle_application_web.sysreq : livrer est déployer main en production (deploy.yml), la branche d'intégration est la, l'étape d'essai l'environnement la"
-    :le "2026-12-24"
-    :lu "c4c194ff12f4"}
+    "Application : livrer, c'est mettre main en production ; la branche d'intégration est la, et l'essai se fait sur l'environnement la"
+    :le "2026-12-26"
+    :lu "5e902df1f594"}
    "REQ-DPT-011"
    {:titre "Ni test ni autre environnement livré"
     :statut :tenue
