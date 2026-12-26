@@ -1352,9 +1352,9 @@
     :preuve
     "build.clj, check-jar! (jar-must-not-contain, unused-libraries) fait échouer la construction ; deploy.yml exige Vulnerabilities, relancé chaque matin sur la tête de la"
     :raison
-    "Avant d'arriver sur la branche d'intégration, chaque commit passe bb vulns, qui cherche les failles, et bb deps-used, qui refuse une dépendance livrée inutile"
+    "Avant d'arriver sur la branche d'intégration, chaque commit passe bb deps-used, qui refuse une dépendance livrée inutile, et, s'il touche aux dépendances, bb vulns, qui cherche les failles"
     :le "2026-12-26"
-    :lu "8fd683e4c257"}
+    :lu "1fbac5849d2b"}
    "REQ-CHD-011"
    {:titre "Téléchargements qui résistent aux refus passagers"
     :statut :tenue
@@ -1689,14 +1689,14 @@
     :le "2026-12-26"
     :lu "5451af40da0b"}
    "REQ-MAJ-004"
-   {:titre "Failles cherchées à chaque changement"
+   {:titre "Failles cherchées à chaque changement des dépendances et chaque matin"
     :statut :tenue
     :preuve
     "vulnerabilities.yml, à chaque push et chaque matin : bb vulns d'auto-build, dépendances Maven, git et npm, outils et étapes tierces"
     :raison
-    "À chaque envoi, bb vulns cherche les failles des dépendances, des outils et des étapes tierces ; il échoue pour une dépendance livrée, signale les autres, et nomme les outils qu'aucune base ne suit"
+    "Quand un envoi touche aux dépendances, et chaque matin, bb vulns cherche les failles des dépendances, des outils et des étapes tierces ; il échoue pour une dépendance livrée, signale les autres, et nomme les outils qu'aucune base ne suit"
     :le "2026-12-26"
-    :lu "0d4698e53563"}
+    :lu "008aa8696b98"}
    "REQ-MAJ-005"
    {:titre "Mise à jour vérifiée avant d'être fusionnée"
     :statut :tenue
@@ -1766,7 +1766,7 @@
     :preuve
     "build.clj:check-jar! refuse outil et dépendance inutiles ; vulnerabilities.yml exigé par deploy.yml sur le commit promu"
     :raison
-    "bb vulns, sur chaque commit et chaque matin, échoue si une dépendance livrée ou compilée dans un fichier livré a une faille critique ou haute"
+    "bb vulns, chaque matin et dès qu'un commit touche aux dépendances, échoue si une dépendance livrée ou compilée dans un fichier livré a une faille critique ou haute"
     :le "2026-12-26"
     :lu "0fb700d5c789"}
    "REQ-STR-001"
