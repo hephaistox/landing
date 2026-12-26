@@ -2062,9 +2062,10 @@
     :lu "ca9851e20a95"}
    "REQ-WAC-005"
    {:titre "Liseurs d'écran sur le web"
-    :statut :derogation
-    :par "REQ-LND-002"
+    :statut :tenue
+    :preuve
+    "audit.yml (bb audit, tools/audit-accessibility.mjs) échoue sur tout défaut A ou AA et est exigé par deploy.yml ; accessibility.html, en français et en anglais, dit que NVDA, VoiceOver et TalkBack n'ont pas été essayés ; la structure qu'ils lisent est contrôlée en plus (REQ-LND-002)"
     :raison
-    "Pas de campagne aux liseurs d'écran, dit par accessibility.html ; bb audit échoue sur tout défaut A ou AA (tools/audit-accessibility.mjs)"
-    :le "2026-12-24"
+    "La livraison est refusée si le contrôle automatique trouve un défaut A ou AA, et le projet dit quels liseurs d'écran ont été essayés, ou qu'aucun ne l'a été"
+    :le "2026-12-26"
     :lu "c82252b5e1a1"}}}}
