@@ -1224,9 +1224,9 @@
    {:titre "Chaque changement vérifié"
     :statut :tenue
     :preuve
-    "À chaque envoi sur une branche de travail, quels que soient les fichiers touchés, commit_validation.yml lance bb gha : formatage, lint et tous les tests automatisés"
+    "À chaque envoi sur une branche de travail, quels que soient les fichiers touchés, commit_validation.yml ne lance que bb gha, la même tâche que sur le poste : formatage, lint et tests automatisés ; aucun test long n'en est sorti"
     :le "2026-12-26"
-    :lu "c420d42bb2b5"}
+    :lu "80a36ea588d6"}
    "REQ-DPT-002" {:titre "Licence déclarée"
                   :statut :tenue
                   :preuve "LICENSE.md, tous droits réservés ; package.json : UNLICENSED"
@@ -1313,13 +1313,6 @@
     "bb tidy échoue quand la dernière exécution d'un workflow sur la n'a pas réussi ; à lancer en fin de travail"
     :le "2026-12-24"
     :lu "b45956a55856"}
-   "REQ-DPT-015"
-   {:titre "Une seule tâche pour les contrôles"
-    :statut :tenue
-    :preuve
-    "commit_validation.yml ne lance que bb gha, la même tâche que sur le poste : formatage, lint et tests automatisés"
-    :le "2026-12-26"
-    :lu "ff3966f5d923"}
    "REQ-DPT-016"
    {:titre "Socle cité, jamais copié"
     :statut :tenue
