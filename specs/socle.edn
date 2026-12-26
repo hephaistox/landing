@@ -24,8 +24,8 @@
     :preuve
     "landing.preferences, sur auto-core.web.http-request.preferences : listes dans l'en-tête de chaque page, avec ou sans JavaScript ; preferences_test.clj:the-page-is-drawn-in-the-mode-chosen-test, static_pages_test.clj:every-page-offers-the-display-mode-test"
     :raison "Chaque page propose les modes clair, sombre et automatique à qui n'est pas connecté"
-    :le "2026-12-24"
-    :lu "06c312d8132d"}
+    :le "2026-12-26"
+    :lu "e62fb48f0e9f"}
    "REQ-AFF-002"
    {:titre "Mode automatique"
     :statut :tenue
@@ -762,8 +762,8 @@
     "resources/public/js/lang.js:switchLang et js/theme.js:choose écrivent les cookies lang et theme au choix du visiteur."
     :raison
     "Un choix de langue ou de mode différent du choix par défaut est retenu par un seul cookie de préférence"
-    :le "2026-12-23"
-    :lu "36b9befa9c34"}
+    :le "2026-12-26"
+    :lu "8345bf68846a"}
    "REQ-TRC-003"
    {:titre "Pas de traceur pour les préférences par défaut"
     :statut :tenue
@@ -977,8 +977,8 @@
     "language_test, pick-lang-precedence-test et accept-lang-test ; langues dans REQ-LND-003"
     :raison
     "Le visiteur arrive dans la langue de son compte, sinon de son cookie, sinon de son navigateur"
-    :le "2026-12-23"
-    :lu "7cbb149a4be3"}
+    :le "2026-12-26"
+    :lu "01b316837270"}
    "REQ-LAN-002"
    {:titre "Adresse sans langue"
     :statut :tenue
@@ -1422,8 +1422,8 @@
     "bb vulns, bb resources et bb deps-used d'auto-build ; préférences, limites, comptes, vigie et secrets d'auto-core ; ce qui reste local : REQ-COD-003"
     :raison
     "Une fonction qui relève d'une bibliothèque de l'organisation est prise dans cette bibliothèque, au besoin complétée pour le projet ; le projet ne dépend que de projets placés avant lui"
-    :le "2026-12-24"
-    :lu "4f6a0b3f1c7b"}
+    :le "2026-12-26"
+    :lu "98139dc91bd3"}
    "REQ-COD-003"
    {:titre "Version locale suivie jusqu'à sa reprise"
     :statut :tenue
