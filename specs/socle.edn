@@ -1591,14 +1591,14 @@
     :le "2026-12-26"
     :lu "0f47f21d5184"}
    "REQ-EXP-015"
-   {:titre "Liste des ressources contrôlée par la chaîne"
+   {:titre "Provenance et licence écrites pour chaque ressource livrée"
     :statut :tenue
     :preuve
     "bb resources, dans bb gha : échoue sur une image, police ou voix de resources/ ou docs/ qu'ASSETS.md ne nomme pas par son chemin"
     :raison
-    "bb resources, dans bb gha, échoue quand une image, une police ou un son du dépôt n'est pas dans la liste des ressources"
+    "Pour chaque image, police ou son livré, on sait d'où il vient et de quel droit on l'utilise : bb resources, dans bb gha, échoue quand un fichier n'est pas dans la liste qui le dit"
     :le "2026-12-26"
-    :lu "45ff8d52dc11"}
+    :lu "9f2d35a3cf18"}
    "REQ-LIV-003"
    {:titre "Pas de dépendance inutile livrée"
     :statut :tenue
