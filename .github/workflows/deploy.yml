@@ -5,7 +5,7 @@ name: Deploy
 # repository are those expected (main's branch rule, production's settings, HTTPS forced), and by a fast-forward, so
 # main can only receive what la already holds. It then waits until production runs the commit promoted.
 on:
-  # `bb claude-promote` starts it, once la was tried and the promotion agreed
+  # `bb prod` starts it, once la was tried and the promotion agreed
   workflow_dispatch:
   push:
     branches: [main]

@@ -2,7 +2,7 @@
 # Starts target/landing.jar, measures its main pages (tools/audit.mjs, audit.json) in audit-report.json, fails when a
 # page has an accessibility defect (tools/audit-accessibility.mjs, socle:REQ-WAC-005), checks that an
 # error of JavaScript in a page is counted (socle:REQ-JRW-004, #213), and stops it.
-# Its port is its own: `bb try` may be running on 8080. The rate limits are raised: the audit loads many pages in quick
+# Its port is its own: `bb local` may be running on 8080. The rate limits are raised: the audit loads many pages in quick
 # succession from one address. The password is the one of /stats, where the counts are read.
 set -euo pipefail
 cd "$(dirname "$0")/.."

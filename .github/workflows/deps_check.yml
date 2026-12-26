@@ -32,6 +32,9 @@ jobs:
       issues: write
     runs-on: ubuntu-24.04
     steps:
+      - name: Checkout
+        # before all: the key of the cache is read from its files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Commit already checked
         # The integration branch receives, as it is, a commit already checked on its branch: checking it again would teach
         # nothing. Only a run going towards that branch counts, another does not block. One pushed there by hand is
@@ -52,9 +55,6 @@ jobs:
           fi
           echo "Successful runs on $GITHUB_SHA: $n"
           if [ "$n" -gt 0 ]; then echo "accepted=true"; else echo "accepted=false"; fi >> "$GITHUB_OUTPUT"
-      - name: Checkout
-        if: steps.commit.outputs.accepted != 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Versions of the tools
         if: steps.commit.outputs.accepted != 'true'
         # Fixed in .github/tool-versions.env, out of the workflows (socle:REQ-CHD-012, socle:REQ-MAJ-008)

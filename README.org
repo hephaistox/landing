@@ -19,7 +19,7 @@ All through Babashka.
 #+BEGIN_SRC zsh
 # Development
 export LANDING_PORT="8080"
-bb try                 # the site as production runs it, on http://localhost:8080
+bb local               # the site as production runs it, on http://localhost:8080
 bb repl                # REPL with the dev environment
 bb update-website      # inject the fragments into the pages
 bb demos latest        # replace the Monte-Carlo demonstrator by auto-sim's last bundle, or by the version named (no token)
@@ -42,8 +42,8 @@ bb uberjar             # target/landing.jar, exactly as Clever Cloud builds it
 bb audit               # accessibility (a defect fails) and sobriety of the pages, on that jar
 
 # Deliver, the same path as agora and box63
-bb claude-ship -m "…"  # to la: one commit, bb bp, a pull request, the checks of GitHub, then la moves to that very commit
-bb claude-promote      # to production, after the trial on la and an agreement: starts Deploy and follows it
+bb la -m "…"           # to la: one commit, bb bp, a pull request, the checks of GitHub, then la moves to that very commit
+bb prod                # to production, after the trial on la and an agreement: starts Deploy and follows it
 
 # Maintenance
 bb clean               # remove build artifacts
