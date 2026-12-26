@@ -106,8 +106,8 @@
     "build.clj:check-jar! (jar-must-not-contain : sources, fragments, ClojureScript, cartes, tests, documents) fait échouer la construction du jar, celle de Clever comprise (clevercloud/build.sh)."
     :raison
     "Le déploiement s'arrête si un fichier source ou de développement s'est glissé dans ce qui est livré"
-    :le "2026-12-23"
-    :lu "f0c97902b5b1"}
+    :le "2026-12-26"
+    :lu "ea9249d89524"}
    "REQ-CHD-017"
    {:titre "Production constatée après la livraison"
     :statut :tenue
@@ -476,24 +476,24 @@
     :preuve
     "build.clj:jar-must-not-contain, contrôlé sur chaque jar par check-jar! ; les originaux restent dans assets/, hors du jar."
     :raison "Aucun fichier source ni de développement n'est déployé"
-    :le "2026-12-23"
-    :lu "ad3f77640f22"}
+    :le "2026-12-26"
+    :lu "57f618a398f6"}
    "REQ-LIV-002"
    {:titre "Pas d'asset inutilisé"
     :statut :tenue
     :preuve
     "delivered_files_test.clj:every-published-file-is-cited-test ; build.clj:drop-unnamed-originals! ; les voix du démonstrateur, exemptées du test, sont nommées par son code."
     :raison "Aucun fichier inutilisé n'est déployé"
-    :le "2026-12-23"
-    :lu "e5079fa7c94a"}
+    :le "2026-12-26"
+    :lu "d0f81abbccd1"}
    "REQ-LIV-004"
    {:titre "Pas de fonction de test en production"
     :statut :tenue
     :preuve
     "handler_test.clj:api-docs-only-in-development-and-acceptance-test ; Deploy refuse une production avec /api ou l'horloge décalée ; /version de production relu le 2026-12-23 : api-docs false, clock system."
     :raison "La production n'a ni fonction de test, ni compte ou accès de développement"
-    :le "2026-12-23"
-    :lu "4a29ab68cde0"}
+    :le "2026-12-26"
+    :lu "e451ce07ced2"}
    "REQ-PRF-001"
    {:titre "Accès à la page « Performances »"
     :statut :tenue
@@ -1244,8 +1244,8 @@
     :preuve
     "landing.published et published_files.edn ; handler_test, only-published-files-served-test"
     :raison "Un fichier non publié répond comme s'il n'existait pas"
-    :le "2026-12-23"
-    :lu "fa93aea58b16"}
+    :le "2026-12-26"
+    :lu "27274ad64b51"}
    "REQ-SWB-015" {:titre "Ouvrir un lien d'e-mail ne déclenche rien"
                   :statut :sans-objet
                   :raison "Aucun e-mail du site ne contient de lien à jeton"
@@ -1515,7 +1515,7 @@
     :raison
     "Application : livrer, c'est mettre main en production ; la branche d'intégration est la, et l'essai se fait sur l'environnement la"
     :le "2026-12-26"
-    :lu "5e902df1f594"}
+    :lu "1cb4ed8643c8"}
    "REQ-DPT-011"
    {:titre "Ni test ni autre environnement livré"
     :statut :tenue
@@ -1603,7 +1603,7 @@
     :preuve
     "build.clj : jar construit avec le seul alias :env-prod, unused-libraries et jar-must-not-contain refusent les bibliothèques et outils inutiles"
     :raison
-    "bb deps-used, dans bb gha, échoue sur une dépendance livrée que le code n'utilise pas ; les outils de développement et de test ne sont pas livrés"
+    "Rien d'inutile à l'exécution n'est livré : ni dépendance que le code n'utilise pas, ni outil de développement ou de test"
     :le "2026-12-26"
     :lu "f33eb56854c2"}
    "REQ-LIV-005"
