@@ -1263,11 +1263,11 @@
    {:titre "Envoi d'un formulaire qui n'aboutit pas"
     :statut :tenue
     :preuve
-    "contact-form.js, postWithRetry : 8 s, une reprise, saisie gardée, adresse e-mail proposée (REQ-LND-005) ; vérifié à la main par TESTING.org, C4"
+    "contact-form.js, postWithRetry : 8 s, une reprise après 0,3 s, attente doublée à chaque essai si le réglage en permet plus, saisie gardée, adresse e-mail proposée (REQ-LND-005) ; vérifié à la main par TESTING.org, C4"
     :raison
-    "Un envoi qui échoue est retenté, puis la page le dit, garde la saisie et propose une autre solution"
-    :le "2026-12-23"
-    :lu "103655ebfae4"}
+    "Un envoi qui échoue est retenté, en attendant de plus en plus longtemps, puis la page le dit, garde la saisie et propose une autre solution"
+    :le "2026-12-26"
+    :lu "f25dd44ac0b8"}
    "REQ-SWB-019"
    {:titre "Accusé de réception d'un formulaire public"
     :statut :tenue
@@ -1373,7 +1373,7 @@
     :raison
     "Application : main n'avance que sur le commit que la fait tourner en bonne santé, sans modification"
     :le "2026-12-26"
-    :lu "d79e7ec0c3d0"}
+    :lu "e8034ad20dae"}
    "REQ-CHD-016"
    {:titre "Droits minimaux de la chaîne"
     :statut :ecart
@@ -1903,12 +1903,13 @@
                   :lu "c49a76b5d2d6"}
    "REQ-ACC-017"
    {:titre "Médias"
-    :statut :sans-objet
-    :detail
-    "Le site ne diffuse aucune vidéo à lui : le témoignage est servi par YouTube ; le démonstrateur n'a qu'une voix"
-    :raison "Le projet ne diffuse aucune vidéo à lui"
-    :le "2026-12-23"
-    :lu "8a1ce5b32c9c"}
+    :statut :tenue
+    :preuve
+    "Seul son du site : la voix du démonstrateur Monte-Carlo, un enregistrement par texte du récit (ASSETS.md), qui lit le texte écrit à l'écran. Aucune vidéo à lui : le témoignage est servi par YouTube"
+    :raison
+    "Chaque vidéo ou son a son équivalent : sous-titres et audiodescription, description en texte si la vidéo est muette, texte écrit si c'est un son seul"
+    :le "2026-12-26"
+    :lu "73b7237981a9"}
    "REQ-ACC-018"
    {:titre "Animations réduites"
     :statut :tenue
