@@ -1251,12 +1251,12 @@
                   :le "2026-12-24"
                   :lu "d1a68f39aea5"}
    "REQ-DPT-006"
-   {:titre "Images livrées sans donnée personnelle cachée"
+   {:titre "Fichiers livrés sans donnée personnelle cachée"
     :statut :tenue
     :preuve
-    "Les métadonnées de chaque image et vidéo livrées ont été relues avec exiftool : ni position, ni appareil, ni nom d'une autre personne que l'auteur"
+    "Aucun fichier d'image, d'icône, de vidéo, de police ni de son livré ne contient de donnée personnelle cachée : ni position, ni appareil, ni nom d'une autre personne que l'auteur"
     :le "2026-12-26"
-    :lu "0d22ea01b9d5"}
+    :lu "6e0bc34579eb"}
    "REQ-DPT-007"
    {:titre "Même structure de dossiers dans chaque projet"
     :statut :tenue
