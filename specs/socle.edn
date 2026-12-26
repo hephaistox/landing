@@ -1029,13 +1029,14 @@
     :le "2026-12-24"
     :lu "860a151fa6f8"}
    "REQ-LAN-008"
-   {:titre "Méthode ou format refusé"
+   {:titre "Page d'erreur pour une méthode ou un format HTTP refusé"
     :statut :tenue
     :preuve
     "default_handler.clj, inline-error-html en noindex ; handler_test, default-handler-status-codes-test"
-    :raison "Une méthode ou un format refusé répond 405 ou 406, par une courte page qui l'explique"
-    :le "2026-12-23"
-    :lu "10ac2c776273"}
+    :raison
+    "Une requête HTTP dont la méthode ou le format est refusé reçoit le statut 405 ou 406 et une courte page d'erreur, dans la langue du visiteur"
+    :le "2026-12-26"
+    :lu "6992fd0ef229"}
    "REQ-LAN-009"
    {:titre "Éléments communs à toutes les pages"
     :statut :tenue
