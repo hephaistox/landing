@@ -1182,7 +1182,7 @@
     :statut :ecart
     :issue 299
     :raison
-    "Le réglage du dépôt donne au jeton de la chaîne le droit d'écrire par défaut (lu par l'API de GitHub le 2026-12-26) ; les workflows déclarent déjà les droits de leurs tâches"
+    "Le réglage du dépôt donne au jeton de la chaîne la lecture seule par défaut ; les workflows déclarent les droits de leurs tâches"
     :le "2026-12-26"
     :lu "07a60e6388bc"}
    "REQ-CHD-018"
