@@ -1139,14 +1139,14 @@
    {:titre "Livraison par la chaîne seulement"
     :statut :tenue
     :preuve
-    "deploy.yml est seul à avancer main, sur la tête de la, et l'hébergeur ne met en production que le commit de main ; un envoi direct sur main est refusé"
+    "Application : livrer, c'est mettre en production, et l'hébergeur y met tout commit qui arrive sur main. Seul le workflow de déploiement peut donc avancer main ; GitHub refuse un envoi fait à la main"
     :le "2026-12-26"
     :lu "f7e5948b63a2"}
    "REQ-CHD-002"
    {:titre "Tests réussis avant de livrer"
     :statut :tenue
     :preuve
-    "deploy.yml ne met en production que la tête de la dont les cinq contrôles ont réussi : validation, failles, dépendances à jour, audit et liens"
+    "Application : seule la tête de la dont les cinq contrôles ont réussi est mise en production : validation, failles, dépendances à jour, audit et liens"
     :le "2026-12-26"
     :lu "1bbdf77db2cd"}
    "REQ-CHD-003"
@@ -1174,7 +1174,7 @@
    {:titre "Essai avant la livraison"
     :statut :tenue
     :preuve
-    "deploy.yml n'avance main que sur le commit que la fait tourner en bonne santé, sans modification"
+    "Application : main n'avance que sur le commit que la fait tourner en bonne santé, sans modification"
     :le "2026-12-26"
     :lu "0b89558cbd60"}
    "REQ-CHD-016"
