@@ -248,7 +248,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     :: "Écarte, pour l'envoi d'e-mails seulement, socle:REQ-TST-001 (aucun secret partagé avec la production) et
         socle:REQ-TST-003 (aucun envoi hors d'une liste de destinataires de test). Raison : la a sa propre application,
         sa propre base et ses propres réglages, mais un second compte d'envoi ne se justifie pas pour un site
-        d'une personne ; essayer le formulaire sur la, c'est vérifier que l'e-mail part vraiment. La notification
+        d'une personne ; essayer le formulaire sur la, c'est vérifier que l'e-mail part vraiment. Risque
+        assumé par l'exploitant le 2026-12-26 : un mot de passe qui fuit depuis la est celui de la production. La notification
         va à l'exploitant ; l'accusé de réception (REQ-CTC-014) va à l'adresse saisie : sur la, on ne saisit
         que la sienne. Pour un essai de durée, qui décale l'horloge (LANDING_CLOCK_OFFSET_MS), on retire d'abord le
         compte d'envoi de la : le serveur refuse de démarrer avec les deux (socle:REQ-TST-008, landing.startup)"

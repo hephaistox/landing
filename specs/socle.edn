@@ -818,9 +818,11 @@
    {:titre "Environnement la séparé de la production"
     :statut :derogation
     :par "REQ-LND-020"
+    :le "2026-12-26"
+    :detail
+    "Constaté chez Clever Cloud le 2026-12-26 : serveur, adresse et mot de passe d'envoi identiques. Si le mot de passe fuit depuis la, il est à changer des deux côtés"
     :raison
-    "Application, base et réglages propres à la, mais même compte d'envoi d'e-mails que la production."
-    :le "2026-12-23"
+    "Application, base et réglages propres à la, mais même compte d'envoi d'e-mails que la production : risque assumé pour un site tenu par une seule personne"
     :lu "4239a3bd35f4"}
    "REQ-TST-002"
    {:titre "Pas de données personnelles réelles sur la"
