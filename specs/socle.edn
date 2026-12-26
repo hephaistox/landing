@@ -1402,70 +1402,71 @@
     :statut :ecart
     :issue 303
     :raison
-    "bb deps met à jour dépendances, outils et démonstrateur, Dependabot npm et les étapes tierces ; W3.CSS, publié dans aucun registre, se vérifie à la main (ASSETS.md), et les fichiers partagés se recopient à la main (bb copy lit des clones voisins, que la chaîne n'a pas)"
-    :le "2026-12-24"
+    "La chaîne lance bb deps, qui passe chaque dépendance et chaque outil à sa dernière version admise, et les dépendances internes au dernier commit de leur main ; Dependabot fait de même pour npm et les étapes tierces"
+    :le "2026-12-26"
     :lu "5a3e419f741d"}
    "REQ-MAJ-002"
    {:titre "Mises à jour proposées chaque semaine"
     :statut :tenue
     :preuve
-    "dependencies.yml, chaque lundi, pull request sur deps/weekly ; .github/dependabot.yml, chaque semaine"
-    :le "2026-12-23"
+    "Au moins une fois par semaine, « Dependencies » lance bb deps et propose le résultat par une pull request ; Dependabot propose aussi ses mises à jour chaque semaine"
+    :le "2026-12-26"
     :lu "746f01d1a768"}
    "REQ-MAJ-003"
    {:titre "Correctifs de sécurité proposés automatiquement"
     :statut :tenue
     :preuve
-    "vulnerabilities.yml, copié d'auto-build : lance Dependencies en correctif pour une dépendance livrée comme pour un outil dont le correctif est publié"
-    :le "2026-12-24"
+    "Chaque matin, la chaîne cherche les failles et propose la version corrigée dès qu'elle existe ; pour une étape tierce, une issue donne aussi la ligne à écrire"
+    :le "2026-12-26"
     :lu "5451af40da0b"}
    "REQ-MAJ-004"
    {:titre "Failles cherchées à chaque changement"
     :statut :tenue
     :preuve
-    "vulnerabilities.yml, à chaque push et chaque matin : bb vulns d'auto-build, dépendances Maven, git et npm, outils et étapes tierces"
-    :le "2026-12-24"
+    "À chaque envoi, bb vulns cherche les failles des dépendances, des outils et des étapes tierces ; il échoue pour une dépendance livrée, signale les autres, et nomme les outils qu'aucune base ne suit"
+    :le "2026-12-26"
     :lu "0d4698e53563"}
    "REQ-MAJ-005"
    {:titre "Mise à jour vérifiée avant d'être fusionnée"
     :statut :tenue
     :preuve
-    ".github/scripts/integrate.sh : un contrôle en échec ou non exécuté laisse la pull request ouverte, la n'avance pas"
-    :le "2026-12-24"
+    "Une mise à jour n'est intégrée que si tous les contrôles du projet ont réussi sur son commit ; un contrôle qui ne s'est pas exécuté est lancé, et un échec laisse la proposition ouverte"
+    :le "2026-12-26"
     :lu "849d16467596"}
    "REQ-MAJ-006"
    {:titre "Mise à jour validée fusionnée sur la branche d'intégration"
     :statut :tenue
     :preuve
-    ".github/scripts/integrate.sh avance la sur le commit vérifié ; constaté le 2026-12-24 : 8a1d287, mise à jour hebdomadaire, intégré par le robot"
-    :le "2026-12-24"
+    "Dès que tous les contrôles ont réussi, la chaîne avance la branche d'intégration sur le commit même qui a été vérifié, sans intervention"
+    :le "2026-12-26"
     :lu "c365eb507e1f"}
    "REQ-MAJ-007"
    {:titre "Délai avant d'adopter une version externe"
     :statut :tenue
     :preuve
-    "bb deps --security d'auto-build (690dde5) : seule la version qui corrige passe sans les 7 jours ; Dependabot : cooldown de 7 jours"
-    :le "2026-12-24"
+    "bb deps et Dependabot n'adoptent une version externe que publiée depuis 7 jours ; seule la version qui corrige une faille passe sans attendre"
+    :le "2026-12-26"
     :lu "727f6356942e"}
    "REQ-MAJ-008"
    {:titre "Chaîne d'intégration hors de portée des mises à jour automatiques"
     :statut :tenue
     :preuve
-    ".github/tool-versions.env : versions et empreintes de tous les outils, tenues à jour par bb deps ; tools/ci-tools.sh les lit"
-    :le "2026-12-24"
+    "Les versions des outils sont dans des fichiers à part, que la chaîne lit ; le jeton des mises à jour ne peut modifier aucun workflow, et seul Dependabot y change la version d'une étape tierce"
+    :le "2026-12-26"
     :lu "85793f7bbfaa"}
    "REQ-MAJ-009"
    {:titre "Dépendances internes à jour exigées sur la branche d'intégration"
     :statut :tenue
-    :preuve "deps_check.yml, copié d'auto-build : bb deps-check échoue vers la, branche par défaut"
-    :le "2026-12-24"
+    :preuve
+    "bb deps-check échoue vers la branche d'intégration pour une dépendance interne en retard ou prise en local, et le signale seulement ailleurs"
+    :le "2026-12-26"
     :lu "61054d0cd02c"}
    "REQ-MAJ-010"
    {:titre "Mise à jour en retard reprise"
     :statut :tenue
     :preuve
-    ".github/scripts/integrate.sh : la pull request en retard est rebasée, vérifiée de nouveau, puis la avance"
-    :le "2026-12-24"
+    "Une mise à jour en retard est placée sur la dernière version de la branche d'intégration, vérifiée de nouveau, puis intégrée sans intervention"
+    :le "2026-12-26"
     :lu "f0e1bebbb795"}
    "REQ-SEC-012"
    {:titre "Aucun secret exposé"
