@@ -1139,23 +1139,23 @@
    {:titre "Livraison par la chaîne seulement"
     :statut :tenue
     :preuve
-    "deploy.yml, seul à avancer main (règle « Main » : update refusé sauf à la clé de déploiement) ; Clever ne construit que main et la, relevé du 2026-12-12 dans EXPLOITATION.md"
-    :le "2026-12-23"
+    "deploy.yml est seul à avancer main, sur la tête de la, et l'hébergeur ne met en production que le commit de main ; un envoi direct sur main est refusé"
+    :le "2026-12-26"
     :lu "f7e5948b63a2"}
    "REQ-CHD-002"
    {:titre "Tests réussis avant de livrer"
     :statut :tenue
     :preuve
-    "deploy.yml, étape « The head of la passed every check » : Commit validation, Vulnerabilities, Dependencies up to date, Audit et Links réussis sur le commit promu"
-    :le "2026-12-23"
+    "deploy.yml ne met en production que la tête de la dont les cinq contrôles ont réussi : validation, failles, dépendances à jour, audit et liens"
+    :le "2026-12-26"
     :lu "1bbdf77db2cd"}
    "REQ-CHD-003"
    {:titre "Contenu livré contrôlé"
     :statut :tenue
     :preuve
-    "build.clj, check-jar! (jar-must-not-contain, unused-libraries) fait échouer la construction ; deploy.yml exige Vulnerabilities, relancé chaque matin sur la tête de la"
-    :le "2026-12-23"
-    :lu "ddb1bac47a56"}
+    "Avant d'arriver sur la branche d'intégration, chaque commit passe bb vulns, qui cherche les failles, et bb deps-used, qui refuse une dépendance livrée inutile"
+    :le "2026-12-26"
+    :lu "8fd683e4c257"}
    "REQ-CHD-011"
    {:titre "Téléchargements qui résistent aux refus passagers"
     :statut :tenue
@@ -1174,9 +1174,9 @@
    {:titre "Essai avant la livraison"
     :statut :tenue
     :preuve
-    "deploy.yml, étape « The la app runs the head of la, and its services answer » : /version de la rend le commit promu et /health répond 200"
-    :le "2026-12-23"
-    :lu "b9fe6d0c5f66"}
+    "deploy.yml n'avance main que sur le commit que la fait tourner en bonne santé, sans modification"
+    :le "2026-12-26"
+    :lu "0b89558cbd60"}
    "REQ-CHD-016"
    {:titre "Droits minimaux de la chaîne"
     :statut :ecart
@@ -1254,8 +1254,8 @@
    {:titre "Images livrées sans donnée personnelle cachée"
     :statut :tenue
     :preuve
-    "Relecture du 2026-12-23 par exiftool de toutes les images de resources/public et d'assets : ni position, ni numéro d'appareil, ni nom de personne"
-    :le "2026-12-23"
+    "Les métadonnées de chaque image et vidéo livrées ont été relues avec exiftool : ni position, ni appareil, ni nom d'une autre personne que l'auteur"
+    :le "2026-12-26"
     :lu "0d22ea01b9d5"}
    "REQ-DPT-007"
    {:titre "Même structure de dossiers dans chaque projet"
@@ -1338,65 +1338,63 @@
    {:titre "Licence des ressources livrées"
     :statut :tenue
     :preuve
-    "ASSETS.md : chaque ressource livrée avec provenance et droit d'usage, contrôlé par bb resources ; le portrait de Mati Mazurczak est une photo prise par Mati Mazurczak, utilisée avec son accord (réponse de l'exploitant, 2026-12-24)"
-    :le "2026-12-24"
+    "La liste des ressources du projet, tenue dans le dépôt, donne la provenance et la licence de chacune, et cette licence permet l'usage qui en est fait"
+    :le "2026-12-26"
     :lu "0f47f21d5184"}
    "REQ-EXP-015"
    {:titre "Liste des ressources contrôlée par la chaîne"
     :statut :tenue
     :preuve
-    "bb resources, dans bb gha : échoue sur une image, police ou voix de resources/ ou docs/ qu'ASSETS.md ne nomme pas par son chemin"
-    :le "2026-12-24"
+    "bb resources, dans bb gha, échoue quand une image, une police ou un son du dépôt n'est pas dans la liste des ressources"
+    :le "2026-12-26"
     :lu "45ff8d52dc11"}
    "REQ-LIV-003"
    {:titre "Pas de dépendance inutile livrée"
     :statut :tenue
     :preuve
-    "build.clj : jar construit avec le seul alias :env-prod, unused-libraries et jar-must-not-contain refusent les bibliothèques et outils inutiles"
-    :le "2026-12-23"
+    "bb deps-used, dans bb gha, échoue sur une dépendance livrée que le code n'utilise pas ; les outils de développement et de test ne sont pas livrés"
+    :le "2026-12-26"
     :lu "f33eb56854c2"}
    "REQ-LIV-005"
    {:titre "Spécifications publiées à chaque livraison"
     :statut :ecart
     :issue 303
     :raison
-    "documentation.yml, appelé par deploy.yml, publie bb docs sur GitHub Pages, activé le 2026-12-24 ; jamais lancé : la première publication attend la prochaine mise en production"
-    :le "2026-12-24"
+    "À chaque livraison, la chaîne publie les spécifications sur GitHub Pages, en pages lisibles sans outil, avec la documentation du projet"
+    :le "2026-12-26"
     :lu "11d8efd1b9c4"}
    "REQ-LIV-006"
    {:titre "Code documenté à chaque livraison"
     :statut :ecart
     :issue 303
     :raison
-    "Code lu par codox, avec un lien vers chaque source (tools/docs.bb), essayé en local le 2026-12-24 ; publié avec les spécifications à la prochaine mise en production"
-    :le "2026-12-24"
+    "À chaque livraison, la chaîne publie la documentation tirée du code par codox, à côté des spécifications, avec un lien vers chaque source"
+    :le "2026-12-26"
     :lu "1f3c559f8625"}
    "REQ-LIV-007"
    {:titre "Fichier construit fidèle à ses sources"
     :statut :tenue
     :preuve
-    "bb gha : bb update-website --check (fragments dans les pages), bb demos --check (fichiers du démonstrateur comparés à la version publiée), delivered_files_test.clj:the-icons-delivered-are-those-the-pages-use-test et the-icon-font-is-the-version-the-updates-follow-test"
-    :le "2026-12-24"
+    "bb gha compare les fichiers construits gardés au dépôt à leurs sources, et échoue quand ils n'y correspondent plus"
+    :le "2026-12-26"
     :lu "6744ac2713db"}
    "REQ-LIV-008"
    {:titre "Documentation incomplète jamais publiée"
     :statut :tenue
     :preuve
-    "tools/docs.bb échoue sur une spécification impossible à convertir ou un espace de noms que codox laisse de côté (essais du 2026-12-24) ; documentation.yml ne publie qu'après ce succès"
-    :le "2026-12-24"
+    "bb docs échoue avant la publication quand une spécification ne se convertit pas ; la documentation en ligne reste en place"
+    :le "2026-12-26"
     :lu "98cbae1914b6"}
-   "REQ-LIV-009"
-   {:titre "Exemples de la documentation exécutés"
-    :statut :sans-objet
-    :raison
-    "La documentation ne présente aucun exemple de code dont elle écrit le résultat : README.org et TESTING.org ne donnent que des commandes (relu le 2026-12-24)"
-    :le "2026-12-24"
-    :lu "4e6dacaf7698"}
+   "REQ-LIV-009" {:titre "Exemples de la documentation exécutés"
+                  :statut :sans-objet
+                  :raison "La documentation ne présente aucun exemple de code comme exécutable"
+                  :le "2026-12-26"
+                  :lu "4e6dacaf7698"}
    "REQ-LIV-010"
    {:titre "Parcours de livraison commun"
     :statut :tenue
     :preuve
-    "Comparaison du 2026-12-24 avec la section « Applications » de la page : bb try, bb bp (format, lint, test), bb gha seul dans Commit validation, bb claude-ship jusqu'à la, bb claude-promote après accord, cinq contrôles exigés, refus si la n'est pas en bonne santé, réglages et commit de production constatés (deploy.yml)"
+    "Le projet suit les étapes que la page décrit pour sa nature, avec les commandes communes d'auto-build"
     :le "2026-12-24"
     :lu "2f87c9377b7a"}
    "REQ-MAJ-001"
@@ -1481,9 +1479,9 @@
    {:titre "Pas de dépendance vulnérable livrée"
     :statut :tenue
     :preuve
-    "build.clj:check-jar! refuse outil et dépendance inutiles ; vulnerabilities.yml exigé par deploy.yml sur le commit promu"
-    :le "2026-12-24"
-    :lu "cdd3b3af54fa"}
+    "bb vulns, sur chaque commit et chaque matin, échoue si une dépendance livrée ou compilée dans un fichier livré a une faille critique ou haute"
+    :le "2026-12-26"
+    :lu "0fb700d5c789"}
    "REQ-STR-001"
    {:titre "Tests par propriété pour ce qui vaut pour toute entrée"
     :statut :tenue
