@@ -2019,11 +2019,12 @@
    {:titre "Code chargé utile"
     :statut :ecart
     :issue 276
-    :le "2026-12-23"
+    :le "2026-12-26"
     :detail
     "De 29 à 34 % du code chargé est utilisé sur les pages principales (audit de 40832a9), pour 70 % demandés"
-    :raison "Chaque page utilise au moins 70 % du code qu'elle charge"
-    :lu "a9409072ff01"}
+    :raison
+    "Chaque page utilise au moins 70 % du code qu'elle charge, mesuré sur la version de production, JavaScript compilé et minifié"
+    :lu "16e85663647a"}
    "REQ-SWB-006"
    {:titre "Données affichées comme du texte"
     :statut :tenue
