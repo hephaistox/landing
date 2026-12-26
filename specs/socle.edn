@@ -1193,12 +1193,12 @@
     :le "2026-12-26"
     :lu "6b8f306d7edd"}
    "REQ-CHD-019"
-   {:titre "Programmes d'exécution fixés et suivis"
+   {:titre "Programmes installés à la main sur une machine"
     :statut :sans-objet
     :raison
-    "L'hébergeur fournit les programmes dont le projet a besoin pour s'exécuter ; le projet n'en appelle aucun autre, installé à part"
+    "Le projet ne tourne sur aucune machine installée par l'organisation ; les versions des outils de sa chaîne relèvent de REQ-CHD-012"
     :le "2026-12-26"
-    :lu "b7c45b640560"}
+    :lu "c6ee4939764d"}
    "REQ-COD-001"
    {:titre "Code sans historique des modifications"
     :statut :tenue
