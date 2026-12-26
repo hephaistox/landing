@@ -713,8 +713,8 @@
     :par "REQ-LND-018"
     :raison
     "Site sans compte : la seule fonction d'exploitation, /stats, s'ouvre par un mot de passe de configuration."
-    :le "2026-12-23"
-    :lu "b9fb3818b43f"}
+    :le "2026-12-26"
+    :lu "d87b33635182"}
    "REQ-SEC-021"
    {:titre "Valeurs de production hors d'un dépôt public"
     :statut :derogation
