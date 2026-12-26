@@ -99,15 +99,6 @@
     "Deploy vérifie HTTPS imposé, API absente, horloge, limites et seuils ; branche déployée, conservation des journaux et données de la (must) ne le sont que par un relevé daté fait à la main."
     :le "2026-12-23"
     :lu "e2dec79592af"}
-   "REQ-CHD-014"
-   {:titre "Fichiers déployés contrôlés"
-    :statut :tenue
-    :preuve
-    "build.clj:check-jar! (jar-must-not-contain : sources, fragments, ClojureScript, cartes, tests, documents) fait échouer la construction du jar, celle de Clever comprise (clevercloud/build.sh)."
-    :raison
-    "Le déploiement s'arrête si un fichier source ou de développement s'est glissé dans ce qui est livré"
-    :le "2026-12-26"
-    :lu "ea9249d89524"}
    "REQ-CHD-017"
    {:titre "Production constatée après la livraison"
     :statut :tenue
@@ -475,10 +466,11 @@
    {:titre "Pas de sources ni de fichiers de développement"
     :statut :tenue
     :preuve
-    "build.clj:jar-must-not-contain, contrôlé sur chaque jar par check-jar! ; les originaux restent dans assets/, hors du jar."
-    :raison "Aucun fichier source ni de développement n'est déployé"
+    "build.clj:check-jar! (jar-must-not-contain : sources, fragments, ClojureScript, cartes, tests, documents) fait échouer la construction du jar, celle de Clever comprise (clevercloud/build.sh) ; les originaux restent dans assets/, hors du jar"
+    :raison
+    "Aucun fichier source ni de développement n'est installé, et la chaîne refuse une version qui en contient"
     :le "2026-12-26"
-    :lu "57f618a398f6"}
+    :lu "061c83ce2c40"}
    "REQ-LIV-002"
    {:titre "Pas d'asset inutilisé"
     :statut :tenue
@@ -1354,7 +1346,7 @@
     :raison
     "Avant d'arriver sur la branche d'intégration, chaque commit passe bb deps-used, qui refuse une dépendance livrée inutile, et, s'il touche aux dépendances, bb vulns, qui cherche les failles"
     :le "2026-12-26"
-    :lu "1fbac5849d2b"}
+    :lu "1b914ac9a056"}
    "REQ-CHD-011"
    {:titre "Téléchargements qui résistent aux refus passagers"
     :statut :tenue
