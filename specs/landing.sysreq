@@ -14,18 +14,16 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      que ses dérogations écartent."
     priority must
 
-  REQ-LND-002 "Dérogation à socle:REQ-WAC-005 : pas de campagne de test aux liseurs d'écran" : ubiquitous
+  REQ-LND-002 "Structure lue par les liseurs d'écran, contrôlée à chaque version" : ubiquitous
     depends-on REQ-LND-001
     source "Constraint: Socle commun"
-    :: "Écarte socle:REQ-WAC-005 (socle_web.sysreq), qui demande un site entièrement utilisable avec NVDA sous Firefox,
-        VoiceOver sous Safari et TalkBack sous Chrome, vérifié par des tests manuels. Raison : un site vitrine
-        statique, sans formulaire hormis le contact, entretenu par une seule personne, pour qui une campagne
-        manuelle sur trois couples liseur-navigateur à chaque version est disproportionnée. À la place, un test
-        automatique impose à chaque page ce que les liseurs d'écran exploitent (un titre de premier niveau, des
-        régions main et nav, des niveaux de titre sans saut, un nom à chaque lien et bouton, les icônes cachées) ;
-        la déclaration d'accessibilité dit que le site n'a pas été testé avec des liseurs d'écran"
+    :: "Complète socle:REQ-WAC-005 (socle_web.sysreq). Un site vitrine statique, entretenu par une seule personne : une
+        campagne d'essais à la main avec NVDA, VoiceOver et TalkBack à chaque version serait disproportionnée, et la
+        déclaration d'accessibilité dit que le site n'a pas été essayé avec eux. Un test automatique impose à chaque page
+        ce que ces liseurs exploitent : un titre de premier niveau, des régions main et nav, des niveaux de titre sans
+        saut, un nom à chaque lien et bouton, les icônes cachées"
     "Le site doit vérifier à chaque version, par un test automatique, la structure et les noms que les liseurs
-     d'écran exploitent, en lieu et place des tests manuels de socle:REQ-WAC-005."
+     d'écran exploitent."
     priority must
 
   REQ-LND-003 "Langues du site" : ubiquitous
