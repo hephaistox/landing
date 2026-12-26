@@ -200,11 +200,12 @@
    {:titre "Disponibilité"
     :statut :ecart
     :issue 303
-    :le "2026-12-24"
+    :le "2026-12-26"
     :detail
     "99,19 % au 23 décembre 2026 pour 99,5 % visés, moyenne des 30 derniers jours, en hausse (98,23 % au 11). 97 des 206 minutes de panne datent du 7 décembre et sortent de la moyenne début janvier. Depuis le 22, une coupure de la base ne compte plus comme panne : le site sert ses pages et garde la demande en mémoire (REQ-CTC-015). Rien à décider : à relire en janvier"
-    :raison "Le site est disponible au moins 99,5 % du temps chaque mois"
-    :lu "a44ce4e5d7ea"}
+    :raison
+    "Le site est disponible au moins 99,5 % du temps, mesuré chaque minute et calculé sur le mois"
+    :lu "0b46a8f25781"}
    "REQ-EXP-004"
    {:titre "Sauvegarde"
     :statut :derogation
@@ -991,11 +992,11 @@
    {:titre "Anciennes adresses redirigées"
     :statut :ecart
     :issue 277
-    :le "2026-12-23"
+    :le "2026-12-26"
     :detail
     "/articles/<nom> est bien redirigé en 301, mais perd les paramètres, redirige aussi un nom inexistant et répond 405 à HEAD (constaté en production)"
     :raison "Une adresse qui change redirige définitivement vers la nouvelle"
-    :lu "a88ccdd6181e"}
+    :lu "c7a6da9993f9"}
    "REQ-LAN-004"
    {:titre "Une seule forme d'adresse"
     :statut :tenue
