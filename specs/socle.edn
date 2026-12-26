@@ -1139,14 +1139,14 @@
    {:titre "Livraison par la chaîne seulement"
     :statut :tenue
     :preuve
-    "Application : livrer, c'est mettre en production, et l'hébergeur y met tout commit qui arrive sur main. Seul le workflow « Deploy » de GitHub Actions peut donc avancer main ; un envoi fait à la main est refusé"
+    "Application ou site : livrer, c'est mettre en production un commit de main. Seul le workflow « Deploy » de GitHub Actions le fait, après les contrôles ; un envoi fait à la main ne peut pas les contourner"
     :le "2026-12-26"
     :lu "f7e5948b63a2"}
    "REQ-CHD-002"
    {:titre "Tests réussis avant de livrer"
     :statut :tenue
     :preuve
-    "Application : seule la tête de la dont les cinq workflows ont réussi est mise en production : « Commit validation », « Vulnerabilities », « Dependencies up to date », « Audit » et « Links »"
+    "Application ou site : le déploiement ne met en production qu'un commit dont les contrôles ont réussi ; il s'arrête si l'un d'eux échoue"
     :le "2026-12-26"
     :lu "1bbdf77db2cd"}
    "REQ-CHD-003"
