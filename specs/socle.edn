@@ -1146,7 +1146,7 @@
    {:titre "Tests réussis avant de livrer"
     :statut :tenue
     :preuve
-    "Application ou site : le déploiement ne met en production qu'un commit dont les contrôles ont réussi ; il s'arrête si l'un d'eux échoue"
+    "La chaîne ne livre qu'un commit dont tous les contrôles ont réussi ; si l'un d'eux échoue, manque ou n'est pas terminé, elle s'arrête"
     :le "2026-12-26"
     :lu "d2f2a204e566"}
    "REQ-CHD-003"
