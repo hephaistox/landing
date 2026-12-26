@@ -31,13 +31,13 @@
         com.fasterxml.jackson.core/jackson-core {:mvn/version "2.23.1"}
         com.fasterxml.jackson.core/jackson-databind {:mvn/version "2.23.1"}
         com.fasterxml.jackson.datatype/jackson-datatype-jsr310 {:mvn/version "2.23.1"}
-        com.github.hephaistox/auto-core {:git/sha "f60b2d492cc84771856b56dd51489b74ebfa7ad1"
+        com.github.hephaistox/auto-core {:git/sha "e119aac6b13ce891989702f89eea6ea6a76b7d0c"
                                          :git/url "https://github.com/hephaistox/auto-core"
                                          :hephaistox/dir "../auto_core"
                                          :hephaistox/url "https://github.com/hephaistox/auto-core"}
         com.github.seancorfield/next.jdbc {:mvn/version "1.4.72"}
         com.mysql/mysql-connector-j {:mvn/version "26.10.0"}
-        com.sun.mail/jakarta.mail {:mvn/version "1.6.8"}
+        com.sun.mail/jakarta.mail {:mvn/version "2.0.2"}
         http-kit/http-kit {:mvn/version "2.9.0"}
         metosin/jsonista {:mvn/version "1.1.1"}
         metosin/malli {:exclusions [fipp/fipp org.clojure/test.check]
