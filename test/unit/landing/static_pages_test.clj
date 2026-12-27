@@ -188,6 +188,30 @@
             :when (not (named used))]
       (is false (str (.getName css) ": nothing uses « " used " », remove its rules")))))
 
+;; A rule moving something on hover or by an animation, and the block that stops it.
+(deftest reduced-motion-stops-every-movement-test
+  ;; socle:REQ-ACC-018
+  (let [css (-> (str/join "\n"
+                          (map #(slurp (str "resources/public/css/" %)) ["custom.css" "home.css"]))
+                (str/replace #"(?s)/\*.*?\*/" "")
+                (str/replace #"(?s)@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*\s*\}" ""))
+        reduce-block #"(?s)@media \(prefers-reduced-motion: reduce\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}"
+        selectors (fn [text declaration]
+                    (set (for [[_ names body] (re-seq #"([^{}]+)\{([^{}]*)\}" text)
+                               :when (re-find declaration body)
+                               selector (str/split names #",")]
+                           (str/trim selector))))
+        stopped (str/join "\n" (map second (re-seq reduce-block css)))
+        moving (str/replace css reduce-block "")]
+    (testing "a displacement"
+      (is (seq (selectors moving #"(?m)^\s*transform:\s*(?!none)")))
+      (is (empty? (remove (selectors stopped #"transform:\s*none")
+                          (selectors moving #"(?m)^\s*transform:\s*(?!none)")))))
+    (testing "an animation"
+      (is (empty? (remove #(some (fn [s] (str/starts-with? % s))
+                                 (selectors stopped #"animation:\s*none"))
+                          (selectors moving #"(?m)^\s*animation:\s*(?!none)")))))))
+
 (deftest every-text-can-be-selected-test
   ;; socle:REQ-AFF-015: only a command's label may refuse it (the buttons of W3.CSS)
   (doseq [css ["components" "custom" "home" "inline"]]

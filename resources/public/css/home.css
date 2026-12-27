@@ -616,6 +616,7 @@
   .home a.home-jump,
   .home-question,
   .home a.home-tile--live,
+  .home a.home-tile--live .home-tile__tag i,
   .person-thumb img,
   .home a.home-button,
   .home a.home-button i {
@@ -628,6 +629,7 @@
   .home-question:hover,
   .home-block-link:hover .home-card,
   .home a.home-tile--live:hover,
+  .home a.home-tile--live:hover .home-tile__tag i,
   a.person-thumb:hover img,
   .home a.home-button:hover,
   .home a.home-button:hover i {
