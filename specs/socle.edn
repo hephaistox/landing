@@ -16,8 +16,8 @@
    {:titre "Déclaration d'accessibilité"
     :statut :tenue
     :preuve
-    "resources/public/{fr,en}/articles/accessibility.html : niveau AA visé, « partiellement conforme », défauts connus, contact et Défenseur des droits ; lien en pied de page. À rafraîchir : elle dit 32 pages contrôlées, audit.json en liste 36."
-    :le "2026-12-23"
+    "resources/public/{fr,en}/articles/accessibility.html : niveau AA visé, « partiellement conforme », défauts connus, contact et Défenseur des droits ; lien en pied de page. Elle dit 36 pages contrôlées, comme la mesure."
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "5edaa936ac73"}
@@ -373,8 +373,8 @@
    {:titre "Surveillance décrite"
     :statut :tenue
     :preuve
-    "EXPLOITATION.md « Disponibilité », que README.org range parmi les spécifications, et REQ-LND-017 : la vigie, son dépôt, ce qu'elle vérifie, chaque minute, mail après 3 minutes. Deux noms de secrets y sont périmés (#295)."
-    :le "2026-12-23"
+    "EXPLOITATION.md « Disponibilité », que README.org range parmi les spécifications, et REQ-LND-017 : la vigie, son dépôt, ce qu'elle vérifie, chaque minute, mail après 3 minutes."
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "32ff2f4986a3"}
@@ -656,8 +656,8 @@
    {:titre "Liste des traceurs"
     :statut :tenue
     :preuve
-    "about-site.html, fr et en : lang, theme, contact-draft et l'état de la démonstration, avec leur moment ; relu le 2026-12-24"
-    :le "2026-12-24"
+    "about-site.html, fr et en : lang, theme, contact-draft et l'état de la démonstration, avec leur moment ; relu le 2026-12-27"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "dc12f888aeef"}
@@ -717,7 +717,7 @@
            :le "2026-12-27"
            :lu "30b15f2a0159"}
     :raison
-    "Aucun composant tiers sur la page « Performances » ; elle n'utilise que 23 % du CSS qu'elle charge, comme les autres pages"
+    "Aucun composant tiers sur la page « Performances » ; elle n'utilise que 28 % du code qu'elle charge (23 % du CSS, 63 % du JavaScript), pour 70 % demandés"
     :lu "48d672f7c64e"}
    "REQ-PRF-009"
    {:titre "Couverture d'une mesure"
@@ -985,7 +985,7 @@
            :le "2026-12-27"
            :lu "aaec64d4ec98"}
     :raison
-    "Brouillon du formulaire de contact gardé dans l'onglet le temps d'un rechargement. La démonstration Monte-Carlo ne garde rien avant un geste du visiteur (REQ-LND-029)"
+    "Brouillon du formulaire de contact gardé dans l'onglet le temps d'un rechargement. État de la démonstration Monte-Carlo gardé dans le navigateur après un geste du visiteur, jamais avant (REQ-LND-029)"
     :lu "5cb45660f17c"}
    "REQ-TRC-002"
    {:titre "Mémorisation des préférences d'affichage"
@@ -1969,8 +1969,8 @@
    {:titre "Fichiers livrés sans donnée personnelle cachée"
     :statut :tenue
     :preuve
-    "Relecture du 2026-12-23 par exiftool de toutes les images de resources/public et d'assets : ni position, ni numéro d'appareil, ni nom de personne"
-    :le "2026-12-26"
+    "Relecture du 2026-12-27 par exiftool des images, des sons et des polices de resources/public, et des images de tools/images : ni position, ni numéro d'appareil, ni nom de personne"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "3acb97f39cb3"}
@@ -2029,8 +2029,8 @@
    {:titre "Ni test ni autre environnement livré"
     :statut :tenue
     :preuve
-    "build.clj : base de deps.edn avec le seul alias :env-prod ; check-jar! refuse un test ou un fichier de env/ dans le jar"
-    :le "2026-12-24"
+    "build.clj : base de deps.edn avec le seul alias :env-prod ; env/dev n'est que dans l'alias :env-dev ; check-jar! refuse un test dans le jar"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "6c2386e45e00"}
@@ -2041,8 +2041,8 @@
    {:titre "Preuve de chaque exigence tenue"
     :statut :tenue
     :preuve
-    "Relecture du 2026-12-24 des entrées reclassées ce jour : chaque test, étape ou fichier nommé existe ; les autres entrées portent la date de leur relecture"
-    :le "2026-12-24"
+    "Relecture du 2026-12-24 des entrées reclassées ce jour : chaque test, étape ou fichier nommé existe ; preuves inexactes relevées par l'audit du 2026-12-27 corrigées ce jour ; les autres entrées portent la date de leur relecture"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "1f35978f69a4"}
@@ -2137,8 +2137,8 @@
    {:titre "Pas de sources ni de fichiers de développement"
     :statut :tenue
     :preuve
-    "build.clj:check-jar! (jar-must-not-contain : sources, fragments, ClojureScript, cartes, tests, documents) fait échouer la construction du jar, celle de Clever comprise (clevercloud/build.sh) ; les originaux restent dans assets/, hors du jar"
-    :le "2026-12-26"
+    "build.clj:check-jar! (jar-must-not-contain : sources, ClojureScript, cartes, tests, documents) fait échouer la construction du jar, celle de Clever comprise (clevercloud/build.sh) ; les fragments (tools/fragments) et les originaux (tools/images) restent hors de resources/, donc du jar"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "e9a418d6d649"}
@@ -2442,8 +2442,8 @@
    {:titre "Pas d'information par la couleur seule"
     :statut :tenue
     :preuve
-    "custom.css souligne les liens du texte ; relecture du 2026-12-23 : erreurs de champ écrites, page en cours en gras, langue en cours soulignée"
-    :le "2026-12-23"
+    "custom.css souligne les liens du texte ; relecture du 2026-12-23 : erreurs de champ écrites, page en cours en gras, langue en cours nommée par la liste déroulante"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "58187015a878"}
@@ -2477,8 +2477,8 @@
    {:titre "Annonce des changements"
     :statut :tenue
     :preuve
-    "contacts.html, #contact-status en role=status ; copy-mail.js annonce « Adresse copiée » de même"
-    :le "2026-12-23"
+    "contacts.html, #contact-status en role=status ; copy-mail.js annonce « Adresse copiée » de même. Seul le message de page périmée, après un envoi, place aussi le focus sur son bouton Recharger"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "87494b425351"}
@@ -2611,8 +2611,8 @@
    {:titre "Animations réduites"
     :statut :tenue
     :preuve
-    "custom.css, chargé par toutes les pages : sous prefers-reduced-motion, ni animation ni agrandissement des portraits (a.person-thumb)"
-    :le "2026-12-24"
+    "custom.css, chargé par toutes les pages : sous prefers-reduced-motion, ni animation ni agrandissement des portraits (a.person-thumb) ; home.css arrête les siennes. static_pages_test.clj, reduced-motion-stops-every-movement-test"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "28039ec7f285"}
@@ -2752,7 +2752,7 @@
            :le "2026-12-27"
            :lu "ae349c787ae5"}
     :raison
-    "Les feuilles de style, communes à toutes les pages, ne gardent que des règles utilisées ; 28 à 35 % servent sur une page donnée, pour 70 % demandés"
+    "Les feuilles de style et la plupart des scripts sont communs aux pages, et aucune règle de style n'est inutilisée ; une page donnée utilise 28 à 35 % du code chargé (23 à 30 % du CSS, 47 à 72 % du JavaScript), pour 70 % demandés"
     :lu "16e85663647a"}
    "REQ-SWB-006"
    {:titre "Données affichées comme du texte"

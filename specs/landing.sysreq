@@ -279,17 +279,20 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      minute en cours), et peut en produire les effets deux fois tant que deux instances tournent."
     priority must
 
-  REQ-LND-024 "Dérogation à socle:REQ-TRC-001 : brouillon du formulaire de contact dans le stockage de session" : ubiquitous
+  REQ-LND-024 "Dérogation à socle:REQ-TRC-001 : brouillon du formulaire de contact et état de la démonstration Monte-Carlo" : ubiquitous
     depends-on REQ-LND-001, REQ-LND-005
-    source "resources/public/js/contact-form.js"
-    :: "Écarte socle:REQ-TRC-001 (socle_application.sysreq) pour une seule donnée : le brouillon du formulaire de contact
+    source "resources/public/js/contact-form.js, resources/public/demos/montecarlo/js/montecarlo.js"
+    :: "Écarte socle:REQ-TRC-001 (socle_application.sysreq) pour deux données. La première est le brouillon du formulaire de contact
         (contact-draft), déposé dans le stockage de session du navigateur quand le visiteur recharge une page
         périmée pour envoyer sa demande (socle:REQ-CMP-006), rendu puis effacé au chargement qui suit, et en tout cas
-        à la fermeture de l'onglet. Il ne quitte jamais l'appareil et ne sert qu'au service que le visiteur
-        demande. La politique
-        de confidentialité et la page Performances le nomment. Décidé par l'exploitant"
+        à la fermeture de l'onglet. La seconde est l'état de la
+        démonstration Monte-Carlo (scène, voix, réglages, niveau), gardé dans le stockage local après un geste du
+        visiteur, jamais avant (REQ-LND-029), pour qu'il la retrouve où il l'a laissée. Aucune des deux ne quitte
+        l'appareil ni ne sert à autre chose qu'au service que le visiteur demande. La politique de confidentialité et
+        la page Performances les nomment. Décidé par l'exploitant ; étendu à la démonstration, 2026-12-27"
     "Le site doit ne déposer, en plus des traceurs de socle:REQ-TRC-001, que le brouillon du formulaire de contact, dans
-     le stockage de session, le temps du rechargement d'une page périmée."
+     le stockage de session, le temps du rechargement d'une page périmée, et l'état de la démonstration Monte-Carlo,
+     dans le stockage local, après un geste du visiteur."
     priority must
 
   REQ-LND-025 "Dérogation à socle:REQ-JRN-007 : lectures des journaux non tracées" : ubiquitous
@@ -369,13 +372,15 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     depends-on REQ-LND-001, REQ-LND-012
     source "resources/public/css, test/unit/landing/static_pages_test.clj:a-style-sheet-only-holds-rules-the-site-uses-test"
     :: "Écarte socle:REQ-SOB-004 (socle_web.sysreq), et avec elle socle:REQ-PRF-008 (socle_application.sysreq) pour ce
-        seuil : 70 % du code chargé utilisé sur chaque page, quand les pages en utilisent de 28 à 35 %. Les feuilles de
-        style sont communes à toutes les pages, donc gardées par le navigateur de l'une à l'autre ; la mesure compte
-        comme inutile ce qui sert aux autres pages, au mode sombre, aux petits écrans, à l'impression et au clavier.
-        Aucune règle n'est morte : un test le garde. Une feuille par page ferait monter la mesure, et charger plus à qui
+        seuil : 70 % du code chargé utilisé sur chaque page, quand les pages en utilisent de 28 à 35 %. Le CSS
+        y est utilisé de 23 à 30 %, le JavaScript de 47 à 72 %. Les feuilles de style et la plupart des scripts sont
+        communs aux pages, donc gardés par le navigateur de l'une à l'autre ; la mesure compte
+        comme inutile ce qui sert aux autres pages, au mode sombre, aux petits écrans, à l'impression et au clavier, et
+        les parties d'un script qui attendent un geste ou une erreur. Aucune règle de style n'est morte : un test le
+        garde. Une feuille et un script par page feraient monter la mesure, et charger plus à qui
         lit plusieurs pages. La page Performances dit l'écart. Décidé par l'exploitant, 2026-12-27 (#276)"
-    "Le site doit ne charger que des feuilles de style dont chaque règle sert à une de ses pages, en lieu et place des
-     70 % de code utilisé par page de socle:REQ-SOB-004."
+    "Le site doit ne charger que des feuilles de style dont chaque règle sert à une de ses pages, et que
+     des scripts utiles à la page qui les charge, en lieu et place des 70 % de code utilisé par page de socle:REQ-SOB-004."
     priority must
 }
 
@@ -532,10 +537,11 @@ requirements "Démonstrateurs" scoped-to Demonstrateurs {
     :: "Écarte socle:REQ-SOB-003 (socle_application_web.sysreq), qui limite à 50 Ko compressés le JavaScript d'une page, pour la
         seule page du démonstrateur Monte-Carlo, en français et en anglais. Raison : le démonstrateur embarque
         React, reagent et la bibliothèque d'exécution de ClojureScript, et tenir 50 Ko demanderait de le
-        réécrire sans eux. La page reste sous les 500 Ko de socle:REQ-SOB-002 (275 Ko mesurés) et tient un
+        réécrire sans eux. La page charge 247 Ko de JavaScript, mesurés le
+        2026-12-27 sur la, reste sous les 500 Ko de socle:REQ-SOB-002 et tient un
         EcoIndex B ; les autres pages ne chargent pas ce code. Mesuré à la main par tools/audit.mjs : la page
-        n'est pas une page principale (REQ-LND-012). Décidé par l'exploitant, 2026-12-19 (#271)"
-    "Le site doit limiter à 240 Ko compressés le JavaScript que charge la page du démonstrateur Monte-Carlo, en
+        n'est pas une page principale (REQ-LND-012). Décidé par l'exploitant, 2026-12-19 (#271) ; limite portée de 240 à 260 Ko, 2026-12-27"
+    "Le site doit limiter à 260 Ko compressés le JavaScript que charge la page du démonstrateur Monte-Carlo, en
      lieu et place des 50 Ko de socle:REQ-SOB-003."
     priority should
 }

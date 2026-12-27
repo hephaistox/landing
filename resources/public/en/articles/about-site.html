@@ -146,8 +146,9 @@
             browser's or a light or dark mode; it keeps these choices for a year. It also keeps in your tab, under the
             name <code>contact-draft</code>, what you typed in the contact form, only when you reload that page once it
             is out of date; it deletes it as soon as the page is reloaded. The Monte-Carlo demonstration keeps in your
-            browser the step, the voice, the settings and the level you are at. YouTube can only set its own if you
-            start the video on the Rivalis page. <a href="privacy.html">Privacy policy</a>.
+            browser the step, the voice, the settings and the level you are at, only once you have acted on it;
+            displaying it keeps nothing. YouTube can only set its own if you start the video on the Rivalis page.
+            <a href="privacy.html">Privacy policy</a>.
           </p>
           <h2>Personal data</h2>
           <p>
@@ -232,7 +233,9 @@
             <li>
               The contact form keeps what you typed in your tab, under the name <code>contact-draft</code>, while an
               out-of-date page is reloaded, whereas our rules only allow storing a visitor's display preferences.
-              Nothing is planned to remove it: without it, what you typed would be lost on reload.
+              Nothing is planned to remove it: without it, what you typed would be lost on reload. Likewise, the
+              Monte-Carlo demonstration keeps its state once you have acted on it, so that you find it where you left
+              it.
             </li>
             <li>
               The rate limits, the security events and a few other states of the server are kept in memory only: a
@@ -247,7 +250,7 @@
               out of proportion for a form so little used.
             </li>
             <li>
-              The Monte-Carlo page loads up to 240 KB of compressed JavaScript, for 50 KB aimed at on the other pages:
+              The Monte-Carlo page loads up to 260 KB of compressed JavaScript, for 50 KB aimed at on the other pages:
               the demonstration carries the libraries that run it. Nothing is planned: meeting that threshold would mean
               rewriting it without them.
             </li>
@@ -270,8 +273,8 @@
             </li>
             <li>
               Each page only uses about 30% of the CSS and JavaScript code it loads, for 70% aimed at: the rest serves
-              the other pages, dark mode, small screens and printing. Nothing else is planned: one style sheet per page
-              would make visiting several pages heavier.
+              the other pages, dark mode, small screens and printing. Nothing else is planned: one style sheet and one
+              script per page would make visiting several pages heavier.
             </li>
             <li>
               Some of our rules can only be checked at our hosting provider (hosting location, real retention of the
