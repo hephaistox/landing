@@ -73,7 +73,7 @@ libraries:
 outillage:
   construction:     { lib: io.github.clojure/tools.build, version: "git, commit fixé dans deps.edn", portee: "alias :build" }
   testsParPropriete: { lib: org.clojure/test.check, version: "1.1.3", portee: "alias :test-clj" }
-  lintJsCss:        { lib: "npm @biomejs/biome, @wasm-fmt/shfmt", version: "2.6.11, 0.3.0", portee: "tools/scripts.mjs" }
+  lintJsCss:        { lib: "Biome, html-validate, shfmt et shellcheck, par auto-build", version: "celles d'auto-build", portee: "bb format, bb lint : JavaScript, styles, pages, scripts shell" }
   requetesDeTest:   { lib: ring/ring-mock, version: "0.6.2", portee: "alias :test-clj" }
   lanceurDeTests:   { lib: com.cognitect/test-runner, version: "git, commit fixé dans deps.edn", portee: "alias :clj-test-runner" }
   miseAJourDesDeps: { lib: com.github.liquidz/antq, version: "2.11.1276", portee: "alias :antq" }

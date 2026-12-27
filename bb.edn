@@ -1,12 +1,19 @@
-{:deps {com.github.hephaistox/auto-build {:git/sha "517da28997345100055ea311f9ef7019788dbf76"}}
+{:deps {com.github.hephaistox/auto-build {:git/sha "c2a24844598118862faaa73ab656dbd3b7eff3f0"}}
  :mvn/repos {"central" {:url "https://maven-central.storage-download.googleapis.com/maven2/"}
              "maven-central" {:url "https://repo1.maven.org/maven2/"}}
  :paths []
  :tasks
- {:init (def path
-          {:kind :application
-           :checks ["Commit validation" "Vulnerabilities" "Dependencies up to date" "Audit" "Links"]
-           :deploy "Deploy"})
+ {:init (do
+          ;; What is formatted and linted besides the Clojure code; the bundle of auto-sim, the icons and what auto-build
+          ;; gives are not ours to change
+          (def web
+            {:paths [".github" "clevercloud" "resources/public" "test" "tools"]
+             :exclude ["resources/public/demos/**" "resources/public/fontawesome/**"]})
+          (def path
+            {:kind :application
+             :checks
+             ["Commit validation" "Vulnerabilities" "Dependencies up to date" "Audit" "Links"]
+             :deploy "Deploy"}))
   :requires [[auto-build.os.exiting :refer [exit]] [auto-build.echo :refer [level1-header]]]
   audit
   {:doc
@@ -61,12 +68,10 @@
    :task (exit ((load-file "tools/docs.bb") level1-header))}
   format
   {:doc
-   "Put the fragments in the pages, then format the source code: Clojure, JavaScript, style sheets, shell scripts"
+   "Put the fragments in the pages, then format the source code: Clojure, JavaScript, style sheets, pages, shell scripts"
    :requires [[auto-build.tasks.formatting :as task-format]]
    :task (do (run 'update-website)
-             (let [code (task-format/format level1-header "." (current-task))]
-               (when-not (zero? code) (exit code))
-               (shell "node tools/scripts.mjs format")))}
+             (exit (task-format/format level1-header "." (current-task) web)))}
   gha {:doc "Every check, exactly what « Commit validation » runs: a new one is added here"
        :requires [[auto-build.tasks.gha :as gha]
                   [auto-build.echo :refer [level1-header]]
@@ -94,11 +99,9 @@
                                        :files ["src/landing/availability.clj"]
                                        :own-hosts ["hephaistox.fr"]})
                    exit)}
-  lint {:doc "Lint source code: Clojure, JavaScript, style sheets, shell scripts"
+  lint {:doc "Lint source code: Clojure, JavaScript, style sheets, pages, shell scripts"
         :requires [[auto-build.tasks.lint :as task-lint]]
-        :task (let [code (task-lint/lint level1-header ["src" "test" "tools"] "." (current-task))]
-                (when-not (zero? code) (exit code))
-                (shell "node tools/scripts.mjs lint"))}
+        :task (exit (task-lint/lint level1-header ["src" "test" "tools"] "." (current-task) web))}
   local
   {:doc
    "Trial by hand before delivering: the jar built as Clever Cloud does, on http://localhost:8080"

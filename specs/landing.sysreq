@@ -8,7 +8,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
 
   REQ-LND-001 "Conformité au socle commun et au socle web" : ubiquitous
     source "Constraint: Socle commun"
-    :: "Landing est une application web sans compte : socle_compte.sysreq et socle_app_installee.sysreq ne la
+    :: "Landing est une application web sans compte : socle_comptes.sysreq et socle_application_installee.sysreq ne la
         concernent pas. Toute exigence non tenue est une dérogation ci-dessous ou une story de landing.prd"
     "Le site doit respecter les exigences de socle_application_web.sysreq (auto-socle) et des fichiers qu'il inclut, sauf celles
      que ses dérogations écartent."
@@ -29,7 +29,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-003 "Langues du site" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/language.cljc:languages"
-    :: "Paramètres que socle_web.sysreq laisse à l'application (socle:REQ-LAN-001) : les visiteurs d'Hephaistox sont
+    :: "Paramètres que socle_application_web.sysreq laisse à l'application (socle:REQ-LAN-001) : les visiteurs d'Hephaistox sont
         surtout francophones, l'anglais sert les partenaires et candidats étrangers"
     "Le site doit être proposé en français et en anglais, le français étant sa langue par défaut."
     priority must
@@ -37,7 +37,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-004 "Sonde de disponibilité du site" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/endpoints/ping.clj:ping-route"
-    :: "Paramètres que socle_commun.sysreq laisse à l'application (socle:REQ-EXP-009, socle:REQ-SEC-006 à 008)"
+    :: "Paramètres que socle_application.sysreq laisse à l'application (socle:REQ-EXP-009, socle:REQ-SEC-006 à 008)"
     "Le site doit exposer sa sonde de disponibilité à l'adresse /ping, qui répond pong, et en refuser au-delà de
      3 interrogations en 7 secondes par adresse IP."
     priority must
@@ -45,7 +45,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-005 "Envoi du formulaire de contact" : ubiquitous
     depends-on REQ-LND-001
     source "resources/public/js/contact-form.js"
-    :: "Paramètres que socle_web.sysreq laisse à l'application (socle:REQ-SWB-018) ; le piège à robots du formulaire
+    :: "Paramètres que socle_application_web.sysreq laisse à l'application (socle:REQ-SWB-018) ; le piège à robots du formulaire
         (socle:REQ-SWB-017) est son champ caché check_field, dont ni le nom ni le libellé n'appellent le remplissage
         automatique d'un navigateur. Le serveur passe à la page ses réglages (landing.page-settings) :
         LANDING_CONTACT_TIMEOUT_MS, LANDING_CONTACT_RETRIES, LANDING_CONTACT_RETRY_DELAY_MS. Vérifiée hors test : à la
@@ -222,7 +222,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-018 "Dérogation à socle:REQ-SEC-020 : vue réservée ouverte par un mot de passe" : ubiquitous
     depends-on REQ-LND-001, REQ-LND-015
     source "src/landing/endpoints/stats.clj"
-    :: "Écarte socle:REQ-SEC-020 (socle_commun.sysreq), qui réserve les fonctions d'exploitation aux utilisateurs
+    :: "Écarte socle:REQ-SEC-020 (socle_application.sysreq), qui réserve les fonctions d'exploitation aux utilisateurs
         connectés d'une liste, sans mot de passe. Raison : landing n'a pas de compte, et en créer pour sa seule
         fonction d'exploitation, la vue des comptes de fréquentation, serait disproportionné. À la place : un
         mot de passe fixé par configuration (LANDING_STATS_PASSWORD), demandé par l'invite du navigateur ; sans
@@ -235,7 +235,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-019 "Dérogation à socle:REQ-JRN-008 : journaux gardés par l'hébergeur seul" : ubiquitous
     depends-on REQ-LND-001
     source "EXPLOITATION.md"
-    :: "Écarte socle:REQ-JRN-008 (socle_commun.sysreq), qui veut des journaux qu'aucun utilisateur ni traitement ne
+    :: "Écarte socle:REQ-JRN-008 (socle_application.sysreq), qui veut des journaux qu'aucun utilisateur ni traitement ne
         peut modifier avant leur terme. Raison : les journaux de landing sont ceux de l'hébergeur, gardés 7 jours,
         dont la documentation ne dit pas comment ils sont protégés ; en tenir une copie infalsifiable ailleurs
         est disproportionné pour un site sans compte. Décidé par l'exploitant"
@@ -259,7 +259,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-021 "Dérogation à socle:REQ-CMP-001 et socle:REQ-CMP-008 : état d'exploitation gardé en mémoire" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/endpoints/contact.clj, src/landing/limits.clj, src/landing/security.clj, src/landing/vigie.clj, src/landing/stats.clj, src/landing/js_errors.clj"
-    :: "Écarte socle:REQ-CMP-001 et socle:REQ-CMP-008 (socle_commun.sysreq) pour un état qui ne sert qu'à l'exploitation et
+    :: "Écarte socle:REQ-CMP-001 et socle:REQ-CMP-008 (socle_application.sysreq) pour un état qui ne sert qu'à l'exploitation et
         que perdre ne fait perdre aucune donnée : les clés qui reconnaissent une demande renvoyée (une heure,
         REQ-CTC-013), le plafond des accusés de réception (24 heures, un hachage de l'adresse e-mail), les
         compteurs des limites de débit, les événements de sécurité et l'heure de la dernière alerte, le dernier
@@ -279,21 +279,10 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      minute en cours), et peut en produire les effets deux fois tant que deux instances tournent."
     priority must
 
-  REQ-LND-022 "Dérogation à socle:REQ-CHD-002 : la déployée sans attendre les tests" : ubiquitous
-    depends-on REQ-LND-001
-    source ".github/workflows/deploy.yml"
-    :: "Écarte socle:REQ-CHD-002 (socle_commun.sysreq), et socle:REQ-CHD-010 de même, pour la seulement : l'hébergeur construit
-        et déploie la branche la dès qu'elle est poussée, avant la fin de « Commit validation » et de Links. La production, elle, ne reçoit un commit
-        que par Deploy, qui exige cette validation. À lever quand le jar construit et contrôlé par la chaîne sera
-        celui qui est déployé (issues #225 et #226)"
-    "Le site doit n'exiger la réussite des tests qu'avant la production, tant que l'hébergeur déploie la à chaque
-     push."
-    priority must
-
   REQ-LND-024 "Dérogation à socle:REQ-TRC-001 : brouillon du formulaire de contact dans le stockage de session" : ubiquitous
     depends-on REQ-LND-001, REQ-LND-005
     source "resources/public/js/contact-form.js"
-    :: "Écarte socle:REQ-TRC-001 (socle_web.sysreq) pour une seule donnée : le brouillon du formulaire de contact
+    :: "Écarte socle:REQ-TRC-001 (socle_application.sysreq) pour une seule donnée : le brouillon du formulaire de contact
         (contact-draft), déposé dans le stockage de session du navigateur quand le visiteur recharge une page
         périmée pour envoyer sa demande (socle:REQ-CMP-006), rendu puis effacé au chargement qui suit, et en tout cas
         à la fermeture de l'onglet. Il ne quitte jamais l'appareil et ne sert qu'au service que le visiteur
@@ -306,7 +295,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-025 "Dérogation à socle:REQ-JRN-007 : lectures des journaux non tracées" : ubiquitous
     depends-on REQ-LND-001, REQ-LND-019
     source "EXPLOITATION.md"
-    :: "Écarte socle:REQ-JRN-007 (socle_commun.sysreq) pour sa seconde moitié : la lecture des journaux est réservée aux
+    :: "Écarte socle:REQ-JRN-007 (socle_application.sysreq) pour sa seconde moitié : la lecture des journaux est réservée aux
         membres de l'organisation chez l'hébergeur (l'exploitant seul), mais l'hébergeur ne trace pas chaque
         lecture. Raison : les journaux sont ceux de l'hébergeur (REQ-LND-019), gardés 7 jours, ne contiennent
         aucun contenu de demande (socle:REQ-JRN-004), et une seule personne peut les lire"
@@ -342,17 +331,15 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      sous-titres de sa vidéo n'ont pas été vérifiés, tant que cet audit ne l'a pas été."
     priority must
 
-  REQ-LND-029 "Dérogation à socle:REQ-TRC-001 : état de la démonstration Monte-Carlo gardé dès l'affichage" : ubiquitous
+  REQ-LND-029 "Rien de gardé par la démonstration Monte-Carlo sans geste du visiteur" : unwanted
     depends-on REQ-LND-001, REQ-DEM-001
     source "resources/public/demos/montecarlo/js/montecarlo.js"
-    :: "Écarte socle:REQ-TRC-001 (socle_web.sysreq) pour une seule donnée : l'état de la démonstration (scène, voix,
-        réglages, niveau), que le code d'auto-sim écrit dans le stockage local dès que la page s'affiche, avant
-        toute action du visiteur. Il ne quitte jamais l'appareil et n'identifie personne ; la politique de
-        confidentialité et la page Performances le disent. À retirer quand
-        https://github.com/hephaistox/auto-sim/issues/100 sera corrigée et la version corrigée livrée ici. Décidé par
-        l'exploitant, 2026-12-24"
-    "Le site doit ne déposer, en plus des traceurs de socle:REQ-TRC-001 et de REQ-LND-024, que l'état de la
-     démonstration Monte-Carlo, dans le stockage local, et sur la page de cette démonstration seulement."
+    :: "Précise socle:REQ-TRC-001 (socle_application.sysreq) pour l'état de la démonstration (scène, voix, réglages,
+        niveau) : le visiteur le choisit, et le retrouve à son retour. Il ne quitte jamais l'appareil et n'identifie
+        personne ; la politique de confidentialité le dit. Vérifiée hors test : par auto-sim, qui l'essaie dans un
+        navigateur (auto-sim:REQ-UI-022)"
+    "Si le visiteur n'a encore actionné aucune commande de la démonstration Monte-Carlo, alors le site ne doit rien
+     garder de cette démonstration dans son navigateur."
     priority must
 
   REQ-LND-030 "Dérogation à socle:REQ-SEC-013 : refus du serveur HTTP journalisés sans leur source" : unwanted
@@ -528,7 +515,7 @@ requirements "Démonstrateurs" scoped-to Demonstrateurs {
   REQ-DEM-003 "Dérogation à socle:REQ-SOB-003 : poids du JavaScript de la page Monte-Carlo" : ubiquitous
     depends-on REQ-DEM-002, REQ-LND-001
     source "resources/public/fr/articles/montecarlo.html"
-    :: "Écarte socle:REQ-SOB-003 (socle_web.sysreq), qui limite à 50 Ko compressés le JavaScript d'une page, pour la
+    :: "Écarte socle:REQ-SOB-003 (socle_application_web.sysreq), qui limite à 50 Ko compressés le JavaScript d'une page, pour la
         seule page du démonstrateur Monte-Carlo, en français et en anglais. Raison : le démonstrateur embarque
         React, reagent et la bibliothèque d'exécution de ClojureScript, et tenir 50 Ko demanderait de le
         réécrire sans eux. La page reste sous les 500 Ko de socle:REQ-SOB-002 (275 Ko mesurés) et tient un

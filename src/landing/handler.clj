@@ -18,6 +18,7 @@
    [landing.language                  :refer [pick-lang]]
    [landing.limits                    :as limits]
    [landing.preferences               :refer [preferences-route]]
+   [landing.published                 :as published]
    [landing.security                  :as security]
    [landing.stats                     :as stats]
    [landing.vigie                     :as vigie]
@@ -61,26 +62,36 @@
   header of our response. Anything outside the shape 404s instead."
   #"^[A-Za-z0-9._-]+$")
 
+(def ^:private query-re
+  "Shape a query string must have to follow a redirect: what a form or a campaign link writes."
+  #"^[A-Za-z0-9._~&=%+-]*$")
+
+(defn- redirect-query
+  "`?` and the query string of `req`, to follow a redirect; nothing without one."
+  [{:keys [query-string]}]
+  (when (seq query-string) (str "?" query-string)))
+
 (defn legacy-articles-route
-  "Rewrite legacy `/articles/<slug>` URLs (no language prefix) to
-  `/<lang>/articles/<slug>.html`. Only matches a single path segment
-  so `/articles/foo/bar` is *not* silently rewritten to a non-existent
-  resource, and only a `legacy-slug-re` slug is redirected at all."
+  "Rewrite legacy `/articles/<slug>` URLs (no language prefix) to `/<lang>/articles/<slug>.html`, query string kept
+  (socle:REQ-LAN-003). Only matches a single path segment, so `/articles/foo/bar` is *not* silently rewritten, and only
+  a slug of `legacy-slug-re` that names a page published today, with a query string of `query-re`, is redirected: any
+  other is « page not found »."
   [prefix]
-  [(str prefix "/:slug")
-   {:get {:handler (fn [{:keys [path-params]
-                         :as req}]
-                     (let [slug (str (:slug path-params))]
-                       (if (re-matches legacy-slug-re slug)
-                         {:status 301
-                          :headers (assoc varies-with-visitor
-                                          "Location"
-                                          (str "/"
-                                               (pick-lang req)
-                                               "/articles/"
-                                               slug
-                                               (when-not (str/ends-with? slug ".html") ".html")))}
-                         (not-found-for-lang req (pick-lang req)))))}}])
+  (let [redirect (fn [{:keys [path-params query-string]
+                       :as req}]
+                   (let [slug (str/replace (str (:slug path-params)) #"\.html$" "")
+                         lang (pick-lang req)
+                         page (str "/" lang "/articles/" slug ".html")]
+                     (if (and (re-matches legacy-slug-re slug)
+                              (re-matches query-re (str query-string))
+                              (published/published? page))
+                       {:status 301
+                        :headers
+                        (assoc varies-with-visitor "Location" (str page (redirect-query req)))}
+                       (not-found-for-lang req lang))))]
+    [(str prefix "/:slug")
+     {:get {:handler redirect}
+      :head {:handler redirect}}]))
 
 (defn lang-fallback-handler
   "When the request path is `/fr/...` or `/en/...` but no resource matched,
@@ -256,15 +267,6 @@
   starting with `//` would be read by a browser as another site's address, and a `%` sequence is nothing
   a page of the site is named with: neither is ever redirected."
   #"^/(?:[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*/?)?$")
-
-(def ^:private query-re
-  "Shape a query string must have to follow a redirect: what a form or a campaign link writes."
-  #"^[A-Za-z0-9._~&=%+-]*$")
-
-(defn- redirect-query
-  "`?` and the query string of `req`, to follow a redirect; nothing without one."
-  [{:keys [query-string]}]
-  (when (seq query-string) (str "?" query-string)))
 
 (defn- may-redirect?
   "Whether the address of `req` may be copied into a redirection: its path (`site-path-re`) and its query string

@@ -135,12 +135,58 @@
 
 (deftest a-title-in-another-language-says-it-test
   ;; socle:REQ-ACC-011: a screen reader reads it with that language's voice
-  (let [page #(slurp (str "resources/public/" % "/articles/publications.html"))]
+  (let [page
+        #(str/replace (slurp (str "resources/public/" % "/articles/publications.html")) #"\s+" " ")]
     (doseq [title ["A memetic algorithm for the job-shop"
                    "An MILP for scheduling problems"
                    "European Journal of Operational Research"]]
-      (is (re-find (re-pattern (str "lang=\"en\">" title)) (page "fr")) title))
-    (is (re-find #"lang=\"fr\">Le problème de jobshop" (page "en")))))
+      (is (re-find (re-pattern (str "lang=\"en\" ?> ?" title)) (page "fr")) title))
+    (is (re-find #"lang=\"fr\" ?> ?Le problème de jobshop" (page "en")))))
+
+(deftest links-to-another-application-are-announced-test
+  ;; socle:REQ-TRC-006: an icon (class `opens-app`) and a text read by screen readers
+  (doseq [f (pages)
+          [_ attrs inner] (re-seq #"(?s)<a\b([^>]*\bhref=\"(?:mailto|tel):[^>]*)>(.*?)</a\s*>"
+                                  (slurp f))]
+    (testing (str (.getPath f) attrs)
+      (is (re-find #"\bclass=\"opens-app\b" attrs) "has the icon")
+      (is (str/includes? inner "class=\"ext-note\"") "has the text for screen readers"))))
+
+(deftest a-demonstrator-says-what-it-shows-without-javascript-test
+  ;; socle:REQ-SOB-001
+  (doseq [lang ["fr" "en"]
+          :let [html (slurp (str "resources/public/" lang "/articles/montecarlo.html"))
+                fallback (second (re-find #"(?s)<noscript\s*>(.*?)</noscript\s*>" html))]]
+    (testing lang
+      (is (re-find (re-pattern (str "images/preview/montecarlo-" lang "\\.png")) (str fallback)))
+      (is (re-find #"alt=\"[^\"]{40,}\"" (str fallback)) "the image is described")
+      (is (<= 3 (count (re-seq #"<p\b" (str fallback)))) "a short text says what it shows"))))
+
+(deftest a-style-sheet-only-holds-rules-the-site-uses-test
+  ;; socle:REQ-SOB-004: W3.CSS is reduced, and stays so
+  (let [read-all (fn [dir re]
+                   (->> (file-seq (io/file dir))
+                        (filter #(re-find re (.getPath %)))
+                        (map slurp)))
+        named (->> (concat (map slurp (pages))
+                           (read-all "resources/public/js" #"\.js$")
+                           (read-all "resources/public/demos" #"\.js$")
+                           (read-all "src" #"\.cljc?$")
+                           [((requiring-resolve 'landing.preferences/stamp)
+                             "<!-- PREFERENCES -->"
+                             "/fr/index.html"
+                             "fr"
+                             :auto)])
+                   (mapcat #(re-seq #"[\w-]+" %))
+                   set)]
+    (doseq [css (file-seq (io/file "resources/public/css"))
+            :when (.isFile css)
+            :let [rules (-> (slurp css)
+                            (str/replace #"(?s)/\*.*?\*/" "")
+                            (str/replace #"\{[^{}]*\}" "{}"))]
+            [_ used] (re-seq #"[.#]([A-Za-z_][\w-]*)" rules)
+            :when (not (named used))]
+      (is false (str (.getName css) ": nothing uses « " used " », remove its rules")))))
 
 (deftest every-text-can-be-selected-test
   ;; socle:REQ-AFF-015: only a command's label may refuse it (the buttons of W3.CSS)

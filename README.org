@@ -26,8 +26,8 @@ bb demos latest        # replace the Monte-Carlo demonstrator by auto-sim's last
 
 # Tests and quality
 bb test                # Clojure tests
-bb format              # fragments in the pages, then zprint, Biome (JavaScript, style sheets) and shfmt
-bb lint                # clj-kondo, Biome, shfmt and shellcheck (to install: brew install shellcheck)
+bb format              # fragments in the pages, then zprint, and auto-build for JavaScript, style sheets, pages and shell scripts
+bb lint                # clj-kondo, and auto-build for the rest (to install: brew install shellcheck)
 bb deps-used           # a delivered dependency the code does not use
 bb resources           # a delivered font, image or recording ASSETS.md does not name
 bb bp                  # fast tests, before a push: bb format, bb lint, bb test

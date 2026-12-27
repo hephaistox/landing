@@ -49,7 +49,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
   // (REQ-LND-001, 002, 019, 020, 022), les pages principales que mesure l'Audit (REQ-LND-012, audit.json) et les
   // sites déclarés à `bb links` (REQ-LND-013, links-ignore.edn).
   system Landing :: "Site hephaistox.fr : pages FR/EN et formulaire de contact"
-        satisfies [REQ-LND-001, REQ-LND-002, REQ-LND-012, REQ-LND-013, REQ-LND-019, REQ-LND-020, REQ-LND-022] {
+        satisfies [REQ-LND-001, REQ-LND-002, REQ-LND-012, REQ-LND-013, REQ-LND-019, REQ-LND-020] {
 
     boundedContext LangueEtAdresses         :: "Langue du visiteur, redirections, une adresse par page"
     boundedContext Contact                  :: "Demandes de contact : validation, enregistrement, notification, effacement"
