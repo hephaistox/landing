@@ -353,6 +353,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      journaliser ce refus sans sa source ni son point d'entrée."
     priority must
 
+  // avis : accord 2026-12-27 3c2828932b4a
   REQ-LND-031 "Étiquettes des listes de l'en-tête non affichées" : ubiquitous
     depends-on REQ-LND-001
     source "src/landing/preferences.clj:texts, resources/public/css/custom.css"
