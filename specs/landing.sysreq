@@ -363,6 +363,19 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     "Le site doit donner aux listes du mode d'affichage et de la langue une étiquette lue par les lecteurs d'écran, sans
      l'afficher, et nommer dans chaque choix le mode ou la langue."
     priority must
+
+  REQ-LND-032 "Dérogation à socle:REQ-SOB-004 : part du code chargé réellement utilisée" : ubiquitous
+    depends-on REQ-LND-001, REQ-LND-012
+    source "resources/public/css, test/unit/landing/static_pages_test.clj:a-style-sheet-only-holds-rules-the-site-uses-test"
+    :: "Écarte socle:REQ-SOB-004 (socle_web.sysreq), et avec elle socle:REQ-PRF-008 (socle_application.sysreq) pour ce
+        seuil : 70 % du code chargé utilisé sur chaque page, quand les pages en utilisent de 28 à 35 %. Les feuilles de
+        style sont communes à toutes les pages, donc gardées par le navigateur de l'une à l'autre ; la mesure compte
+        comme inutile ce qui sert aux autres pages, au mode sombre, aux petits écrans, à l'impression et au clavier.
+        Aucune règle n'est morte : un test le garde. Une feuille par page ferait monter la mesure, et charger plus à qui
+        lit plusieurs pages. La page Performances dit l'écart. Décidé par l'exploitant, 2026-12-27 (#276)"
+    "Le site doit ne charger que des feuilles de style dont chaque règle sert à une de ses pages, en lieu et place des
+     70 % de code utilisé par page de socle:REQ-SOB-004."
+    priority must
 }
 
 // -----------------------------------------------------------------------------

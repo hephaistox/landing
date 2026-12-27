@@ -710,16 +710,15 @@
     :lu "8239acaec79c"}
    "REQ-PRF-008"
    {:titre "Page exemplaire"
-    :statut :ecart
-    :issue 276
+    :statut :derogation
+    :par "REQ-LND-032"
     :le "2026-12-27"
-    :lu "48d672f7c64e"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "1b68feb58a8b"}
-    :detail
-    "Aucun composant tiers, mais la page elle-même utilise 23 % du CSS et 63 % du JavaScript qu'elle charge pour 70 % affichés (audit du 2026-12-27)"
-    :raison "La page « Performances » respecte ses propres seuils et ne charge aucun tiers"}
+    :raison
+    "Aucun composant tiers sur la page « Performances » ; elle n'utilise que 23 % du CSS qu'elle charge, comme les autres pages"
+    :lu "48d672f7c64e"}
    "REQ-PRF-009"
    {:titre "Couverture d'une mesure"
     :statut :tenue
@@ -2741,17 +2740,15 @@
   "socle_web.sysreq"
   {"REQ-SOB-004"
    {:titre "Code chargé utile"
-    :statut :ecart
-    :issue 276
+    :statut :derogation
+    :par "REQ-LND-032"
     :le "2026-12-27"
-    :lu "16e85663647a"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "87bbde3400b9"}
-    :detail
-    "De 28 à 35 % du code chargé est utilisé sur les pages principales (audit du 2026-12-27), pour 70 % demandés. W3.CSS est réduite aux règles utilisées ; le reste sert à une autre page, au mode sombre, aux petits écrans, à l'impression ou au clavier, que la mesure ne voit pas"
     :raison
-    "Chaque page utilise au moins 70 % du code qu'elle charge, mesuré sur la version de production, JavaScript compilé et minifié"}
+    "Les feuilles de style, communes à toutes les pages, ne gardent que des règles utilisées ; 28 à 35 % servent sur une page donnée, pour 70 % demandés"
+    :lu "16e85663647a"}
    "REQ-SWB-006"
    {:titre "Données affichées comme du texte"
     :statut :tenue
