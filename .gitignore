@@ -11,6 +11,7 @@
 **/.clever.json
 **/tmp
 **/target
+**/.shadow-cljs
 
 ### Intellij
 .idea/

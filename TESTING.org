@@ -52,6 +52,8 @@ Expected log: =Webserver started on http://localhost:8081= (env var must overrid
 - [ ] =curl -sI $BASE/articles/rivalis= → 301 to =/fr/articles/rivalis.html= (or =/en/...= depending on cookie)
 - [ ] =curl -sI $BASE/articles/projets.html= → 301 to the same =.html= URL, no double suffix
 - [ ] =curl -sI -b 'lang=en' $BASE/articles/rivalis= → 301 to =/en/articles/rivalis.html=
+- [ ] =curl -sI '$BASE/articles/rivalis?utm_source=mail'= → 301 to the same page, =?utm_source=mail= kept
+- [ ] =curl -sI $BASE/articles/does-not-exist= → 404, no =Location=
 
 ** B4. Missing pages return a real 404 (no silent redirect)
 - [ ] =curl -sI $BASE/fr/articles/does-not-exist.html= → 404, body =Page introuvable=

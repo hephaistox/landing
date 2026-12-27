@@ -87,6 +87,22 @@
                           {:headers {"cookie" "lang=en"}
                            :path-params {:slug "rivalis"}})
                (get-in [:headers "Location"])))))
+  (testing "keeps the query string of a campaign link"
+    (is (= "/fr/articles/rivalis.html?utm_source=mail"
+           (-> (get-route (sut/legacy-articles-route "/articles")
+                          {:path-params {:slug "rivalis"}
+                           :query-string "utm_source=mail"})
+               (get-in [:headers "Location"])))))
+  (testing "a query string of another shape, or a page that does not exist, is not redirected"
+    (doseq [req [{:path-params {:slug "rivalis"}
+                  :query-string "a=\"<b>"}
+                 {:path-params {:slug "no-such-page"}}
+                 {:path-params {:slug ".html"}}]
+            :let [resp (get-route (sut/legacy-articles-route "/articles") req)]]
+      (is (= 404 (:status resp)) (pr-str req))
+      (is (nil? (get-in resp [:headers "Location"])))))
+  (testing "a HEAD is answered as the GET"
+    (is (= 301 (:status ((sut/handler) (mock/request :head "/articles/rivalis"))))))
   (testing "a slug carrying control characters never reaches the Location header"
     ;; reitit percent-decodes the path param, so `%0d%0a` arrives as a real CRLF; http-kit writes
     ;; header values as given, and the attacker's line would become a header of our response
@@ -550,7 +566,7 @@
     (doseq [lang ["fr" "en"]
             page ["index.html" "articles/contacts.html" "articles/legal-notice.html" "404.html"]
             :let [body (body-string (:body (h (mock/request :get (str "/" lang "/" page)))))]]
-      (is (str/includes? body "articles/about-site.html\">Performance") (str lang "/" page)))))
+      (is (re-find #"articles/about-site\.html\"\s*>Performance" body) (str lang "/" page)))))
 
 (deftest api-docs-only-in-development-and-acceptance-test
   (is (sut/api-docs? :dev nil) "development")

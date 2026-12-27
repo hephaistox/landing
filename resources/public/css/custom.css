@@ -18,9 +18,6 @@ html {
     background-color: #444444 !important;
     color: #ffffff;
   }
-  :where(html:not([data-theme])) .fill-bg-color {
-    fill: #111111 !important;
-  }
 }
 /* the same, when the visitor chose dark mode */
 :where(html[data-theme="dark"]) body,
@@ -34,9 +31,6 @@ html {
   background-color: #444444 !important;
   color: #ffffff;
 }
-:where(html[data-theme="dark"]) .fill-bg-color {
-  fill: #111111 !important;
-}
 
 @media (prefers-color-scheme: light) {
   :where(html:not([data-theme])) body,
@@ -45,9 +39,6 @@ html {
     color: #111111 !important;
     background-color: #ffffff !important;
   }
-  :where(html:not([data-theme])) .fill-bg-color {
-    fill: #ffffff !important;
-  }
 }
 /* the same, when the visitor chose light mode */
 :where(html[data-theme="light"]) body,
@@ -55,9 +46,6 @@ html {
 :where(html[data-theme="light"]) .force-bg {
   color: #111111 !important;
   background-color: #ffffff !important;
-}
-:where(html[data-theme="light"]) .fill-bg-color {
-  fill: #ffffff !important;
 }
 
 @keyframes heartbeat {
@@ -482,6 +470,24 @@ a.external::after {
   }
 }
 
+/* A link that opens another application, the mail program or the phone: its icon, as text, not as an emoji. */
+a.opens-app::after {
+  content: "\2709\FE0E";
+  margin-left: 0.25em;
+  font-size: 0.85em;
+}
+a.opens-app[href^="tel:"]::after {
+  content: "\260E\FE0E";
+}
+@supports (content: "\2709" / "") {
+  a.opens-app::after {
+    content: "\2709\FE0E" / "";
+  }
+  a.opens-app[href^="tel:"]::after {
+    content: "\260E\FE0E" / "";
+  }
+}
+
 /* A card that leads to another site: its arrow in the bottom right corner, by « Voir le site », not left alone
    on a line of its own under the text. */
 a.external.w3-card {
@@ -612,13 +618,6 @@ a.external.w3-card::after {
   white-space: nowrap;
 }
 
-/* The bar of the language links and of the display mode list lets their focus outline show whole: w3 cuts
-   what leaves a bar, its clearfix already holds the floats (socle:REQ-AFF-009). */
-#header .w3-bar,
-#main-header .w3-bar {
-  overflow: visible;
-}
-
 /* Without JavaScript, « Open the menu » goes to #menu-sidebar. */
 #menu-sidebar:target {
   display: block;
@@ -707,15 +706,8 @@ h5 {
 h6 {
   font-size: 1rem;
 }
-
-.w3-tiny {
-  font-size: 0.625rem !important;
-}
 .w3-small {
   font-size: 0.75rem !important;
-}
-.w3-medium {
-  font-size: 0.9375rem !important;
 }
 .w3-large {
   font-size: 1.125rem !important;

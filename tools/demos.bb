@@ -6,7 +6,7 @@
 ;; downloads without a token. The files of `public/demos/montecarlo/**` are copied as they are, the version is
 ;; written in ASSETS.md; commit the result. `bb demos path/to/demo-montecarlo-<version>.jar` takes a jar built
 ;; locally (`bb webjar <version>` in auto-sim) instead, to try a version before it is published.
-;; `bb demos latest` takes the last version published, as `bb deps` does each week (socle:REQ-MAJ-001).
+;; `bb demos latest` takes the last final version published, unless a later candidate is delivered, as `bb deps` does each week (socle:REQ-MAJ-001).
 ;; `bb demos --check`, in `bb gha`: writes nothing, fails when the files are not those of the release ASSETS.md names
 ;; (socle:REQ-LIV-007).
 
@@ -78,6 +78,12 @@
 
 (defn delivered-version [] (second (re-find version-re (slurp "ASSETS.md"))))
 
+(defn version-key
+  "What orders two versions: a candidate, `0.1.7-rc.1`, comes before its final version, `0.1.7`."
+  [version]
+  (let [[_ a b c rc] (re-matches #"(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?" (str version))]
+    (when a (conj (mapv parse-long [a b c]) (if rc (parse-long rc) Long/MAX_VALUE)))))
+
 (defn latest-version
   "The last version auto-sim published, read from the tags of its repository."
   []
@@ -127,5 +133,7 @@
       latest (when (= "latest" arg) (latest-version))]
   (cond
     (= "--check" arg) (check!)
-    (and latest (= latest (delivered-version))) (println "The demonstrator is at its last version," latest)
-    :else (update! (or latest arg))))
+    (and latest (>= (compare (version-key latest) (version-key (delivered-version))) 0) (not= latest (delivered-version)))
+    (update! latest)
+    latest (println "The demonstrator is up to date," (delivered-version) "- last final version published," latest)
+    :else (update! arg)))

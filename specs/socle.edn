@@ -39,8 +39,8 @@
    {:titre "Mode automatique"
     :statut :tenue
     :preuve
-    "Sans attribut data-theme, les feuilles suivent prefers-color-scheme (resources/public/css/components.css:23) ; js/theme.js retire l'attribut en mode automatique."
-    :le "2026-12-23"
+    "Sans attribut data-theme, les feuilles suivent prefers-color-scheme (resources/public/css/custom.css) ; js/preferences.js retire l'attribut en mode automatique."
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "5b2829473ba1"}
@@ -630,40 +630,6 @@
            :lu "89f7a7b0e59c"}
     :raison "Chaque page affiche « © », l'année en cours et le titulaire des droits"
     :lu "f8ccbc66fb30"}
-   "REQ-LIV-001"
-   {:titre "Pas de sources ni de fichiers de développement"
-    :statut :tenue
-    :preuve
-    "build.clj:check-jar! (jar-must-not-contain : sources, fragments, ClojureScript, cartes, tests, documents) fait échouer la construction du jar, celle de Clever comprise (clevercloud/build.sh) ; les originaux restent dans assets/, hors du jar"
-    :le "2026-12-26"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "e9a418d6d649"}
-    :raison
-    "Aucun fichier source ni de développement n'est installé, et la chaîne refuse une version qui en contient"
-    :lu "061c83ce2c40"}
-   "REQ-LIV-002"
-   {:titre "Pas d'asset inutilisé"
-    :statut :tenue
-    :preuve
-    "delivered_files_test.clj:every-published-file-is-cited-test ; build.clj:drop-unnamed-originals! ; les voix du démonstrateur, exemptées du test, sont nommées par son code."
-    :le "2026-12-26"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "e9c5f0076cc5"}
-    :raison "Aucun fichier inutilisé n'est déployé"
-    :lu "d0f81abbccd1"}
-   "REQ-LIV-004"
-   {:titre "Pas de fonction de test en production"
-    :statut :tenue
-    :preuve
-    "handler_test.clj:api-docs-only-in-development-and-acceptance-test ; Deploy refuse une production avec /api ou l'horloge décalée ; /version de production relu le 2026-12-23 : api-docs false, clock system."
-    :le "2026-12-26"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "e6eed4fedcd0"}
-    :raison "La production n'a ni fonction de test, ni compte ou accès de développement"
-    :lu "e451ce07ced2"}
    "REQ-PRF-001"
    {:titre "Accès à la page « Performances »"
     :statut :tenue
@@ -724,8 +690,8 @@
    {:titre "Écarts déclarés"
     :statut :tenue
     :preuve
-    "about-site.html, « Écarts connus » : relu le 2026-12-24 face aux dérogations de landing.sysreq, REQ-LND-027 et REQ-DEM-003 comprises"
-    :le "2026-12-24"
+    "about-site.html, « Écarts connus » : relu le 2026-12-27 face aux dérogations de landing.sysreq"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "9137077c65b0"}
@@ -746,13 +712,13 @@
    {:titre "Page exemplaire"
     :statut :ecart
     :issue 276
-    :le "2026-12-23"
+    :le "2026-12-27"
     :lu "48d672f7c64e"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "1b68feb58a8b"}
     :detail
-    "Aucun composant tiers, mais la page elle-même utilise 29 % du CSS et 61 % du JavaScript qu'elle charge pour 70 % affichés (mesure du 2026-12-23) : W3.CSS est chargée entière."
+    "Aucun composant tiers, mais la page elle-même utilise 23 % du CSS et 63 % du JavaScript qu'elle charge pour 70 % affichés (audit du 2026-12-27)"
     :raison "La page « Performances » respecte ses propres seuils et ne charge aucun tiers"}
    "REQ-PRF-009"
    {:titre "Couverture d'une mesure"
@@ -1014,20 +980,20 @@
    "REQ-TRC-001"
    {:titre "Traceurs autorisés"
     :statut :derogation
-    :par "REQ-LND-029"
-    :le "2026-12-24"
+    :par "REQ-LND-024"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "59c260ac2bc5"}
     :raison
-    "État de la démonstration Monte-Carlo gardé dans localStorage dès l'affichage, jusqu'à la correction de https://github.com/hephaistox/auto-sim/issues/100 ; brouillon du formulaire : REQ-LND-024"
+    "Brouillon du formulaire de contact gardé dans l'onglet le temps d'un rechargement. La démonstration Monte-Carlo ne garde rien avant un geste du visiteur (REQ-LND-029)"
     :lu "5cb45660f17c"}
    "REQ-TRC-002"
    {:titre "Mémorisation des préférences d'affichage"
     :statut :tenue
     :preuve
-    "resources/public/js/lang.js:switchLang et js/theme.js:choose écrivent les cookies lang et theme au choix du visiteur."
-    :le "2026-12-26"
+    "auto-core.web.http-request.preferences, appelé par src/landing/preferences.clj, écrit les cookies lang et theme au choix du visiteur ; preferences_test.clj"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "a83fdc6479a9"}
@@ -1038,8 +1004,8 @@
    {:titre "Pas de traceur pour les préférences par défaut"
     :statut :tenue
     :preuve
-    "js/lang.js et js/theme.js effacent le cookie (max-age=0) au retour au défaut ; handler_test.clj:no-cookie-leak-on-404-test : le serveur n'en dépose pas."
-    :le "2026-12-23"
+    "auto-core.web.http-request.preferences, appelé par src/landing/preferences.clj, efface le cookie (max-age 0) au retour au défaut ; handler_test.clj:no-cookie-leak-on-404-test : une page d'erreur n'en dépose pas"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "154e128c51e0"}
@@ -1049,8 +1015,8 @@
    {:titre "Contenu du traceur de préférences"
     :statut :tenue
     :preuve
-    "Cookies lang (fr ou en) et theme (light ou dark), rien d'autre : js/lang.js, js/theme.js."
-    :le "2026-12-23"
+    "Cookies lang (fr ou en) et theme (light ou dark), rien d'autre : auto-core.web.http-request.preferences, appelé par src/landing/preferences.clj"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "21927a387021"}
@@ -1069,16 +1035,15 @@
     :lu "5ca4f4a918c8"}
    "REQ-TRC-006"
    {:titre "Avertissement des liens externes"
-    :statut :ecart
-    :issue 277
-    :le "2026-12-23"
-    :lu "bbf31982aa30"
+    :statut :tenue
+    :preuve
+    "static_pages_test.clj : external-links-are-announced-test pour les autres sites, links-to-another-application-are-announced-test pour mailto: et tel:"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "ae3c37fff97e"}
-    :detail
-    "Les liens vers d'autres sites sont annoncés (static_pages_test.clj:external-links-are-announced-test), mais pas les liens mailto: et tel:, qui ouvrent une autre application."
-    :raison "Chaque lien qui quitte le site, vers un autre site ou une autre application, le dit"}
+    :raison "Chaque lien qui quitte le site, vers un autre site ou une autre application, le dit"
+    :lu "bbf31982aa30"}
    "REQ-TRC-007"
    {:titre "Composants et services tiers activés au clic"
     :statut :tenue
@@ -1299,7 +1264,7 @@
    {:titre "Erreurs dans le navigateur"
     :statut :tenue
     :preuve
-    "js/errors.js sur chaque page ; stats_test, js-errors-are-counted-test ; tools/js-error-e2e.mjs dans audit.yml"
+    "js/errors.js sur chaque page ; stats_test, js-errors-are-counted-test ; test/browser/js-error-e2e.mjs dans audit.yml"
     :le "2026-12-23"
     :avis {:verdict :accord
            :le "2026-12-26"
@@ -1310,7 +1275,7 @@
    {:titre "Alerte des erreurs dans le navigateur"
     :statut :tenue
     :preuve
-    "js_errors_test, the-operator-gets-the-mail-test ; seuils dans REQ-LND-016 ; tools/js-error-e2e.mjs lève une vraie erreur dans Chrome"
+    "js_errors_test, the-operator-gets-the-mail-test ; seuils dans REQ-LND-016 ; test/browser/js-error-e2e.mjs lève une vraie erreur dans Chrome"
     :le "2026-12-23"
     :avis {:verdict :accord
            :le "2026-12-26"
@@ -1342,16 +1307,15 @@
     :lu "f666d20a0f3a"}
    "REQ-LAN-003"
    {:titre "Anciennes adresses redirigées"
-    :statut :ecart
-    :issue 277
-    :le "2026-12-26"
-    :lu "c7a6da9993f9"
+    :statut :tenue
+    :preuve
+    "/articles/<nom> redirigé en 301 vers une page publiée, paramètres gardés, GET et HEAD : handler_test.clj, legacy-articles-redirect-test"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "a44b3c6c8c0e"}
-    :detail
-    "/articles/<nom> est bien redirigé en 301, mais perd les paramètres, redirige aussi un nom inexistant et répond 405 à HEAD (constaté en production)"
-    :raison "Une adresse qui change redirige définitivement vers la nouvelle"}
+    :raison "Une adresse qui change redirige définitivement vers la nouvelle"
+    :lu "c7a6da9993f9"}
    "REQ-LAN-004"
    {:titre "Une seule forme d'adresse"
     :statut :tenue
@@ -1401,13 +1365,13 @@
     :statut :tenue
     :preuve
     "default_handler.clj, inline-error-html en noindex ; handler_test, default-handler-status-codes-test"
-    :le "2026-12-26"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "42594c207701"}
     :raison
     "Une requête HTTP dont la méthode ou le format est refusé reçoit le statut 405 ou 406 et une courte page d'erreur, dans la langue du visiteur"
-    :lu "6992fd0ef229"}
+    :lu "bb30a6d26e08"}
    "REQ-LAN-009"
    {:titre "Éléments communs à toutes les pages"
     :statut :tenue
@@ -1519,16 +1483,15 @@
     :lu "7bf826a075b9"}
    "REQ-SOB-001"
    {:titre "Pages publiques sans JavaScript"
-    :statut :ecart
-    :issue 305
-    :le "2026-12-24"
-    :lu "78a761bf6497"
+    :statut :tenue
+    :preuve
+    "Pages, liens, formulaire, mode et langue marchent sans JavaScript ; la démonstration Monte-Carlo laisse place à une image décrite et à un texte : static_pages_test.clj, a-demonstrator-says-what-it-shows-without-javascript-test"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "e48fc862c525"}
-    :detail
-    "Sans JavaScript, pages, liens, formulaire, mode d'affichage et langue marchent ; la démonstration Monte-Carlo n'est qu'un message"
-    :raison "Sans JavaScript, les pages, les liens et les formulaires marchent toujours"}
+    :raison "Sans JavaScript, les pages, les liens et les formulaires marchent toujours"
+    :lu "78a761bf6497"}
    "REQ-SOB-002"
    {:titre "Poids d'une page"
     :statut :tenue
@@ -1609,8 +1572,8 @@
    {:titre "Attributs des cookies"
     :statut :tenue
     :preuve
-    "js/lang.js et js/theme.js : Secure et SameSite=Lax sur lang et theme, seuls cookies du site"
-    :le "2026-12-23"
+    "auto-core.web.http-request.preferences, appelé par src/landing/preferences.clj : Secure et SameSite=Lax sur lang et theme, seuls cookies du site"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "d0f2653f3667"}
@@ -1689,7 +1652,7 @@
    {:titre "Fichiers explicitement publiés"
     :statut :tenue
     :preuve
-    "landing.published et published_files.edn ; handler_test, only-published-files-served-test"
+    "src/landing/published.clj, liste écrite à la construction du jar ; handler_test, only-published-files-served-test"
     :le "2026-12-26"
     :avis {:verdict :accord
            :le "2026-12-26"
@@ -1880,17 +1843,16 @@
     :lu "e8034ad20dae"}
    "REQ-CHD-016"
    {:titre "Droits minimaux de la chaîne"
-    :statut :ecart
-    :issue 299
-    :le "2026-12-26"
-    :lu "07a60e6388bc"
+    :statut :tenue
+    :preuve
+    "Réglage du dépôt relu le 2026-12-27 : default_workflow_permissions en lecture seule ; chaque tâche des workflows déclare ses droits"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "f36f58bde137"}
-    :detail
-    "Le réglage du dépôt donne l'écriture par défaut (default_workflow_permissions: write) ; chaque tâche déclare déjà ses droits"
     :raison
-    "Le réglage du dépôt donne au jeton de la chaîne la lecture seule par défaut ; les workflows déclarent les droits de leurs tâches"}
+    "Le réglage du dépôt donne au jeton de la chaîne la lecture seule par défaut ; les workflows déclarent les droits de leurs tâches"
+    :lu "07a60e6388bc"}
    "REQ-CHD-018"
    {:titre "Outil téléchargé contrôlé par son empreinte"
     :statut :tenue
@@ -2170,6 +2132,29 @@
     :raison
     "Pour chaque image, police ou son livré, on sait d'où il vient et de quel droit on l'utilise : bb resources, dans bb gha, échoue quand un fichier n'est pas dans la liste qui le dit"
     :lu "9f2d35a3cf18"}
+   "REQ-LIV-001"
+   {:titre "Pas de sources ni de fichiers de développement"
+    :statut :tenue
+    :preuve
+    "build.clj:check-jar! (jar-must-not-contain : sources, fragments, ClojureScript, cartes, tests, documents) fait échouer la construction du jar, celle de Clever comprise (clevercloud/build.sh) ; les originaux restent dans assets/, hors du jar"
+    :le "2026-12-26"
+    :avis {:verdict :accord
+           :le "2026-12-26"
+           :lu "e9a418d6d649"}
+    :raison
+    "Aucun fichier source ni de développement n'est installé, et la chaîne refuse une version qui en contient"
+    :lu "061c83ce2c40"}
+   "REQ-LIV-002"
+   {:titre "Pas d'asset inutilisé"
+    :statut :tenue
+    :preuve
+    "delivered_files_test.clj:every-published-file-is-cited-test ; build.clj:drop-unnamed-originals! ; les voix du démonstrateur, exemptées du test, sont nommées par son code."
+    :le "2026-12-26"
+    :avis {:verdict :accord
+           :le "2026-12-26"
+           :lu "e9c5f0076cc5"}
+    :raison "Aucun fichier inutilisé n'est déployé"
+    :lu "d0f81abbccd1"}
    "REQ-LIV-003"
    {:titre "Pas de dépendance inutile livrée"
     :statut :tenue
@@ -2182,32 +2167,41 @@
     :raison
     "Rien d'inutile à l'exécution n'est livré : ni dépendance que le code n'utilise pas, ni outil de développement ou de test"
     :lu "f33eb56854c2"}
+   "REQ-LIV-004"
+   {:titre "Pas de fonction de test en production"
+    :statut :tenue
+    :preuve
+    "handler_test.clj:api-docs-only-in-development-and-acceptance-test ; Deploy refuse une production avec /api ou l'horloge décalée ; /version de production relu le 2026-12-23 : api-docs false, clock system."
+    :le "2026-12-26"
+    :avis {:verdict :accord
+           :le "2026-12-26"
+           :lu "e6eed4fedcd0"}
+    :raison "La production n'a ni fonction de test, ni compte ou accès de développement"
+    :lu "e451ce07ced2"}
    "REQ-LIV-005"
    {:titre "Spécifications publiées à chaque livraison"
-    :statut :ecart
-    :issue 303
-    :le "2026-12-26"
-    :lu "11d8efd1b9c4"
+    :statut :tenue
+    :preuve
+    "documentation.yml, appelé par deploy.yml après la mise en production, publie bb docs sur GitHub Pages : https://hephaistox.github.io/landing/, constaté le 2026-12-27 sur le commit de la production"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "54f5d30dc443"}
-    :detail
-    "documentation.yml, appelé par deploy.yml, publie bb docs sur GitHub Pages, activé le 2026-12-24 ; jamais lancé : la première publication attend la prochaine mise en production"
     :raison
-    "À chaque livraison, la chaîne publie les spécifications sur GitHub Pages, en pages lisibles sans outil, avec la documentation du projet"}
+    "À chaque livraison, la chaîne publie les spécifications sur GitHub Pages, en pages lisibles sans outil, avec la documentation du projet"
+    :lu "11d8efd1b9c4"}
    "REQ-LIV-006"
    {:titre "Code documenté à chaque livraison"
-    :statut :ecart
-    :issue 303
-    :le "2026-12-26"
-    :lu "1f3c559f8625"
+    :statut :tenue
+    :preuve
+    "tools/docs.bb : code lu par codox, avec un lien vers chaque source, publié avec les spécifications par deploy.yml ; constaté le 2026-12-27"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "00a263d49e96"}
-    :detail
-    "Code lu par codox, avec un lien vers chaque source (tools/docs.bb), essayé en local le 2026-12-24 ; publié avec les spécifications à la prochaine mise en production"
     :raison
-    "À chaque livraison, la chaîne publie la documentation tirée du code par codox, à côté des spécifications, avec un lien vers chaque source"}
+    "À chaque livraison, la chaîne publie la documentation tirée du code par codox, à côté des spécifications, avec un lien vers chaque source"
+    :lu "1f3c559f8625"}
    "REQ-LIV-007"
    {:titre "Fichier construit fidèle à ses sources"
     :statut :tenue
@@ -2353,13 +2347,13 @@
    {:titre "Dépendances internes à jour exigées sur la branche d'intégration"
     :statut :tenue
     :preuve "deps_check.yml, copié d'auto-build : bb deps-check échoue vers la, branche par défaut"
-    :le "2026-12-26"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "1be733842952"}
     :raison
-    "bb deps-check échoue vers la branche d'intégration pour une dépendance interne en retard ou prise en local, et le signale seulement ailleurs"
-    :lu "61054d0cd02c"}
+    "bb deps-check échoue vers la branche d'intégration pour une dépendance prise en local, ou à laquelle manque un commit arrivé depuis plus de 7 jours, et signale seulement un retard plus court"
+    :lu "67a31933354d"}
    "REQ-MAJ-010"
    {:titre "Mise à jour en retard reprise"
     :statut :tenue
@@ -2372,19 +2366,27 @@
     :raison
     "Une mise à jour en retard est placée sur la dernière version de la branche d'intégration, vérifiée de nouveau, puis intégrée sans intervention"
     :lu "f0e1bebbb795"}
+   "REQ-MAJ-011"
+   {:titre "Commit d'une dépendance interne imposé sans délai"
+    :statut :tenue
+    :preuve
+    "deps_check.yml, copié d'auto-build : bb deps-check, vers la ; tests maintenance-test/lateness-test et git-test/late-pin-test d'auto-build"
+    :raison
+    "bb deps-check échoue aussitôt vers la branche d'intégration s'il manque un commit imposé, et affiche ce commit et son titre"
+    :le "2026-12-27"
+    :lu "76cbb6a84a03"}
    "REQ-SEC-012"
    {:titre "Aucun secret exposé"
-    :statut :ecart
-    :issue 299
-    :le "2026-12-24"
-    :lu "8fb0e5bc3d27"
+    :statut :tenue
+    :preuve
+    "Protection des envois de GitHub (push protection) activée le 2026-12-27 ; bb la cherche aussi les secrets de forme connue avant l'envoi (auto-build, REQ-SHP-009)"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "b22e8edb7071"}
-    :detail
-    "Protection des envois de GitHub (push protection) désactivée sur le dépôt ; bb la cherche déjà les secrets de forme connue avant l'envoi (auto-build, REQ-SHP-009)"
     :raison
-    "Aucun secret dans le dépôt ni dans ce qui est livré, et un secret reconnu est refusé avant d'arriver sur GitHub : par bb la, et par GitHub quand le dépôt est public"}
+    "Aucun secret dans le dépôt ni dans ce qui est livré, et un secret reconnu est refusé avant d'arriver sur GitHub : par bb la, et par GitHub quand le dépôt est public"
+    :lu "8fb0e5bc3d27"}
    "REQ-SEC-014"
    {:titre "Pas de dépendance vulnérable livrée"
     :statut :tenue
@@ -2741,13 +2743,13 @@
    {:titre "Code chargé utile"
     :statut :ecart
     :issue 276
-    :le "2026-12-26"
+    :le "2026-12-27"
     :lu "16e85663647a"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "87bbde3400b9"}
     :detail
-    "De 29 à 34 % du code chargé est utilisé sur les pages principales (audit de 40832a9), pour 70 % demandés"
+    "De 28 à 35 % du code chargé est utilisé sur les pages principales (audit du 2026-12-27), pour 70 % demandés. W3.CSS est réduite aux règles utilisées ; le reste sert à une autre page, au mode sombre, aux petits écrans, à l'impression ou au clavier, que la mesure ne voit pas"
     :raison
     "Chaque page utilise au moins 70 % du code qu'elle charge, mesuré sur la version de production, JavaScript compilé et minifié"}
    "REQ-SWB-006"

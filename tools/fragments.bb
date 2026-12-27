@@ -45,6 +45,13 @@
               (str replacement (when-not (str/ends-with? replacement "\n") "\n")))]
     (str/replace s pat (str "$1" repl "$2"))))
 
+(defn same-but-spaces?
+  "Whether two texts differ only by their spaces and line breaks: `bb format` lays a fragment out as deep as the page
+  holds it."
+  [a b]
+  (let [bare #(str/replace % #"\s+" "")]
+    (= (bare a) (bare b))))
+
 (defn updated-page
   "The content of `page-path` with the current fragments."
   [page-path lang]
@@ -69,7 +76,7 @@
   (for [lang langs
         page (fs/glob (fs/path public-root lang) "**.html")
         :let [content (updated-page page lang)]
-        :when (not= content (slurp (str page)))]
+        :when (not (same-but-spaces? content (slurp (str page))))]
     [(str page) content]))
 
 (defn update-website! []

@@ -14,7 +14,7 @@ Les originaux qui servent à produire une image livrée (le `.png` ou le `.jpg` 
 | Fichiers | Provenance | Licence |
 |---|---|---|
 | `resources/public/fontawesome/css/brands.css`, `resources/public/fontawesome/css/fontawesome.css`, `resources/public/fontawesome/css/solid.css`, `resources/public/fontawesome/webfonts/fa-brands-400.woff2`, `resources/public/fontawesome/webfonts/fa-solid-900.woff2`,  | Font Awesome Free 7.3.1 : la version complète est le paquet npm `@fortawesome/fontawesome-free`, réduite aux icônes utilisées dans `resources/public/` par `tools/fa_subset.py` | Icônes CC BY 4.0, polices SIL OFL 1.1, code MIT ; l'attribution figure en tête de chaque CSS |
-| `resources/public/css/w3_schools.css`, `resources/public/css/w3_colors_flat.css` | W3.CSS 5.01 (14 mars 2025) de Jan Egil et Børge Refsnes, w3schools.com, et sa palette « flat » ; `w3_schools.css` reprend un extrait de normalize.css de Nicolas Gallagher et Jonathan Neal | W3.CSS : libre d'usage, sans licence à demander (w3schools.com/w3css) ; normalize.css : MIT ; les auteurs sont nommés en tête de chaque fichier |
+| `resources/public/css/w3_schools.css` | W3.CSS 5.01 (14 mars 2025) de Jan Egil et Børge Refsnes, w3schools.com, et sa palette « flat », réduits aux règles que le site utilise (un test refuse les autres) ; `w3_schools.css` reprend un extrait de normalize.css de Nicolas Gallagher et Jonathan Neal | W3.CSS : libre d'usage, sans licence à demander (w3schools.com/w3css) ; normalize.css : MIT ; les auteurs sont nommés en tête de chaque fichier |
 
 Le texte utilise les polices du système : le site ne livre aucune autre police.
 
