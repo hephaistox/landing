@@ -1715,14 +1715,14 @@
    {:titre "Composant intégré venu d'un autre projet"
     :statut :tenue
     :preuve
-    "ASSETS.md nomme la version 0.1.6, copiée sous resources/public/demos ; auto-sim la vérifie sous la politique du site (test/browser/montecarlo_landing.mjs, audit.yml)"
-    :le "2026-12-23"
+    "ASSETS.md nomme la version 0.1.7-rc.1, copiée sous resources/public/demos ; auto-sim la vérifie sous la politique du site (test/browser/montecarlo_landing.mjs, audit.yml)"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "a6f72c4e2a0a"}
     :raison
     "Un composant d'un autre projet est copié sur le site, à une version nommée que ce projet a vérifiée"
-    :lu "727c5b50295b"}
+    :lu "d14c9d00926d"}
    "REQ-SWB-022"
    {:titre "Tous les noms du site mènent au site"
     :statut :tenue
