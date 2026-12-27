@@ -199,11 +199,13 @@ product "Site vitrine Hephaistox" {
     }
   }
 
+  // avis : accord 2026-12-27 e5d544d6f28a
   constraint "Conformité au socle" {
     statement "Landing respecte socle_application_web.sysreq (auto-socle) et les fichiers qu'il inclut ; toute exigence non tenue fait l'objet d'une dérogation motivée dans son .sysreq"
     source organizational
   }
 
+  // avis : accord 2026-12-27 d503048d0cd7
   open-question "Dérogations à déclarer" {
     question "Quelles exigences landing ne tiendra pas, et lesquelles deviennent des dérogations plutôt que des stories ?"
     context "Déclarées dans landing.sysreq : base sans sauvegarde (REQ-LND-014), vue
@@ -218,6 +220,7 @@ product "Site vitrine Hephaistox" {
     resolution "Les dérogations déclarées ci-dessus, et aucune autre ; REQ-LND-022 retirée : la ne reçoit qu'un commit dont les contrôles ont réussi (#294) ; REQ-DEM-003 ajoutée (exploitant, 2026-12-19, #271) ; REQ-LND-002 n'est plus une dérogation : socle:REQ-WAC-005 n'exige plus d'essais à la main (exploitant, 2026-12-26) ; REQ-LND-023 retirée, #316 (exploitant, 2026-12-26) ; REQ-LND-029 n'est plus une dérogation : la démonstration livrée ne garde rien avant un geste du visiteur ; REQ-LND-032 ajoutée (exploitant, 2026-12-27, #276)."
   }
 
+  // avis : accord 2026-12-27 31e37c2ea5e0
   open-question "Objectif de demandes de contact" {
     question "Combien de demandes de contact par mois le site doit-il produire, et à partir de quel volume
               faut-il travailler le contenu ?"

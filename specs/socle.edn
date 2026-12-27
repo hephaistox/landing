@@ -714,8 +714,8 @@
     :par "REQ-LND-032"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "1b68feb58a8b"}
+           :le "2026-12-27"
+           :lu "30b15f2a0159"}
     :raison
     "Aucun composant tiers sur la page « Performances » ; elle n'utilise que 23 % du CSS qu'elle charge, comme les autres pages"
     :lu "48d672f7c64e"}
@@ -982,8 +982,8 @@
     :par "REQ-LND-024"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "59c260ac2bc5"}
+           :le "2026-12-27"
+           :lu "aaec64d4ec98"}
     :raison
     "Brouillon du formulaire de contact gardé dans l'onglet le temps d'un rechargement. La démonstration Monte-Carlo ne garde rien avant un geste du visiteur (REQ-LND-029)"
     :lu "5cb45660f17c"}
@@ -1039,8 +1039,8 @@
     "static_pages_test.clj : external-links-are-announced-test pour les autres sites, links-to-another-application-are-announced-test pour mailto: et tel:"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "ae3c37fff97e"}
+           :le "2026-12-27"
+           :lu "f29ad8410e60"}
     :raison "Chaque lien qui quitte le site, vers un autre site ou une autre application, le dit"
     :lu "bbf31982aa30"}
    "REQ-TRC-007"
@@ -1310,9 +1310,11 @@
     :preuve
     "/articles/<nom> redirigé en 301 vers une page publiée, paramètres gardés, GET et HEAD : handler_test.clj, legacy-articles-redirect-test"
     :le "2026-12-27"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "a44b3c6c8c0e"}
+    :avis {:commentaire
+           "Tous les projets publiques n'ont pas eu d'adresse publiées. Conserve une catégorie."
+           :verdict :accord
+           :le "2026-12-27"
+           :lu "ab4c909263cc"}
     :raison "Une adresse qui change redirige définitivement vers la nouvelle"
     :lu "c7a6da9993f9"}
    "REQ-LAN-004"
@@ -1366,8 +1368,8 @@
     "default_handler.clj, inline-error-html en noindex ; handler_test, default-handler-status-codes-test"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "42594c207701"}
+           :le "2026-12-27"
+           :lu "68fea749e1d1"}
     :raison
     "Une requête HTTP dont la méthode ou le format est refusé reçoit le statut 405 ou 406 et une courte page d'erreur, dans la langue du visiteur"
     :lu "bb30a6d26e08"}
@@ -1487,8 +1489,8 @@
     "Pages, liens, formulaire, mode et langue marchent sans JavaScript ; la démonstration Monte-Carlo laisse place à une image décrite et à un texte : static_pages_test.clj, a-demonstrator-says-what-it-shows-without-javascript-test"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "e48fc862c525"}
+           :le "2026-12-27"
+           :lu "f214da4545cc"}
     :raison "Sans JavaScript, les pages, les liens et les formulaires marchent toujours"
     :lu "78a761bf6497"}
    "REQ-SOB-002"
@@ -1714,11 +1716,11 @@
    {:titre "Composant intégré venu d'un autre projet"
     :statut :tenue
     :preuve
-    "ASSETS.md nomme la version 0.1.7-rc.1, copiée sous resources/public/demos ; auto-sim la vérifie sous la politique du site (test/browser/montecarlo_landing.mjs, audit.yml)"
+    "ASSETS.md nomme la version 0.1.7-rc.1, copiée sous resources/public/demos ; auto-sim la vérifie sous la politique du site par bb montecarlo-check (test/browser/montecarlo_landing.mjs)"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "a6f72c4e2a0a"}
+           :le "2026-12-27"
+           :lu "d58f73997f44"}
     :raison
     "Un composant d'un autre projet est copié sur le site, à une version nommée que ce projet a vérifiée"
     :lu "d14c9d00926d"}
@@ -1847,8 +1849,8 @@
     "Réglage du dépôt relu le 2026-12-27 : default_workflow_permissions en lecture seule ; chaque tâche des workflows déclare ses droits"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "f36f58bde137"}
+           :le "2026-12-27"
+           :lu "881e2053ec66"}
     :raison
     "Le réglage du dépôt donne au jeton de la chaîne la lecture seule par défaut ; les workflows déclarent les droits de leurs tâches"
     :lu "07a60e6388bc"}
@@ -2184,8 +2186,8 @@
     "documentation.yml, appelé par deploy.yml après la mise en production, publie bb docs sur GitHub Pages : https://hephaistox.github.io/landing/, constaté le 2026-12-27 sur le commit de la production"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "54f5d30dc443"}
+           :le "2026-12-27"
+           :lu "1b8f6e7613c2"}
     :raison
     "À chaque livraison, la chaîne publie les spécifications sur GitHub Pages, en pages lisibles sans outil, avec la documentation du projet"
     :lu "11d8efd1b9c4"}
@@ -2196,8 +2198,8 @@
     "tools/docs.bb : code lu par codox, avec un lien vers chaque source, publié avec les spécifications par deploy.yml ; constaté le 2026-12-27"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "00a263d49e96"}
+           :le "2026-12-27"
+           :lu "1b1ba1f91725"}
     :raison
     "À chaque livraison, la chaîne publie la documentation tirée du code par codox, à côté des spécifications, avec un lien vers chaque source"
     :lu "1f3c559f8625"}
@@ -2348,8 +2350,8 @@
     :preuve "deps_check.yml, copié d'auto-build : bb deps-check échoue vers la, branche par défaut"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "1be733842952"}
+           :le "2026-12-27"
+           :lu "f9f197923c84"}
     :raison
     "bb deps-check échoue vers la branche d'intégration pour une dépendance prise en local, ou à laquelle manque un commit arrivé depuis plus de 7 jours, et signale seulement un retard plus court"
     :lu "67a31933354d"}
@@ -2370,9 +2372,12 @@
     :statut :tenue
     :preuve
     "deps_check.yml, copié d'auto-build : bb deps-check, vers la ; tests maintenance-test/lateness-test et git-test/late-pin-test d'auto-build"
+    :le "2026-12-27"
+    :avis {:verdict :accord
+           :le "2026-12-27"
+           :lu "a3388996e2cd"}
     :raison
     "bb deps-check échoue aussitôt vers la branche d'intégration s'il manque un commit imposé, et affiche ce commit et son titre"
-    :le "2026-12-27"
     :lu "76cbb6a84a03"}
    "REQ-SEC-012"
    {:titre "Aucun secret exposé"
@@ -2381,8 +2386,8 @@
     "Protection des envois de GitHub (push protection) activée le 2026-12-27 ; bb la cherche aussi les secrets de forme connue avant l'envoi (auto-build, REQ-SHP-009)"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "b22e8edb7071"}
+           :le "2026-12-27"
+           :lu "de150fba7159"}
     :raison
     "Aucun secret dans le dépôt ni dans ce qui est livré, et un secret reconnu est refusé avant d'arriver sur GitHub : par bb la, et par GitHub quand le dépôt est public"
     :lu "8fb0e5bc3d27"}
@@ -2744,8 +2749,8 @@
     :par "REQ-LND-032"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "87bbde3400b9"}
+           :le "2026-12-27"
+           :lu "ae349c787ae5"}
     :raison
     "Les feuilles de style, communes à toutes les pages, ne gardent que des règles utilisées ; 28 à 35 % servent sur une page donnée, pour 70 % demandés"
     :lu "16e85663647a"}
