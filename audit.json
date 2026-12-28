@@ -18,7 +18,7 @@
                 "/fr/articles/rivalis.html", "/fr/articles/who-are-we.html", "/fr/index.html"],
   "a11yWidths": [1366, 320],
   "displays": {"widths": [1366, 390],
-               "choices": [{"data-theme": "light"}, {"data-theme": "dark"}, {"class": "printable"}]},
+               "choices": [{"data-theme": "light"}, {"data-theme": "dark"}]},
   "thresholds": {"pageKb": 500, "jsKb": 50, "ecoindex": "B", "usedCodePct": 70},
   "pageThresholds": {"/fr/articles/contacts.html": {"usedCodePct": 60}, "/en/articles/contacts.html": {"usedCodePct": 60}}
 }

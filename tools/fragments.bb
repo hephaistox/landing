@@ -4,7 +4,8 @@
 ;; `update-website`: for each page in resources/public/{fr,en}, replace
 ;; the content between BEGIN/END markers with the matching fragment from
 ;; tools/fragments/, substituting {LANG_ROOT} based on the page's
-;; depth from the language root.
+;; depth from the language root. In the menu, the link to the page itself
+;; gets aria-current="page".
 ;;
 ;; `update-website --check`, in `bb gha`: writes nothing, fails when a page does not hold the current fragments
 ;; (socle:REQ-LIV-007).
@@ -52,6 +53,19 @@
   (let [bare #(str/replace % #"\s+" "")]
     (= (bare a) (bare b))))
 
+(defn mark-current
+  "The menu `frag` with the link to `page-path`, the page holding it, told as the current one, to the eye and to screen
+  readers."
+  [frag page-path]
+  (let [dir (fs/parent page-path)
+        page (fs/normalize (fs/absolutize page-path))]
+    (str/replace frag
+                 #"(<a\b[^>]*\shref=\"([^\"#:]+)\")"
+                 (fn [[whole _ href]]
+                   (if (= page (fs/normalize (fs/absolutize (fs/path dir href))))
+                     (str whole " aria-current=\"page\"")
+                     whole)))))
+
 (defn updated-page
   "The content of `page-path` with the current fragments."
   [page-path lang]
@@ -64,8 +78,8 @@
       (if name
         (let [frag-file (fs/path frag-root (str (str/lower-case name) "." lang ".html"))]
           (if (fs/exists? frag-file)
-            (let [frag (-> (slurp (str frag-file))
-                           (substitute-lang-root prefix))]
+            (let [frag (cond-> (substitute-lang-root (slurp (str frag-file)) prefix)
+                         (= "LEFT-MENU" name) (mark-current page-path))]
               (recur (replace-between-markers content name frag) rest))
             (recur content rest)))
         content))))

@@ -40,7 +40,7 @@
     <link href="../../manifest.json" rel="manifest">
     <meta content="Hephaistox" name="author">
     <link href="../../css/custom.css" rel="stylesheet" type="text/css">
-    <link href="../../css/print.css" rel="stylesheet" type="text/css">
+    <link href="../../css/print.css" rel="stylesheet" type="text/css" media="print" data-printable>
     <link href="../../css/inline.css" rel="stylesheet" type="text/css">
     <link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/hephaistox.html">
     <link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/hephaistox.html">
@@ -49,9 +49,20 @@
   </head>
   <body class="w3-large w3-row">
     <a class="skip-link" href="#article-content">Aller au contenu</a>
+    <button class="print-exit" type="button" data-print-exit hidden>Quitter la version imprimable</button>
     <div class="w3-col m3 l2" id="left-menu-placeholder">
       <!-- BEGIN:LEFT-MENU -->
       <p class="w3-hide-small w3-hide-medium st-7aff5c"></p>
+      <button
+        class="menu-button w3-button w3-xlarge"
+        type="button"
+        data-menu
+        aria-expanded="false"
+        aria-controls="menu-sidebar"
+        aria-label="Menu"
+      >
+        <i class="fa fa-bars" aria-hidden="true"></i><i class="fa fa-times" aria-hidden="true"></i>
+      </button>
       <nav
         class="w3-sidebar w3-bar-block w3-collapse w3-animate-left w3-small l2 st-b0bc22"
         id="menu-sidebar"
@@ -84,7 +95,11 @@
           <a class="w3-bar-item w3-button" data-link-name="who-are-we" href="../articles/who-are-we.html"
             ><i class="fa fas fa-users fa-fw" aria-hidden="true"></i> Qui sommes-nous ?</a
           >
-          <a class="w3-bar-item w3-button" data-link-name="hephaistox" href="../articles/hephaistox.html"
+          <a
+            class="w3-bar-item w3-button"
+            data-link-name="hephaistox"
+            href="../articles/hephaistox.html"
+            aria-current="page"
             ><i class="fa fas fa-hammer fa-fw" aria-hidden="true"></i> Hephaistox</a
           >
           <a class="w3-bar-item w3-button" data-link-name="publications" href="../articles/publications.html"
@@ -107,12 +122,6 @@
             ><i class="fa fas fa-circle-exclamation fa-fw" aria-hidden="true"></i> Non-responsabilité</a
           >
         </div>
-        <a
-          class="menu-close w3-button w3-large w3-display-topright w3-cell w3-hide-large"
-          href="#"
-          aria-controls="menu-sidebar"
-          ><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">Fermer le menu</span></a
-        >
       </nav>
       <script src="/js/menu.js"></script>
       <!-- END:LEFT-MENU -->
@@ -120,13 +129,6 @@
     <main class="w3-col s12 m12 l10" id="article-content">
       <!-- BEGIN:ARTICLE-HEADER -->
       <header class="article-header" id="header">
-        <a
-          class="menu-open w3-button w3-xlarge w3-hide-large"
-          href="#menu-sidebar"
-          aria-controls="menu-sidebar"
-          aria-expanded="false"
-          ><i class="fa fa-bars" aria-hidden="true"></i><span class="sr-only">Ouvrir le menu</span></a
-        >
         <!-- PREFERENCES -->
       </header>
       <!-- END:ARTICLE-HEADER -->
@@ -298,6 +300,7 @@
       </div>
       <div class="w3-center w3-padding-small" aria-hidden="true">↗ : ce lien mène à un autre site</div>
       <div class="w3-center w3-padding-small">© <span class="copyright-year">2026</span> Hephaistox</div>
+      <button class="print-toggle" type="button" data-print hidden>Version imprimable</button>
       <!-- END:FOOTER -->
     </footer>
     <script src="/js/preferences.js"></script>

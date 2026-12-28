@@ -397,9 +397,6 @@ a {
 .w3-auto {
   max-width: 1140px;
 }
-.w3-cell {
-  display: table-cell;
-}
 @media (max-width: 1205px) {
   .w3-auto {
     max-width: 95%;
@@ -418,9 +415,6 @@ a {
   }
 }
 @media (min-width: 993px) {
-  .w3-hide-large {
-    display: none !important;
-  }
   .w3-sidebar.w3-collapse {
     display: block !important;
   }
@@ -448,11 +442,6 @@ a {
   z-index: 1;
 }
 .w3-top {
-  top: 0;
-}
-.w3-display-topright {
-  position: absolute;
-  right: 0;
   top: 0;
 }
 .w3-circle {

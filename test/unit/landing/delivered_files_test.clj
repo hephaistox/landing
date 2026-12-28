@@ -1,7 +1,6 @@
 (ns landing.delivered-files-test
-  "What the site publishes is what its pages use (socle:REQ-LIV-002), and each third-party file is one the
-  updates follow (socle:REQ-MAJ-001). That `ASSETS.md` names each of them is checked by `bb resources`
-  (socle:REQ-EXP-015)."
+  "Each third-party file the site publishes is one the updates follow (socle:REQ-MAJ-001). That its pages use each file
+  is checked by `bb contents` (socle:REQ-LIV-002), that `ASSETS.md` names it by `bb resources` (socle:REQ-EXP-015)."
   (:require
    [clojure.java.io :as io]
    [clojure.set     :as set]
@@ -14,25 +13,6 @@
 (defn- files [^java.io.File dir] (filter #(.isFile ^java.io.File %) (file-seq dir)))
 
 (defn- path [^java.io.File f] (subs (.getPath f) (inc (count (.getPath ^java.io.File public)))))
-
-(def fetched-by-address
-  "Files no page cites because a robot or a browser asks for them at their own address."
-  #{"robots.txt" "sitemap.xml" "favicon.ico" "ms50059387.txt"})
-
-(deftest every-published-file-is-cited-test
-  (let [texts (for [^java.io.File f (concat (files public) (files (io/file "src")))
-                    :when (re-find #"\.(html|css|js|json|xml|txt|clj[cs]?)$" (.getName f))]
-                [(.getPath f) (slurp f)])]
-    (doseq [^java.io.File f (files public)
-            :let [p (path f)]
-            ;; a demonstrator's voice is named by its bundle at run time, never written out whole
-            :when (not (or (str/ends-with? p ".html")
-                           (fetched-by-address p)
-                           (str/starts-with? p "demos/montecarlo/voice/")))]
-      (is (some (fn [[from text]] (and (not= from (.getPath f)) (str/includes? text (.getName f))))
-                texts)
-          (str p
-               " is published and nothing cites it: remove it, or keep its source under tools/")))))
 
 (deftest the-icon-font-is-the-version-the-updates-follow-test
   (let [wanted (get-in (json/read-value (slurp "package.json"))

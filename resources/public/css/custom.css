@@ -298,12 +298,52 @@ a.person-thumb:hover figcaption {
   font-weight: 600;
 }
 
-/* Small screens: the opened menu must sit above the page header (burger and
-   language switch), or the header swallows the clicks on the menu's first
-   links and on its close cross. */
+/* Small screens: the menu is folded behind its button, which js/menu.js opens and closes: its state is in
+   aria-expanded. The opened menu sits above the header of the page (language switch), and the button above the menu,
+   where it becomes its close cross. */
+.menu-button {
+  display: none;
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 11;
+}
+.menu-button[aria-expanded="true"] {
+  position: fixed;
+}
+.menu-button[aria-expanded="false"] .fa-times,
+.menu-button[aria-expanded="true"] .fa-bars {
+  display: none;
+}
 @media (max-width: 992px) {
+  .menu-button {
+    display: block;
+  }
+  .article-header {
+    min-height: 48px;
+    padding-left: 56px;
+  }
   #menu-sidebar {
     z-index: 10 !important;
+    padding-top: 64px !important;
+  }
+  .menu-button[aria-expanded="true"] + #menu-sidebar {
+    display: block;
+  }
+}
+/* Without JavaScript nothing would open it: the menu is at the top of the page (socle:REQ-SOB-001). */
+@media (max-width: 992px) and (scripting: none) {
+  .menu-button {
+    display: none;
+  }
+  .article-header {
+    padding-left: 0;
+  }
+  #menu-sidebar {
+    display: block !important;
+    position: static !important;
+    width: 100%;
+    height: auto;
   }
 }
 
@@ -573,7 +613,7 @@ a.external.w3-card::after {
 
 /* --- the « Printable version » button (js/printable.js), at the end of the footer --- */
 
-.print-toggle {
+.print-toggle:not([hidden]) {
   display: block;
   margin: 0 auto 0.6em;
   padding: 0.3em 0.8em;
@@ -585,7 +625,7 @@ a.external.w3-card::after {
   cursor: pointer;
 }
 
-/* --- keyboard: visible focus, skip link, menu without JavaScript ------------------------------- */
+/* --- keyboard: visible focus, skip link ------------------------------- */
 
 /* A dark outline with a light ring inside: visible on light and dark backgrounds alike. */
 :focus-visible {
@@ -616,12 +656,6 @@ a.external.w3-card::after {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* Without JavaScript, « Open the menu » goes to #menu-sidebar. */
-#menu-sidebar:target {
-  display: block;
-  z-index: 10 !important;
 }
 
 /* --- footer social links: the network's name always shown, not only on hover --- */

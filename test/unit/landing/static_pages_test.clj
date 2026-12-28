@@ -38,9 +38,11 @@
           :when (str/starts-with? path "resources/public/")
           :let [html (slurp f)]]
     (testing path
-      (is (re-find #"<link [^>]*href=\"[./]*css/print\.css\"" html) "loads the printable layout")
-      (is (not (re-find #"print\.css\"[^>]*media=\"print\"" html))
-          "on screen too, where the printable mode uses it")
+      (is (re-find #"<link [^>]*href=\"[./]*css/print\.css\"[^>]* media=\"print\" data-printable>"
+                   html)
+          "loads the printable layout, for the printer until the script applies it to the screen")
+      (is (re-find #"<button [^>]*data-print-exit hidden>" html) "has the button that leaves it")
+      (is (re-find #"<button [^>]*data-print hidden>" html) "has the button that shows it")
       (is (re-find #"<script src=\"[./]*js/printable\.js\"" html) "offers the printable mode"))))
 
 (deftest every-page-offers-the-display-mode-test
@@ -63,7 +65,15 @@
           :let [html (slurp f)]]
     (testing path
       (is (str/includes? html "BEGIN:ARTICLE-HEADER") "the common header")
-      (is (str/includes? html "id=\"menu-sidebar\"") "the common menu"))))
+      (is (str/includes? html "id=\"menu-sidebar\"") "the common menu")
+      (is
+       (re-find
+        #"(?s)<button[^>]*\sdata-menu\s[^>]*aria-controls=\"menu-sidebar\"[^>]*>.*?</button>\s*<nav"
+        html)
+       "its button, just before it: the keyboard goes from one to the other")
+      (when-not (str/includes? path "contact-validated")
+        (is (= 1 (count (re-seq #"aria-current=\"page\"" html)))
+            "its link in the menu told as current")))))
 
 (deftest a-video-is-reachable-without-javascript-test
   (doseq [f (pages)

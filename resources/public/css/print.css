@@ -1,84 +1,32 @@
 /* The printable layout: the page's own content, dark text on a light background, without menus,
-   navigation, buttons, footer or third-party slots (socle:REQ-IMP-001, socle:REQ-IMP-002). Printing applies it
-   (@media print); on screen, js/printable.js applies it by setting class `printable` on <html>, and shows
-   a button to leave it that is never printed (socle:REQ-IMP-003). Both blocks below hold the same rules. */
+   navigation, buttons, footer or third-party slots (socle:REQ-IMP-001, socle:REQ-IMP-002). The browser reads this sheet
+   for the printer alone, until js/printable.js, from auto-core, applies it to the screen too: its rules are written
+   once. The button that leaves it is never printed (socle:REQ-IMP-003). */
 
-@media print {
-  #footer-section,
-  #menu-sidebar,
-  #header,
-  #main-header,
-  #left-menu-placeholder,
-  button,
-  .w3-button,
-  .home-button,
-  .home-cta,
-  .home-next,
-  .home-jumps,
-  .preferences,
-  #demo-montecarlo :is(dialog, footer, input),
-  [data-video-consent],
-  iframe,
-  .print-toggle {
-    display: none !important;
-  }
-
-  html,
-  html body {
-    background: #fff !important;
-  }
-
-  html body * {
-    color: #111 !important;
-    background: transparent !important;
-    min-height: 0 !important;
-    border-color: #999 !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
-    animation: none !important;
-    transition: none !important;
-  }
-
-  html img {
-    max-width: 100% !important;
-  }
-
-  #article-content {
-    width: 100% !important;
-    margin: 0 !important;
-  }
-
-  a.external::after {
-    content: " (" attr(href) ")";
-    font-size: 0.8em;
-  }
-}
-
-html.printable #footer-section,
-html.printable #menu-sidebar,
-html.printable #header,
-html.printable #main-header,
-html.printable #left-menu-placeholder,
-html.printable button,
-html.printable .w3-button,
-html.printable .home-button,
-html.printable .home-cta,
-html.printable .home-next,
-html.printable .home-jumps,
-html.printable .preferences,
-html.printable #demo-montecarlo :is(dialog, footer, input),
-html.printable [data-video-consent],
-html.printable iframe,
-html.printable .print-toggle {
+#footer-section,
+#menu-sidebar,
+#header,
+#main-header,
+#left-menu-placeholder,
+button,
+.w3-button,
+.home-button,
+.home-cta,
+.home-next,
+.home-jumps,
+.preferences,
+#demo-montecarlo :is(dialog, footer, input),
+[data-video-consent],
+iframe {
   display: none !important;
 }
 
-html.printable,
-html.printable body {
+html,
+html body {
   background: #fff !important;
 }
 
-html.printable body * {
+html body * {
   color: #111 !important;
   background: transparent !important;
   min-height: 0 !important;
@@ -89,20 +37,17 @@ html.printable body * {
   transition: none !important;
 }
 
-html.printable img {
+html img {
   max-width: 100% !important;
 }
 
-html.printable #article-content {
+#article-content {
   width: 100% !important;
   margin: 0 !important;
 }
 
-html:not(.printable) .print-exit {
-  display: none;
-}
-
-html.printable body .print-exit {
+/* Hidden on the screen until then: only js/printable.js applies this sheet there. */
+html body .print-exit {
   display: block !important;
   position: fixed;
   top: 0.5em;
@@ -116,10 +61,14 @@ html.printable body .print-exit {
   cursor: pointer;
 }
 
-/* Printed from the printable layout, the leave button is not printed either (socle:REQ-IMP-003): same
-   selector as the rule above, later in the file, so this one wins on paper. */
 @media print {
-  html.printable body .print-exit {
+  a.external::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+  }
+
+  /* Same selector as the rule above, later in the file, so this one wins on paper. */
+  html body .print-exit {
     display: none !important;
   }
 }

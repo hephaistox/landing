@@ -14,6 +14,8 @@
           ["tools/js-error-e2e.mjs" "test/browser/js-error-e2e.mjs"]
           "tools/ci-tools.sh"
           ["resources/auto_core/web/js/errors.js" "resources/public/js/errors.js"]
+          ["resources/auto_core/web/js/menu.js" "resources/public/js/menu.js"]
           ["resources/auto_core/web/js/preferences.js" "resources/public/js/preferences.js"]
+          ["resources/auto_core/web/js/printable.js" "resources/public/js/printable.js"]
           ["resources/auto_core/web/js/proof.js" "resources/public/js/proof.js"]
           ["resources/auto_core/web/js/proof-solver.js" "resources/public/js/proof-solver.js"]]}}

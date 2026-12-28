@@ -1214,8 +1214,8 @@
    {:titre "Mode imprimable"
     :statut :tenue
     :preuve
-    "print.css masque menus, listes d'en-tête, « Les trois offres », commandes, fenêtre et pied du démonstrateur ; vu le 2026-12-24 en média d'impression"
-    :le "2026-12-24"
+    "print.css masque menus, listes d'en-tête, « Les trois offres », commandes, fenêtre et pied du démonstrateur ; printable.js, d'auto-core, applique cette feuille à l'écran ; vu dans Chrome le 2026-12-29, à l'écran et en média d'impression"
+    :le "2026-12-29"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "01d3d66e5dbd"}
@@ -1226,8 +1226,8 @@
    {:titre "Impression d'une page"
     :statut :tenue
     :preuve
-    "print.css, bloc @media print, mêmes règles que le mode imprimable ; static_pages_test, every-page-has-the-printable-mode-test"
-    :le "2026-12-23"
+    "print.css, une seule feuille, chargée avec media=\"print\" : printable.js l'applique aussi à l'écran ; static_pages_test, every-page-has-the-printable-mode-test"
+    :le "2026-12-29"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "2e42d0f394d3"}
@@ -1237,8 +1237,8 @@
    {:titre "Sortie du mode imprimable"
     :statut :tenue
     :preuve
-    "printable.js, bouton « Quitter la version imprimable », masqué à l'impression par print.css ; affiché sur les 36 pages le 2026-12-23"
-    :le "2026-12-23"
+    "printable.js, d'auto-core : bouton « Quitter la version imprimable », ou Échap ; masqué à l'impression par print.css, vu dans Chrome le 2026-12-29 ; sur chaque page : static_pages_test, every-page-has-the-printable-mode-test"
+    :le "2026-12-29"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "b21797c3fba5"}
@@ -1818,8 +1818,8 @@
    {:titre "Contenu livré contrôlé"
     :statut :tenue
     :preuve
-    "build.clj, check-jar! (jar-must-not-contain, unused-libraries) fait échouer la construction ; deploy.yml exige Vulnerabilities, relancé chaque matin sur la tête de la"
-    :le "2026-12-26"
+    "build.clj, check-jar! (jar-must-not-contain, unused-libraries) fait échouer la construction ; bb contents, dans bb gha, contrôle les fichiers publiés ; deploy.yml exige Vulnerabilities, relancé chaque matin sur la tête de la"
+    :le "2026-12-29"
     :avis {:verdict :accord
            :le "2026-12-28"
            :lu "8d095db45102"}
@@ -2073,14 +2073,14 @@
    {:titre "Rien en attente de décision en fin de travail"
     :statut :tenue
     :preuve
-    "bb tidy échoue tant qu'une issue, une pull request, une exigence à classer ou un écart reste ; à lancer en fin de travail"
-    :le "2026-12-24"
+    "bb tidy échoue tant qu'une issue sans le label « en attente », une pull request, une exigence à classer ou un écart reste ; à lancer en fin de travail ; relecture du 2026-12-29 : aucune issue ne porte ce label"
+    :le "2026-12-29"
     :avis {:verdict :accord
            :le "2026-12-28"
            :lu "bdd8438e06cb"}
     :raison
-    "bb tidy, lancé en fin de travail, échoue tant qu'il reste une issue, une pull request, une règle à classer ou un écart"
-    :lu "eeebf414c9b4"}
+    "bb tidy, lancé en fin de travail, échoue tant qu'il reste une issue qui n'est pas en attente, une pull request, une règle à classer ou un écart"
+    :lu "d54964bafa95"}
    "REQ-DPT-014"
    {:titre "Chaîne verte en fin de travail"
     :statut :tenue
@@ -2157,8 +2157,8 @@
    {:titre "Pas de sources ni de fichiers de développement"
     :statut :tenue
     :preuve
-    "build.clj:check-jar! (jar-must-not-contain : sources, ClojureScript, cartes, tests, documents) fait échouer la construction du jar, celle de Clever comprise (clevercloud/build.sh) ; les fragments (tools/fragments) et les originaux (tools/images) restent hors de resources/, donc du jar"
-    :le "2026-12-27"
+    "build.clj:check-jar! (jar-must-not-contain : sources, ClojureScript, cartes, tests, documents) fait échouer la construction du jar, celle de Clever comprise (clevercloud/build.sh) ; les fragments (tools/fragments) et les originaux (tools/images) restent hors de resources/, donc du jar ; bb contents, d'auto-build, dans bb gha, refuse un fichier de développement dans resources/public"
+    :le "2026-12-29"
     :avis {:verdict :accord
            :le "2026-12-28"
            :lu "e9a418d6d649"}
@@ -2169,8 +2169,8 @@
    {:titre "Pas d'asset inutilisé"
     :statut :tenue
     :preuve
-    "delivered_files_test.clj:every-published-file-is-cited-test ; build.clj:drop-unnamed-originals! ; les voix du démonstrateur, exemptées du test, sont nommées par son code."
-    :le "2026-12-26"
+    "bb contents, d'auto-build, dans bb gha, refuse un fichier que rien ne cite ; build.clj:drop-unnamed-originals! ; les voix du démonstrateur, exemptées du contrôle, sont nommées par son code"
+    :le "2026-12-29"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "e9c5f0076cc5"}
@@ -2486,8 +2486,8 @@
    {:titre "Nom, rôle et état des éléments"
     :statut :tenue
     :preuve
-    "static_pages_test, exposed-to-screen-readers-test (nom de chaque lien et bouton) ; menu.js tient aria-expanded ; axe : 0 défaut"
-    :le "2026-12-23"
+    "static_pages_test, exposed-to-screen-readers-test (nom de chaque lien et bouton) ; menu.js, d'auto-core, tient aria-expanded ; la page en cours est écrite dans le menu (aria-current) par bb update-website ; axe : 0 défaut"
+    :le "2026-12-29"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "319712e13dbb"}

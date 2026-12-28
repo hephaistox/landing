@@ -1,26 +1,30 @@
-// Printable mode (socle:REQ-IMP-001, socle:REQ-IMP-003): a button at the end of the page shows only its content,
-// laid out as for printing (css/print.css, class `printable` on <html>); a button at the top, never
-// printed, brings the page back. Without JavaScript neither button appears, and printing still uses the
-// printable layout.
-(function () {
-  var fr = document.documentElement.lang === "fr";
-  var enter = document.createElement("button");
-  enter.type = "button";
-  enter.className = "print-toggle";
-  enter.textContent = fr ? "Version imprimable" : "Printable version";
-  var exit = document.createElement("button");
-  exit.type = "button";
-  exit.className = "print-exit";
-  exit.textContent = fr ? "Quitter la version imprimable" : "Leave the printable version";
-  enter.addEventListener("click", function () {
-    document.documentElement.classList.add("printable");
-    exit.focus();
+// The printable version of a page (socle:REQ-IMP-001 to socle:REQ-IMP-003, auto-core:REQ-OUT-014). Copied into each site
+// by `bb copy` (ext_src.edn): change it in auto-core.
+//
+//   <link rel="stylesheet" href="/print.css" media="print" data-printable>
+//   <button type="button" data-print-exit hidden>Leave the printable version</button>      at the top of the page
+//   <button type="button" data-print hidden>Printable version</button>
+//   <script src="/printable.js" defer></script>
+//
+// The style sheet of the site, read by the printer alone, is applied to the screen too until the visitor leaves, by the
+// button or by Escape: its rules are written once. It hides the buttons on paper:
+//   @media print { [data-print-exit] { display: none !important } }
+// A site that gives a display to its buttons leaves out the hidden ones: button:not([hidden]).
+// Without JavaScript the buttons stay hidden, and printing still uses the style sheet.
+{
+  const sheet = document.querySelector("link[data-printable]");
+  const enter = document.querySelector("[data-print]");
+  const exit = document.querySelector("[data-print-exit]");
+  const set = printable => {
+    sheet.media = printable ? "all" : "print";
+    exit.hidden = !printable;
+    if (printable) scrollTo(0, 0);
+    (printable ? exit : enter).focus();
+  };
+  enter.addEventListener("click", () => set(true));
+  exit.addEventListener("click", () => set(false));
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !exit.hidden) set(false);
   });
-  exit.addEventListener("click", function () {
-    document.documentElement.classList.remove("printable");
-    enter.focus();
-  });
-  document.body.insertBefore(exit, document.body.firstChild);
-  var footer = document.querySelector("footer");
-  (footer || document.body).appendChild(enter);
-})();
+  enter.hidden = false;
+}

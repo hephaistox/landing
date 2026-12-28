@@ -39,11 +39,33 @@ a:active {
   width: 100%;
   padding-left: 0;
 }
-.demo-page #menu-sidebar:not(:target, [style*="block"]) {
+.demo-page .menu-button {
+  display: block;
+}
+.demo-page .article-header {
+  min-height: 48px;
+  padding-left: 56px;
+}
+.demo-page .menu-button[aria-expanded="false"] + #menu-sidebar {
   display: none !important;
 }
-.demo-page :is(.menu-open, .menu-close) {
-  display: inline-block !important;
+.demo-page .menu-button[aria-expanded="true"] + #menu-sidebar {
+  z-index: 10 !important;
+  padding-top: 64px !important;
+}
+@media (scripting: none) {
+  .demo-page .menu-button {
+    display: none;
+  }
+  .demo-page .article-header {
+    padding-left: 0;
+  }
+  .demo-page .menu-button[aria-expanded="false"] + #menu-sidebar {
+    display: block !important;
+    position: static !important;
+    width: 100%;
+    height: auto;
+  }
 }
 /* Its place before the script draws it, about its height: the text under it does not move (socle:REQ-AFF-013) */
 #demo-montecarlo {

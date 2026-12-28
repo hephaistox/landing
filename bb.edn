@@ -38,6 +38,15 @@
               ["test-clj"]
               (build-clj-test/clj-test level1-header "." "clj-test-runner:env-dev" (current-task))
               exit)}
+  contents
+  {:doc "Fail when a development file, or a file nothing uses, is in what the site publishes"
+   :requires [[auto-build.tasks.contents :as contents] [auto-build.echo :refer [level1-header]]]
+   :task (exit (contents/contents level1-header
+                                  "."
+                                  {:dir "resources/public"
+                                   :cited-in ["src"]
+                                   ;; the voice of a demonstrator is named by its bundle, the key by IndexNow
+                                   :unreferenced ["demos/montecarlo/voice/" "ms50059387.txt"]}))}
   copy {:doc "Copy the files shared by the hephaistox projects (ext_src.edn)"
         :requires [[auto-build.tasks.copy :as tc] [auto-build.echo :refer [level1-header]]]
         :task (tc/run level1-header "ext_src.edn")}
@@ -84,6 +93,7 @@
                              "bb test"
                              "bb deps-used"
                              "bb resources"
+                             "bb contents"
                              "bb update-website --check"
                              "bb demos --check"]))}
   la
