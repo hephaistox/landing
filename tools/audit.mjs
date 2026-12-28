@@ -110,6 +110,7 @@ async function openTab() {
     ],
     { stdio: "ignore" },
   );
+  process.on("exit", () => chrome.kill()); // an audit that stops on an error leaves no Chrome behind
   let targets;
   for (let i = 0; i < 100 && !targets; i++) {
     try {
@@ -239,13 +240,15 @@ async function axeDefects(tab) {
   const axe =
     await tab.evaluate(`axe.run(document, {runOnly: {type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]}})
     .then(r => r.violations.map(v => ({id: v.id, impact: v.impact, level: v.tags.some(t => /^wcag2\\d?a$/.test(t)) ? "A" : "AA", nodes: v.nodes.length})))`);
+  // Not read is not faultless: a page axe-core could not check would be told without defect
+  if (!Array.isArray(axe)) throw new Error("axe-core gave no result: the accessibility of a page is unknown");
   const byImpact = {},
     byLevel = {};
-  for (const v of axe || []) {
+  for (const v of axe) {
     byImpact[v.impact] = (byImpact[v.impact] || 0) + v.nodes;
     byLevel[v.level] = (byLevel[v.level] || 0) + v.nodes;
   }
-  return { defects: (axe || []).reduce((n, v) => n + v.nodes, 0), byImpact, byLevel, rules: axe || [] };
+  return { defects: axe.reduce((n, v) => n + v.nodes, 0), byImpact, byLevel, rules: axe };
 }
 
 // Bytes of `length` a list of [start, end) ranges covers, without counting an overlap twice.
