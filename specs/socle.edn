@@ -934,12 +934,13 @@
    {:titre "Valeurs de production hors d'un dépôt public"
     :statut :ecart
     :issue 316
-    :le "2026-12-26"
+    :le "2026-12-28"
     :lu "c403c6361d45"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "ce5b83fca124"}
-    :detail "L'arbre courant est propre ; l'historique est à nettoyer"
+    :detail
+    "Dépôt et historique propres depuis la réécriture du 2026-12-28 ; public_repository_test.clj, no-host-identifier-in-the-repository-nor-its-history-test, refuse un identifiant de l'hébergeur avant tout envoi. Reste à obtenir du support de GitHub l'effacement des anciennes demandes de fusion, qui gardent l'ancien historique"
     :raison
     "Ni le dépôt ni son historique ne donnent une valeur de production : limites, seuils, identifiants chez l'hébergeur, adresse de la"}
    "REQ-SEC-022"
