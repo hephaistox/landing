@@ -383,17 +383,16 @@
     :lu "ee2829e735df"}
    "REQ-EXP-014"
    {:titre "Données reçues sans compte effacées à leur terme"
-    :statut :ecart
-    :issue 303
-    :le "2026-12-24"
-    :lu "291236664a57"
+    :statut :tenue
+    :preuve
+    "Base : effacée à trois ans par retention.clj (REQ-CTC-011, retention_test.clj). E-mails de notification : effacés de la boîte de l'exploitant avant trois ans, geste en place, dit par l'exploitant le 2026-12-28 (EXPLOITATION.md, « Durée de conservation »)"
+    :le "2026-12-28"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "0e5a27ec5c67"}
-    :detail
-    "Base : effacée à trois ans par retention.clj. E-mail de notification : la politique promet trois ans au plus, mais l'effacement mensuel par l'exploitant (EXPLOITATION.md, « Durée de conservation ») n'est pas encore en place"
     :raison
-    "Les données d'une personne sans compte sont effacées, copies comprises, à la date annoncée"}
+    "Les données d'une personne sans compte sont effacées, copies comprises, à la date annoncée"
+    :lu "291236664a57"}
    "REQ-JRN-001"
    {:titre "Journal des actions des utilisateurs connectés"
     :statut :sans-objet
@@ -1092,16 +1091,15 @@
     "Application, base et réglages propres à la, mais même compte d'envoi d'e-mails que la production : risque assumé pour un site tenu par une seule personne"}
    "REQ-TST-002"
    {:titre "Pas de données personnelles réelles sur la"
-    :statut :ecart
-    :issue 303
-    :le "2026-12-24"
-    :lu "6d56b74f6393"
+    :statut :tenue
+    :preuve
+    "Ni copie de la production ni demande réelle sur la (réponse de l'exploitant, 2026-12-24) ; ses essais sous son propre nom effacés de la base de la, dit par l'exploitant le 2026-12-28 ; les suivants se font sous un nom inventé (EXPLOITATION.md)"
+    :le "2026-12-28"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "1ed62deeed8d"}
-    :detail
-    "Ni copie de la production ni demande réelle sur la (réponse de l'exploitant, 2026-12-24), mais 6 essais de l'exploitant sous son propre nom y étaient au relevé du 2026-12-12 (EXPLOITATION.md) : ni synthétiques ni anonymisés, à effacer de la base de la"
-    :raison "Aucune donnée d'une personne réelle n'est sur la"}
+    :raison "Aucune donnée d'une personne réelle n'est sur la"
+    :lu "6d56b74f6393"}
    "REQ-TST-003"
    {:titre "Aucun envoi réel depuis la"
     :statut :derogation
