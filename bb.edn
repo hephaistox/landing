@@ -13,7 +13,9 @@
             {:kind :application
              :checks
              ["Commit validation" "Vulnerabilities" "Dependencies up to date" "Audit" "Links"]
-             :deploy "Deploy"}))
+             :deploy "Deploy"
+             :la {:version ["/version" :commit]
+                  :health "/health"}}))
   :requires [[auto-build.os.exiting :refer [exit]] [auto-build.echo :refer [level1-header]]]
   audit
   {:doc

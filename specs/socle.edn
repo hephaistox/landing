@@ -146,6 +146,15 @@
            :lu "d4cfb9875302"}
     :raison "Après la livraison, la chaîne vérifie que la production tourne bien sur ce commit"
     :lu "8063a9ad662c"}
+   "REQ-CHD-020"
+   {:titre "La éteinte une fois en production"
+    :statut :tenue
+    :preuve
+    "bb.edn, :la du parcours : bb prod éteint la une fois « Deploy » réussi (auto-build:REQ-SHP-016) ; bb la attend qu'elle serve le commit en bonne santé (auto-build:REQ-SHP-015)"
+    :raison
+    "Une fois en production, l'environnement d'essai ne sert plus à personne : la mise en production l'éteint, sauf s'il a reçu un autre commit, et la livraison suivante le rallume"
+    :le "2026-12-28"
+    :lu "8cff1e33039f"}
    "REQ-CMP-001"
    {:titre "État conservé en base de données"
     :statut :derogation
