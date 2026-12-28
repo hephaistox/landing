@@ -65,7 +65,7 @@
     "Étape « bb audit » d'audit.yml : poids, JavaScript, EcoIndex et code utile des 14 pages principales (seuils d'audit.json), publiés pour 40832a9 sur la page Performances."
     :le "2026-12-23"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "d6551f73e100"}
     :raison "Chaque version est mesurée sur chacun des seuils de sobriété"
     :lu "84be4864ff9f"}
@@ -152,7 +152,7 @@
     :par "REQ-LND-021"
     :le "2026-12-23"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "afb4f0ec0a17"}
     :raison
     "État d'exploitation gardé en mémoire ; REQ-LND-027 y ajoute la demande de contact reçue pendant une coupure de la base."
@@ -164,7 +164,7 @@
     "Relevé du 2026-12-12 (EXPLOITATION.md) : 97 requêtes sans échec pendant un redéploiement de la ; arrêt propre dans src/landing/server.clj (addShutdownHook) et web_server.clj:stop-server, départ refusé sans base (db.clj:schema)."
     :le "2026-12-23"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "cb90b5a64258"}
     :raison "Une livraison n'interrompt pas le service"
     :lu "f92f290643ab"}
@@ -175,7 +175,7 @@
     "src/landing/db.clj:migrations n'ajoute que des tables et des colonnes à valeur par défaut ou NULL ; test/unit/landing/db_test.clj:migrations-test refuse DROP, RENAME, MODIFY, CHANGE."
     :le "2026-12-23"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "3e219a5108f3"}
     :raison "Deux versions peuvent tourner ensemble sur la même base, sans erreur ni perte"
     :lu "659341ac9275"}
@@ -263,7 +263,7 @@
     :le "2026-12-26"
     :lu "0b46a8f25781"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "604856b98514"}
     :detail
     "99,19 % au 23 décembre 2026 pour 99,5 % visés, moyenne des 30 derniers jours, en hausse (98,23 % au 11). 97 des 206 minutes de panne datent du 7 décembre et sortent de la moyenne début janvier. Depuis le 22, une coupure de la base ne compte plus comme panne : le site sert ses pages et garde la demande en mémoire (REQ-CTC-015). Rien à décider : à relire en janvier"
@@ -275,7 +275,7 @@
     :par "REQ-LND-014"
     :le "2026-12-23"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "43e4c439637e"}
     :raison
     "Base des contacts sans sauvegarde : l'e-mail de notification est la trace de référence."
@@ -446,7 +446,7 @@
     "Journaux gardés 7 jours par l'hébergeur, puis effacés : relevé du 2026-12-12 (clever logs --since, EXPLOITATION.md « Journaux »)."
     :le "2026-12-23"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "ccd8cc9c72bb"}
     :raison "Le journal des actions est effacé après 6 mois, celui de sécurité après 12 mois"
     :lu "98b84368fc86"}
@@ -467,7 +467,7 @@
     :par "REQ-LND-025"
     :le "2026-12-23"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "d7855cebe8d2"}
     :raison
     "Lecture réservée aux membres de l'organisation chez l'hébergeur, qui ne trace pas chaque lecture."
@@ -478,7 +478,7 @@
     :par "REQ-LND-019"
     :le "2026-12-23"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "9e35151e2d4f"}
     :raison
     "Journaux de l'hébergeur seul, sans garantie documentée contre leur modification ni copie."
@@ -558,7 +558,7 @@
     "resources/public/{fr,en}/articles/legal-notice.html, page française relue le 2026-12-23 : SASU, 1 000 €, siège, SIRET et RCS, TVA, e-mail, téléphone, directeur, hébergeur avec adresse et téléphone."
     :le "2026-12-23"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "c5148a24520f"}
     :raison
     "Les mentions légales donnent toutes les informations exigées sur l'éditeur et l'hébergeur"
@@ -570,7 +570,7 @@
     "privacy.html, fr et en : formulaire, limitation des requêtes, journaux, comptes, avec finalité, base légale, durée et destinataires ; relu le 2026-12-24 avec src/landing/limits.clj"
     :le "2026-12-24"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "55a0988366e8"}
     :raison
     "La politique de confidentialité dit qui traite quelles données, pourquoi, combien de temps, pour qui, et quels sont les droits"
@@ -593,7 +593,7 @@
     "privacy.html « Services tiers » : Clever Cloud et OVHcloud (France), YouTube de Google (États-Unis, décision d'adéquation), usage et lien vers la politique de chacun."
     :le "2026-12-23"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "b7d2117db12b"}
     :raison
     "Chaque service tiers qui reçoit des données est nommé, avec son usage, son pays et sa politique"
@@ -724,7 +724,7 @@
     "availability.clj:coverage et qualified ; availability_test.clj:coverage-test ; en production : « 99,14 %, mesuré sur 92 % du temps »."
     :le "2026-12-23"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "5396664a7ac2"}
     :raison "Une mesure incomplète dit quelle part de sa période a été mesurée"
     :lu "e776ef41eaab"}
@@ -735,7 +735,7 @@
     "Production : TLS 1.0 et 1.1 refusés, 1.2 accepté (essai du 2026-12-23) ; base en sslMode=REQUIRED (db.clj:url), courrier en STARTTLS exigé (config_test.clj:mail-is-encrypted-or-not-sent-test)"
     :le "2026-12-24"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "5aaeba8e78e9"}
     :raison "Tous les échanges sont chiffrés en TLS 1.2 au moins, et refusés sinon"
     :lu "1920c11c4405"}
@@ -745,7 +745,9 @@
     :preuve
     "handler.clj:wrap-refuse-plain-http-writes (handler_test.clj:plain-http-writes-refused-test) ; en production, GET /health et POST /js-error en HTTP reçoivent 301 sans atteindre l'application (essai du 2026-12-23)."
     :le "2026-12-23"
-    :avis {:verdict :accord
+    :avis {:commentaire
+           "T'es sur qu ovh ne propose pas ca, si c'est le cas la réponse devrait le mentionner"
+           :verdict :accord
            :le "2026-12-26"
            :lu "dcc4eb788329"}
     :raison "Un appel non chiffré à une interface de programmation est refusé sans être traité"
@@ -767,7 +769,8 @@
     :preuve
     "Schémas fermés de /contact, /js-error, /csp-report et /preferences ; entries_test.clj:the-reserved-view-test et the-heartbeat-of-the-vigie-test, properties_test.clj:a-field-the-form-does-not-have-is-refused"
     :le "2026-12-24"
-    :avis {:verdict :accord
+    :avis {:commentaire "himalaya ne fait pas de coercition, verifie"
+           :verdict :accord
            :le "2026-12-26"
            :lu "0c02df8aff37"}
     :raison
@@ -779,7 +782,8 @@
     :preuve
     "SQL paramétré (contact_test.clj:contact-sql-is-parameterized-test) ; en-tête Location limité à une forme sûre (handler_test.clj:redirects-stay-on-the-site-test) ; fichiers servis par liste (published.clj, only-published-files-served-test)."
     :le "2026-12-23"
-    :avis {:verdict :accord
+    :avis {:commentaire "idem pas d api pour himalaya"
+           :verdict :accord
            :le "2026-12-26"
            :lu "d338361eb526"}
     :raison
@@ -854,7 +858,7 @@
     :par "REQ-LND-030"
     :le "2026-12-24"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "6a2620252a5a"}
     :raison
     "Refus journalisés avec date, source hachée, point d'entrée et raison, sauf 413 et 414, que http-kit prononce avant le code du site sans en donner la source"
@@ -934,9 +938,12 @@
     :preuve
     "Dépôt et historique propres depuis la réécriture du 2026-12-28 ; public_repository_test.clj, no-host-identifier-in-the-repository-nor-its-history-test, refuse un identifiant de l'hébergeur avant tout envoi. Hors du dépôt, d'anciennes demandes de fusion gardent l'ancien historique chez GitHub, effacement demandé à son support"
     :le "2026-12-28"
-    :avis {:verdict :accord
-           :le "2026-12-28"
-           :lu "32cc96400087"}
+    :avis
+    {:commentaire
+     "ajoute le nettoyage de  l'historique, le commentaire est publique!!! Crée cette issue vite fait"
+     :verdict :accord
+     :le "2026-12-28"
+     :lu "32cc96400087"}
     :raison
     "Ni le dépôt ni son historique ne donnent une valeur de production : limites, seuils, identifiants chez l'hébergeur, adresse de la"
     :lu "c403c6361d45"}
@@ -1080,8 +1087,9 @@
     :par "REQ-LND-020"
     :le "2026-12-26"
     :lu "4239a3bd35f4"
-    :avis {:verdict :accord
-           :le "2026-12-26"
+    :avis {:commentaire "T'es sûr pour les compte d'envoi d'emails de landing,"
+           :verdict :accord
+           :le "2026-12-28"
            :lu "9a603bd95c5f"}
     :detail
     "Constaté chez Clever Cloud le 2026-12-26 : serveur, adresse et mot de passe d'envoi identiques. Si le mot de passe fuit depuis la, il est à changer des deux côtés"
@@ -1365,7 +1373,7 @@
     "default_handler.clj, inline-error-html en noindex ; handler_test, default-handler-status-codes-test"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-27"
+           :le "2026-12-28"
            :lu "68fea749e1d1"}
     :raison
     "Une requête HTTP dont la méthode ou le format est refusé reçoit le statut 405 ou 406 et une courte page d'erreur, dans la langue du visiteur"
@@ -1408,9 +1416,12 @@
     :statut :tenue
     :preuve "handler_test, one-address-per-page-test : canonical et og:url de chaque page publique"
     :le "2026-12-23"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "1e96956cc450"}
+    :avis
+    {:commentaire
+     "Pour agora, on doit servir la page sur l'alias, le changement d'alias est supposé être lié à un changement d'identité, donc faut repartir de zéro. Je me demande même s'il ne faudrait pas rendre l'ancien contenu anonymous et redémarrer un nouvel alias, que ce soit une option au moins, à décider au changement d'alias"
+     :verdict :accord
+     :le "2026-12-26"
+     :lu "1e96956cc450"}
     :raison
     "Chaque contenu a une seule adresse lisible, déclarée comme référence partout où il s'affiche"
     :lu "577a42841159"}
@@ -1519,7 +1530,7 @@
     "audit.yml sur 40832a9 : A sur treize des quatorze pages principales, B sur fr/articles/rivalis.html ; pages dans REQ-LND-012"
     :le "2026-12-23"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "4d7e6615e170"}
     :raison "Chaque page principale a un score EcoIndex d'au moins B"
     :lu "f9467cadcea7"}
@@ -1660,7 +1671,7 @@
    "REQ-SWB-015" {:titre "Ouvrir un lien d'e-mail ne déclenche rien"
                   :statut :sans-objet
                   :avis {:verdict :accord
-                         :le "2026-12-26"
+                         :le "2026-12-28"
                          :lu "042c379d13be"}
                   :raison "Aucun e-mail du site ne contient de lien à jeton"
                   :le "2026-12-23"
@@ -1716,7 +1727,7 @@
     "ASSETS.md nomme la version 0.1.7-rc.1, copiée sous resources/public/demos ; auto-sim la vérifie sous la politique du site par bb montecarlo-check (test/browser/montecarlo_landing.mjs)"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-27"
+           :le "2026-12-28"
            :lu "d58f73997f44"}
     :raison
     "Un composant d'un autre projet est copié sur le site, à une version nommée que ce projet a vérifiée"
@@ -1774,7 +1785,7 @@
     "deploy.yml, seul à avancer main (règle « Main » : update refusé sauf à la clé de déploiement) ; Clever ne construit que main et la, relevé du 2026-12-12 dans EXPLOITATION.md"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "69182ec7282d"}
     :raison
     "Application ou site : livrer, c'est mettre en production un commit de main. Seul le workflow « Deploy » de GitHub Actions le fait, après les contrôles ; un envoi fait à la main ne peut pas les contourner"
@@ -1798,7 +1809,7 @@
     "build.clj, check-jar! (jar-must-not-contain, unused-libraries) fait échouer la construction ; deploy.yml exige Vulnerabilities, relancé chaque matin sur la tête de la"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "8d095db45102"}
     :raison
     "Avant d'arriver sur la branche d'intégration, chaque commit passe bb deps-used, qui refuse une dépendance livrée inutile, et, s'il touche aux dépendances, bb vulns, qui cherche les failles"
@@ -1810,7 +1821,7 @@
     "bb.edn et deps.edn : miroir de Maven Central puis Maven Central ; reprises dans commit_validation.yml, dependencies.yml, clevercloud/build.sh et tools/ci-tools.sh"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "2a5a2f60d550"}
     :raison
     "Les téléchargements de la chaîne sont réessayés après un délai croissant, et les dépendances gardées en cache d'un passage à l'autre ; bb.edn déclare un miroir de Maven Central, l'original en secours"
@@ -1892,7 +1903,7 @@
     "bb vulns, bb resources et bb deps-used d'auto-build ; préférences, limites, comptes, vigie et secrets d'auto-core ; ce qui reste local : REQ-COD-003"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "4a3fb5e726cf"}
     :raison
     "Une fonction qui relève d'une bibliothèque de l'organisation est prise dans cette bibliothèque, au besoin complétée pour le projet ; le projet ne dépend que de projets placés avant lui"
@@ -1916,7 +1927,7 @@
     "commit_validation.yml, à chaque push, la compris, quels que soient les fichiers : bb gha ; previews.yml passe par .github/scripts/integrate.sh"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "6bcd9bbadfea"}
     :raison
     "À chaque envoi sur une branche de travail, quels que soient les fichiers touchés, commit_validation.yml ne lance que bb gha, la même tâche que sur le poste : formatage, lint et tests automatisés ; aucun test long n'en est sorti"
@@ -2005,7 +2016,7 @@
     "Règle « la » du dépôt, active et sans exception : suppression et historique réécrit refusés, historique linéaire ; une fusion sur la ne livre pas le site"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "4db7d570989f"}
     :raison
     "Livré après la branche d'intégration : GitHub y refuse la suppression et la réécriture de l'historique, administrateurs compris ; les contrôles sont exigés plus tard, avant de livrer"
@@ -2053,8 +2064,8 @@
     "bb tidy échoue tant qu'une issue, une pull request, une exigence à classer ou un écart reste ; à lancer en fin de travail"
     :le "2026-12-24"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "830e474eaa96"}
+           :le "2026-12-28"
+           :lu "bdd8438e06cb"}
     :raison
     "bb tidy, lancé en fin de travail, échoue tant qu'il reste une issue, une pull request, une règle à classer ou un écart"
     :lu "eeebf414c9b4"}
@@ -2113,7 +2124,7 @@
     "ASSETS.md : chaque ressource livrée avec provenance et droit d'usage, contrôlé par bb resources ; le portrait de Mati Mazurczak est une photo prise par Mati Mazurczak, utilisée avec son accord (réponse de l'exploitant, 2026-12-24)"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "4b1fb524d8b8"}
     :raison
     "La liste des ressources du projet, tenue dans le dépôt, donne la provenance et la licence de chacune, et cette licence permet l'usage qui en est fait"
@@ -2125,7 +2136,7 @@
     "bb resources, dans bb gha : échoue sur une image, police ou voix de resources/ ou docs/ qu'ASSETS.md ne nomme pas par son chemin"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "d7a5a61295a7"}
     :raison
     "Pour chaque image, police ou son livré, on sait d'où il vient et de quel droit on l'utilise : bb resources, dans bb gha, échoue quand un fichier n'est pas dans la liste qui le dit"
@@ -2347,7 +2358,7 @@
     :preuve "deps_check.yml, copié d'auto-build : bb deps-check échoue vers la, branche par défaut"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-27"
+           :le "2026-12-28"
            :lu "f9f197923c84"}
     :raison
     "bb deps-check échoue vers la branche d'intégration pour une dépendance prise en local, ou à laquelle manque un commit arrivé depuis plus de 7 jours, et signale seulement un retard plus court"
@@ -2371,7 +2382,7 @@
     "deps_check.yml, copié d'auto-build : bb deps-check, vers la ; tests maintenance-test/lateness-test et git-test/late-pin-test d'auto-build"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-27"
+           :le "2026-12-28"
            :lu "a3388996e2cd"}
     :raison
     "bb deps-check échoue aussitôt vers la branche d'intégration s'il manque un commit imposé, et affiche ce commit et son titre"
@@ -2419,7 +2430,7 @@
     :par "REQ-LND-028"
     :le "2026-12-24"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "3a48de5e4852"}
     :raison
     "Audit manuel, sous-titres de la vidéo compris, remis à plus tard ; bb audit sans défaut sur les 36 pages (2026-12-24)"
@@ -2510,9 +2521,12 @@
     :preuve
     "Une étiquette visible par champ dans contacts.html ; dans l'en-tête, src/landing/preferences.clj : étiquettes lues sans être affichées, chaque choix nomme le mode ou la langue (REQ-LND-031, preferences_test.clj)"
     :le "2026-12-26"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "caac373d5670"}
+    :avis
+    {:commentaire
+     "Cette regle ajoute regulierement aux champs langues et mode sombre des libellés , c'est too much su le header"
+     :verdict :accord
+     :le "2026-12-26"
+     :lu "caac373d5670"}
     :raison
     "Chaque champ a une étiquette toujours visible ; dans l'en-tête, celles du mode et de la langue sont lues par les liseurs d'écran sans être affichées"
     :lu "3541a774003a"}
@@ -2598,7 +2612,8 @@
     :preuve
     "Seul son du site : la voix du démonstrateur Monte-Carlo, un enregistrement par texte du récit (ASSETS.md), qui lit le texte écrit à l'écran. Aucune vidéo à lui : le témoignage est servi par YouTube"
     :le "2026-12-26"
-    :avis {:verdict :accord
+    :avis {:commentaire "Ce qui est dit pour une vidéo et aussi vraie pour du son, non?"
+           :verdict :accord
            :le "2026-12-26"
            :lu "d9c25a08d9a6"}
     :raison
@@ -2610,9 +2625,12 @@
     :preuve
     "custom.css, chargé par toutes les pages : sous prefers-reduced-motion, ni animation ni agrandissement des portraits (a.person-thumb) ; home.css arrête les siennes. static_pages_test.clj, reduced-motion-stops-every-movement-test"
     :le "2026-12-27"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "28039ec7f285"}
+    :avis
+    {:commentaire
+     "Pour himalaya, on aurait pu remplacer la vidéo par une image. Donc sans javascript, que l'image et on est conform."
+     :verdict :accord
+     :le "2026-12-27"
+     :lu "28039ec7f285"}
     :raison "Quand l'appareil demande moins d'animations, rien ne bouge sans nécessité"
     :lu "48269238f22a"}
    "REQ-ACC-019"
