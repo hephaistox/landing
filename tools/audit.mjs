@@ -8,13 +8,22 @@
 //              "a11yPages": ["/fr/index.html", ...],             every page, for accessibility only (optional)
 //              "a11yWidths": [1366, 320],                        the widths they are checked at (optional)
 //              "thresholds": {"pageKb": 500, "jsKb": 50, "ecoindex": "B", "usedCodePct": 70},
+//              "pageThresholds": {"/fr/video.html": {"firstLoadKb": 5000}},   those of one page (optional)
+//              "firstLoadWidths": [1366, 390],                   the widths the first load is weighed at (optional)
+//              "displays": {"widths": [1366, 390],               the displays a style rule may serve (optional)
+//                           "queries": ["", "?print"]},          and the addresses of the page giving others
 //              "tabs": 4}                                         the pages measured at once (optional)
+// A threshold set to null is not judged; "firstLoadKb" is judged only when it is set.
 //
 // Each main page is opened in headless Chrome, in light then dark mode, scrolled to its end, then measured:
 //   - accessibility: axe-core (WCAG 2.2 A and AA rules), defects counted by impact and by WCAG level;
 //   - sobriety: bytes transferred, JavaScript transferred, requests, DOM elements, EcoIndex score and grade,
 //     and the share of the CSS and JavaScript the page loads that it uses (socle:REQ-SOB-004), by Chrome's
-//     coverage, measured in light mode on loading and scrolling.
+//     coverage, measured in light mode on loading and scrolling;
+//   - with firstLoadWidths, the bytes of the first load at each width, nothing being scrolled (socle:REQ-SOB-002): a
+//     phone may be sent other images. A video that plays by itself is counted whole;
+//   - with displays, a style rule is used when it applies in one of the displays of the page: each width, light, dark
+//     with reduced motion, and print, on each address. Without, a rule for the phone, the dark mode or print is unused.
 // Each page of a11yPages is then checked by axe-core alone, in both modes, at each width of a11yWidths
 // (socle:REQ-ACC-001): the main pages at 1366 px are not checked twice.
 // The pages are measured by several Chrome at once ($AUDIT_TABS, or "tabs" in audit.json, 4 by default), each
@@ -123,7 +132,7 @@ async function openTab() {
     }
     if (!m.method) return;
     if (m.method.startsWith("Network.")) tab.lastActivity = Date.now();
-    if (m.method === "CSS.styleSheetAdded") tab.sheets.set(m.params.header.styleSheetId, m.params.header.length);
+    if (m.method === "CSS.styleSheetAdded") tab.sheets.set(m.params.header.styleSheetId, m.params.header);
     if (m.method === "Debugger.scriptParsed")
       tab.scripts.set(m.params.scriptId, { url: m.params.url, length: m.params.length });
     const waiter = tab.waiters.get(m.method);
@@ -133,6 +142,9 @@ async function openTab() {
     }
     const net = tab.net;
     if (!net) return;
+    if (m.method === "Network.requestWillBeSent" && m.params.type === "Media") net.media.add(m.params.requestId);
+    if (m.method === "Network.loadingFinished" || m.method === "Network.loadingFailed")
+      net.media.delete(m.params.requestId);
     if (m.method === "Network.responseReceived") net.types.set(m.params.requestId, m.params.type);
     if (m.method === "Network.loadingFinished") {
       net.requests++;
@@ -181,11 +193,41 @@ async function open(tab, url, width, mode) {
     deviceScaleFactor: 1,
     mobile: width < 600,
   });
-  await tab.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: mode }] });
+  await tab.send("Emulation.setEmulatedMedia", {
+    media: "",
+    features: [{ name: "prefers-color-scheme", value: mode }],
+  });
   const loaded = new Promise(r => tab.waiters.set("Page.loadEventFired", r));
   await tab.send("Page.navigate", { url });
   await Promise.race([loaded, sleep(15000)]);
   await settle(tab, 300, 5000);
+}
+
+// Leaves the page: at another width, it would load other images, counted on the next one.
+async function leave(tab) {
+  await tab.send("Page.navigate", { url: "about:blank" });
+  await settle(tab, 100, 2000);
+}
+
+// Waits until each video that plays by itself is received whole and, with `images`, each image Chrome asks for in
+// advance (those less than 1250 px away): the bytes then do not depend on how busy the computer is. Fails after 20 s, the
+// weight being unknown.
+async function received(tab, images) {
+  const videos = await tab.evaluate(
+    `[...document.querySelectorAll("video[autoplay]")].map(v => void v.play().catch(() => {})).length`,
+  );
+  if (!videos && !images) return;
+  for (const end = Date.now() + 20000; Date.now() < end; await sleep(100)) {
+    await tab.send("Page.captureScreenshot", { format: "jpeg", quality: 10 }); // a frame drawn starts the lazy images
+    const whole =
+      await tab.evaluate(`[...document.querySelectorAll("video[autoplay]")].every(v => v.error || (v.duration &&
+        v.buffered.length && v.buffered.end(v.buffered.length - 1) >= v.duration - 0.2)) &&
+      (${!images} || [...document.images].every(i => { const b = i.getBoundingClientRect();
+        return i.complete || !i.getClientRects().length || b.bottom < -1200 || b.top > innerHeight + 1200; }))`);
+    // The bytes of a video are known once its requests are over, which is after the last of them is received
+    if (whole && !tab.net.media.size) return settle(tab, 500, 5000);
+  }
+  throw new Error("Images or a video not received in 20 s: the page can't be weighed");
 }
 
 // axe-core reads the page once its animations that end have ended (an entrance animation fades a text in: read
@@ -213,6 +255,29 @@ function covered(length, ranges) {
   return used.reduce((n, b) => n + b, 0);
 }
 
+// The style sheets of the page, without those Chrome writes inside a video or audio element for its own player (its
+// spinner), where a site can write nothing. Those have no address, like the sheets a script adds, which count.
+async function pageSheets(tab) {
+  const sheets = [];
+  for (const [id, header] of tab.sheets) {
+    if (!header.sourceURL && !header.isInline && !header.isConstructed) {
+      const { object } = await tab.send("DOM.resolveNode", { backendNodeId: header.ownerNode });
+      if (!object) continue; // removed since, like one no longer in the page
+      const { result } = await tab.send("Runtime.callFunctionOn", {
+        objectId: object.objectId,
+        functionDeclaration: `function() {
+          for (let host = this.getRootNode().host; host; host = host.getRootNode().host)
+            if (/^(VIDEO|AUDIO)$/.test(host.tagName)) return true;
+          return !this.isConnected; }`,
+        returnByValue: true,
+      });
+      if (result?.value) continue;
+    }
+    sheets.push([id, header]);
+  }
+  return sheets;
+}
+
 // Share of the CSS and JavaScript loaded from the site that the page used, in % (socle:REQ-SOB-004). JavaScript
 // block coverage lists each function's ranges, outer before inner: painted in that order, a range never run
 // (count 0) clears what its function marked. Scripts evaluated here (no address) are not the page's.
@@ -224,7 +289,7 @@ async function usedCode(tab) {
     cssUsed = 0,
     jsTotal = 0,
     jsUsed = 0;
-  for (const [id, length] of tab.sheets) {
+  for (const [id, { length }] of await pageSheets(tab)) {
     cssTotal += length;
     cssUsed += covered(
       length,
@@ -240,6 +305,10 @@ async function usedCode(tab) {
       s.functions.flatMap(f => f.ranges.map(r => [r.startOffset, r.endOffset, r.count > 0])),
     );
   }
+  return { cssUsed, cssTotal, jsUsed, jsTotal };
+}
+
+function shares({ cssUsed, cssTotal, jsUsed, jsTotal }) {
   const pct = (used, total) => (total ? Math.round((100 * used) / total) : 100);
   return {
     css: pct(cssUsed, cssTotal),
@@ -250,9 +319,78 @@ async function usedCode(tab) {
   };
 }
 
+// Bytes of the style sheets of `page` that serve in one of its displays, and their total. Each address loads them again,
+// under other ids: a sheet is known by its address, or by its place in the page when it is written there.
+async function usedInDisplays(tab, page) {
+  const { widths = [1366], queries = [""] } = config.displays;
+  const sheets = new Map();
+  await tab.send("CSS.startRuleUsageTracking");
+  for (const query of queries) {
+    tab.sheets.clear();
+    await open(tab, config.baseUrl + page + query, widths[0], "light");
+    for (const width of widths) {
+      const mobile = width < 600;
+      await tab.send("Emulation.setDeviceMetricsOverride", { width, height: 768, deviceScaleFactor: 1, mobile });
+      for (const [media, scheme, motion] of [
+        ["screen", "light", "no-preference"],
+        ["screen", "dark", "reduce"],
+        ["print", "light", "no-preference"],
+      ]) {
+        const features = [
+          { name: "prefers-color-scheme", value: scheme },
+          { name: "prefers-reduced-motion", value: motion },
+        ];
+        await tab.send("Emulation.setEmulatedMedia", { media, features });
+        // Reading a style makes Chrome compute it
+        await tab.evaluate("[...document.querySelectorAll('*')].map(e => getComputedStyle(e).color).length");
+      }
+    }
+    const { coverage = [] } = await tab.send("CSS.takeCoverageDelta");
+    for (const [id, h] of await pageSheets(tab)) {
+      const name = `${h.sourceURL.split("?")[0]} ${h.isInline ? `${h.startLine}:${h.startColumn}` : ""}`;
+      if (!sheets.has(name)) sheets.set(name, { length: h.length, ranges: [] });
+      for (const u of coverage)
+        if (u.styleSheetId === id && u.used) sheets.get(name).ranges.push([u.startOffset, u.endOffset, true]);
+    }
+  }
+  await tab.send("CSS.stopRuleUsageTracking");
+  // An address may have set a preference (dark mode kept in a cookie): the next page starts without
+  await tab.send("Network.clearBrowserCookies");
+  await leave(tab);
+  const all = [...sheets.values()];
+  return {
+    cssUsed: all.reduce((n, { length, ranges }) => n + covered(length, ranges), 0),
+    cssTotal: all.reduce((n, { length }) => n + length, 0),
+  };
+}
+
+const widthsKb = kb =>
+  Object.entries(kb)
+    .map(([width, n]) => `${n} KB at ${width} px`)
+    .join(", ");
+
+const newNet = () => ({ requests: 0, bytes: 0, js: 0, types: new Map(), media: new Set() });
+
+// Kilobytes of the first load of `page` at each of firstLoadWidths, nothing being scrolled.
+async function firstLoad(tab, page) {
+  const kb = {};
+  for (const width of config.firstLoadWidths) {
+    await leave(tab);
+    tab.net = newNet();
+    await open(tab, config.baseUrl + page, width, "light");
+    await received(tab, true);
+    kb[width] = Math.round(tab.net.bytes / 1024);
+    tab.net = null;
+  }
+  await leave(tab);
+  return kb;
+}
+
 // A main page in `mode`: accessibility and sobriety, once loaded and scrolled to its end.
 async function measure(tab, { page, mode }) {
-  tab.net = { requests: 0, bytes: 0, js: 0, types: new Map() };
+  const limits = { ...thresholds, ...config.pageThresholds?.[page] };
+  const first = mode === "light" && config.firstLoadWidths ? await firstLoad(tab, page) : null;
+  tab.net = newNet();
   tab.sheets.clear();
   tab.scripts.clear();
   if (mode === "light") {
@@ -262,12 +400,16 @@ async function measure(tab, { page, mode }) {
   await open(tab, config.baseUrl + page, 1366, mode);
   await tab.evaluate("window.scrollTo(0, document.body.scrollHeight)");
   await settle(tab, 500, 5000);
-  const code = mode === "light" ? await usedCode(tab) : null;
+  await received(tab, false);
+  const loaded = mode === "light" ? await usedCode(tab) : null;
   const dom = await tab.evaluate("document.querySelectorAll('*').length - document.querySelectorAll('svg *').length");
   const net = tab.net;
   tab.net = null;
   const kb = net.bytes / 1024;
   const accessibility = await axeDefects(tab);
+  // Last: it loads the page again. The JavaScript stays measured on loading and scrolling
+  if (loaded && config.displays) Object.assign(loaded, await usedInDisplays(tab, page));
+  const code = loaded && shares(loaded);
   const eco = ecoindex(dom, net.requests, kb);
   const r = {
     page,
@@ -279,19 +421,24 @@ async function measure(tab, { page, mode }) {
       requests: net.requests,
       dom,
       ecoindex: eco,
+      ...(first ? { firstLoadKb: first } : {}),
       ...(code ? { usedCode: code } : {}),
     },
+    ...(config.pageThresholds?.[page] ? { thresholds: limits } : {}),
   };
+  const under = (value, limit) => limit === null || value < limit;
   r.pass = {
     accessibility: accessibility.defects === 0,
-    pageKb: kb < thresholds.pageKb,
-    jsKb: net.js / 1024 < thresholds.jsKb,
-    ecoindex: gradeOk(eco.grade, thresholds.ecoindex),
-    ...(code ? { usedCode: code.total >= thresholds.usedCodePct } : {}),
+    pageKb: under(kb, limits.pageKb),
+    jsKb: under(net.js / 1024, limits.jsKb),
+    ecoindex: limits.ecoindex === null || gradeOk(eco.grade, limits.ecoindex),
+    ...(first && limits.firstLoadKb ? { firstLoadKb: Object.values(first).every(n => n < limits.firstLoadKb) } : {}),
+    ...(code ? { usedCode: limits.usedCodePct === null || code.total >= limits.usedCodePct } : {}),
   };
   r.log =
     `${mode.padEnd(5)} ${page}: ${accessibility.defects} a11y defects, ${r.sobriety.kb} KB, JS ${r.sobriety.jsKb} KB, ` +
     `${net.requests} req, ${dom} elements, EcoIndex ${eco.score} (${eco.grade})` +
+    (first ? `, first load ${widthsKb(first)}` : "") +
     (code ? `, code used ${code.total} % (CSS ${code.css} %, JS ${code.js} %)` : "");
   return r;
 }

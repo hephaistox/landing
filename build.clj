@@ -5,7 +5,8 @@
    [clojure.java.io         :as io]
    [clojure.pprint          :as pprint]
    [clojure.string          :as str]
-   [clojure.tools.build.api :as b])
+   [clojure.tools.build.api :as b]
+   [tools.minify            :as minify])
   (:import (java.io File)
            (java.security MessageDigest)))
 
@@ -13,6 +14,25 @@
 (def uber-file "target/landing.jar")
 
 (defn clean [_] (b/delete {:path "target"}))
+
+;; ---------------------------------------------------------------------------
+;; Style sheets and scripts without comments nor layout (socle:REQ-SOB-004)
+;; ---------------------------------------------------------------------------
+
+(defn- minify-assets!
+  "Reduce the style sheets and the scripts of the site under `public-dir`; the demonstrators' bundles already are.
+  Returns the bytes before and after."
+  [public-dir]
+  (reduce (fn [sizes [dir extension reduce-text]]
+            (->> (file-seq (io/file public-dir dir))
+                 (filter #(str/ends-with? (.getName ^File %) extension))
+                 (map (fn [^File f]
+                        (let [before (.length f)]
+                          (spit f (reduce-text (slurp f)))
+                          [before (.length f)])))
+                 (reduce #(mapv + %1 %2) sizes)))
+          [0 0]
+          [["css" ".css" minify/css] ["fontawesome/css" ".css" minify/css] ["js" ".js" minify/js]]))
 
 ;; ---------------------------------------------------------------------------
 ;; Asset fingerprinting
@@ -458,6 +478,8 @@
     ;; the commit this jar is, which `/version` tells (socle:REQ-CHD-007)
     (spit (io/file class-dir "commit.txt") (or (build-commit) "unknown"))
     (inject-measures!)
+    (let [[before after] (minify-assets! (str class-dir "/public"))]
+      (println "Style sheets and scripts:" before "bytes reduced to" after))
     (let [renames (fingerprint-assets! (str class-dir "/public"))]
       (println "Fingerprinted assets:" (count renames)))
     ;; the static files the server may serve, read by `landing.published`: landing's own public/,

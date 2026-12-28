@@ -17,5 +17,6 @@
                 "/fr/articles/publications.html", "/fr/articles/realisations.html",
                 "/fr/articles/rivalis.html", "/fr/articles/who-are-we.html", "/fr/index.html"],
   "a11yWidths": [1366, 320],
+  "displays": {"widths": [1366, 390]},
   "thresholds": {"pageKb": 500, "jsKb": 50, "ecoindex": "B", "usedCodePct": 70}
 }

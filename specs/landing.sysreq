@@ -370,17 +370,20 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
 
   REQ-LND-032 "Dérogation à socle:REQ-SOB-004 : part du code chargé réellement utilisée" : ubiquitous
     depends-on REQ-LND-001, REQ-LND-012
-    source "resources/public/css, test/unit/landing/static_pages_test.clj:a-style-sheet-only-holds-rules-the-site-uses-test"
+    source "resources/public/css, tools/minify.clj, test/unit/landing/static_pages_test.clj:a-style-sheet-only-holds-rules-the-site-uses-test, test/unit/landing/minify_test.clj"
     :: "Écarte socle:REQ-SOB-004 (socle_web.sysreq), et avec elle socle:REQ-PRF-008 (socle_application.sysreq) pour ce
-        seuil : 70 % du code chargé utilisé sur chaque page, quand les pages en utilisent de 28 à 35 %. Le CSS
-        y est utilisé de 23 à 30 %, le JavaScript de 47 à 72 %. Les feuilles de style et la plupart des scripts sont
+        seuil : 70 % du code chargé utilisé sur chaque page, quand les pages en utilisent de 38 à 47 %, tous
+        affichages réunis (ordinateur, téléphone, mode sombre, impression) : le CSS de 37 à 46 %, le JavaScript de 36 à 53 %,
+        mesurés le 2026-12-28 par tools/audit.mjs sur les pages principales. Les deux sont livrés sans commentaire ni mise en
+        forme (tools/minify.clj). Les feuilles de style et la plupart des scripts sont
         communs aux pages, donc gardés par le navigateur de l'une à l'autre ; la mesure compte
-        comme inutile ce qui sert aux autres pages, au mode sombre, aux petits écrans, à l'impression et au clavier, et
-        les parties d'un script qui attendent un geste ou une erreur. Aucune règle de style n'est morte : un test le
+        comme inutile ce qui sert aux autres pages, au mode choisi par le visiteur, à la version imprimable, au survol et au
+        clavier, et les parties d'un script qui attendent un geste ou une erreur. Aucune règle de style n'est morte : un test le
         garde. Une feuille et un script par page feraient monter la mesure, et charger plus à qui
-        lit plusieurs pages. La page Performances dit l'écart. Décidé par l'exploitant, 2026-12-27 (#276)"
+        lit plusieurs pages. Déplacer dans des fichiers à part ce qui ne sert qu'à une ou deux pages, et écrire une seule
+        fois les styles du mode sombre et de l'impression, ne mènerait qu'à 52 à 67 % (calculé le 2026-12-28). La page Performances dit l'écart. Décidé par l'exploitant, 2026-12-27 (#276)"
     "Le site doit ne charger que des feuilles de style dont chaque règle sert à une de ses pages, et que
-     des scripts utiles à la page qui les charge, en lieu et place des 70 % de code utilisé par page de socle:REQ-SOB-004."
+     des scripts utiles à la page qui les charge, les deux sans commentaire ni mise en forme, en lieu et place des 70 % de code utilisé par page de socle:REQ-SOB-004."
     priority must
 }
 

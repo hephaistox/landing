@@ -711,12 +711,12 @@
    {:titre "Page exemplaire"
     :statut :derogation
     :par "REQ-LND-032"
-    :le "2026-12-27"
+    :le "2026-12-28"
     :avis {:verdict :accord
            :le "2026-12-27"
            :lu "30b15f2a0159"}
     :raison
-    "Aucun composant tiers sur la page « Performances » ; elle n'utilise que 28 % du code qu'elle charge (23 % du CSS, 63 % du JavaScript), pour 70 % demandés"
+    "Aucun composant tiers sur la page « Performances » ; elle n'utilise que 38 % du code qu'elle charge (37 % du CSS, 49 % du JavaScript), tous affichages réunis, pour 70 % demandés"
     :lu "48d672f7c64e"}
    "REQ-PRF-009"
    {:titre "Couverture d'une mesure"
@@ -2746,12 +2746,12 @@
    {:titre "Code chargé utile"
     :statut :derogation
     :par "REQ-LND-032"
-    :le "2026-12-27"
+    :le "2026-12-28"
     :avis {:verdict :accord
            :le "2026-12-27"
            :lu "ae349c787ae5"}
     :raison
-    "Les feuilles de style et la plupart des scripts sont communs aux pages, et aucune règle de style n'est inutilisée ; une page donnée utilise 28 à 35 % du code chargé (23 à 30 % du CSS, 47 à 72 % du JavaScript), pour 70 % demandés"
+    "Les feuilles de style et la plupart des scripts sont communs aux pages, et aucune règle de style n'est inutilisée ; livrée sans commentaire ni mise en forme, une page utilise 38 à 47 % du code qu'elle charge, tous affichages réunis (37 à 46 % du CSS, 36 à 53 % du JavaScript), pour 70 % demandés"
     :lu "16e85663647a"}
    "REQ-SWB-006"
    {:titre "Données affichées comme du texte"
