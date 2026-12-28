@@ -388,8 +388,8 @@
     "Base : effacée à trois ans par retention.clj (REQ-CTC-011, retention_test.clj). E-mails de notification : effacés de la boîte de l'exploitant avant trois ans, geste en place, dit par l'exploitant le 2026-12-28 (EXPLOITATION.md, « Durée de conservation »)"
     :le "2026-12-28"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "0e5a27ec5c67"}
+           :le "2026-12-28"
+           :lu "d09120bd9c18"}
     :raison
     "Les données d'une personne sans compte sont effacées, copies comprises, à la date annoncée"
     :lu "291236664a57"}
@@ -982,8 +982,8 @@
     :par "REQ-LND-024"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-27"
-           :lu "aaec64d4ec98"}
+           :le "2026-12-28"
+           :lu "86d32fc66b6f"}
     :raison
     "Brouillon du formulaire de contact gardé dans l'onglet le temps d'un rechargement. État de la démonstration Monte-Carlo gardé dans le navigateur après un geste du visiteur, jamais avant (REQ-LND-029)"
     :lu "5cb45660f17c"}
@@ -1096,8 +1096,8 @@
     "Ni copie de la production ni demande réelle sur la (réponse de l'exploitant, 2026-12-24) ; ses essais sous son propre nom effacés de la base de la, dit par l'exploitant le 2026-12-28 ; les suivants se font sous un nom inventé (EXPLOITATION.md)"
     :le "2026-12-28"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "1ed62deeed8d"}
+           :le "2026-12-28"
+           :lu "8dc35c41e2f3"}
     :raison "Aucune donnée d'une personne réelle n'est sur la"
     :lu "6d56b74f6393"}
    "REQ-TST-003"
