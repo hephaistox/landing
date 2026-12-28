@@ -1,0 +1,4 @@
+;; What the server writes in a page, by marker of the page: the elements and classes its style sheet must keep
+;; (build.clj, socle:REQ-SOB-004). Compared to the code by test/unit/landing/page_styles_test.clj.
+{"AVAILABILITY" #{"b" "div" "measures" "p" "table" "tbody" "td" "th" "thead" "tr"}
+ "MEASURES" #{"b" "div" "measures" "p" "table" "tbody" "td" "th" "thead" "tr"}}

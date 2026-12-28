@@ -178,11 +178,13 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
         provides PagesWeb
       }
 
+      // Feuilles de style : on modifie les feuilles communes de resources/public ; build.clj en tire, dans target/classes,
+      // une feuille par page, sans les règles qui ne peuvent pas s'y appliquer (tools/page_styles.clj, REQ-LND-032).
       // Empreintes (cache-busting), posées par build.clj dans target/classes, jamais dans les sources, en deux passes :
       // 1. chaque image, police ou icône citée par une page (href/src, résolus contre la page et son <base href>) ou par
       //    le url() d'une feuille de style reçoit une COPIE nommée d'après son contenu (anthony.f1a83d5d.jpeg) ; l'original
       //    reste, servi no-cache, pour les adresses que d'autres sites détiennent (/favicon.ico, og:image) ;
-      // 2. chaque CSS ou JS cité par une page est RENOMMÉ d'après son contenu (custom.34f0a84f.css), après réécriture des
+      // 2. chaque CSS ou JS cité par une page est RENOMMÉ d'après son contenu (page-fr-index.34f0a84f.css), après réécriture des
       //    feuilles de style : l'empreinte d'une feuille couvre les noms qu'elle cite.
       // Les pages sont ensuite réécrites ; seuls les fichiers changés changent d'empreinte. Un fichier à empreinte de
       // 8 caractères est servi max-age=31536000, immutable ; une page ou un autre fichier cité, no-cache ; le reste,

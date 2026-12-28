@@ -368,22 +368,20 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      l'afficher, et nommer dans chaque choix le mode ou la langue."
     priority must
 
-  REQ-LND-032 "Dérogation à socle:REQ-SOB-004 : part du code chargé réellement utilisée" : ubiquitous
-    depends-on REQ-LND-001, REQ-LND-012
-    source "resources/public/css, tools/minify.clj, test/unit/landing/static_pages_test.clj:a-style-sheet-only-holds-rules-the-site-uses-test, test/unit/landing/minify_test.clj"
-    :: "Écarte socle:REQ-SOB-004 (socle_web.sysreq), et avec elle socle:REQ-PRF-008 (socle_application.sysreq) pour ce
-        seuil : 70 % du code chargé utilisé sur chaque page, quand les pages en utilisent de 38 à 47 %, tous
-        affichages réunis (ordinateur, téléphone, mode sombre, impression) : le CSS de 37 à 46 %, le JavaScript de 36 à 53 %,
-        mesurés le 2026-12-28 par tools/audit.mjs sur les pages principales. Les deux sont livrés sans commentaire ni mise en
-        forme (tools/minify.clj). Les feuilles de style et la plupart des scripts sont
-        communs aux pages, donc gardés par le navigateur de l'une à l'autre ; la mesure compte
-        comme inutile ce qui sert aux autres pages, au mode choisi par le visiteur, à la version imprimable, au survol et au
-        clavier, et les parties d'un script qui attendent un geste ou une erreur. Aucune règle de style n'est morte : un test le
-        garde. Une feuille et un script par page feraient monter la mesure, et charger plus à qui
-        lit plusieurs pages. Déplacer dans des fichiers à part ce qui ne sert qu'à une ou deux pages, et écrire une seule
-        fois les styles du mode sombre et de l'impression, ne mènerait qu'à 52 à 67 % (calculé le 2026-12-28). La page Performances dit l'écart. Décidé par l'exploitant, 2026-12-27 (#276)"
-    "Le site doit ne charger que des feuilles de style dont chaque règle sert à une de ses pages, et que
-     des scripts utiles à la page qui les charge, les deux sans commentaire ni mise en forme, en lieu et place des 70 % de code utilisé par page de socle:REQ-SOB-004."
+  REQ-LND-032 "Dérogation à socle:REQ-SOB-004 : code utile des pages Contact et Monte-Carlo" : ubiquitous
+    depends-on REQ-LND-001, REQ-LND-012, REQ-DEM-003
+    source "build.clj, tools/page_styles.clj et tools/minify.clj (auto-core:REQ-OUT-012), tools/server_words.edn, test/unit/landing/page_styles_test.clj, test/unit/landing/minify_test.clj, test/unit/landing/static_pages_test.clj:a-style-sheet-only-holds-rules-the-site-uses-test"
+    :: "Écarte socle:REQ-SOB-004 (socle_web.sysreq), 70 % du code chargé utilisé sur chaque page, pour deux pages, en
+        français et en anglais. Contact en utilise 61 % : son JavaScript attend un envoi ou une erreur. Monte-Carlo en
+        utilise 34 % : le démonstrateur embarque les bibliothèques de REQ-DEM-003 et attend un geste. Les 32 autres pages
+        en utilisent de 70 à 76 %. Mesuré le 2026-12-28 par tools/audit.mjs, tous affichages réunis : ordinateur,
+        téléphone, mode sombre de l'appareil ou choisi, impression. La construction tire des feuilles de style communes, les
+        seules que l'on modifie, une feuille par page, sans les règles qui ne peuvent pas s'y appliquer ; les scripts restent
+        communs, donc gardés par le navigateur d'une page à l'autre. La page Performances dit l'écart. Décidé par
+        l'exploitant, 2026-12-27 (#276) ; réduite à ces pages, 2026-12-28"
+    "Le site doit ne charger sur ses pages Contact et Monte-Carlo qu'une feuille de style faite des règles qui
+     peuvent s'y appliquer et que des scripts utiles à la page, sans commentaire ni mise en forme, en lieu et place des
+     70 % de code utilisé de socle:REQ-SOB-004."
     priority must
 }
 

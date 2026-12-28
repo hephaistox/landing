@@ -2,11 +2,13 @@
   "Builds the standalone jar: `clojure -T:build uber`."
   (:require
    [clojure.data.json       :as json]
+   [clojure.edn             :as edn]
    [clojure.java.io         :as io]
    [clojure.pprint          :as pprint]
    [clojure.string          :as str]
    [clojure.tools.build.api :as b]
-   [tools.minify            :as minify])
+   [tools.minify            :as minify]
+   [tools.page-styles       :as page-styles])
   (:import (java.io File)
            (java.security MessageDigest)))
 
@@ -69,16 +71,6 @@
 
 (def ^:private ref-re "A local `href`/`src` attribute value." #"(href|src)=\"([^\"#?:]+)\"")
 
-(def ^:private base-re #"<base\s+href=\"([^\"]+)\"")
-
-(defn- resolve-ref
-  "Public path (`css/custom.css`) that `ref` points at, from a page at `page-path` (`fr/index.html`),
-  honoring the page's `<base href>`."
-  [html page-path ref]
-  (let [base (or (second (re-find base-re html)) (str "/" page-path))
-        url (.resolve (java.net.URI. (str "http://x" base)) ref)]
-    (subs (.getPath url) 1)))
-
 (defn- rewrite-page
   "Point every reference of `html` to a renamed asset at its fingerprinted name."
   [html page-path renames]
@@ -86,7 +78,7 @@
    html
    ref-re
    (fn [[whole attr ref]]
-     (if-let [to (get renames (resolve-ref html page-path ref))]
+     (if-let [to (get renames (page-styles/resolve-ref html page-path ref))]
        (str attr
             "=\""
             (str/replace ref #"[^/]+$" (str/re-quote-replacement (last (str/split to #"/"))))
@@ -97,15 +89,6 @@
   "An image, font or icon: files that cite no other file."
   #"(?i)\.(png|jpe?g|gif|svg|webp|ico|woff2?|ttf|otf|eot)$")
 
-(def ^:private css-url-re
-  "A local `url(...)` of a stylesheet: the path, then any `?query` or `#fragment`."
-  #"url\(\s*(['\"]?)([^'\")?#:]+)([^'\")]*)\1\s*\)")
-
-(defn- resolve-from
-  "Public path that `ref` points at, from the file at public path `from`."
-  [from ref]
-  (subs (.getPath (.resolve (java.net.URI. (str "http://x/" from)) ref)) 1))
-
 (defn- fingerprint-leaves!
   "Give each image, font or icon under `public` that a page or a stylesheet references a
   fingerprinted copy, and point the stylesheets at the copies. Returns the rename map."
@@ -115,10 +98,12 @@
                            :let [path (rel-path public f)]
                            :when (str/ends-with? path ".css")]
                        [path (slurp f)]))
-        referenced
-        (into (set
-               (for [[page html] pages [_ _ ref] (re-seq ref-re html)] (resolve-ref html page ref)))
-              (for [[css text] styles [_ _ ref] (re-seq css-url-re text)] (resolve-from css ref)))
+        referenced (into (set (for [[page html] pages
+                                    [_ _ ref] (re-seq ref-re html)]
+                                (page-styles/resolve-ref html page ref)))
+                         (for [[css text] styles
+                               [_ _ ref] (re-seq page-styles/css-url-re text)]
+                           (page-styles/resolve-from css ref)))
         renames (into {}
                       (for [f files
                             :let [path (rel-path public f)]
@@ -133,9 +118,10 @@
                           [path to])))]
     (doseq [[css text] styles
             :let [updated (str/replace text
-                                       css-url-re
+                                       page-styles/css-url-re
                                        (fn [[whole q ref suffix]]
-                                         (if-let [to (get renames (resolve-from css ref))]
+                                         (if-let [to (get renames
+                                                          (page-styles/resolve-from css ref))]
                                            (str "url("
                                                 q
                                                 (str/replace ref
@@ -182,8 +168,9 @@
                       [(rel-path public f) (slurp f)]))
         leaves (fingerprint-leaves! public (all-files) pages)
         files (all-files)
-        referenced
-        (set (for [[page html] pages [_ _ ref] (re-seq ref-re html)] (resolve-ref html page ref)))
+        referenced (set (for [[page html] pages
+                              [_ _ ref] (re-seq ref-re html)]
+                          (page-styles/resolve-ref html page ref)))
         renames (into {}
                       (for [f files
                             :let [path (rel-path public f)]
@@ -480,6 +467,14 @@
     (inject-measures!)
     (let [[before after] (minify-assets! (str class-dir "/public"))]
       (println "Style sheets and scripts:" before "bytes reduced to" after))
+    (println "Style sheet of each page, in bytes:"
+             (page-styles/split! (str class-dir "/public")
+                                 (fn [html]
+                                   (into #{}
+                                         (mapcat (fn [[marker names]]
+                                                   (when (str/includes? html (str "BEGIN:" marker))
+                                                     names)))
+                                         (edn/read-string (slurp "tools/server_words.edn"))))))
     (let [renames (fingerprint-assets! (str class-dir "/public"))]
       (println "Fingerprinted assets:" (count renames)))
     ;; the static files the server may serve, read by `landing.published`: landing's own public/,

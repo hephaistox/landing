@@ -1,7 +1,7 @@
 (ns tools.minify
   "What the build takes out of the style sheets and scripts of the site before delivering them: comments and layout,
   which a browser downloads and never uses (socle:REQ-SOB-004). Nothing is renamed nor reordered. A comment starting
-  with `/*!`, a licence, stays."
+  with `/*!`, a licence, stays. Copied into each site by `bb copy` (ext_src.edn): change it in auto-core."
   (:require
    [clojure.string :as str]))
 

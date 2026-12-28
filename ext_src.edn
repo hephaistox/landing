@@ -9,6 +9,8 @@
                                            ".github/workflows/vulnerabilities.yml"]}
  com.github.hephaistox/auto-core
  {:files ["tools/audit.mjs"
+          "tools/page_styles.clj"
+          "tools/minify.clj"
           ["tools/js-error-e2e.mjs" "test/browser/js-error-e2e.mjs"]
           "tools/ci-tools.sh"
           ["resources/auto_core/web/js/errors.js" "resources/public/js/errors.js"]

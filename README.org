@@ -38,7 +38,7 @@ bb docs                # the code and the specs as web pages, in target/site (sp
 bb previews            # capture the link previews (og:image) of the published home pages and Monte-Carlo demo
 
 # Build
-bb uberjar             # target/landing.jar, exactly as Clever Cloud builds it
+bb uberjar             # target/landing.jar, exactly as Clever Cloud builds it: one style sheet per page, made from the common ones
 bb audit               # accessibility (a defect fails) and sobriety of the pages, on that jar
 
 # Deliver, the same path as agora and box63

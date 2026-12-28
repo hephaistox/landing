@@ -20,7 +20,7 @@
   "1 year for a fingerprinted file; every file under a stable name must revalidate (socle:REQ-DEP-001).
 
   At build time (`build.clj`) every CSS, JS, image, font and icon a page or a stylesheet cites gets a
-  name carrying a hash of its content (`custom.34f0a84f.css`): a changed file gets a new URL, so that
+  name carrying a hash of its content (`page-fr-index.34f0a84f.css`): a changed file gets a new URL, so that
   name is safe to cache forever. A file under a stable name may change at the next deploy — a page, the
   manifest every page cites, a PDF, `robots.txt`, and the originals kept for the URLs other sites hold
   (`/favicon.ico`, `og:image`): a visitor must get the new one from their next page on.

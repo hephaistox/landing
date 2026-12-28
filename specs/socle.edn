@@ -709,14 +709,13 @@
     :lu "8239acaec79c"}
    "REQ-PRF-008"
    {:titre "Page exemplaire"
-    :statut :derogation
-    :par "REQ-LND-032"
-    :le "2026-12-28"
+    :statut :tenue
+    :preuve
+    "resources/public/fr/articles/about-site.html ; tools/page_styles.clj ; tools/audit.mjs, 2026-12-28 : aucun composant tiers, 30 Ko, EcoIndex A, 73 à 74 % du code chargé utilisé"
     :avis {:verdict :accord
-           :le "2026-12-27"
-           :lu "30b15f2a0159"}
-    :raison
-    "Aucun composant tiers sur la page « Performances » ; elle n'utilise que 38 % du code qu'elle charge (37 % du CSS, 49 % du JavaScript), tous affichages réunis, pour 70 % demandés"
+           :le "2026-12-28"
+           :lu "1e533cb767e0"}
+    :le "2026-12-28"
     :lu "48d672f7c64e"}
    "REQ-PRF-009"
    {:titre "Couverture d'une mesure"
@@ -2748,11 +2747,11 @@
     :par "REQ-LND-032"
     :le "2026-12-28"
     :avis {:verdict :accord
-           :le "2026-12-27"
-           :lu "ae349c787ae5"}
+           :le "2026-12-28"
+           :lu "c5b16951f942"}
     :raison
-    "Les feuilles de style et la plupart des scripts sont communs aux pages, et aucune règle de style n'est inutilisée ; livrée sans commentaire ni mise en forme, une page utilise 38 à 47 % du code qu'elle charge, tous affichages réunis (37 à 46 % du CSS, 36 à 53 % du JavaScript), pour 70 % demandés"
-    :lu "16e85663647a"}
+    "Les pages Contact et Monte-Carlo utilisent 61 et 34 % du code qu'elles chargent, pour 70 % demandés : leur JavaScript attend un geste, un envoi ou une erreur ; les 32 autres pages en utilisent de 70 à 76 %, tous affichages réunis, avec une feuille de style par page tirée par la construction"
+    :lu "7bee1de911df"}
    "REQ-SWB-006"
    {:titre "Données affichées comme du texte"
     :statut :tenue
