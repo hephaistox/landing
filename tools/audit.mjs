@@ -11,7 +11,9 @@
 //              "pageThresholds": {"/fr/video.html": {"firstLoadKb": 5000}},   those of one page (optional)
 //              "firstLoadWidths": [1366, 390],                   the widths the first load is weighed at (optional)
 //              "displays": {"widths": [1366, 390],               the displays a style rule may serve (optional)
-//                           "queries": ["", "?print"]},          and the addresses of the page giving others
+//                           "queries": ["", "?print"],           the addresses of the page giving others (optional)
+//                           "choices": [{"data-theme": "dark"}, {"class": "printable"}]},
+//                                                                  and what a choice of the visitor writes on <html>
 //              "tabs": 4}                                         the pages measured at once (optional)
 // A threshold set to null is not judged; "firstLoadKb" is judged only when it is set.
 //
@@ -23,7 +25,8 @@
 //   - with firstLoadWidths, the bytes of the first load at each width, nothing being scrolled (socle:REQ-SOB-002): a
 //     phone may be sent other images. A video that plays by itself is counted whole;
 //   - with displays, a style rule is used when it applies in one of the displays of the page: each width, light, dark
-//     with reduced motion, and print, on each address. Without, a rule for the phone, the dark mode or print is unused.
+//     with reduced motion, print, and each choice of the visitor, on each address. Without, a rule for the phone, the
+//     dark mode or print is unused.
 // Each page of a11yPages is then checked by axe-core alone, in both modes, at each width of a11yWidths
 // (socle:REQ-ACC-001): the main pages at 1366 px are not checked twice.
 // The pages are measured by several Chrome at once ($AUDIT_TABS, or "tabs" in audit.json, 4 by default), each
@@ -325,8 +328,10 @@ function shares({ cssUsed, cssTotal, jsUsed, jsTotal }) {
 // Bytes of the style sheets of `page` that serve in one of its displays, and their total. Each address loads them again,
 // under other ids: a sheet is known by its address, or by its place in the page when it is written there.
 async function usedInDisplays(tab, page) {
-  const { widths = [1366], queries = [""] } = config.displays;
+  const { widths = [1366], queries = [""], choices = [] } = config.displays;
   const sheets = new Map();
+  // Reading a style makes Chrome compute it
+  const compute = "[...document.querySelectorAll('*')].map(e => getComputedStyle(e).color).length";
   await tab.send("CSS.startRuleUsageTracking");
   for (const query of queries) {
     tab.sheets.clear();
@@ -344,9 +349,20 @@ async function usedInDisplays(tab, page) {
           { name: "prefers-reduced-motion", value: motion },
         ];
         await tab.send("Emulation.setEmulatedMedia", { media, features });
-        // Reading a style makes Chrome compute it
-        await tab.evaluate("[...document.querySelectorAll('*')].map(e => getComputedStyle(e).color).length");
+        await tab.evaluate(compute);
       }
+      await tab.send("Emulation.setEmulatedMedia", {
+        media: "screen",
+        features: [{ name: "prefers-color-scheme", value: "light" }],
+      });
+      for (const choice of choices)
+        await tab.evaluate(`{ const root = document.documentElement, choice = Object.entries(${JSON.stringify(choice)});
+          const before = choice.map(([name]) => [name, root.getAttribute(name)]);
+          for (const [name, value] of choice)
+            root.setAttribute(name, name === "class" ? root.className + " " + value : value);
+          ${compute};
+          for (const [name, value] of before)
+            value === null ? root.removeAttribute(name) : root.setAttribute(name, value); }`);
     }
     const { coverage = [] } = await tab.send("CSS.takeCoverageDelta");
     for (const [id, h] of await pageSheets(tab)) {
