@@ -30,6 +30,7 @@
   | `LANDING_CONTACT_WAITING_MAX`      | 100               | submissions kept in memory while the database does not answer |
   | `LANDING_CONTACT_WAITING_PERIOD_S` | 60                | how often their storing is tried again |
   | `LANDING_CONTACT_TIMEOUT_MS`…      | 8000              | with `_RETRIES` (1), `_RETRY_DELAY_MS` (300): the contact page's attempts (`landing.page-settings`) |
+  | `LANDING_PREFERENCES_DAYS`         | 365               | a chosen language or display mode is kept this long (`landing.preferences`) |
   | `LANDING_JS_ERRORS_PER_PAGE`       | 3                 | JavaScript errors a page reports |
   | `LANDING_CONTACT_RETENTION_YEARS`  | 3                 | years a contact request is kept (`landing.retention`) |
   | `LANDING_PURGE_PERIOD_MIN`         | 1440              | how often the purge runs |

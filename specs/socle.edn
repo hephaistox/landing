@@ -271,14 +271,14 @@
    "REQ-EXP-003"
    {:titre "Disponibilité"
     :statut :ecart
-    :issue 303
+    :issue 340
     :le "2026-12-26"
     :lu "0b46a8f25781"
     :avis {:verdict :accord
            :le "2026-12-27"
            :lu "604856b98514"}
     :detail
-    "99,19 % au 23 décembre 2026 pour 99,5 % visés, moyenne des 30 derniers jours, en hausse (98,23 % au 11). 97 des 206 minutes de panne datent du 7 décembre et sortent de la moyenne début janvier. Depuis le 22, une coupure de la base ne compte plus comme panne : le site sert ses pages et garde la demande en mémoire (REQ-CTC-015). Rien à décider : à relire en janvier"
+    "99,19 % au 23 décembre 2026 pour 99,5 % visés, moyenne des 30 derniers jours, en hausse (98,23 % au 11). 97 des 206 minutes de panne datent du 7 décembre et sortent de la moyenne début janvier. Depuis le 22, une coupure de la base ne compte plus comme panne : le site sert ses pages et garde la demande en mémoire (REQ-CTC-015). Rien à décider : la mesure de janvier est à lire en février"
     :raison
     "Le site est disponible au moins 99,5 % du temps, mesuré chaque minute et calculé sur le mois"}
    "REQ-EXP-004"
@@ -1153,16 +1153,12 @@
     :lu "57e8006e3456"}
    "REQ-TST-006"
    {:titre "Valeurs chiffrées réglables"
-    :statut :ecart
-    :issue 303
-    :le "2026-12-24"
-    :lu "0d0a7d931be2"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "49c8142a34ec"}
-    :detail
-    "Tableau de src/landing/config.clj, objectif de disponibilité compris ; reste la durée d'un an des cookies de préférence, constante d'auto-core"
-    :raison "Chaque valeur chiffrée des exigences se règle par configuration, sans toucher au code"}
+    :statut :tenue
+    :preuve
+    "Tableau de src/landing/config.clj, objectif de disponibilité et durée des cookies de préférence (LANDING_PREFERENCES_DAYS) compris ; preferences_test/how-long-a-choice-is-kept-is-a-setting-test"
+    :raison "Chaque valeur chiffrée des exigences se règle par configuration, sans toucher au code"
+    :le "2026-12-29"
+    :lu "0d0a7d931be2"}
    "REQ-TST-007"
    {:titre "État de santé"
     :statut :tenue
@@ -1924,7 +1920,7 @@
    {:titre "Version locale suivie jusqu'à sa reprise"
     :statut :tenue
     :preuve
-    "Issue 303 : tools/audit-accessibility.mjs, à porter dans auto-core (option de tools/audit.mjs)"
+    "https://github.com/hephaistox/auto-core/issues/99 : tools/audit-accessibility.mjs, à porter dans auto-core (option de tools/audit.mjs)"
     :le "2026-12-24"
     :avis {:verdict :accord
            :le "2026-12-26"
@@ -2273,17 +2269,12 @@
     "Le projet suit les étapes que la page décrit pour sa nature, avec les commandes communes d'auto-build"}
    "REQ-MAJ-001"
    {:titre "Mise à jour des dépendances"
-    :statut :ecart
-    :issue 303
-    :le "2026-12-26"
-    :lu "5a3e419f741d"
-    :avis {:verdict :accord
-           :le "2026-12-28"
-           :lu "4d7db48c903b"}
-    :detail
-    "bb deps met à jour dépendances, outils et démonstrateur, Dependabot npm et les étapes tierces ; W3.CSS, publié dans aucun registre, se vérifie à la main (ASSETS.md), et les fichiers partagés se recopient à la main (bb copy lit des clones voisins, que la chaîne n'a pas)"
+    :statut :derogation
+    :par "REQ-LND-033"
     :raison
-    "La chaîne lance bb deps, qui passe chaque dépendance et chaque outil à sa dernière version admise, et les dépendances internes au dernier commit de leur main ; Dependabot fait de même pour npm et les étapes tierces"}
+    "W3.CSS n'est publié dans aucun registre : sa version se vérifie à la main, avec Font Awesome (ASSETS.md) ; la chaîne lance bb deps pour tout le reste, et bb la recopie les fichiers partagés"
+    :le "2026-12-29"
+    :lu "5a3e419f741d"}
    "REQ-MAJ-002"
    {:titre "Mises à jour proposées chaque semaine"
     :statut :tenue

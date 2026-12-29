@@ -383,6 +383,15 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      peuvent s'y appliquer et que des scripts utiles à la page, sans commentaire ni mise en forme, en lieu et place des
      70 % de code utilisé de socle:REQ-SOB-004."
     priority must
+
+  REQ-LND-033 "Dérogation à socle:REQ-MAJ-001 : W3.CSS vérifié à la main" : event-driven
+    source "socle:REQ-MAJ-001 ; ASSETS.md ; décision d'Anthony Caumond du 2026-12-29 ; #303 ; test/unit/landing/static_pages_test.clj:a-style-sheet-only-holds-rules-the-site-uses-test"
+    :: "Écarte socle:REQ-MAJ-001 (socle_depot.sysreq), la mise à jour par la chaîne, pour un seul fichier : W3.CSS n'est publié
+        dans aucun registre, donc rien ne peut annoncer une version. La copie est réduite aux règles que le site utilise :
+        une feuille de style, sans code exécuté, ne porte pas de faille. Tout le reste suit la chaîne"
+    "Quand Font Awesome est mis à jour, l'exploitant doit vérifier la version de W3.CSS sur le site de son éditeur et noter
+     dans ASSETS.md celle qui est reprise, en lieu et place de la mise à jour par la chaîne de socle:REQ-MAJ-001."
+    priority should
 }
 
 // -----------------------------------------------------------------------------

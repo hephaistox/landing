@@ -5,6 +5,7 @@
    [clojure.java.io                   :as io]
    [clojure.string                    :as str]
    [clojure.test                      :refer [deftest is testing]]
+   [landing.config                    :as config]
    [landing.endpoints.default-handler :as default-handler]
    [landing.handler                   :as handler]
    [landing.preferences               :as sut]
@@ -94,3 +95,14 @@
       (let [resp (choose form)]
         (is (= 400 (:status resp)) (str form))
         (is (nil? (get-in resp [:headers "Location"])))))))
+
+(deftest how-long-a-choice-is-kept-is-a-setting-test
+  (with-redefs [config/env-long (fn [variable _] (when (= "LANDING_PREFERENCES_DAYS" variable) 2))]
+    (let [[_ {{:keys [handler]} :post}] (sut/preferences-route "/preferences")
+          resp (handler (-> (mock/request :post "/preferences")
+                            (mock/body {:path "/fr/index.html"
+                                        :lang "fr"
+                                        :mode "dark"})))]
+      (is (some #(and (str/includes? % "theme=dark") (str/includes? % "Max-Age=172800"))
+                (get-in resp [:headers "Set-Cookie"]))
+          "socle:REQ-TST-006"))))

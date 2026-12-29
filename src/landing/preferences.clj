@@ -7,6 +7,7 @@
    [auto-core.web.http-request.preferences :as prefs]
    [auto-core.web.lang                     :as lang]
    [clojure.string                         :as str]
+   [landing.config                         :as config]
    [landing.language                       :as language]
    [landing.security                       :as security]
    [ring.middleware.cookies                :refer [cookies-request wrap-cookies]]
@@ -63,9 +64,11 @@
    :headers {"Content-Type" "text/plain; charset=utf-8"}
    :body "Unknown choice"})
 
-(def ^:private choose
+(defn- choose
+  []
   (-> (prefs/handler {:langs langs
                       :default-lang (keyword language/default-lang)
+                      :max-age (* 86400 (max 1 (config/env-long "LANDING_PREFERENCES_DAYS" 365)))
                       :invalid invalid})
       wrap-cookies
       wrap-params))
@@ -73,5 +76,5 @@
 (defn preferences-route
   "Where the lists send a choice: kept in a cookie, only when it is not the default (socle:REQ-TRC-003)."
   [prefix]
-  [prefix {:post {:handler choose
+  [prefix {:post {:handler (choose)
                   :no-doc true}}])
