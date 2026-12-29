@@ -2113,6 +2113,15 @@
     :raison
     "bb deps-check échoue à chaque envoi si une règle n'est pas classée ou si un écart n'a pas d'issue"
     :lu "3199e28de748"}
+   "REQ-DPT-019"
+   {:titre "Issue fermée par la livraison de son travail"
+    :statut :tenue
+    :raison
+    "Le commit qui termine une issue la nomme par « Closes », et sa livraison sur la branche d'intégration la ferme"
+    :preuve
+    "Règle du CLAUDE.md du monorepo, suivie dans chaque projet ; la est la branche par défaut du dépôt, celle dont GitHub lit ce mot-clé"
+    :le "2026-12-29"
+    :lu "9b9999c12720"}
    "REQ-DPT-018"
    {:titre "Commit non accepté signalé"
     :statut :tenue
