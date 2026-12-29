@@ -97,9 +97,7 @@
     :preuve
     "Relevé du 2026-12-12 (EXPLOITATION.md, API de Clever) : la production déploie main, la déploie la ; Deploy vérifie ensuite que chacune tourne sur le commit de sa branche."
     :le "2026-12-23"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "6fa8dc0e8a28"}
+    :avis {:verdict :accord, :le "2026-12-29", :lu "6fa8dc0e8a28"}
     :raison "main va en production, la va sur la, et aucune autre branche n'est déployée"
     :lu "6b9ca3ea5929"}
    "REQ-CHD-009"
@@ -108,9 +106,7 @@
     :preuve
     "Règle GitHub « Main » (update, non_fast_forward, deletion ; seule une clé de déploiement passe), vérifiée par Deploy ; tâche main-came-through-la en erreur si le commit n'est pas sur la."
     :le "2026-12-23"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "60d3d9ca038f"}
+    :avis {:verdict :accord, :le "2026-12-29", :lu "60d3d9ca038f"}
     :raison "Un commit arrivé sur main sans passer par la est signalé et n'est pas déployé"
     :lu "80f66a0db3ec"}
    "REQ-CHD-010"
@@ -274,9 +270,7 @@
     :issue 340
     :le "2026-12-26"
     :lu "0b46a8f25781"
-    :avis {:verdict :accord
-           :le "2026-12-27"
-           :lu "604856b98514"}
+    :avis {:verdict :accord, :le "2026-12-29", :lu "4a4f4609dde3"}
     :detail
     "99,19 % au 23 décembre 2026 pour 99,5 % visés, moyenne des 30 derniers jours, en hausse (98,23 % au 11). 97 des 206 minutes de panne datent du 7 décembre et sortent de la moyenne début janvier. Depuis le 22, une coupure de la base ne compte plus comme panne : le site sert ses pages et garde la demande en mémoire (REQ-CTC-015). Rien à décider : la mesure de janvier est à lire en février"
     :raison
@@ -1099,10 +1093,7 @@
     :par "REQ-LND-020"
     :le "2026-12-26"
     :lu "4239a3bd35f4"
-    :avis {:commentaire "T'es sûr pour les compte d'envoi d'emails de landing,"
-           :verdict :accord
-           :le "2026-12-28"
-           :lu "9a603bd95c5f"}
+    :avis {:verdict :accord, :le "2026-12-29", :lu "9a603bd95c5f", :commentaire "T'es sûr pour les compte d'envoi d'emails de landing,"}
     :detail
     "Constaté chez Clever Cloud le 2026-12-26 : serveur, adresse et mot de passe d'envoi identiques. Si le mot de passe fuit depuis la, il est à changer des deux côtés"
     :raison
@@ -1158,7 +1149,7 @@
     "Tableau de src/landing/config.clj, objectif de disponibilité et durée des cookies de préférence (LANDING_PREFERENCES_DAYS) compris ; preferences_test/how-long-a-choice-is-kept-is-a-setting-test"
     :raison "Chaque valeur chiffrée des exigences se règle par configuration, sans toucher au code"
     :le "2026-12-29"
-    :lu "0d0a7d931be2"}
+    :lu "0d0a7d931be2" :avis {:verdict :accord, :le "2026-12-29", :lu "1c2ddff318d2"}}
    "REQ-TST-007"
    {:titre "État de santé"
     :statut :tenue
@@ -1910,9 +1901,7 @@
     :preuve
     "bb vulns, bb resources et bb deps-used d'auto-build ; préférences, limites, comptes, vigie et secrets d'auto-core ; ce qui reste local : REQ-COD-003"
     :le "2026-12-26"
-    :avis {:verdict :accord
-           :le "2026-12-28"
-           :lu "4a3fb5e726cf"}
+    :avis {:verdict :accord, :le "2026-12-29", :lu "4a3fb5e726cf"}
     :raison
     "Une fonction qui relève d'une bibliothèque de l'organisation est prise dans cette bibliothèque, au besoin complétée pour le projet ; le projet ne dépend que de projets placés avant lui"
     :lu "98139dc91bd3"}
@@ -2035,9 +2024,7 @@
     :preuve
     "specs/socle.edn adopte socle_application_web.sysreq : livrer est déployer main en production (deploy.yml), la branche d'intégration est la, l'étape d'essai l'environnement la"
     :le "2026-12-26"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "d28e468eaf1e"}
+    :avis {:verdict :accord, :le "2026-12-29", :lu "d28e468eaf1e"}
     :raison
     "Application : livrer, c'est mettre main en production ; la branche d'intégration est la, et l'essai se fait sur l'environnement la"
     :lu "1cb4ed8643c8"}
@@ -2133,7 +2120,7 @@
     :raison
     "Le commit qui termine une issue la nomme par « Closes », et sa livraison sur la branche d'intégration la ferme"
     :le "2026-12-29"
-    :lu "9b9999c12720"}
+    :lu "9b9999c12720" :avis {:verdict :accord, :le "2026-12-29", :lu "944db0d48dbb"}}
    "REQ-EXP-002"
    {:titre "Licence des ressources livrées"
     :statut :tenue
@@ -2283,7 +2270,7 @@
     :raison
     "W3.CSS n'est publié dans aucun registre : sa version se vérifie à la main, avec Font Awesome (ASSETS.md) ; la chaîne lance bb deps pour tout le reste, et bb la recopie les fichiers partagés"
     :le "2026-12-29"
-    :lu "5a3e419f741d"}
+    :lu "5a3e419f741d" :avis {:verdict :accord, :le "2026-12-29", :lu "f14de4c56e5d"}}
    "REQ-MAJ-002"
    {:titre "Mises à jour proposées chaque semaine"
     :statut :tenue
@@ -2538,11 +2525,7 @@
     "Une étiquette visible par champ dans contacts.html ; dans l'en-tête, src/landing/preferences.clj : étiquettes lues sans être affichées, chaque choix nomme le mode ou la langue (REQ-LND-031, preferences_test.clj)"
     :le "2026-12-26"
     :avis
-    {:commentaire
-     "Cette regle ajoute regulierement aux champs langues et mode sombre des libellés , c'est too much su le header"
-     :verdict :accord
-     :le "2026-12-26"
-     :lu "caac373d5670"}
+    {:verdict :accord, :le "2026-12-29", :lu "caac373d5670", :commentaire "Cette regle ajoute regulierement aux champs langues et mode sombre des libellés , c'est too much su le header"}
     :raison
     "Chaque champ a une étiquette toujours visible ; dans l'en-tête, celles du mode et de la langue sont lues par les liseurs d'écran sans être affichées"
     :lu "3541a774003a"}
@@ -2779,9 +2762,7 @@
     :statut :derogation
     :par "REQ-LND-032"
     :le "2026-12-28"
-    :avis {:verdict :accord
-           :le "2026-12-28"
-           :lu "c5b16951f942"}
+    :avis {:verdict :accord, :le "2026-12-29", :lu "c5b16951f942"}
     :raison
     "Les pages Contact et Monte-Carlo utilisent 61 et 34 % du code qu'elles chargent, pour 70 % demandés : leur JavaScript attend un geste, un envoi ou une erreur ; les 32 autres pages en utilisent de 70 à 76 %, tous affichages réunis, avec une feuille de style par page tirée par la construction"
     :lu "7bee1de911df"}
