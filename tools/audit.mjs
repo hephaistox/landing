@@ -32,7 +32,8 @@
 // The pages are measured by several Chrome at once ($AUDIT_TABS, or "tabs" in audit.json, 4 by default), each
 // page waited for until it is loaded and has had no network activity for a moment, not for a fixed time.
 // The report gives each measure with its threshold and the date. It records, it does not judge: the exit
-// code is 0 unless --fail-on-threshold is given. Needs Node 22+ and Chrome ($CHROME, or the usual places),
+// code is 0, unless --fail-on-threshold is given and a threshold is not met, or --fail-on-accessibility and a page has
+// an accessibility defect, whatever the other thresholds, or no page was measured. Needs Node 22+ and Chrome ($CHROME, or the usual places),
 // and axe-core installed (npm i -D axe-core).
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync, mkdtempSync } from "node:fs";
@@ -535,4 +536,15 @@ const report = {
 };
 writeFileSync(reportFile, JSON.stringify(report, null, 2) + "\n");
 console.log(report.allPass ? "Every threshold is met" : "Some thresholds are not met: see " + reportFile);
-process.exit(flags.includes("--fail-on-threshold") && !report.allPass ? 1 : 0);
+const measured = [...results, ...a11y];
+const defective = measured.filter(r => r.accessibility.defects > 0).length;
+if (flags.includes("--fail-on-accessibility"))
+  console.log(
+    measured.length
+      ? `Accessibility: ${defective} of ${measured.length} measures with a defect`
+      : "No page was measured",
+  );
+const failed =
+  (flags.includes("--fail-on-threshold") && !report.allPass) ||
+  (flags.includes("--fail-on-accessibility") && (defective > 0 || !measured.length));
+process.exit(failed ? 1 : 0);
