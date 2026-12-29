@@ -1,4 +1,4 @@
-{:deps {com.github.hephaistox/auto-build {:git/sha "a8323c8bccd447eff1794b5ab7b83646c787d35e"}}
+{:deps {com.github.hephaistox/auto-build {:git/sha "c63d3160d79efa3695a7cfbab0cc6e2e41a56388"}}
  :mvn/repos {"central" {:url "https://maven-central.storage-download.googleapis.com/maven2/"}
              "maven-central" {:url "https://repo1.maven.org/maven2/"}}
  :paths []
