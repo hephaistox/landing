@@ -25,11 +25,13 @@
 
 (defn js
   "The script `text` without its lines of comment nor its indentation. A comment after some code stays, and so do the
-  ends of lines, which may end an instruction. Refuses a template literal, whose lines are data."
+  ends of lines, which may end an instruction. Refuses a template literal of several lines, which are data."
   [text]
   (let [lines (->> (str/split-lines text)
                    (map str/trim)
                    (remove #(or (str/blank? %) (str/starts-with? % "//"))))]
-    (when (some #(str/includes? % "`") lines)
-      (throw (ex-info "A script with a template literal can't be reduced line by line" {})))
+    (when (some #(odd? (count (filter #{\`} %))) lines)
+      (throw (ex-info
+              "A script with a template literal of several lines can't be reduced line by line"
+              {})))
     (str/join "\n" lines)))
