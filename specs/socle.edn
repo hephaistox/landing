@@ -1797,7 +1797,7 @@
     "deploy.yml, seul à avancer main (règle « Main » : update refusé sauf à la clé de déploiement) ; Clever ne construit que main et la, relevé du 2026-12-12 dans EXPLOITATION.md"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-28"
+           :le "2026-12-29"
            :lu "69182ec7282d"}
     :raison
     "Application ou site : livrer, c'est mettre en production un commit de main. Seul le workflow « Deploy » de GitHub Actions le fait, après les contrôles ; un envoi fait à la main ne peut pas les contourner"
@@ -1807,13 +1807,13 @@
     :statut :tenue
     :preuve
     "deploy.yml, étape « The head of la passed every check » : Commit validation, Vulnerabilities, Dependencies up to date, Audit et Links réussis sur le commit promu"
-    :le "2026-12-26"
+    :le "2026-12-29"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "021321e784b1"}
+           :le "2026-12-29"
+           :lu "a00556d36453"}
     :raison
     "La chaîne ne livre qu'un commit dont tous les contrôles ont réussi ; si l'un d'eux échoue, manque ou n'est pas terminé, elle s'arrête"
-    :lu "d2f2a204e566"}
+    :lu "70ce4d7b9b8e"}
    "REQ-CHD-003"
    {:titre "Contenu livré contrôlé"
     :statut :tenue
@@ -2028,7 +2028,7 @@
     "Règle « la » du dépôt, active et sans exception : suppression et historique réécrit refusés, historique linéaire ; une fusion sur la ne livre pas le site"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-28"
+           :le "2026-12-29"
            :lu "4db7d570989f"}
     :raison
     "Livré après la branche d'intégration : GitHub y refuse la suppression et la réécriture de l'historique, administrateurs compris ; les contrôles sont exigés plus tard, avant de livrer"
@@ -2076,8 +2076,8 @@
     "bb tidy échoue tant qu'une issue sans le label « en attente », une pull request, une exigence à classer ou un écart reste ; à lancer en fin de travail ; relecture du 2026-12-29 : aucune issue ne porte ce label"
     :le "2026-12-29"
     :avis {:verdict :accord
-           :le "2026-12-28"
-           :lu "bdd8438e06cb"}
+           :le "2026-12-29"
+           :lu "bf5de0b70008"}
     :raison
     "bb tidy, lancé en fin de travail, échoue tant qu'il reste une issue qui n'est pas en attente, une pull request, une règle à classer ou un écart"
     :lu "d54964bafa95"}
@@ -2259,14 +2259,18 @@
    {:titre "Parcours de livraison commun"
     :statut :tenue
     :preuve
-    "Comparaison du 2026-12-24 avec la section « Applications » de la page : bb local, bb bp (format, lint, test), bb gha seul dans Commit validation, bb la jusqu'à la, bb prod après accord, cinq contrôles exigés, refus si la n'est pas en bonne santé, réglages et commit de production constatés (deploy.yml)"
-    :le "2026-12-24"
+    "Comparaison du 2026-12-24 avec la section « Applications » de la page : bb local, bb bp (format, lint, test), bb gha seul dans Commit validation, bb la jusqu'à la, bb prod après accord, cinq contrôles exigés, refus si la n'est pas en bonne santé, réglages et commit de production constatés (deploy.yml) ; comparé de nouveau le 2026-12-29 aux règles de la page : mêmes commandes et mêmes contrôles sur GitHub"
+    :le "2026-12-29"
+    :lu "6dca66f26a08"
     :avis {:verdict :accord
-           :le "2026-12-28"
-           :lu "e7afade65e69"}
+           :le "2026-12-29"
+           :lu "7a5e9b480b18"}
+    :document
+    {:url
+     "https://raw.githubusercontent.com/hephaistox/monorepo/main/docs/codox/livraison-exigences.md"
+     :lu "e2ad40f217cb"}
     :raison
-    "Le projet suit les étapes que la page décrit pour sa nature, avec les commandes communes d'auto-build"
-    :lu "2f87c9377b7a"}
+    "Le projet suit les étapes que la page décrit pour sa nature, avec les commandes communes d'auto-build"}
    "REQ-MAJ-001"
    {:titre "Mise à jour des dépendances"
     :statut :ecart
