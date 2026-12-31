@@ -46,7 +46,6 @@ bb la -m "…"           # to la: one commit, bb bp, a pull request, the checks 
 bb prod                # to production, after the trial on la and an agreement: starts Deploy and follows it
 
 # Maintenance
-bb clean               # remove build artifacts
 bb deps                # pin the hephaistox dependencies on their main and upgrade the Clojure ones and the demonstrator (npm: Dependabot)
 bb copy                # copy the files of ext_src.edn from auto-core and auto-build
 #+END_SRC

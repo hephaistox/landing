@@ -21,21 +21,6 @@
          :task (shell "bash tools/audit.sh")}
   bp {:doc "Fast tests before a push, run by bb la"
       :task (do (shell "bb format") (shell "bb lint") (shell "bb test"))}
-  clean {:doc "Remove temporary build files"
-         :requires [[auto-build.tasks.clean :as task-clean]]
-         :task (-> (task-clean/clean level1-header
-                                     "."
-                                     [".DS_Store"]
-                                     ["logs" ".cpcache" "target" "node_modules" ".clj-kondo/.cache"]
-                                     (current-task))
-                   exit)}
-  clj-test {:doc "Test with clj"
-            :requires [[auto-build.tasks.clj-test :as build-clj-test]]
-            :task
-            (some->>
-              ["test-clj"]
-              (build-clj-test/clj-test level1-header "." "clj-test-runner:env-dev" (current-task))
-              exit)}
   contents
   {:doc "Fail when a development file, or a file nothing uses, is in what the site publishes"
    :requires [[auto-build.tasks.contents :as contents] [auto-build.echo :refer [level1-header]]]
@@ -128,7 +113,14 @@
          :requires [[auto-build.tasks.socle-registry :as socle-registry]]
          :task (exit (or (socle-registry/pending level1-header "." (current-task)) 0))}
   test {:doc "Run the tests in Clojure"
-        :task (shell "bb clj-test test-clj -v")}
+        :requires [[auto-build.tasks.clj-test :as build-clj-test]]
+        ;; -v: the report of the tests is shown even when they pass
+        :task (binding [*command-line-args* ["-v"]]
+                (exit (build-clj-test/clj-test level1-header
+                                               "."
+                                               "clj-test-runner:env-dev"
+                                               (current-task)
+                                               ["test-clj"])))}
   tidy {:doc "Check the work is over: all committed and pushed, nothing left open, the chain green"
         :requires [[auto-build.tasks.tidy :as build-tidy]]
         :task (exit (build-tidy/tidy level1-header "." "la" ["main"]))}

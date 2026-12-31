@@ -18,7 +18,7 @@ top of the file to point at a local-acceptance URL.
 #+begin_src bash
 bb format 2>&1 | tail -2
 bb lint   2>&1 | tail -2
-bb clj-test test-clj 2>&1 | tail -3
+bb test   2>&1 | tail -3
 #+end_src
 
 All three should end with =successful=. If the clj suite count drops
@@ -105,7 +105,6 @@ Expected log: =Webserver started on http://localhost:8081= (env var must overrid
 
 ** E1. Uberjar
 #+begin_src bash
-bb clean   2>&1 | tail -2
 bb uberjar 2>&1 | tail -5
 ls -lh target/landing.jar
 #+end_src
