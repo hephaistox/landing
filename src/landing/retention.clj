@@ -19,7 +19,7 @@
   clock, which also dates each submission (`landing.db/query`)."
   ([] (purge-query (clock/now-ms) (retention-years)))
   ([now-ms years]
-   ["DELETE FROM `CONTACTS` WHERE `CREATION` < ?"
+   ["DELETE FROM contacts WHERE creation < ?"
     (-> (Instant/ofEpochMilli now-ms)
         (.atZone ZoneOffset/UTC)
         (.minusYears years)

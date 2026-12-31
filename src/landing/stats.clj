@@ -75,8 +75,8 @@
 ;; ********************************************************************************
 
 (def upsert-sql
-  "INSERT INTO `STATS`(`DAY`, `KIND`, `NAME`, `COUNT`) VALUES (?, ?, ?, ?)
-   ON DUPLICATE KEY UPDATE `COUNT` = `COUNT` + VALUES(`COUNT`)")
+  "INSERT INTO stats (day, kind, name, count) VALUES (?::date, ?, ?, ?)
+   ON CONFLICT (day, kind, name) DO UPDATE SET count = stats.count + excluded.count")
 
 (defn- store!
   [taken]
@@ -93,13 +93,12 @@
   "`{[day kind name] count}` from the database, the last `days` days."
   [days]
   (if db/db-name
-    (try (->> (db/execute-query
-               db/ds
-               ["SELECT `DAY`, `KIND`, `NAME`, `COUNT` FROM `STATS` WHERE `DAY` >= ?"
-                (day (- (clock/now-ms) (* (dec days) 24 3600 1000)))])
+    (try (->> (db/execute-query db/ds
+                                ["SELECT day, kind, name, count FROM stats WHERE day >= ?::date"
+                                 (day (- (clock/now-ms) (* (dec days) 24 3600 1000)))])
               (into {}
-                    (map (fn [r] [[(str (:STATS/DAY r)) (:STATS/KIND r) (:STATS/NAME r)]
-                                  (:STATS/COUNT r)]))))
+                    (map (fn [r] [[(str (:stats/day r)) (:stats/kind r) (:stats/name r)]
+                                  (:stats/count r)]))))
          (catch Exception e (core-log/warn (str "stats: not read: " (exception-trace e))) {}))
     {}))
 
@@ -109,12 +108,12 @@
   (if db/db-name
     (try (or (some-> (db/execute-query
                       db/ds
-                      ["SELECT `COUNT` FROM `STATS` WHERE `DAY` = ? AND `KIND` = ? AND `NAME` = ?"
+                      ["SELECT count FROM stats WHERE day = ?::date AND kind = ? AND name = ?"
                        day
                        kind
                        name])
                      first
-                     :STATS/COUNT)
+                     :stats/count)
              0)
          (catch Exception e (core-log/warn (str "stats: not read: " (exception-trace e))) 0))
     0))

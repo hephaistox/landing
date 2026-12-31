@@ -217,10 +217,6 @@
           <h2>Écarts connus</h2>
           <ul>
             <li>
-              La base de données n'a pas de sauvegarde dédiée : chaque demande de contact nous parvient aussi par
-              e-mail, qui en est la trace de référence ; la base ne sert qu'à ne pas la perdre quand cet envoi échoue.
-            </li>
-            <li>
               Le site n'a pas été testé avec des liseurs d'écran. Rien n'est prévu : une campagne manuelle à chaque
               version est disproportionnée pour un site tenu par une seule personne. À la place, un test automatique
               vérifie à chaque version la structure et les noms que les liseurs d'écran exploitent.
@@ -243,6 +239,11 @@
               Notre environnement d'essai envoie ses e-mails avec le même compte que le site : seul l'exploitant y
               remplit le formulaire. Rien n'est prévu : un second compte d'envoi ne se justifie pas pour un site tenu
               par une seule personne.
+            </li>
+            <li>
+              Notre environnement d'essai et le site partagent une même base de données, avec un autre de nos sites,
+              chacun dans son propre espace. Rien n'est prévu : une base par environnement est disproportionnée pour un
+              formulaire si peu utilisé.
             </li>
             <li>
               Le formulaire de contact garde votre saisie dans votre onglet, sous le nom <code>contact-draft</code>, le

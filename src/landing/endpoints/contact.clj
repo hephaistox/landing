@@ -251,15 +251,15 @@
   []
   (when db/db-name
     (try (doseq [row (execute-query ds (db/unnotified-query (- (clock/now-ms) replay-after-ms)))
-                 :let [{:CONTACTS/keys [SUBMISSION_KEY COMPANY NAME FIRSTNAME MAIL PHONE MESSAGE]}
+                 :let [{:contacts/keys [submission_key company name firstname mail phone message]}
                        row]]
-           (notify! SUBMISSION_KEY
-                    {:company COMPANY
-                     :name NAME
-                     :firstname FIRSTNAME
-                     :mail MAIL
-                     :phone PHONE
-                     :message MESSAGE}))
+           (notify! submission_key
+                    {:company company
+                     :name name
+                     :firstname firstname
+                     :mail mail
+                     :phone phone
+                     :message message}))
          (catch Exception e
            (core-log/error (str "Contact: notifications not replayed: " (.getName (class e))))))))
 

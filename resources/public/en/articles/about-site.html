@@ -207,10 +207,6 @@
           <h2>Known gaps</h2>
           <ul>
             <li>
-              The database has no dedicated backup: each contact request also reaches us by e-mail, which is its
-              reference record; the database only serves not to lose it when that e-mail fails.
-            </li>
-            <li>
               The website has not been tested with screen readers. Nothing is planned: a manual campaign at each version
               is out of proportion for a website run by one person. Instead, an automated test checks at each version
               the structure and names screen readers rely on.
@@ -232,6 +228,10 @@
               Our trial environment sends its e-mails with the same account as the website: only the operator fills in
               the form there. Nothing is planned: a second sending account is not justified for a website run by one
               person.
+            </li>
+            <li>
+              Our trial environment and the website share one database, with another of our websites, each in its own
+              space. Nothing is planned: a database per environment is out of proportion for a form so little used.
             </li>
             <li>
               The contact form keeps what you typed in your tab, under the name <code>contact-draft</code>, while an

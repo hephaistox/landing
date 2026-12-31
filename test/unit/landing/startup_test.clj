@@ -28,13 +28,14 @@
       (is (thrown? clojure.lang.ExceptionInfo (sut/check!))))))
 
 (deftest a-start-failure-names-the-setting-test
-  (let [refused (java.sql.SQLException. "SSL Connection required, but not provided by server.")
+  (let [refused (java.sql.SQLException. "The server does not support SSL.")
         other (java.sql.SQLException. "Access denied for user 'someone'")]
     (is (db/encryption-refused? refused))
     (is (not (db/encryption-refused? other)))
     (testing "even when mount wraps it"
-      (is (= "MYSQL_ADDON_HOST"
-             (sut/reason (RuntimeException. "could not start"
-                                            (ex-info "x" {:refusal "MYSQL_ADDON_HOST"} refused))))))
+      (is (= "POSTGRESQL_ADDON_HOST"
+             (sut/reason (RuntimeException.
+                          "could not start"
+                          (ex-info "x" {:refusal "POSTGRESQL_ADDON_HOST"} refused))))))
     (testing "any other failure is logged without its message"
       (is (not (str/includes? (sut/reason other) "someone"))))))

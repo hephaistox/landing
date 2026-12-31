@@ -6,7 +6,8 @@
 
   | Variable                           | Default           | What |
   |------------------------------------|-------------------|------|
-  | `MYSQL_ADDON_HOST`, `_PORT`…       | set by Clever     | the database |
+  | `POSTGRESQL_ADDON_HOST`, `_PORT`…  | set by Clever     | the database, by its direct address when there is one (`landing.db`) |
+  | `LANDING_DB_SCHEMA`                | none: refused     | the space of this environment in it: `landing-la`, `landing-prod` |
   | `SMTP_HOST`, `SMTP_PORT`           | ssl0.ovh.net 587  | the mail server (OVH, France), STARTTLS required |
   | `SMTP_USER`, `SMTP_PASSWORD`       | none: no e-mail   | its account |
   | `LANDING_OPERATOR_MAIL`            | the operator's    | who receives notifications and alerts (`landing.mail`) |
@@ -35,8 +36,8 @@
   | `LANDING_CONTACT_RETENTION_YEARS`  | 3                 | years a contact request is kept (`landing.retention`) |
   | `LANDING_PURGE_PERIOD_MIN`         | 1440              | how often the purge runs |
   | `LANDING_API_DOCS`                 | none: no docs     | `true`: serve the API documentation, on the la app only (`landing.handler`) |
-  | `LANDING_DB_CONNECT_TIMEOUT_MS`    | 2000              | connecting to the database |
-  | `LANDING_DB_SOCKET_TIMEOUT_MS`     | 3000              | waiting for its answer |
+  | `LANDING_DB_CONNECT_TIMEOUT_S`     | 2                 | connecting to the database |
+  | `LANDING_DB_SOCKET_TIMEOUT_S`      | 3                 | waiting for its answer |
   | `LANDING_MAIL_MAX_RETRIES`         | 5                 | attempts after a failed e-mail |
   | `LANDING_MAIL_RETRY_BASE_MS`       | 3000              | first delay between them, then doubled |
   | `LANDING_STATS_PASSWORD`           | none: no view     | password of the reserved view `/stats` |

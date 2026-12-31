@@ -144,23 +144,48 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      et seulement ceux-là."
     priority must
 
-  REQ-LND-014 "Dérogation à socle:REQ-EXP-004 : base des contacts sans sauvegarde" : ubiquitous
+  REQ-LND-014 "Base des contacts sauvegardée par l'hébergeur" : ubiquitous
     depends-on REQ-LND-001
     source "EXPLOITATION.md"
-    :: "Dérogation à socle:REQ-EXP-004 et socle:REQ-EXP-005, décidée par l'exploitant. La seule donnée de landing
-        est la demande de contact, et sa trace de référence est l'e-mail de notification que reçoit
+    :: "Paramètres de socle:REQ-EXP-004 et socle:REQ-EXP-005 : une sauvegarde par jour, gardée 7 jours, celle de l'offre
+        de la base commune (#344). La trace de référence d'une demande reste l'e-mail de notification que reçoit
         l'exploitant ; la base ne sert qu'à ne pas perdre une demande quand l'envoi de l'e-mail échoue, et à la
         rejouer. Cet e-mail reprend tous les champs de la demande : effacer une demande, c'est effacer sa ligne
-        en base et cet e-mail dans la boîte de l'exploitant ; aucune sauvegarde n'en garde d'autre copie"
-    "Le site doit enregistrer chaque demande de contact en base, sans sauvegarder cette base."
+        en base et cet e-mail dans la boîte de l'exploitant ; elle quitte les sauvegardes 7 jours après, et une base
+        restaurée entre-temps demande de l'effacer de nouveau"
+    "Le site doit enregistrer chaque demande de contact dans une base sauvegardée chaque jour, dont les sauvegardes
+     sont gardées 7 jours."
+    priority must
+
+  REQ-LND-034 "Dérogation à socle:REQ-TST-001 : une base commune à la, à la production et à Agora" : ubiquitous
+    depends-on REQ-LND-001, REQ-LND-035
+    source "#344 ; décisions de l'exploitant des 2026-12-30 et 2026-12-31 ; hephaistox/agora#117"
+    :: "Écarte de socle:REQ-TST-001 le seul partage de la base, avec son mot de passe. Raison : une seule base à payer et à
+        surveiller. Chaque environnement de chaque application a son espace, un schéma PostgreSQL. Risque : un espace
+        range, il ne protège pas ; le même utilisateur PostgreSQL peut lire et modifier tous les espaces, et une faille
+        dans une application, ou sur la, atteint les données des autres. Un utilisateur par application est suivi par
+        hephaistox/agora#117"
+    "Le site peut tenir les données de la et de la production dans une base commune aux sites d'Hephaistox, chacune
+     dans son espace."
+    priority must
+
+  REQ-LND-035 "Espace de la base imposé au démarrage" : unwanted
+    depends-on REQ-LND-001
+    source "src/landing/db.clj:migrate!"
+    :: "Un réglage oublié, ou recopié d'une autre application, écrirait parmi ses tables. L'espace est la variable
+        LANDING_DB_SCHEMA, sans valeur par défaut : landing-la ou landing-prod. Le connecteur l'impose à chaque
+        connexion, aucune requête ne le nomme, et il est vérifié avant de toucher à une table. L'adresse directe de la
+        base est prise dès qu'elle existe : un intermédiaire peut prêter une même connexion à deux clients"
+    "Si une base est configurée sans espace propre à landing, ou si la connexion n'est pas dans l'espace configuré,
+     alors le site doit refuser de démarrer, en nommant le réglage."
     priority must
 
   REQ-LND-027 "Dérogation à socle:REQ-CMP-009 et socle:REQ-CMP-001 : demande gardée en mémoire quand la base est coupée" : unwanted
     depends-on REQ-LND-001, REQ-LND-014, REQ-CTC-015
     source "src/landing/endpoints/contact.clj:store-or-wait!"
-    :: "Dérogation à socle:REQ-CMP-009 et socle:REQ-CMP-001, décidée par l'exploitant, 2026-12-22. L'offre DEV de la
-        base se coupe environ une fois par jour, 5 à 6 minutes ; une base dédiée, payante, serait disproportionnée
-        pour un formulaire si peu utilisé. Une demande confirmée au visiteur n'est perdue que si la base est coupée,
+    :: "Dérogation à socle:REQ-CMP-009 et socle:REQ-CMP-001, décidée par l'exploitant, 2026-12-22. Une base
+        peut se couper quelques minutes ; une base sans interruption serait disproportionnée pour un formulaire si
+        peu utilisé. Une demande confirmée au visiteur n'est perdue que si la base est coupée,
         que l'e-mail de notification ne part pas et que le serveur s'arrête avant le retour de la base, les trois à
         la fois"
     "Si la base ne répond pas quand une demande de contact arrive, alors le site peut la confirmer au visiteur en
@@ -247,7 +272,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     source "EXPLOITATION.md"
     :: "Écarte, pour l'envoi d'e-mails seulement, socle:REQ-TST-001 (aucun secret partagé avec la production) et
         socle:REQ-TST-003 (aucun envoi hors d'une liste de destinataires de test). Raison : la a sa propre application,
-        sa propre base et ses propres réglages, mais un second compte d'envoi ne se justifie pas pour un site
+        son propre espace dans la base (REQ-LND-034) et ses propres réglages, mais un second compte d'envoi ne se justifie pas pour un site
         d'une personne ; essayer le formulaire sur la, c'est vérifier que l'e-mail part vraiment. Risque
         assumé par l'exploitant le 2026-12-26 : un mot de passe qui fuit depuis la est celui de la production. La notification
         va à l'exploitant ; l'accusé de réception (REQ-CTC-014) va à l'adresse saisie : sur la, on ne saisit

@@ -208,7 +208,7 @@ product "Site vitrine Hephaistox" {
   // avis : accord 2026-12-28 9942dbeb7510
   open-question "Dérogations à déclarer" {
     question "Quelles exigences landing ne tiendra pas, et lesquelles deviennent des dérogations plutôt que des stories ?"
-    context "Déclarées dans landing.sysreq : base sans sauvegarde (REQ-LND-014), vue
+    context "Déclarées dans landing.sysreq : base commune à la et à la production (REQ-LND-034), vue
              réservée par mot de passe (REQ-LND-018), journaux de l'hébergeur (REQ-LND-019), compte d'envoi commun à
              la et à la production (REQ-LND-020), clé d'envoi gardée en mémoire (REQ-LND-021), brouillon du
              formulaire en stockage de session et état de la démonstration Monte-Carlo après un geste (REQ-LND-024), lectures des journaux non tracées (REQ-LND-025), constats
@@ -217,7 +217,7 @@ product "Site vitrine Hephaistox" {
     owner "Exploitant"
     deadline 2027-01-15
     status resolved
-    resolution "Les dérogations déclarées ci-dessus, et aucune autre ; REQ-LND-022 retirée : la ne reçoit qu'un commit dont les contrôles ont réussi (#294) ; REQ-DEM-003 ajoutée (exploitant, 2026-12-19, #271) ; REQ-LND-002 n'est plus une dérogation : socle:REQ-WAC-005 n'exige plus d'essais à la main (exploitant, 2026-12-26) ; REQ-LND-023 retirée, #316 (exploitant, 2026-12-26) ; REQ-LND-029 n'est plus une dérogation : la démonstration livrée ne garde rien avant un geste du visiteur ; REQ-LND-024 couvre ce qu'elle garde après (exploitant, 2026-12-27) ; REQ-LND-032 ajoutée (exploitant, 2026-12-27, #276)."
+    resolution "Les dérogations déclarées ci-dessus, et aucune autre ; REQ-LND-022 retirée : la ne reçoit qu'un commit dont les contrôles ont réussi (#294) ; REQ-DEM-003 ajoutée (exploitant, 2026-12-19, #271) ; REQ-LND-002 n'est plus une dérogation : socle:REQ-WAC-005 n'exige plus d'essais à la main (exploitant, 2026-12-26) ; REQ-LND-023 retirée, #316 (exploitant, 2026-12-26) ; REQ-LND-029 n'est plus une dérogation : la démonstration livrée ne garde rien avant un geste du visiteur ; REQ-LND-024 couvre ce qu'elle garde après (exploitant, 2026-12-27) ; REQ-LND-032 ajoutée (exploitant, 2026-12-27, #276) ; REQ-LND-014 n'est plus une dérogation : la base commune est sauvegardée chaque jour ; REQ-LND-034 ajoutée (exploitant, 2026-12-31, #344)."
   }
 
   // avis : accord 2026-12-27 31e37c2ea5e0

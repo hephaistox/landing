@@ -4,7 +4,7 @@
 // EXPLOITATION.md. Décrit ce qui tourne, pas une cible.
 //
 //   niveau 1 — visiteur, exploitant, et les systèmes extérieurs (hébergeur, e-mail, YouTube, GitHub)
-//   niveau 2 — les pages statiques, le serveur web, la base MySQL
+//   niveau 2 — les pages statiques, le serveur web, la base PostgreSQL
 //   niveau 3 — les composants du serveur, chacun rattaché aux exigences de landing.sysreq
 //   domaine — aucun landing.domain, voulu : la raison est dans l'en-tête de landing.prd
 //   déploiement — production (branche main) et la (branche la), chez Clever Cloud à Paris
@@ -256,9 +256,9 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
 
     }
 
-    container BaseContacts :: "Base MySQL de l'add-on Clever (offre DEV, sans sauvegarde) ; tables CONTACTS (demandes de contact) et STATS (comptes anonymes par jour), créées et changées par les migrations de landing.db ; en production, partagée avec les données d'une autre application"
-        technology "MySQL, connexion TLS obligatoire"
-        satisfies [REQ-LND-014] {
+    container BaseContacts :: "Base PostgreSQL heph-db, commune aux sites d'Hephaistox, un schéma par environnement (REQ-LND-034, REQ-LND-035) ; tables contacts (demandes de contact) et stats (comptes anonymes par jour), créées et changées par les migrations de landing.db"
+        technology "PostgreSQL, connexion TLS obligatoire"
+        satisfies [REQ-LND-014, REQ-LND-034, REQ-LND-035] {
       provides Stockage
     }
 
@@ -355,19 +355,19 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     environment production :: "Branche main, application « Hephaistox landing »" {
       node clever :: "Clever Cloud, Java + JAR" provider "Clever Cloud" region "par" {
         deploy ServeurWeb
-        resource landingDb :: "Add-on « Hephaistox landing DB », offre DEV MySQL, sans sauvegarde"
-            instantiates BaseContacts technology "Clever Cloud MySQL (DEV)" tenancy shared {
+        resource landingDb :: "Add-on PostgreSQL heph-db, dans son schéma landing-prod ; sauvegardé chaque jour"
+            instantiates BaseContacts technology "Clever Cloud PostgreSQL" tenancy shared {
           stores ContactEnregistre
         }
       }
       deploy PagesStatiques
     }
 
-    environment la :: "Branche la (local acceptance) : application « Hephaistox landing-la », copie de la production avec sa propre base et ses propres réglages, le même compte d'envoi (REQ-LND-020) ; seule à servir /api (LANDING_API_DOCS=true). Éteinte quand elle ne sert pas : un déploiement la rallume" {
+    environment la :: "Branche la (local acceptance) : application « Hephaistox landing-la », copie de la production avec son propre espace dans la base et ses propres réglages, le même compte d'envoi (REQ-LND-020) ; seule à servir /api (LANDING_API_DOCS=true). Éteinte quand elle ne sert pas : un déploiement la rallume" {
       node cleverLa :: "Clever Cloud, Java + JAR" provider "Clever Cloud" region "par" {
         deploy ServeurWeb
-        resource landingLaDb :: "Add-on « Hephaistox landing-la DB », offre DEV MySQL, sans sauvegarde ; tables créées au démarrage, aucune donnée réelle"
-            instantiates BaseContacts technology "Clever Cloud MySQL (DEV)" tenancy dedicated {
+        resource landingLaDb :: "Le même add-on, heph-db, dans son schéma landing-la ; tables créées au démarrage, aucune donnée réelle"
+            instantiates BaseContacts technology "Clever Cloud PostgreSQL" tenancy shared {
           stores ContactEnregistre
         }
       }

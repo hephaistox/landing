@@ -212,11 +212,6 @@
           <h2>Znane odstępstwa</h2>
           <ul>
             <li>
-              Baza danych nie ma osobnej kopii zapasowej: każde zgłoszenie kontaktowe dociera do nas również e-mailem,
-              który jest jego zapisem źródłowym; baza służy tylko temu, by go nie utracić, gdy wysyłka e-maila się nie
-              powiedzie.
-            </li>
-            <li>
               Strona nie była testowana z czytnikami ekranu. Niczego nie planujemy: ręczne testy przy każdej wersji są
               niewspółmierne do strony prowadzonej przez jedną osobę. Zamiast tego automatyczny test sprawdza przy
               każdej wersji strukturę i nazwy, z których korzystają czytniki ekranu.
@@ -238,6 +233,11 @@
               Nasze środowisko testowe wysyła e-maile z tego samego konta co strona: formularz wypełnia tam tylko
               operator. Niczego nie planujemy: drugie konto do wysyłki nie jest uzasadnione dla strony prowadzonej przez
               jedną osobę.
+            </li>
+            <li>
+              Nasze środowisko testowe i strona korzystają z jednej bazy danych, wspólnej z inną naszą stroną, każde w
+              swojej własnej przestrzeni. Niczego nie planujemy: osobna baza dla każdego środowiska jest niewspółmierna
+              do tak rzadko używanego formularza.
             </li>
             <li>
               Formularz kontaktowy przechowuje wpisane dane w Twojej karcie, pod nazwą <code>contact-draft</code>, na

@@ -96,7 +96,7 @@
                 "k1"]
                params)
             "the date stored is the site's clock")
-        (is (re-find #"`NOTIFIED`" sql) "stored as not yet notified")))))
+        (is (re-find #"notified" sql) "stored as not yet notified")))))
 
 (deftest contact-stores-the-validated-values-test
   (testing "the row inserted is the coerced form, so a quote is stored as data and nothing else"
@@ -294,7 +294,7 @@
         (post-form (assoc valid-form :key (str (random-uuid))))
         (Thread/sleep 100)
         (is (= [true false] (map insert? @queries)))
-        (is (re-find #"^UPDATE `CONTACTS` SET `NOTIFIED` = 1" (first (second @queries))))))
+        (is (re-find #"^UPDATE contacts SET notified = true" (first (second @queries))))))
     (testing "the replay notifies what was left, and marks it"
       (let [sent (atom [])
             marked (atom [])]
@@ -307,13 +307,13 @@
                           (do (is
                                (= [(java.sql.Timestamp. (- 1764936000000 (* 10 60 1000)))] params)
                                "only what was stored long enough ago for its attempts to be over")
-                              [#:CONTACTS{:SUBMISSION_KEY k
-                                          :COMPANY "Acme"
-                                          :NAME "Doe"
-                                          :FIRSTNAME "Jane"
-                                          :MAIL "jane@example.com"
-                                          :PHONE "0601020304"
-                                          :MESSAGE nil}])
+                              [#:contacts{:submission_key k
+                                          :company "Acme"
+                                          :name "Doe"
+                                          :firstname "Jane"
+                                          :mail "jane@example.com"
+                                          :phone "0601020304"
+                                          :message nil}])
                           (swap! marked conj params)))]
           (sut/replay-notifications!)
           (is (= 1 (count @sent)))

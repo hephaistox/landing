@@ -283,25 +283,24 @@
     "Le site est disponible au moins 99,5 % du temps, mesuré chaque minute et calculé sur le mois"}
    "REQ-EXP-004"
    {:titre "Sauvegarde"
-    :statut :derogation
-    :par "REQ-LND-014"
-    :le "2026-12-23"
+    :statut :tenue
+    :preuve
+    "Base commune heph-db, sauvegardée chaque jour par Clever (REQ-LND-014, EXPLOITATION.md) ; restauration essayée par Agora le 2026-12-28"
+    :le "2026-12-31"
     :avis {:verdict :accord
            :le "2026-12-28"
            :lu "43e4c439637e"}
-    :raison
-    "Base des contacts sans sauvegarde : l'e-mail de notification est la trace de référence."
+    :raison "Une sauvegarde par jour : au plus 24 heures de modifications perdues"
     :lu "88e634cf0844"}
    "REQ-EXP-005"
    {:titre "Durée de conservation des sauvegardes"
-    :statut :sans-objet
-    :le "2026-12-23"
+    :statut :tenue
+    :preuve "Offre de la base commune : sauvegardes gardées 7 jours (REQ-LND-014, EXPLOITATION.md)"
+    :le "2026-12-31"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "99079b542832"}
-    :detail
-    "Aucune sauvegarde n'existe (offre DEV, REQ-LND-014), donc aucune à effacer avant 30 jours."
-    :raison "Aucune sauvegarde ne contient de données personnelles"
+    :raison "Les sauvegardes sont gardées 7 jours, moins que les 30 permis"
     :lu "b9ed7b7191f3"}
    "REQ-EXP-006"
    {:titre "Reprise des appels extérieurs"
@@ -1104,9 +1103,9 @@
            :le "2026-12-29"
            :lu "9a603bd95c5f"}
     :detail
-    "Constaté chez Clever Cloud le 2026-12-26 : serveur, adresse et mot de passe d'envoi identiques. Si le mot de passe fuit depuis la, il est à changer des deux côtés"
+    "Constaté chez Clever Cloud le 2026-12-26 : serveur, adresse et mot de passe d'envoi identiques. Si le mot de passe fuit depuis la, il est à changer des deux côtés. La base aussi est commune, avec son mot de passe, un espace par environnement (REQ-LND-034, 2026-12-31)"
     :raison
-    "Application, base et réglages propres à la, mais même compte d'envoi d'e-mails que la production : risque assumé pour un site tenu par une seule personne"}
+    "Application, réglages et espace de la base propres à la, mais même base et même compte d'envoi d'e-mails que la production : risque assumé pour un site tenu par une seule personne"}
    "REQ-TST-002"
    {:titre "Pas de données personnelles réelles sur la"
     :statut :tenue
@@ -1133,7 +1132,7 @@
    {:titre "Services externes simulables"
     :statut :tenue
     :preuve
-    "SMTP_HOST et SMTP_PORT, MYSQL_ADDON_*, LANDING_AVAILABILITY_URL désignent chaque service externe sans toucher au code (src/landing/config.clj)."
+    "SMTP_HOST et SMTP_PORT, POSTGRESQL_ADDON_*, LANDING_AVAILABILITY_URL désignent chaque service externe sans toucher au code (src/landing/config.clj)."
     :le "2026-12-23"
     :avis {:verdict :accord
            :le "2026-12-26"
