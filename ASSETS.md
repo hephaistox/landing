@@ -46,8 +46,8 @@ jeton, et met à jour la version ci-dessous.
 
 | Fichiers | Provenance | Licence |
 |---|---|---|
-| `resources/public/demos/montecarlo/js/montecarlo.js` | Démonstrateur Monte-Carlo d'auto-sim, version 0.1.7-rc.1 : son code et celui des bibliothèques qu'il embarque, dont React | auto-sim : AGPL 3.0, propriété de l'éditeur ; React : MIT |
-| `resources/public/demos/montecarlo/voice/`, fichiers nommés plus bas | Voix du récit, produite par Piper dans auto-sim (`bb voice`) | Voix SIWIS (CC BY 4.0) en français et LJ Speech (domaine public) en anglais ; le crédit figure dans le démonstrateur |
+| `resources/public/demos/montecarlo/js/montecarlo.js` | Démonstrateur Monte-Carlo d'auto-sim, version 0.2.0-rc.1 : son code et celui des bibliothèques qu'il embarque, dont React | auto-sim : AGPL 3.0, propriété de l'éditeur ; React : MIT |
+| `resources/public/demos/montecarlo/voice/`, fichiers nommés plus bas | Voix du récit, produite par Piper dans auto-sim (`bb voice`) | Voix SIWIS (CC BY 4.0) en français, LJ Speech (domaine public) en anglais, MC Speech (CC0) en polonais ; le crédit figure dans le démonstrateur |
 
 Les enregistrements de la voix, un par texte du récit, par langue et par niveau :
 
@@ -153,3 +153,54 @@ Les enregistrements de la voix, un par texte du récit, par langue et par niveau
 - `resources/public/demos/montecarlo/voice/fr/school/red-point.mp3`
 - `resources/public/demos/montecarlo/voice/fr/school/square.mp3`
 - `resources/public/demos/montecarlo/voice/fr/school/table-help.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/all-digits.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/by-hand.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/chart-help.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/circle.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/confidence.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/controls.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/convergence.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/counter.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/decimals.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/few-draws.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/first-draw.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/idea.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/industry.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/question.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/red-point.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/square.mp3`
+- `resources/public/demos/montecarlo/voice/pl/discovery/table-help.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/all-digits.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/by-hand.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/chart-help.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/circle.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/confidence.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/controls.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/convergence.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/counter.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/decimals.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/few-draws.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/first-draw.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/idea.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/industry.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/question.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/red-point.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/square.mp3`
+- `resources/public/demos/montecarlo/voice/pl/expert/table-help.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/all-digits.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/by-hand.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/chart-help.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/circle.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/confidence.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/controls.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/convergence.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/counter.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/decimals.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/few-draws.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/first-draw.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/idea.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/industry.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/question.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/red-point.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/square.mp3`
+- `resources/public/demos/montecarlo/voice/pl/school/table-help.mp3`
