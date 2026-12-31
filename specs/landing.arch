@@ -352,7 +352,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // DÉPLOIEMENT
     // ─────────────────────────────────────────────────────────────────────
 
-    environment production :: "Branche main, application « Hephaistox landing »" {
+    environment production :: "Branche main, application « landing »" {
       node clever :: "Clever Cloud, Java + JAR" provider "Clever Cloud" region "par" {
         deploy ServeurWeb
         resource landingDb :: "Add-on PostgreSQL heph-db, dans son schéma landing-prod ; sauvegardé chaque jour"
@@ -363,7 +363,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
       deploy PagesStatiques
     }
 
-    environment la :: "Branche la (local acceptance) : application « Hephaistox landing-la », copie de la production avec son propre espace dans la base et ses propres réglages, le même compte d'envoi (REQ-LND-020) ; seule à servir /api (LANDING_API_DOCS=true). Éteinte quand elle ne sert pas : un déploiement la rallume" {
+    environment la :: "Branche la (local acceptance) : application « landing-la », copie de la production avec son propre espace dans la base et ses propres réglages, le même compte d'envoi (REQ-LND-020) ; seule à servir /api (LANDING_API_DOCS=true). Éteinte quand elle ne sert pas : un déploiement la rallume" {
       node cleverLa :: "Clever Cloud, Java + JAR" provider "Clever Cloud" region "par" {
         deploy ServeurWeb
         resource landingLaDb :: "Le même add-on, heph-db, dans son schéma landing-la ; tables créées au démarrage, aucune donnée réelle"
