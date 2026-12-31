@@ -51,7 +51,7 @@
         metosin/jsonista {:mvn/version "1.1.1"}
         metosin/malli {:exclusions [fipp/fipp org.clojure/test.check]
                        :mvn/version "0.20.4"}
-        metosin/muuntaja {:mvn/version "0.6.12"}
+        metosin/muuntaja {:mvn/version "0.7.0"}
         metosin/reitit-core {:mvn/version "0.11.0"}
         metosin/reitit-malli {:mvn/version "0.11.0"}
         metosin/reitit-middleware {:exclusions [lambdaisland/deep-diff metosin/spec-tools]
