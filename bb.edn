@@ -17,10 +17,8 @@
              :la {:version ["/version" :commit]
                   :health "/health"}}))
   :requires [[auto-build.os.exiting :refer [exit]] [auto-build.echo :refer [level1-header]]]
-  audit
-  {:doc
-   "Accessibility and sobriety of the main pages, and a JavaScript error counted, on the jar built (bb uberjar): tools/audit.sh, in audit-report.json"
-   :task (shell "bash tools/audit.sh")}
+  audit {:doc "Accessibility and sobriety of the pages, on the jar built by bb uberjar"
+         :task (shell "bash tools/audit.sh")}
   bp {:doc "Fast tests before a push, run by bb la"
       :task (do (shell "bb format") (shell "bb lint") (shell "bb test"))}
   clean {:doc "Remove temporary build files"
@@ -50,39 +48,31 @@
   copy {:doc "Copy the files shared by the hephaistox projects (ext_src.edn)"
         :requires [[auto-build.tasks.copy :as tc] [auto-build.echo :refer [level1-header]]]
         :task (tc/run level1-header "ext_src.edn")}
-  demos
-  {:doc
-   "Replace the Monte-Carlo demonstrator by the bundle auto-sim publishes: bb demos <version> (tools/demos.bb)"
-   :task (load-file "tools/demos.bb")}
+  demos {:doc "Replace the Monte-Carlo demonstrator by a version of auto-sim: bb demos <version>"
+         :task (load-file "tools/demos.bb")}
   deps
   {:doc
-   "Upgrade the hephaistox pins, the clojure dependencies, the tools of the chain and the demonstrator, those published since 7 days (at once with --security); npm and GitHub actions are left to Dependabot"
+   "Upgrade the pins, dependencies, tools and demonstrator out for 7 days (at once: --security)"
    :requires [[auto-build.tasks.maintenance :as maintenance]]
    :task (let [security? (boolean (some #{"--security" "-s"} *command-line-args*))
                code (or (maintenance/upgrade level1-header "." security?) 0)]
            (when (and (zero? code) (not security?)) (shell "bb demos latest"))
            (exit code))}
-  deps-check
-  {:doc
-   "Check the hephaistox pins are on their main, none local, and the socle registry well formed (auto-build:REQ-MNT-001, auto-build:REQ-MNT-018)"
-   :requires [[auto-build.tasks.maintenance :as maintenance]]
-   :task (-> (or (maintenance/check level1-header ".") 0)
-             exit)}
+  deps-check {:doc "Check the hephaistox pins are on their main, and the socle registry well formed"
+              :requires [[auto-build.tasks.maintenance :as maintenance]]
+              :task (-> (or (maintenance/check level1-header ".") 0)
+                        exit)}
   deps-used {:doc "Fail when a delivered dependency is not used by the code"
              :requires [[auto-build.tasks.deps-used :as build-deps-used]]
              :task (-> (build-deps-used/deps-used level1-header "." ["src"])
                        exit)}
-  docs
-  {:doc
-   "Write in target/site the documentation Deploy publishes: the code by codox, the specs as pages (tools/docs.bb)"
-   :requires [[auto-build.tasks.docs] [auto-build.os.cmd]]
-   :task (exit ((load-file "tools/docs.bb") level1-header))}
-  format
-  {:doc
-   "Put the fragments in the pages, then format the source code: Clojure, JavaScript, style sheets, pages, shell scripts"
-   :requires [[auto-build.tasks.formatting :as task-format]]
-   :task (do (run 'update-website)
-             (exit (task-format/format level1-header "." (current-task) web)))}
+  docs {:doc "Write the documentation Deploy publishes, code and specs, in target/site"
+        :requires [[auto-build.tasks.docs] [auto-build.os.cmd]]
+        :task (exit ((load-file "tools/docs.bb") level1-header))}
+  format {:doc "Put the fragments in the pages, then format the source code"
+          :requires [[auto-build.tasks.formatting :as task-format]]
+          :task (do (run 'update-website)
+                    (exit (task-format/format level1-header "." (current-task) web)))}
   gha {:doc "Every check, exactly what « Commit validation » runs: a new one is added here"
        :requires [[auto-build.tasks.gha :as gha]
                   [auto-build.echo :refer [level1-header]]
@@ -96,14 +86,12 @@
                              "bb contents"
                              "bb update-website --check"
                              "bb demos --check"]))}
-  la
-  {:doc
-   "Deliver the work to la: one commit, tested, proposed by a pull request, validated, then la moves to that very commit"
-   :requires [[auto-build.tasks.ship :as ship]
-              [auto-build.echo :refer [level1-header]]
-              [auto-build.os.exiting :refer [exit]]]
-   :task (exit (ship/ship level1-header "." path))}
-  links {:doc "Fail when a link to another site does not answer (socle:REQ-CHD-010)"
+  la {:doc "Deliver to la: one commit, tested, validated through a pull request"
+      :requires [[auto-build.tasks.ship :as ship]
+                 [auto-build.echo :refer [level1-header]]
+                 [auto-build.os.exiting :refer [exit]]]
+      :task (exit (ship/ship level1-header "." path))}
+  links {:doc "Fail when a link to another site does not answer"
          :requires [[auto-build.tasks.links :as build-links]]
          :task (-> (build-links/links level1-header
                                       "."
@@ -114,21 +102,15 @@
   lint {:doc "Lint source code: Clojure, JavaScript, style sheets, pages, shell scripts"
         :requires [[auto-build.tasks.lint :as task-lint]]
         :task (exit (task-lint/lint level1-header ["src" "test" "tools"] "." (current-task) web))}
-  local
-  {:doc
-   "Trial by hand before delivering: the jar built as Clever Cloud does, on http://localhost:8080"
-   :task (do (shell "bash clevercloud/build.sh") (shell "java -jar target/landing.jar"))}
-  previews
-  {:doc
-   "Capture the link previews (og:image) of the published home pages and Monte-Carlo demo (tools/previews.sh)"
-   :task (apply shell "bash tools/previews.sh" *command-line-args*)}
-  prod
-  {:doc
-   "After the trial on la, and once agreed: start « Deploy », which moves main to the commit of la and follows production"
-   :requires [[auto-build.tasks.ship :as ship]
-              [auto-build.echo :refer [level1-header]]
-              [auto-build.os.exiting :refer [exit]]]
-   :task (exit (ship/promote level1-header "." path))}
+  local {:doc "Run the jar, built as Clever Cloud does, on http://localhost:8080"
+         :task (do (shell "bash clevercloud/build.sh") (shell "java -jar target/landing.jar"))}
+  previews {:doc "Capture the link previews (og:image) of the published pages"
+            :task (apply shell "bash tools/previews.sh" *command-line-args*)}
+  prod {:doc "Deliver to production the commit of la, once tried and agreed"
+        :requires [[auto-build.tasks.ship :as ship]
+                   [auto-build.echo :refer [level1-header]]
+                   [auto-build.os.exiting :refer [exit]]]
+        :task (exit (ship/promote level1-header "." path))}
   repl {:doc "Clojure repl"
         :override-builtin true
         :requires [[auto-build.tasks.repl :as build-repl]]
@@ -147,19 +129,15 @@
          :task (exit (or (socle-registry/pending level1-header "." (current-task)) 0))}
   test {:doc "Run the tests in Clojure"
         :task (shell "bb clj-test test-clj -v")}
-  tidy
-  {:doc
-   "Check the work is over: nothing uncommitted, unpushed, no stray branch, issue or PR, the chain green"
-   :requires [[auto-build.tasks.tidy :as build-tidy]]
-   :task (exit (build-tidy/tidy level1-header "." "la" ["main"]))}
+  tidy {:doc "Check the work is over: all committed and pushed, nothing left open, the chain green"
+        :requires [[auto-build.tasks.tidy :as build-tidy]]
+        :task (exit (build-tidy/tidy level1-header "." "la" ["main"]))}
   uberjar {:doc "Build target/landing.jar as Clever Cloud does (clevercloud/build.sh)"
            :override-builtin true
            :task (shell "bash clevercloud/build.sh")}
   update-website {:doc "Re-inject fragments into resources/public/<lang>/*.html"
                   :task (load-file "tools/fragments.bb")}
-  vulns
-  {:doc
-   "Fail when a delivered dependency has a published vulnerability of critical or high severity; tells those of the tools"
-   :requires [[auto-build.tasks.vulns :as build-vulns]]
-   :task (-> (build-vulns/vulns level1-header "." {:aliases [:env-prod]})
-             exit)}}}
+  vulns {:doc "Fail when a delivered dependency has a critical or high vulnerability"
+         :requires [[auto-build.tasks.vulns :as build-vulns]]
+         :task (-> (build-vulns/vulns level1-header "." {:aliases [:env-prod]})
+                   exit)}}}
