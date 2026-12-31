@@ -292,6 +292,22 @@
   a page of the site is named with: neither is ever redirected."
   #"^/(?:[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*/?)?$")
 
+(defn wrap-pdf-canonical
+  "Name the one address of each PDF the site serves (REQ-LND-037): a page does it by its `<link rel=canonical>`,
+  which a PDF cannot hold, and a search engine that knew it under another name keeps taking it for a copy. Only
+  a file found, at an address of the site's shape, is named."
+  [handler]
+  (fn [{:keys [uri]
+        :as req}]
+    (let [response (handler req)]
+      (if (and (contains? #{200 304} (:status response))
+               (str/ends-with? (str uri) ".pdf")
+               (re-matches site-path-re uri))
+        (assoc-in response
+         [:headers "Link"]
+         (str "<https://" canonical-host uri ">; rel=\"canonical\""))
+        response))))
+
 (defn- may-redirect?
   "Whether the address of `req` may be copied into a redirection: its path (`site-path-re`) and its query string
   (`query-re`) hold characters of the closed lists only (socle:REQ-LAN-005)."
@@ -421,6 +437,7 @@
       wrap-request-timeout
       ;; counted anonymously, every refusal included, those of the rate limits too (landing.stats)
       stats/wrap-stats
+      wrap-pdf-canonical
       ;; every response too, a refusal included
       wrap-noindex
       ;; outermost, so every response carries them: a page, a redirect to the canonical host, a refusal

@@ -191,6 +191,15 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      par l'en-tête X-Robots-Tag, de ne pas l'indexer."
     priority must
 
+  REQ-LND-037 "Adresse officielle des PDF" : event-driven
+    depends-on REQ-LND-001
+    source "src/landing/handler.clj:wrap-pdf-canonical"
+    :: "Une page déclare son adresse officielle dans son HTML ; un PDF ne le peut pas. Google tenait le curriculum vitæ pour
+        une copie sans adresse officielle (Search Console, 2026-12-26). L'exploitant veut qu'il reste indexé"
+    "Quand le site sert un PDF, il doit donner son adresse officielle, sur hephaistox.fr, par l'en-tête Link
+     (rel=canonical)."
+    priority must
+
   REQ-LND-027 "Dérogation à socle:REQ-CMP-009 et socle:REQ-CMP-001 : demande gardée en mémoire quand la base est coupée" : unwanted
     depends-on REQ-LND-001, REQ-LND-014, REQ-CTC-015
     source "src/landing/endpoints/contact.clj:store-or-wait!"

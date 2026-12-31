@@ -686,3 +686,21 @@
       (doseq [host ["la.hephaistox.fr" "app-xxxxxxxx.cleverapps.io" "localhost:8080"]
               uri ["/fr/index.html" "/sitemap.xml" "/fr/nope" "/ping"]]
         (is (= "noindex" (robots host uri)) (str host uri))))))
+
+(deftest a-pdf-names-its-one-address-test
+  ;; REQ-LND-037
+  (let [app (sut/handler)
+        headers (fn [uri]
+                  (:headers (app (-> (mock/request :get uri)
+                                     (assoc :remote-addr "10.9.37.1")
+                                     (assoc-in [:headers "host"] "hephaistox.fr")))))
+        pdfs (->> (java.io.File. "resources/public")
+                  .list
+                  (filter #(re-find #"\.pdf$" %)))]
+    (is (contains? (set pdfs) "cv_caumond.pdf"))
+    (doseq [pdf pdfs
+            :let [h (headers (str "/" pdf))]]
+      (is (= (str "<https://hephaistox.fr/" pdf ">; rel=\"canonical\"") (get h "Link")))
+      (is (nil? (get h "X-Robots-Tag")) "it stays in the search engines"))
+    (testing "neither a file that is not there, nor a page, which names its address itself"
+      (doseq [uri ["/nope.pdf" "/fr/index.html"]] (is (nil? (get (headers uri) "Link")) uri)))))
