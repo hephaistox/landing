@@ -180,6 +180,17 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      alors le site doit refuser de démarrer, en nommant le réglage."
     priority must
 
+  REQ-LND-036 "Adresses d'essai hors des moteurs de recherche" : event-driven
+    depends-on REQ-LND-001
+    source "src/landing/handler.clj:wrap-noindex"
+    :: "La répond à une adresse facile à deviner, la.hephaistox.fr, et chaque application à celle que donne Clever : un
+        moteur de recherche y verrait des copies du site. L'en-tête suit le nom demandé, et non un réglage, qu'on
+        pourrait oublier sur la ou recopier en production. robots.txt ne les ferme pas : un moteur qui ne lit pas la
+        page ne voit pas l'en-tête"
+    "Quand une adresse est demandée sous un autre nom que ceux du site, le site doit demander aux moteurs de recherche,
+     par l'en-tête X-Robots-Tag, de ne pas l'indexer."
+    priority must
+
   REQ-LND-027 "Dérogation à socle:REQ-CMP-009 et socle:REQ-CMP-001 : demande gardée en mémoire quand la base est coupée" : unwanted
     depends-on REQ-LND-001, REQ-LND-014, REQ-CTC-015
     source "src/landing/endpoints/contact.clj:store-or-wait!"

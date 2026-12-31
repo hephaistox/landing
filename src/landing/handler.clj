@@ -265,6 +265,26 @@
   answer under their own names and must keep doing so."
   #{"www.hephaistox.fr" "hephaistox.com" "www.hephaistox.com"})
 
+(defn- request-host
+  "The name `req` asks the site under, without its port; nil when it names none."
+  [req]
+  (some-> (get-in req [:headers "host"])
+          str/lower-case
+          (str/replace #":\d+$" "")))
+
+(defn wrap-noindex
+  "Tell search engines not to index what is served under another name than the site's own (REQ-LND-036): the la
+  app, and the addresses Clever gives. It goes by the name asked, not by a setting, which could be forgotten on
+  la or copied to production. A redirect of `alias-hosts` is left alone: it leads to the site."
+  [handler]
+  (fn [req]
+    (let [host (request-host req)
+          response (handler req)]
+      (if (or (nil? host) (= canonical-host host) (contains? alias-hosts host))
+        response
+        (some-> response
+                (assoc-in [:headers "X-Robots-Tag"] "noindex"))))))
+
 (def ^:private site-path-re
   "Shape a path must have to be echoed into a `Location` header (socle:REQ-SWB-011, socle:REQ-LAN-005): one leading
   slash, then segments of letters, digits, `.`, `_` and `-`. Every address of the site has it. A path
@@ -294,9 +314,7 @@
   would lose its body."
   [handler]
   (fn [req]
-    (let [host (some-> (get-in req [:headers "host"])
-                       str/lower-case
-                       (str/replace #":\d+$" ""))]
+    (let [host (request-host req)]
       (if (and (contains? alias-hosts host) (#{:get :head} (:request-method req)))
         (if (may-redirect? req)
           {:status 301
@@ -403,5 +421,7 @@
       wrap-request-timeout
       ;; counted anonymously, every refusal included, those of the rate limits too (landing.stats)
       stats/wrap-stats
+      ;; every response too, a refusal included
+      wrap-noindex
       ;; outermost, so every response carries them: a page, a redirect to the canonical host, a refusal
       wrap-security-headers))

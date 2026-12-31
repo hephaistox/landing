@@ -667,3 +667,22 @@
                          (assoc (mock/request :get "/version") :remote-addr "10.6.0.3")))]
         (is (str/includes? body "\"limits\":\"set\""))
         (is (not (str/includes? body ":max")))))))
+
+(deftest only-the-sites-own-name-is-indexed-test
+  ;; REQ-LND-036
+  (let [app (sut/handler)
+        robots (fn [host uri]
+                 (get-in (app (-> (mock/request :get uri)
+                                  (assoc :remote-addr "10.9.36.1")
+                                  (assoc-in [:headers "host"] host)))
+                         [:headers "X-Robots-Tag"]))]
+    (testing "production stays in the search engines"
+      (doseq [host ["hephaistox.fr" "HEPHAISTOX.fr:443"]
+              uri ["/fr/index.html" "/fr/nope"]]
+        (is (nil? (robots host uri)) (str host uri))))
+    (testing "its other names redirect to it"
+      (doseq [host sut/alias-hosts] (is (nil? (robots host "/fr/index.html")) host)))
+    (testing "la and the addresses of the host stay out, whatever the answer"
+      (doseq [host ["la.hephaistox.fr" "app-xxxxxxxx.cleverapps.io" "localhost:8080"]
+              uri ["/fr/index.html" "/sitemap.xml" "/fr/nope" "/ping"]]
+        (is (= "noindex" (robots host uri)) (str host uri))))))
