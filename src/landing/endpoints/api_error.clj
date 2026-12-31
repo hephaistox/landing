@@ -43,40 +43,64 @@
          "mail" ["E-mail" "Enter a valid email address, for example name@example.com."]
          "phone" ["Phone"
                   "Enter 0 and 9 digits, or + with your country code and number, without spaces."]
-         "message" ["Message" "Your message is too long: 2,000 characters at most."]}})
+         "message" ["Message" "Your message is too long: 2,000 characters at most."]}
+   "pl" {"company" ["Firma" "Podaj nazwę swojej firmy."]
+         "name" ["Nazwisko" "Podaj swoje nazwisko."]
+         "firstname" ["Imię" "Podaj swoje imię."]
+         "mail" ["E-mail" "Podaj prawidłowy adres e-mail, na przykład imie@example.com."]
+         "phone" ["Telefon"
+                  "Podaj + z numerem kierunkowym kraju i numerem, bez spacji, albo 0 i 9 cyfr."]
+         "message" ["Wiadomość" "Wiadomość jest za długa: najwyżej 2000 znaków."]}})
+
+(def ^:private refusal-texts
+  "The words of `refusal-page` around the fields, by language."
+  {"fr" {:title "Demande non envoyée — Hephaistox"
+         :heading "Votre demande n'a pas été envoyée"
+         :to-correct "Ces champs sont à corriger :"
+         :colon " :"
+         :form-changed "Le formulaire a changé depuis l'affichage de la page."
+         :back "Revenir au formulaire de contact"}
+   "en" {:title "Request not sent — Hephaistox"
+         :heading "Your request was not sent"
+         :to-correct "These fields need correcting:"
+         :colon ":"
+         :form-changed "The form has changed since the page was displayed."
+         :back "Back to the contact form"}
+   "pl" {:title "Zgłoszenie nie zostało wysłane — Hephaistox"
+         :heading "Twoje zgłoszenie nie zostało wysłane"
+         :to-correct "Te pola wymagają poprawienia:"
+         :colon ":"
+         :form-changed "Formularz zmienił się od czasu wyświetlenia strony."
+         :back "Wróć do formularza kontaktowego"}})
 
 (defn refusal-page
   "The page a browser without JavaScript gets when its form is refused (socle:REQ-SOB-001): each field to correct,
   by its label, with what is expected (socle:REQ-ACC-010), and the way back to the form, in `lang`. A field the
   form does not have is not named: the page it came from is out of date."
   [lang fields]
-  (let [fr? (= "fr" lang)
+  (let [{:keys [title heading to-correct colon form-changed back]} (get refusal-texts lang)
         shown (keep (get fields-shown lang) fields)]
     (str "<!doctype html><html lang=\""
          lang
          "\"><head><meta charset=\"utf-8\">"
          "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
          "<meta name=\"robots\" content=\"noindex\"><title>"
-         (if fr? "Demande non envoyée — Hephaistox" "Request not sent — Hephaistox")
+         title
          "</title></head><body><main><h1>"
-         (if fr? "Votre demande n'a pas été envoyée" "Your request was not sent")
+         heading
          "</h1>"
          (if (seq shown)
            (str "<p>"
-                (if fr? "Ces champs sont à corriger :" "These fields need correcting:")
+                to-correct
                 "</p><ul>"
                 (str/join (for [[label correction] shown]
-                            (str "<li><b>" label (if fr? " :" ":") "</b> " correction "</li>")))
+                            (str "<li><b>" label colon "</b> " correction "</li>")))
                 "</ul>")
-           (str "<p>"
-                (if fr?
-                  "Le formulaire a changé depuis l'affichage de la page."
-                  "The form has changed since the page was displayed.")
-                "</p>"))
+           (str "<p>" form-changed "</p>"))
          "<p><a href=\"/"
          lang
          "/articles/contacts.html\">"
-         (if fr? "Revenir au formulaire de contact" "Back to the contact form")
+         back
          "</a></p></main></body></html>")))
 
 (defn- invalid-request

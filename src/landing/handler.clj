@@ -15,7 +15,8 @@
    [landing.endpoints.stats           :refer [js-error-route stats-route]]
    [landing.endpoints.swagger         :refer [api-swagger]]
    [landing.endpoints.version         :as version]
-   [landing.language                  :refer [pick-lang]]
+   [landing.language                  :as    language
+                                      :refer [pick-lang]]
    [landing.limits                    :as limits]
    [landing.preferences               :refer [preferences-route]]
    [landing.published                 :as published]
@@ -93,16 +94,20 @@
      {:get {:handler redirect}
       :head {:handler redirect}}]))
 
+(def ^:private lang-path-re
+  "An address under a language: `/fr/...`."
+  (re-pattern (str "^/(" language/lang-alt ")/")))
+
 (defn lang-fallback-handler
-  "When the request path is `/fr/...` or `/en/...` but no resource matched,
+  "When the request path starts with a language (`/fr/...`) but no resource matched,
   serve the language-appropriate 404 directly. The path itself signals
   language intent, so we use it instead of the cookie/Accept-Language
   heuristic used by `default-handler`."
   [req]
-  (when-let [lang (second (re-find #"^/(fr|en)/" (str (:uri req))))] (not-found-for-lang req lang)))
+  (when-let [lang (second (re-find lang-path-re (str (:uri req))))] (not-found-for-lang req lang)))
 
 (defn lang-home-route
-  "Redirect (301) the bare address of a language, `/fr` or `/en`, to its home page."
+  "Redirect (301) the bare address of a language, `/fr` for example, to its home page."
   [lang]
   (let [redirect (constantly {:status 301
                               :headers {"Location" (str "/" lang "/index.html")}})]
@@ -116,23 +121,22 @@
 
 (defn router
   []
-  (rring/router
-   [(ping-route "/ping")
-    (health-route "/health")
-    (version/version-route "/version")
-    (root-redirect-route "/")
-    (lang-page-redirect-route "/index.html")
-    (lang-page-redirect-route "/404.html")
-    (lang-home-route "fr")
-    (lang-home-route "en")
-    (legacy-articles-route "/articles")
-    (contact-route "/contact")
-    (csp-report-route "/csp-report")
-    (preferences-route "/preferences")
-    (js-error-route "/js-error")
-    (stats-route "/stats")
-    (vigie/heartbeat-route "/vigie")
-    (when (api-docs? env/env (System/getenv "LANDING_API_DOCS")) (api-swagger "/api"))]))
+  (rring/router [(ping-route "/ping")
+                 (health-route "/health")
+                 (version/version-route "/version")
+                 (root-redirect-route "/")
+                 (lang-page-redirect-route "/index.html")
+                 (lang-page-redirect-route "/404.html")
+                 (mapv lang-home-route language/languages)
+                 (legacy-articles-route "/articles")
+                 (contact-route "/contact")
+                 (csp-report-route "/csp-report")
+                 (preferences-route "/preferences")
+                 (js-error-route "/js-error")
+                 (stats-route "/stats")
+                 (vigie/heartbeat-route "/vigie")
+                 (when (api-docs? env/env (System/getenv "LANDING_API_DOCS"))
+                   (api-swagger "/api"))]))
 
 (def content-security-policy
   "What a page may load. Everything we serve is same-origin, so the policy is `'self'` plus deliberate
@@ -274,10 +278,14 @@
   [{:keys [uri query-string]}]
   (and (re-matches site-path-re (str uri)) (re-matches query-re (str query-string))))
 
+(def ^:private lang-alone-re
+  "A path that names a language alone: `/fr`, `/en/`."
+  (re-pattern (str "/(" language/lang-alt ")/?")))
+
 (defn- lang-home
   "The home page of the language a path names alone (`/fr`, `/en/`), else nil."
   [uri]
-  (when-let [lang (second (re-matches #"/(fr|en)/?" (str uri)))] (str "/" lang "/index.html")))
+  (when-let [lang (second (re-matches lang-alone-re (str uri)))] (str "/" lang "/index.html")))
 
 (defn wrap-canonical-host
   "Redirect (301) a read sent to one of `alias-hosts` to the same page on `canonical-host`, over HTTPS,
@@ -299,7 +307,7 @@
 (defn wrap-strip-trailing-slash
   "Give each page a single address: a read whose URI ends with a slash (except the root `/`) is
   redirected (301) to the slash-less form, query string kept, which is also the form each page's
-  `<link rel=canonical>` names; `/fr/` and `/en/` go to the home page of their language. Only an address of
+  `<link rel=canonical>` names; `/fr/` goes to the home page of its language. Only an address of
   the site's shape (`may-redirect?`) is redirected: any other is answered « page not found », so the
   redirect never leads out of the site. Another method is routed as if the slash were absent, a
   redirect would lose its body. The Swagger UI is exempt — it is served from the *directory* path

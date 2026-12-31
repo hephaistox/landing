@@ -49,7 +49,7 @@ compress() {
 }
 
 mkdir -p "$dir"
-for lang in fr en; do
+for lang in fr en pl; do
   out="$dir/$lang.png"
   "$chrome" --headless=new --no-sandbox --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 \
     --virtual-time-budget=8000 --screenshot="$out" "$base/$lang/index.html" > /dev/null 2>&1
@@ -60,6 +60,6 @@ done
 # The Monte-Carlo demonstrator at its last scene (tools/previews_demo.mjs: Chrome has to click, which its command
 # line cannot do), captured at 1600 × 840 and brought here to 1200 × 630
 CHROME="$chrome" node tools/previews_demo.mjs "$base" "$dir"
-for lang in fr en; do
+for lang in fr en pl; do
   compress "$dir/montecarlo-$lang.png"
 done

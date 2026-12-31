@@ -4,47 +4,70 @@
   var status = document.getElementById("contact-status");
   var submit = form.querySelector("button[type=submit]");
 
-  var EN = document.documentElement.lang === "en";
-  var STRINGS = EN
-    ? {
-        sending: "Sending…",
-        success: "Thanks — we'll get back to you shortly.",
-        error: "Something went wrong. Please try again or email us directly.",
-        invalid: "Please correct the fields marked below.",
-        stale: "This page is out of date. Reload it: what you typed is kept.",
-        reload: "Reload the page",
-        restored: "What you typed was kept: check it, then send your message.",
-        tooMany: "Too many messages in a short time. Please wait a few seconds and try again.",
-      }
-    : {
-        sending: "Envoi…",
-        success: "Merci — nous vous recontacterons rapidement.",
-        error: "Une erreur est survenue. Réessayez ou écrivez-nous par email.",
-        invalid: "Corrigez les champs signalés ci-dessous.",
-        stale: "Cette page est périmée. Rechargez-la : votre saisie est conservée.",
-        reload: "Recharger la page",
-        restored: "Votre saisie a été conservée : vérifiez-la, puis envoyez votre message.",
-        tooMany: "Trop d'envois en peu de temps. Attendez quelques secondes et réessayez.",
-      };
+  // The words of the page's language, French when it has none here.
+  function inPageLanguage(texts) {
+    return texts[document.documentElement.lang] || texts.fr;
+  }
+  var STRINGS = inPageLanguage({
+    en: {
+      sending: "Sending…",
+      success: "Thanks — we'll get back to you shortly.",
+      error: "Something went wrong. Please try again or email us directly.",
+      invalid: "Please correct the fields marked below.",
+      stale: "This page is out of date. Reload it: what you typed is kept.",
+      reload: "Reload the page",
+      restored: "What you typed was kept: check it, then send your message.",
+      tooMany: "Too many messages in a short time. Please wait a few seconds and try again.",
+    },
+    fr: {
+      sending: "Envoi…",
+      success: "Merci — nous vous recontacterons rapidement.",
+      error: "Une erreur est survenue. Réessayez ou écrivez-nous par email.",
+      invalid: "Corrigez les champs signalés ci-dessous.",
+      stale: "Cette page est périmée. Rechargez-la : votre saisie est conservée.",
+      reload: "Recharger la page",
+      restored: "Votre saisie a été conservée : vérifiez-la, puis envoyez votre message.",
+      tooMany: "Trop d'envois en peu de temps. Attendez quelques secondes et réessayez.",
+    },
+    pl: {
+      sending: "Wysyłanie…",
+      success: "Dziękujemy — wkrótce się z Tobą skontaktujemy.",
+      error: "Wystąpił błąd. Spróbuj ponownie lub napisz do nas e-mail.",
+      invalid: "Popraw pola wskazane poniżej.",
+      stale: "Ta strona jest nieaktualna. Wczytaj ją ponownie: wpisane dane zostaną zachowane.",
+      reload: "Wczytaj stronę ponownie",
+      restored: "Wpisane dane zostały zachowane: sprawdź je, a następnie wyślij wiadomość.",
+      tooMany: "Zbyt wiele wiadomości w krótkim czasie. Odczekaj kilka sekund i spróbuj ponownie.",
+    },
+  });
 
   // One message per field, shown under it and read with it (aria-describedby), until corrected.
-  var FIELD_ERRORS = EN
-    ? {
-        company: "Enter the name of your company.",
-        firstname: "Enter your first name.",
-        name: "Enter your last name.",
-        mail: "Enter a valid email address, for example name@example.com.",
-        phone: "Enter 0 and 9 digits, or + with your country code and number, without spaces.",
-        message: "Your message is too long: 2,000 characters at most.",
-      }
-    : {
-        company: "Indiquez le nom de votre entreprise.",
-        firstname: "Indiquez votre prénom.",
-        name: "Indiquez votre nom.",
-        mail: "Indiquez une adresse e-mail valide, par exemple nom@exemple.fr.",
-        phone: "Indiquez 0 et 9 chiffres, ou + suivi de l'indicatif du pays et du numéro, sans espace.",
-        message: "Votre message est trop long : 2000 caractères au plus.",
-      };
+  var FIELD_ERRORS = inPageLanguage({
+    en: {
+      company: "Enter the name of your company.",
+      firstname: "Enter your first name.",
+      name: "Enter your last name.",
+      mail: "Enter a valid email address, for example name@example.com.",
+      phone: "Enter 0 and 9 digits, or + with your country code and number, without spaces.",
+      message: "Your message is too long: 2,000 characters at most.",
+    },
+    fr: {
+      company: "Indiquez le nom de votre entreprise.",
+      firstname: "Indiquez votre prénom.",
+      name: "Indiquez votre nom.",
+      mail: "Indiquez une adresse e-mail valide, par exemple nom@exemple.fr.",
+      phone: "Indiquez 0 et 9 chiffres, ou + suivi de l'indicatif du pays et du numéro, sans espace.",
+      message: "Votre message est trop long : 2000 caractères au plus.",
+    },
+    pl: {
+      company: "Podaj nazwę swojej firmy.",
+      firstname: "Podaj swoje imię.",
+      name: "Podaj swoje nazwisko.",
+      mail: "Podaj prawidłowy adres e-mail, na przykład imie@example.com.",
+      phone: "Podaj + z numerem kierunkowym kraju i numerem, bez spacji, albo 0 i 9 cyfr.",
+      message: "Wiadomość jest za długa: najwyżej 2000 znaków.",
+    },
+  });
 
   function fieldError(name, message) {
     var input = form.elements[name];

@@ -30,8 +30,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     depends-on REQ-LND-001
     source "src/landing/language.cljc:languages"
     :: "Paramètres que socle_application_web.sysreq laisse à l'application (socle:REQ-LAN-001) : les visiteurs d'Hephaistox sont
-        surtout francophones, l'anglais sert les partenaires et candidats étrangers"
-    "Le site doit être proposé en français et en anglais, le français étant sa langue par défaut."
+        surtout francophones, l'anglais sert les partenaires et candidats étrangers, le polonais les visiteurs de Pologne"
+    "Le site doit être proposé en français, en anglais et en polonais, le français étant sa langue par défaut."
     priority must
 
   REQ-LND-004 "Sonde de disponibilité du site" : ubiquitous
@@ -129,7 +129,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         qu'elle publie (socle:REQ-PRF-008). Elles sont mesurées à chaque version (workflow Audit), sur la branche du changement : la, que
         Clever construit, puis main reçoivent tel quel ce commit déjà mesuré. Toutes les pages du site passent en plus le contrôle d'accessibilité, à 1366 et 320 pixels de large (audit.json) : un
         défaut y arrête la version (socle:REQ-WAC-005), les autres seuils sont publiés, tenus ou non"
-    "Le site doit retenir comme pages principales, en français et en anglais, l'accueil, Conseil aux TPE (rivalis),
+    "Le site doit retenir comme pages principales, en français, en anglais et en polonais, l'accueil, Conseil aux TPE (rivalis),
      Projets informatiques, Solutions pour l'industrie (automaton), Réalisations, Contact et Performances."
     priority must
 
@@ -371,8 +371,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-032 "Dérogation à socle:REQ-SOB-004 : code utile des pages Contact et Monte-Carlo" : ubiquitous
     depends-on REQ-LND-001, REQ-LND-012, REQ-DEM-003
     source "build.clj, tools/page_styles.clj et tools/minify.clj (auto-core:REQ-OUT-012), tools/server_words.edn, test/unit/landing/page_styles_test.clj, test/unit/landing/minify_test.clj, test/unit/landing/static_pages_test.clj:a-style-sheet-only-holds-rules-the-site-uses-test"
-    :: "Écarte socle:REQ-SOB-004 (socle_web.sysreq), 70 % du code chargé utilisé sur chaque page, pour deux pages, en
-        français et en anglais. Contact en utilise 61 % : son JavaScript attend un envoi ou une erreur. Monte-Carlo en
+    :: "Écarte socle:REQ-SOB-004 (socle_web.sysreq), 70 % du code chargé utilisé sur chaque page, pour deux pages, dans
+        chaque langue. Contact en utilise 61 % : son JavaScript attend un envoi ou une erreur. Monte-Carlo en
         utilise 34 % : le démonstrateur embarque les bibliothèques de REQ-DEM-003 et attend un geste. Les 32 autres pages
         en utilisent de 70 à 76 %. Mesuré le 2026-12-28 par tools/audit.mjs, tous affichages réunis : ordinateur,
         téléphone, mode sombre de l'appareil ou choisi, impression. La construction tire des feuilles de style communes, les
@@ -536,7 +536,7 @@ requirements "Démonstrateurs" scoped-to Demonstrateurs {
         de langue à lui ; il démarre seul par son :init-fn, sans script en ligne. La politique de sécurité du site
         ne change pas pour lui : une violation qu'il cause se corrige chez auto-sim, dont les tests la vérifient
         sous la politique du site (socle:REQ-SWB-020, auto-sim:REQ-UI-015) (#270)"
-    "Le site doit présenter chaque démonstrateur sur une page en français et une en anglais, citée par le menu et le
+    "Le site doit présenter chaque démonstrateur sur une page par langue du site, citée par le menu et le
      plan du site, qui le monte dans un élément portant la langue de la page, sans élargir sa politique de
      sécurité du contenu."
     priority must
@@ -545,7 +545,7 @@ requirements "Démonstrateurs" scoped-to Demonstrateurs {
     depends-on REQ-DEM-002, REQ-LND-001
     source "resources/public/fr/articles/montecarlo.html"
     :: "Écarte socle:REQ-SOB-003 (socle_application_web.sysreq), qui limite à 50 Ko compressés le JavaScript d'une page, pour la
-        seule page du démonstrateur Monte-Carlo, en français et en anglais. Raison : le démonstrateur embarque
+        seule page du démonstrateur Monte-Carlo, dans chaque langue. Raison : le démonstrateur embarque
         React, reagent et la bibliothèque d'exécution de ClojureScript, et tenir 50 Ko demanderait de le
         réécrire sans eux. La page charge 247 Ko de JavaScript, mesurés le
         2026-12-27 sur la, reste sous les 500 Ko de socle:REQ-SOB-002 et tient un

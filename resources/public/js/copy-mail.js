@@ -3,7 +3,8 @@
 // selectable by hand. Without JavaScript, or without clipboard access, the buttons stay hidden.
 (function () {
   if (!navigator.clipboard || !window.isSecureContext) return;
-  var fr = document.documentElement.lang === "fr";
+  var COPIED = { fr: "Adresse copiée", en: "Address copied", pl: "Adres skopiowany" };
+  var copied = COPIED[document.documentElement.lang] || COPIED.fr;
   var status = document.createElement("span");
   status.className = "sr-only";
   status.setAttribute("role", "status");
@@ -13,8 +14,8 @@
     button.hidden = false;
     button.addEventListener("click", function () {
       navigator.clipboard.writeText(button.getAttribute("data-copy")).then(function () {
-        button.textContent = fr ? "Adresse copiée" : "Address copied";
-        status.textContent = fr ? "Adresse copiée" : "Address copied";
+        button.textContent = copied;
+        status.textContent = copied;
         setTimeout(function () {
           button.textContent = label;
           status.textContent = "";

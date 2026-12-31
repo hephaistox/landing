@@ -1,21 +1,48 @@
 (ns landing.static-pages-test
-  "Rules every static page (FR/EN pages, fragments) follows, checked on the files themselves.
+  "Rules every static page (pages of each language, fragments) follows, checked on the files themselves.
 
   Every link that leaves the site says so (socle:REQ-TRC-006): an arrow (class `external`) and a text read by
   screen readers (`ext-note`), which also says when the link opens a new tab. Every page offers the printable mode (socle:REQ-IMP-001 to 003)."
   (:require
-   [clojure.java.io :as io]
-   [clojure.string  :as str]
-   [clojure.test    :refer [deftest is testing]]))
+   [clojure.java.io  :as io]
+   [clojure.string   :as str]
+   [clojure.test     :refer [deftest is testing]]
+   [landing.language :as language]))
 
 (defn- pages
   []
   (->> (concat (file-seq (io/file "resources/public")) (file-seq (io/file "tools/fragments")))
-       (filter #(re-find #"/(fr|en)/.*\.html$|\.(fr|en)\.html$" (.getPath %)))))
+       (filter #(re-find #"/(fr|en|pl)/.*\.html$|\.(fr|en|pl)\.html$" (.getPath %)))))
 
 (defn- external?
   [_path href]
   (and (re-find #"^https?://" href) (not (str/starts-with? href "https://hephaistox.fr"))))
+
+(deftest every-language-has-the-same-pages-test
+  ;; REQ-LND-003
+  (let [names (fn [lang]
+                (let [dir (io/file "resources/public" lang)]
+                  (->> (file-seq dir)
+                       (filter #(str/ends-with? (.getName %) ".html"))
+                       (map #(str (.relativize (.toPath dir) (.toPath %))))
+                       set)))]
+    (doseq [lang language/languages] (is (= (names language/default-lang) (names lang)) lang))))
+
+(deftest a-page-names-its-languages-test
+  ;; socle:REQ-LAN-003: each language of a page has its address and tells the others
+  (doseq [lang language/languages
+          f (file-seq (io/file "resources/public" lang))
+          :when (str/ends-with? (.getName f) ".html")
+          :let [html (slurp f)
+                page (subs (.getPath f) (count (str "resources/public/" lang)))]]
+    (testing (.getPath f)
+      (is (str/includes? html (str "<html lang=\"" lang "\">")))
+      (when-let [locale (second (re-find #"og:locale\" content=\"([^\"]*)" html))]
+        (is (= (language/og-locale lang) locale)))
+      (doseq [other language/languages]
+        (is (str/includes?
+             html
+             (str "hreflang=\"" other "\" href=\"https://hephaistox.fr/" other page "\"")))))))
 
 (deftest external-links-are-announced-test
   (doseq [f (pages)
@@ -27,9 +54,9 @@
       (is (re-find #"\bclass=\"external\b" attrs) "has the arrow")
       (is (str/includes? inner "class=\"ext-note\"") "has the text for screen readers")
       (when (str/includes? attrs "target=\"_blank\"")
-        (is (re-find #"nouvel onglet|new tab" inner) "says it opens a new tab"))
+        (is (re-find #"nouvel onglet|new tab|nowa karta" inner) "says it opens a new tab"))
       (when-let [label (second (re-find #"aria-label=\"([^\"]*)\"" attrs))]
-        (is (re-find #"site externe|external site" label)
+        (is (re-find #"site externe|external site|strona zewnętrzna" label)
             "the aria-label, read instead of the text, says it too")))))
 
 (deftest every-page-has-the-printable-mode-test
@@ -150,8 +177,11 @@
     (doseq [title ["A memetic algorithm for the job-shop"
                    "An MILP for scheduling problems"
                    "European Journal of Operational Research"]]
-      (is (re-find (re-pattern (str "lang=\"en\" ?> ?" title)) (page "fr")) title))
-    (is (re-find #"lang=\"fr\" ?> ?Le problème de jobshop" (page "en")))))
+      (doseq [lang ["fr" "pl"]]
+        (is (re-find (re-pattern (str "lang=\"en\" ?> ?" title)) (page lang))
+            (str lang " " title))))
+    (doseq [lang ["en" "pl"]]
+      (is (re-find #"lang=\"fr\" ?> ?Le problème de jobshop" (page lang)) lang))))
 
 (deftest links-to-another-application-are-announced-test
   ;; socle:REQ-TRC-006: an icon (class `opens-app`) and a text read by screen readers
@@ -164,7 +194,7 @@
 
 (deftest a-demonstrator-says-what-it-shows-without-javascript-test
   ;; socle:REQ-SOB-001
-  (doseq [lang ["fr" "en"]
+  (doseq [lang language/languages
           :let [html (slurp (str "resources/public/" lang "/articles/montecarlo.html"))
                 fallback (second (re-find #"(?s)<noscript\s*>(.*?)</noscript\s*>" html))]]
     (testing lang
@@ -230,7 +260,7 @@
 
 (deftest the-policy-names-what-the-browser-keeps-test
   ;; socle:REQ-LEG-004, socle:REQ-PRF-003
-  (doseq [lang ["fr" "en"]
+  (doseq [lang language/languages
           :let [html (slurp (str "resources/public/" lang "/articles/privacy.html"))]]
     (doseq [kept
             ["<code>lang</code>" "<code>theme</code>" "<code>contact-draft</code>" "Monte-Carlo"]]

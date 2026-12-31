@@ -63,6 +63,7 @@
     "%2f"
     "fr"
     "en"
+    "pl"
     "index.html"
     "articles"
     "."

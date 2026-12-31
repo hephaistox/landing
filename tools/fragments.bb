@@ -1,7 +1,7 @@
 #!/usr/bin/env bb
 ;; Fragment injection for the static site.
 ;;
-;; `update-website`: for each page in resources/public/{fr,en}, replace
+;; `update-website`: for each page in resources/public/{fr,en,pl}, replace
 ;; the content between BEGIN/END markers with the matching fragment from
 ;; tools/fragments/, substituting {LANG_ROOT} based on the page's
 ;; depth from the language root. In the menu, the link to the page itself
@@ -17,7 +17,7 @@
 (def public-root "resources/public")
 (def frag-root   "tools/fragments")
 
-(def langs ["fr" "en"])
+(def langs ["fr" "en" "pl"])
 
 (def fragments-spec
   {"HEADER" {}

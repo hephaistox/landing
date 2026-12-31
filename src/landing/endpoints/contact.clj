@@ -46,7 +46,16 @@
           "We have received your contact request on hephaistox.fr, and will answer you as soon as "
           "possible. To add to your request, simply reply to this message.\n\n"
           "If you did not make this request, tell us in a reply: your details will be erased.\n\n"
-          "Anthony Caumond\nHephaistox — https://hephaistox.fr\n")}})
+          "Anthony Caumond\nHephaistox — https://hephaistox.fr\n")}
+   "pl"
+   {:subject "Twoje zgłoszenie kontaktowe do Hephaistox"
+    :body
+    (str
+     "Dzień dobry,\n\n"
+     "otrzymaliśmy Twoje zgłoszenie kontaktowe na hephaistox.fr i odpowiemy najszybciej, jak to "
+     "możliwe. Aby uzupełnić zgłoszenie, wystarczy odpowiedzieć na tę wiadomość.\n\n"
+     "Jeśli to zgłoszenie nie pochodzi od Ciebie, napisz nam o tym w odpowiedzi: usuniemy Twoje "
+     "dane.\n\n" "Anthony Caumond\nHephaistox — https://hephaistox.fr\n")}})
 
 (def ^:private acknowledgment-interval-ms
   "An address receives at most one acknowledgment in this time: a form filled again and again with

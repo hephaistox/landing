@@ -5,6 +5,7 @@
     <loc>https://hephaistox.fr/fr/index.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/index.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/index.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/index.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hephaistox.fr/fr/index.html"/>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -13,6 +14,16 @@
     <loc>https://hephaistox.fr/en/index.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/index.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/index.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/index.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hephaistox.fr/fr/index.html"/>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/index.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/index.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/index.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/index.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hephaistox.fr/fr/index.html"/>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -21,6 +32,7 @@
     <loc>https://hephaistox.fr/fr/articles/rivalis.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/rivalis.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/rivalis.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/rivalis.html"/>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -28,6 +40,15 @@
     <loc>https://hephaistox.fr/en/articles/rivalis.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/rivalis.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/rivalis.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/rivalis.html"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/rivalis.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/rivalis.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/rivalis.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/rivalis.html"/>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -35,6 +56,7 @@
     <loc>https://hephaistox.fr/fr/articles/projets.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/projets.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/projets.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/projets.html"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -42,6 +64,15 @@
     <loc>https://hephaistox.fr/en/articles/projets.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/projets.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/projets.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/projets.html"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/projets.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/projets.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/projets.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/projets.html"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -49,6 +80,7 @@
     <loc>https://hephaistox.fr/fr/articles/realisations.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/realisations.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/realisations.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/realisations.html"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -56,6 +88,15 @@
     <loc>https://hephaistox.fr/en/articles/realisations.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/realisations.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/realisations.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/realisations.html"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/realisations.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/realisations.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/realisations.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/realisations.html"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -63,6 +104,7 @@
     <loc>https://hephaistox.fr/fr/articles/automaton.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/automaton.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/automaton.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/automaton.html"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -70,6 +112,15 @@
     <loc>https://hephaistox.fr/en/articles/automaton.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/automaton.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/automaton.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/automaton.html"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/automaton.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/automaton.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/automaton.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/automaton.html"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -77,6 +128,7 @@
     <loc>https://hephaistox.fr/fr/articles/montecarlo.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/montecarlo.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/montecarlo.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/montecarlo.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -84,6 +136,15 @@
     <loc>https://hephaistox.fr/en/articles/montecarlo.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/montecarlo.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/montecarlo.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/montecarlo.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/montecarlo.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/montecarlo.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/montecarlo.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/montecarlo.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -91,6 +152,7 @@
     <loc>https://hephaistox.fr/fr/articles/publications.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/publications.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/publications.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/publications.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -98,6 +160,15 @@
     <loc>https://hephaistox.fr/en/articles/publications.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/publications.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/publications.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/publications.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/publications.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/publications.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/publications.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/publications.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -105,6 +176,7 @@
     <loc>https://hephaistox.fr/fr/articles/hephaistox.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/hephaistox.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/hephaistox.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/hephaistox.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -112,6 +184,15 @@
     <loc>https://hephaistox.fr/en/articles/hephaistox.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/hephaistox.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/hephaistox.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/hephaistox.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/hephaistox.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/hephaistox.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/hephaistox.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/hephaistox.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -119,6 +200,7 @@
     <loc>https://hephaistox.fr/fr/articles/who-are-we.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/who-are-we.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/who-are-we.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/who-are-we.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -126,6 +208,15 @@
     <loc>https://hephaistox.fr/en/articles/who-are-we.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/who-are-we.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/who-are-we.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/who-are-we.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/who-are-we.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/who-are-we.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/who-are-we.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/who-are-we.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -133,6 +224,7 @@
     <loc>https://hephaistox.fr/fr/articles/contacts.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/contacts.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/contacts.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/contacts.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -140,6 +232,15 @@
     <loc>https://hephaistox.fr/en/articles/contacts.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/contacts.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/contacts.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/contacts.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/contacts.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/contacts.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/contacts.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/contacts.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -147,6 +248,7 @@
     <loc>https://hephaistox.fr/fr/articles/about-site.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/about-site.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/about-site.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/about-site.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
@@ -154,6 +256,15 @@
     <loc>https://hephaistox.fr/en/articles/about-site.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/about-site.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/about-site.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/about-site.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/about-site.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/about-site.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/about-site.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/about-site.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
@@ -161,6 +272,7 @@
     <loc>https://hephaistox.fr/fr/articles/legal-notice.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/legal-notice.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/legal-notice.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/legal-notice.html"/>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
@@ -168,6 +280,15 @@
     <loc>https://hephaistox.fr/en/articles/legal-notice.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/legal-notice.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/legal-notice.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/legal-notice.html"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/legal-notice.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/legal-notice.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/legal-notice.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/legal-notice.html"/>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
@@ -175,6 +296,7 @@
     <loc>https://hephaistox.fr/fr/articles/privacy.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/privacy.html"/>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
@@ -182,6 +304,15 @@
     <loc>https://hephaistox.fr/en/articles/privacy.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/privacy.html"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/privacy.html"/>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
@@ -189,6 +320,7 @@
     <loc>https://hephaistox.fr/fr/articles/disclaimer.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/disclaimer.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/disclaimer.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/disclaimer.html"/>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
@@ -196,6 +328,15 @@
     <loc>https://hephaistox.fr/en/articles/disclaimer.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/disclaimer.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/disclaimer.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/disclaimer.html"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/disclaimer.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/disclaimer.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/disclaimer.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/disclaimer.html"/>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
@@ -203,6 +344,7 @@
     <loc>https://hephaistox.fr/fr/articles/accessibility.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/accessibility.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/accessibility.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/accessibility.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.2</priority>
   </url>
@@ -210,6 +352,15 @@
     <loc>https://hephaistox.fr/en/articles/accessibility.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/accessibility.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/accessibility.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/accessibility.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://hephaistox.fr/pl/articles/accessibility.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hephaistox.fr/fr/articles/accessibility.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hephaistox.fr/en/articles/accessibility.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://hephaistox.fr/pl/articles/accessibility.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.2</priority>
   </url>

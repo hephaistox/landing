@@ -6,7 +6,7 @@
 [[https://github.com/hephaistox/landing/tree/la/specs][https://img.shields.io/badge/documentation-blue.svg]]
 
 * Goal
-This is the [[https://hephaistox.fr][hephaistox.fr]] website: the offers of Hephaistox, in French and English, and a contact form.
+This is the [[https://hephaistox.fr][hephaistox.fr]] website: the offers of Hephaistox, in French, English and Polish, and a contact form.
 
 * Public repository
 This repository is public and must stay so: the protection of ~main~, the measures the build and Deploy read, and the link of the Performances page to this source all depend on it. Nothing secret or personal goes in it (see [[file:LICENSE.md][LICENSE.md]]: public for transparency, no license granted).

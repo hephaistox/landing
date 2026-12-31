@@ -37,6 +37,7 @@ Expected log: =Webserver started on http://localhost:8081= (env var must overrid
 ** B1. The two lists of the header
 - [ ] On =/fr/index.html=, choose « English » → URL becomes =/en/index.html=, page renders in English
 - [ ] On a FR article (e.g. =/fr/articles/rivalis.html=), choose « English » → the matching EN article loads
+- [ ] Same with « Polski » → the matching =/pl/...= page loads, in Polish
 - [ ] After visiting =/=, the chosen language is remembered (cookie =lang=)
 - [ ] Choose « Sombre » → the page is dark, and stays so on the next page and after going back (cookie =theme=)
 - [ ] Without JavaScript, « Appliquer » is shown by the lists and does the same

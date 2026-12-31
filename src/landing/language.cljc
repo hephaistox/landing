@@ -13,7 +13,7 @@
 
 (def languages
   "Supported language codes (ISO 639-1), in display order. The first is the default."
-  ["fr" "en"])
+  ["fr" "en" "pl"])
 
 (def default-lang "Default language code (string)." (first languages))
 
@@ -22,12 +22,14 @@
 (def language-name
   "Human-readable label per code, shown in the language switcher."
   {"fr" "Français"
-   "en" "English"})
+   "en" "English"
+   "pl" "Polski"})
 
 (def og-locale
   "OpenGraph `og:locale` per code (SEO)."
   {"fr" "fr_FR"
-   "en" "en_US"})
+   "en" "en_US"
+   "pl" "pl_PL"})
 
 (defn normalize
   "Coerce a raw language value (string or keyword, any case) to a supported code,
@@ -38,9 +40,9 @@
                   str/lower-case)]
     (if (contains? supported-langs l) l default-lang)))
 
-(def ^:private lang-alt
-  "Regex alternation of the supported codes (e.g. `fr|en`), so detection follows
-  `languages` with no separate hardcoded list."
+(def lang-alt
+  "Regex alternation of the supported codes (`fr|en|pl`), so detection, here and in the addresses the handlers
+  recognise, follows `languages` with no separate hardcoded list."
   (str/join "|" languages))
 
 (def ^:private cookie-re (re-pattern (str "(?i)\\blang=(?:%3A|:)?(" lang-alt ")\\b")))

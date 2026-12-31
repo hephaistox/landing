@@ -1,9 +1,31 @@
 (ns landing.language-test
   (:require
-   [clojure.test     :refer [deftest is testing]]
-   [landing.language :as sut]))
+   [clojure.test                      :refer [deftest is testing]]
+   [landing.availability              :as availability]
+   [landing.endpoints.api-error       :as api-error]
+   [landing.endpoints.contact         :as contact]
+   [landing.endpoints.default-handler :as default-handler]
+   [landing.language                  :as sut]
+   [landing.preferences               :as preferences]))
 
 (defn- req [headers] {:headers headers})
+
+(deftest every-text-is-in-every-language-test
+  ;; REQ-LND-003: a language added to `languages` without its texts would show empty pages
+  (doseq [[what texts] {"names" sut/language-name
+                        "locales" sut/og-locale
+                        "lists" (update-keys preferences/texts name)
+                        "acknowledgments" contact/acknowledgments
+                        "months" @#'availability/months
+                        "availability" @#'availability/texts
+                        "fields refused" @#'api-error/fields-shown
+                        "refusal" @#'api-error/refusal-texts
+                        "405" (get @#'default-handler/inline-messages 405)
+                        "406" (get @#'default-handler/inline-messages 406)}]
+    (testing what
+      (is (= sut/supported-langs (set (keys texts))))
+      (when (every? map? (vals texts))
+        (is (apply = (map (comp set keys) (vals texts))) "the same texts in each")))))
 
 (deftest cookie-lang-test
   (testing "Recognized cookie values are normalized to lowercase strings"
@@ -27,6 +49,7 @@
     (is (= "en" (sut/accept-lang (req {"accept-language" "de-FR,en;q=0.8"}))))
     (is (= "en" (sut/accept-lang (req {"accept-language" "en-FR"}))))
     (is (= "fr" (sut/accept-lang (req {"accept-language" "fr-CA"}))))
+    (is (= "pl" (sut/accept-lang (req {"accept-language" "pl-PL,pl;q=0.9,en;q=0.8"}))))
     (is (nil? (sut/accept-lang (req {"accept-language" "de-FR"})))))
   (testing "Weights order the ranges, and a range of weight 0 is refused"
     (is (= "fr" (sut/accept-lang (req {"accept-language" "en;q=0.5, fr;q=0.9"}))))

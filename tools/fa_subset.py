@@ -14,7 +14,7 @@ SRC, DST = "node_modules/@fortawesome/fontawesome-free", "resources/public/fonta
 FONTS = {"fontawesome.css": None, "solid.css": "fa-solid-900", "brands.css": "fa-brands-400"}
 
 used = set()
-for pattern in ("resources/public/fr/**/*.html", "resources/public/en/**/*.html",
+for pattern in ("resources/public/fr/**/*.html", "resources/public/en/**/*.html", "resources/public/pl/**/*.html",
                 "tools/fragments/*.html", "resources/public/js/*.js"):
     for f in glob.glob(pattern, recursive=True):
         used |= set(re.findall(r"\bfa-([a-z0-9-]+)", open(f, encoding="utf-8").read()))

@@ -161,7 +161,7 @@
   (with-redefs [sut/send-email (fn [& _])
                 landing.db/execute-query (fn [_ _] nil)]
     (testing "the hidden lang field of the page picks the confirmation"
-      (doseq [lang ["fr" "en"]]
+      (doseq [lang ["fr" "en" "pl"]]
         (is (= (str "/" lang "/articles/contact-validated.html")
                (get-in (post-form (assoc valid-form :lang lang)) [:headers "Location"]))
             lang)))
@@ -352,7 +352,9 @@
         (is (str/includes? body "href=\"/fr/articles/contacts.html\""))
         (is (not (str/includes? body "nope")) "nothing received is echoed"))
       (is (str/includes? (str (:body (post "text/html" "en")))
-                         "<li><b>Phone:</b> Enter 0 and 9 digits")))
+                         "<li><b>Phone:</b> Enter 0 and 9 digits"))
+      (is (str/includes? (str (:body (post "text/html" "pl")))
+                         "<li><b>Telefon:</b> Podaj + z numerem kierunkowym")))
     (testing "the contact page's script still gets the fields as JSON"
       (let [resp (post "*/*" "fr")]
         (is (= 400 (:status resp)))

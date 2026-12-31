@@ -64,7 +64,7 @@ jobs:
         id: compare
         run: |
           changed=""
-          for img in fr en montecarlo-fr montecarlo-en; do
+          for img in fr en pl montecarlo-fr montecarlo-en montecarlo-pl; do
             old=resources/public/images/preview/$img.png
             new=$RUNNER_TEMP/previews/$img.png
             # pixels that differ by more than 5 %, out of 1200 × 630; a different size counts as all of them

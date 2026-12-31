@@ -109,5 +109,5 @@ async function capture(lang) {
 }
 
 mkdirSync(dir, { recursive: true });
-for (const lang of ["fr", "en"]) await capture(lang);
+for (const lang of ["fr", "en", "pl"]) await capture(lang);
 process.exit(0);

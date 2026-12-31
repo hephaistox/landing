@@ -57,6 +57,13 @@
       (is (str/includes? h "December 5, 2026"))
       (is (str/includes? h "6 minute(s) down"))
       (is (str/includes? h "partial: 22%"))))
+  (testing "pl"
+    (let [h (sut/availability-html "pl" report)]
+      (is (str/includes? h "98,13%</b>, zmierzona przez 22% czasu"))
+      (is (str/includes? h "5 grudnia 2026"))
+      (is (str/includes? h "niedostępność: 6 min"))
+      (is (str/includes? h "częściowy: 22%"))
+      (is (str/includes? h "Zobowiązanie niedotrzymane"))))
   (testing "complete: the percentage alone"
     (let [h (sut/availability-html "fr" full-report)]
       (is (str/includes? h "<b>99,90 %</b> (3 minute(s)"))

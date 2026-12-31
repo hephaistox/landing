@@ -206,6 +206,7 @@
    "commit.txt"
    "public/fr/index.html"
    "public/en/index.html"
+   "public/pl/index.html"
    "log4j2.properties"])
 
 (def jar-must-match
@@ -315,11 +316,22 @@
          "automaton" "Industrial solutions"
          "realisations" "Achievements"
          "contacts" "Contact"
-         "about-site" "Performance"}})
+         "about-site" "Performance"}
+   "pl" {"index" "Strona główna"
+         "rivalis" "Doradztwo dla małych firm"
+         "projets" "Projekty IT"
+         "automaton" "Rozwiązania dla przemysłu"
+         "realisations" "Realizacje"
+         "contacts" "Kontakt"
+         "about-site" "Wydajność"}})
 
 (def ^:private texts
   {"fr"
-   {:intro
+   {:date "%1$s %2$s %3$s"
+    :percent " %"
+    :region "Mesures par page"
+    :and-text " et "
+    :intro
     "Mesures de la version en ligne (commit %s), prises le %s par la chaîne de déploiement, sur chaque page principale en mode clair et en mode sombre."
     :head ["Page"
            "Poids (seuil %s Ko)"
@@ -344,7 +356,11 @@
              "novembre"
              "décembre"]}
    "en"
-   {:intro
+   {:date "%2$s %1$s, %3$s"
+    :percent "%"
+    :region "Measures per page"
+    :and-text " and "
+    :intro
     "Measures of the version online (commit %s), taken on %s by the deployment chain, on each main page in light and dark mode."
     :head ["Page"
            "Weight (threshold %s KB)"
@@ -367,18 +383,47 @@
              "September"
              "October"
              "November"
-             "December"]}})
+             "December"]}
+   "pl"
+   {:date "%1$s %2$s %3$s"
+    :percent "%"
+    :region "Pomiary poszczególnych stron"
+    :and-text " i "
+    :intro
+    "Pomiary wersji dostępnej online (commit %s), wykonane %s przez proces wdrażania na każdej stronie głównej, w trybie jasnym i ciemnym."
+    :head ["Strona"
+           "Rozmiar (próg %s KB)"
+           "JavaScript (próg %s KB)"
+           "EcoIndex (próg %s)"
+           "Wykorzystany kod, CSS / JavaScript (próg %s%%)"
+           "Wady dostępności, jasny / ciemny (próg 0)"]
+    :all-pages
+    "Kontrola dostępności wszystkich stron serwisu (%s), w trybie jasnym i ciemnym, przy szerokości %s pikseli; liczba wad: %s."
+    :missing
+    "Pomiary tej wersji nie zostały jeszcze opublikowane: proces wdrażania dodaje je do następnej wersji."
+    :months ["stycznia"
+             "lutego"
+             "marca"
+             "kwietnia"
+             "maja"
+             "czerwca"
+             "lipca"
+             "sierpnia"
+             "września"
+             "października"
+             "listopada"
+             "grudnia"]}})
 
 (defn- day-text
   [lang iso]
   (let [[_ y m d] (re-find #"^(\d{4})-(\d{2})-(\d{2})" iso)
-        month (get-in texts [lang :months (dec (parse-long m))])]
-    (if (= "fr" lang) (str (parse-long d) " " month " " y) (str month " " (parse-long d) ", " y))))
+        {:keys [date months]} (texts lang)]
+    (format date (parse-long d) (get months (dec (parse-long m))) y)))
 
 (defn measures-html
   "The HTML of the measures in `lang`, from the audit `report` (nil: not published)."
   [lang commit report]
-  (let [{:keys [intro head missing all-pages]} (texts lang)]
+  (let [{:keys [intro head missing all-pages percent region and-text]} (texts lang)]
     (if-not report
       (str "<p>" missing "</p>")
       (let [{:keys [pageKb jsKb ecoindex usedCodePct]} (:thresholds report)
@@ -405,7 +450,7 @@
                         ")</td>"
                         "<td>"
                         (if-let [{:keys [total css js]} (:usedCode s)]
-                          (str total (if (= "fr" lang) " % (" "% (") css " / " js ")")
+                          (str total percent " (" css " / " js ")")
                           "–")
                         "</td><td>"
                         (get-in light [:accessibility :defects])
@@ -416,8 +461,7 @@
              (format intro (subs commit 0 7) (day-text lang (:date report)))
              "</p>\n"
              ;; a region that scrolls on a narrow screen: reachable from the keyboard, and named
-             "<div class=\"measures\" tabindex=\"0\" role=\"region\" aria-label=\""
-             (if (= "fr" lang) "Mesures par page" "Measures per page")
+             "<div class=\"measures\" tabindex=\"0\" role=\"region\" aria-label=\"" region
              "\"><table>\n<thead><tr>" (str/join (map
                                                   #(str "<th scope=\"col\">" (format %1 %2) "</th>")
                                                   head
@@ -429,7 +473,7 @@
                  (str "\n<p>"
                       (format all-pages
                               pages
-                              (str/join (if (= "fr" lang) " et " " and ") widths)
+                              (str/join and-text widths)
                               ;; the main pages at their first width are measured above, not again
                               (reduce +
                                       (map #(get-in % [:accessibility :defects] 0)
@@ -443,7 +487,7 @@
   (let [commit (build-commit)
         report (when commit (fetch-measures commit))]
     (println "Measures of" commit ":" (if report "found" "not published"))
-    (doseq [lang ["fr" "en"]
+    (doseq [lang (keys texts)
             :let [f (io/file class-dir "public" lang "articles" "about-site.html")]
             :when (.exists f)]
       (spit f

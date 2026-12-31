@@ -98,11 +98,15 @@
   {405 {"fr" {:title "Méthode non autorisée"
               :detail "Cette ressource n'accepte pas cette méthode HTTP."}
         "en" {:title "Method not allowed"
-              :detail "This resource does not accept that HTTP method."}}
+              :detail "This resource does not accept that HTTP method."}
+        "pl" {:title "Niedozwolona metoda"
+              :detail "Ten zasób nie przyjmuje tej metody HTTP."}}
    406 {"fr" {:title "Format non acceptable"
               :detail "Aucune représentation ne correspond aux préférences envoyées."}
         "en" {:title "Not acceptable"
-              :detail "No representation matched the preferences you sent."}}})
+              :detail "No representation matched the preferences you sent."}
+        "pl" {:title "Nieakceptowalny format"
+              :detail "Żadna reprezentacja nie odpowiada przesłanym preferencjom."}}})
 
 (defn- inline-error-html
   [status lang]

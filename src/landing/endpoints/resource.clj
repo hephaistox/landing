@@ -8,6 +8,7 @@
    [landing.availability              :as availability]
    [landing.copyright                 :as copyright]
    [landing.endpoints.cached-response :as cr]
+   [landing.language                  :as language]
    [landing.page-settings             :as page-settings]
    [landing.preferences               :as preferences]
    [landing.published                 :as published]
@@ -91,7 +92,7 @@
 
 (def ^:private about-site-re
   "The Performances page, per language: it carries the vigie's availability, refreshed daily at runtime."
-  #"^/(fr|en)/articles/about-site\.html$")
+  (re-pattern (str "^/(" language/lang-alt ")/articles/about-site\\.html$")))
 
 (defn- about-site-lang
   "The language of the Performances page at `uri`, or nil when `uri` is not that page."

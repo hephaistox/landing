@@ -112,7 +112,7 @@ product "Site vitrine Hephaistox" {
   feature FEAT-019 "Présentation des offres" {
     summary "L'accueil et les pages d'offre présentent le conseil aux TPE (Rivalis), l'architecture informatique et
              les solutions pour l'industrie (Automaton : optimisation et simulation, la démo Monte-Carlo, la conception
-             de réseau annoncée), en français et en anglais"
+             de réseau annoncée), en français, en anglais et en polonais"
     persona "Visiteur"
     value-proposition "Le prospect sait en quelques secondes si une offre répond à son problème"
     priority must
@@ -144,8 +144,8 @@ product "Site vitrine Hephaistox" {
     advances "Recevoir des demandes de contact qualifiées"
   }
 
-  feature FEAT-022 "Site bilingue" {
-    summary "Chaque page existe en français et en anglais ; la langue suit celle du navigateur, le visiteur peut
+  feature FEAT-022 "Site en trois langues" {
+    summary "Chaque page existe en français, en anglais et en polonais ; la langue suit celle du navigateur, le visiteur peut
              en changer sur toute page"
     persona "Visiteur"
     value-proposition "Lire l'offre dans sa langue"
@@ -156,7 +156,7 @@ product "Site vitrine Hephaistox" {
   }
 
   feature FEAT-023 "Démonstrateurs de simulation" {
-    summary "Une page par démonstrateur d'auto-sim, en français et en anglais, qui l'embarque et le présente ; le
+    summary "Une page par démonstrateur d'auto-sim et par langue du site, qui l'embarque et le présente ; le
              premier estime π par la méthode de Monte-Carlo, avec un récit à trois niveaux de lecture"
     persona "Visiteur"
     value-proposition "Voir sur un cas simple ce qu'une simulation apporte, avant d'en parler pour son propre système"

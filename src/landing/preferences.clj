@@ -33,7 +33,13 @@
         :auto "Auto mode"
         :light "Light mode"
         :dark "Dark mode"
-        :apply "Apply"}})
+        :apply "Apply"}
+   :pl {:mode "Wyświetlanie"
+        :lang "Język (zmienia stronę)"
+        :auto "Tryb automatyczny"
+        :light "Tryb jasny"
+        :dark "Tryb ciemny"
+        :apply "Zastosuj"}})
 
 (defn mode
   "The display mode the visitor of `req` chose, `:auto` without a choice."

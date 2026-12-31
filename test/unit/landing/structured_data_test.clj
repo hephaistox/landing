@@ -1,10 +1,11 @@
 (ns landing.structured-data-test
   "The structured data (JSON-LD) that tells search engines who Hephaistox is (#202)."
   (:require
-   [clojure.set    :as set]
-   [clojure.string :as str]
-   [clojure.test   :refer [deftest is testing]]
-   [jsonista.core  :as json]))
+   [clojure.set      :as set]
+   [clojure.string   :as str]
+   [clojure.test     :refer [deftest is testing]]
+   [jsonista.core    :as json]
+   [landing.language :as language]))
 
 (defn- blocks
   [page]
@@ -23,7 +24,7 @@
                     (slurp (str "tools/fragments/footer." lang ".html"))))))
 
 (deftest home-declares-the-organization-test
-  (doseq [lang ["fr" "en"]
+  (doseq [lang language/languages
           :let [page (str lang "/index.html")
                 [org] (of-type page "Organization")
                 [site] (of-type page "WebSite")]]
@@ -31,6 +32,7 @@
       (is (every? #(= "https://schema.org" (get % "@context")) (blocks page)))
       (is (= "Hephaistox" (get org "name")))
       (is (= "https://hephaistox.fr/" (get org "url") (get site "url")))
+      (is (= language/languages (get site "inLanguage")))
       (is (= "Hephaistox" (get site "name")) "the site's name, as search results show it")
       (is (= (get org "@id") (get-in site ["publisher" "@id"])))
       (is (seq (get org "sameAs")))
@@ -38,7 +40,7 @@
           "each profile the data names is also a link of the footer: both ways"))))
 
 (deftest who-are-we-declares-the-people-test
-  (doseq [lang ["fr" "en"]
+  (doseq [lang language/languages
           :let [page (str lang "/articles/who-are-we.html")
                 people (of-type page "Person")]]
     (testing page

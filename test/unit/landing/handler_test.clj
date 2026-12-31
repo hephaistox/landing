@@ -7,6 +7,7 @@
    [landing.config]
    [landing.copyright]
    [landing.handler   :as sut]
+   [landing.language  :as language]
    [ring.mock.request :as mock]))
 
 (defn- get-route
@@ -151,7 +152,11 @@
     (let [resp (sut/lang-fallback-handler {:uri "/en/missing"})]
       (is (= 404 (:status resp)))
       (is (str/includes? (body-string (:body resp)) "Page not found"))))
-  (testing "Paths outside /fr/ or /en/ are not handled here"
+  (testing "Missing /pl/... returns a real 404 in Polish"
+    (let [resp (sut/lang-fallback-handler {:uri "/pl/missing"})]
+      (is (= 404 (:status resp)))
+      (is (str/includes? (body-string (:body resp)) "Nie znaleziono strony"))))
+  (testing "Paths outside a language are not handled here"
     (is (nil? (sut/lang-fallback-handler {:uri "/something"})))))
 
 ;; ----------------------------------------------------------------------------
@@ -176,19 +181,21 @@
 
 (deftest all-static-pages-served-test
   (let [h (sut/handler)]
-    (testing "Both index pages serve 200"
-      (doseq [path ["/fr/index.html" "/en/index.html"]]
+    (testing "Every index page serve 200"
+      (doseq [path ["/fr/index.html" "/en/index.html" "/pl/index.html"]]
         (is (= 200 (:status (h (mock/request :get path)))) (str path " returns 200"))))
-    (testing "Every article page serves 200 in both languages"
-      (doseq [lang ["fr" "en"]
+    (testing "Every article page serves 200 in every language"
+      (doseq [lang language/languages
               slug article-slugs]
         (let [path (str "/" lang "/articles/" slug ".html")]
           (is (= 200 (:status (h (mock/request :get path)))) (str path " returns 200")))))
-    (testing "Confirmation page is reachable in both languages"
-      (doseq [path ["/fr/articles/contact-validated.html" "/en/articles/contact-validated.html"]]
+    (testing "Confirmation page is reachable in every language"
+      (doseq [path ["/fr/articles/contact-validated.html"
+                    "/en/articles/contact-validated.html"
+                    "/pl/articles/contact-validated.html"]]
         (is (= 200 (:status (h (mock/request :get path)))))))
-    (testing "Static 404 pages exist for both languages"
-      (doseq [path ["/fr/404.html" "/en/404.html"]]
+    (testing "Static 404 pages exist for every language"
+      (doseq [path ["/fr/404.html" "/en/404.html" "/pl/404.html"]]
         (is (= 200 (:status (h (mock/request :get path)))))))))
 
 (deftest routing-integration-test
@@ -270,13 +277,14 @@
         (is (str/includes? body "xmlns:xhtml=\"http://www.w3.org/1999/xhtml\""))
         (is (str/includes? body "<xhtml:link"))))
     (testing "Every public page has hreflang link tags"
-      (doseq [path (concat ["/fr/index.html" "/en/index.html"]
-                           (for [lang ["fr" "en"]
+      (doseq [path (concat ["/fr/index.html" "/en/index.html" "/pl/index.html"]
+                           (for [lang language/languages
                                  slug article-slugs]
                              (str "/" lang "/articles/" slug ".html")))]
         (let [body (body-string (:body (h (mock/request :get path))))]
           (is (str/includes? body "hreflang=\"fr\"") (str path " has fr hreflang"))
-          (is (str/includes? body "hreflang=\"en\"") (str path " has en hreflang")))))))
+          (is (str/includes? body "hreflang=\"en\"") (str path " has en hreflang"))
+          (is (str/includes? body "hreflang=\"pl\"") (str path " has pl hreflang")))))))
 
 (deftest no-cookie-leak-on-404-test
   (testing "Default handler must not overwrite the client's `lang` cookie"
@@ -290,7 +298,9 @@
 (deftest contacts-page-wires-contact-form-js-test
   (testing "Contacts page loads the contact-form.js helper"
     (let [h (sut/handler)]
-      (doseq [path ["/fr/articles/contacts.html" "/en/articles/contacts.html"]]
+      (doseq [path ["/fr/articles/contacts.html"
+                    "/en/articles/contacts.html"
+                    "/pl/articles/contacts.html"]]
         (let [body (body-string (:body (h (mock/request :get path))))]
           (is (str/includes? body "/js/contact-form.js") (str path " references contact-form.js"))
           (is (str/includes? body "id=\"contact-form\"")
@@ -399,8 +409,8 @@
 (deftest one-address-per-page-test
   (let [h (sut/handler)]
     (testing "every public page names its own URL as canonical and as og:url"
-      (doseq [path (concat ["/fr/index.html" "/en/index.html"]
-                           (for [lang ["fr" "en"]
+      (doseq [path (concat ["/fr/index.html" "/en/index.html" "/pl/index.html"]
+                           (for [lang language/languages
                                  slug article-slugs
                                  :when (not= "contact-validated" slug)]
                              (str "/" lang "/articles/" slug ".html")))]
@@ -440,7 +450,9 @@
       (doseq [[uri home] [["/fr/" "/fr/index.html"]
                           ["/en/" "/en/index.html"]
                           ["/fr" "/fr/index.html"]
-                          ["/en" "/en/index.html"]]]
+                          ["/en" "/en/index.html"]
+                          ["/pl/" "/pl/index.html"]
+                          ["/pl" "/pl/index.html"]]]
         (let [resp (get-uri uri)]
           (is (= 301 (:status resp)) uri)
           (is (= home (get-in resp [:headers "Location"])) uri))))
@@ -490,8 +502,8 @@
                        (io/copy in out)
                        (.toByteArray out))))]
     (testing "every page declares its icons"
-      (doseq [path (concat ["/fr/index.html" "/en/index.html"]
-                           (for [lang ["fr" "en"]
+      (doseq [path (concat ["/fr/index.html" "/en/index.html" "/pl/index.html"]
+                           (for [lang language/languages
                                  slug article-slugs]
                              (str "/" lang "/articles/" slug ".html")))
               :let [body (body-string (:body (h (mock/request :get path))))]
@@ -532,7 +544,7 @@
 (deftest legal-information-reachable-test
   (let [h (sut/handler)]
     (testing "the contact confirmation page links to the legal notice and the privacy policy"
-      (doseq [lang ["fr" "en"]]
+      (doseq [lang language/languages]
         (let [body (body-string (:body (h (mock/request
                                            :get
                                            (str "/" lang "/articles/contact-validated.html")))))]
@@ -543,7 +555,8 @@
 (deftest privacy-policy-informs-without-asking-test
   (let [h (sut/handler)]
     (doseq [[lang words] {"fr" ["lang" "1 an" "CNIL" "portabilité" "Mise à jour le"]
-                          "en" ["lang" "1 year" "CNIL" "portability" "Updated on"]}
+                          "en" ["lang" "1 year" "CNIL" "portability" "Updated on"]
+                          "pl" ["lang" "1 rok" "CNIL" "przenoszenie" "Zaktualizowano"]}
             :let [body (body-string
                         (:body (h (mock/request :get (str "/" lang "/articles/privacy.html")))))]]
       (testing lang
@@ -563,10 +576,11 @@
 
 (deftest performance-page-reachable-from-every-page-test
   (let [h (sut/handler)]
-    (doseq [lang ["fr" "en"]
+    (doseq [lang language/languages
             page ["index.html" "articles/contacts.html" "articles/legal-notice.html" "404.html"]
             :let [body (body-string (:body (h (mock/request :get (str "/" lang "/" page)))))]]
-      (is (re-find #"articles/about-site\.html\"\s*>Performance" body) (str lang "/" page)))))
+      (is (re-find #"articles/about-site\.html\"\s*>(?:Performance|Wydajność)" body)
+          (str lang "/" page)))))
 
 (deftest api-docs-only-in-development-and-acceptance-test
   (is (sut/api-docs? :dev nil) "development")

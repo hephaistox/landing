@@ -48,7 +48,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
   // Portées par le site entier ou par sa chaîne plutôt que par un composant : la conformité et ses dérogations
   // (REQ-LND-001, 002, 019, 020, 022), les pages principales que mesure l'Audit (REQ-LND-012, audit.json) et les
   // sites déclarés à `bb links` (REQ-LND-013, links-ignore.edn).
-  system Landing :: "Site hephaistox.fr : pages FR/EN et formulaire de contact"
+  system Landing :: "Site hephaistox.fr : pages FR/EN/PL et formulaire de contact"
         satisfies [REQ-LND-001, REQ-LND-002, REQ-LND-012, REQ-LND-013, REQ-LND-019, REQ-LND-020] {
 
     boundedContext LangueEtAdresses         :: "Langue du visiteur, redirections, une adresse par page"
@@ -100,7 +100,7 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // INTERFACES
     // ─────────────────────────────────────────────────────────────────────
 
-    interface PagesWeb :: "Pages HTML et fichiers statiques publiés, en français et en anglais" {
+    interface PagesWeb :: "Pages HTML et fichiers statiques publiés, en français, en anglais et en polonais" {
       safe page(1: required Url uri, 2: optional Langue lang) returns string
         :: "Une page ou un fichier publié ; redirige vers la langue du visiteur quand l'adresse n'en a pas"
     }
@@ -144,17 +144,17 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     // NIVEAU 2 / 3 — conteneurs et composants
     // ─────────────────────────────────────────────────────────────────────
 
-    // Pages : resources/public/{fr,en}/**.html. Chaque page est écrite une fois par langue, dans deux fichiers
+    // Pages : resources/public/{fr,en,pl}/**.html. Chaque page est écrite une fois par langue, dans des fichiers
     // distincts : la duplication du corps des pages entre langues est voulue. La factoriser casserait les outils HTML
     // (chaque dossier de langue est un site lisible tel quel), et le contenu peut différer d'une langue à l'autre.
     // L'en-tête, le pied de page et le menu ont une source unique (socle:REQ-LAN-009). Les fragments communs
-    // (tools/fragments/{header,article-header,footer,left-menu}.{fr,en}.html) sont injectés par `bb update-website` entre les
+    // (tools/fragments/{header,article-header,footer,left-menu}.{fr,en,pl}.html) sont injectés par `bb update-website` entre les
     // marqueurs <!-- BEGIN:NOM --> et <!-- END:NOM --> de chaque page : HEADER, la barre de l'accueil et des pages d'erreur ;
     // ARTICLE-HEADER et LEFT-MENU, sur toutes les autres. Les deux en-têtes portent le marqueur <!-- PREFERENCES -->, que le
     // serveur remplace par les listes du mode d'affichage et de la langue.
     // Chaque widget est un petit fichier JavaScript de resources/public/js/, nommé d'après son rôle, inclus seulement par
     // les pages qui en ont besoin.
-    container PagesStatiques :: "Pages HTML statiques FR/EN, fragments communs et petits scripts par widget (preferences, menu, contact-form, printable, video-consent, copy-mail, errors)"
+    container PagesStatiques :: "Pages HTML statiques FR/EN/PL, fragments communs et petits scripts par widget (preferences, menu, contact-form, printable, video-consent, copy-mail, errors)"
         technology "HTML, CSS, JavaScript sans bibliothèque"
         satisfies [REQ-LND-005] {
       requires FormulaireDeContact
@@ -321,8 +321,8 @@ architecture Landing :: "Site vitrine Hephaistox — architecture" {
     //   dependabot_merge.yml  — la même chose pour les mises à jour de Dependabot. Les deux lancent les cinq contrôles sur
     //                           la branche, puis avancent la sur ce commit (.github/scripts/integrate.sh, socle:REQ-MAJ-006).
     // Chaque mois (et à la demande) :
-    //   previews.yml          — les images d'aperçu des liens (og:image, images/preview/{fr,en}.png et
-    //                           montecarlo-{fr,en}.png, socle:REQ-REF-007) : `bb previews` capture en 1200 × 630 les pages
+    //   previews.yml          — les images d'aperçu des liens (og:image, images/preview/{fr,en,pl}.png et
+    //                           montecarlo-{fr,en,pl}.png, socle:REQ-REF-007) : `bb previews` capture en 1200 × 630 les pages
     //                           d'accueil publiées, et la démo Monte-Carlo à sa dernière scène (tools/previews_demo.mjs, que
     //                           déclarent sa page et Solutions pour l'industrie) ; si plus de 1 % des pixels d'une image
     //                           diffère, une pull request previews/update les propose à la, qui avance sur ce commit une fois ses
