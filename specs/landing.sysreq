@@ -592,11 +592,12 @@ requirements "Démonstrateurs" scoped-to Demonstrateurs {
     :: "Écarte socle:REQ-SOB-003 (socle_application_web.sysreq), qui limite à 50 Ko compressés le JavaScript d'une page, pour la
         seule page du démonstrateur Monte-Carlo, dans chaque langue. Raison : le démonstrateur embarque
         React, reagent et la bibliothèque d'exécution de ClojureScript, et tenir 50 Ko demanderait de le
-        réécrire sans eux. La page charge 247 Ko de JavaScript, mesurés le
-        2026-12-27 sur la, reste sous les 500 Ko de socle:REQ-SOB-002 et tient un
-        EcoIndex B ; les autres pages ne chargent pas ce code. Mesuré à la main par tools/audit.mjs : la page
-        n'est pas une page principale (REQ-LND-012). Décidé par l'exploitant, 2026-12-19 (#271) ; limite portée de 240 à 260 Ko, 2026-12-27"
-    "Le site doit limiter à 260 Ko compressés le JavaScript que charge la page du démonstrateur Monte-Carlo, en
+        réécrire sans eux. La page charge 266 Ko de JavaScript, mesurés le
+        2026-12-31 avec le polonais, reste sous les 500 Ko de socle:REQ-SOB-002 et tient un
+        EcoIndex A ; les autres pages ne chargent pas ce code. Mesuré à la main par tools/audit.mjs : la page
+        n'est pas une page principale (REQ-LND-012). Décidé par l'exploitant, 2026-12-19 (#271) ; limite portée de 240 à 260 Ko, 2026-12-27, puis
+        à 280 Ko, 2026-12-31 : chaque langue ajoute ses textes, chargés quelle que soit celle de la page (hephaistox/auto-sim#116)"
+    "Le site doit limiter à 280 Ko compressés le JavaScript que charge la page du démonstrateur Monte-Carlo, en
      lieu et place des 50 Ko de socle:REQ-SOB-003."
     priority should
 }
