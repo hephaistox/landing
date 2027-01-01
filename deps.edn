@@ -40,7 +40,7 @@
         com.fasterxml.jackson.core/jackson-core {:mvn/version "2.23.1"}
         com.fasterxml.jackson.core/jackson-databind {:mvn/version "2.23.1"}
         com.fasterxml.jackson.datatype/jackson-datatype-jsr310 {:mvn/version "2.23.1"}
-        com.github.hephaistox/auto-core {:git/sha "527a8b75d2b094083ef2b2272a490c15de47115f"
+        com.github.hephaistox/auto-core {:git/sha "31446e25bbcb229dcd1c0640b1ee229825ec3b02"
                                          :git/url "https://github.com/hephaistox/auto-core"
                                          :hephaistox/dir "../auto_core"
                                          :hephaistox/url "https://github.com/hephaistox/auto-core"}
