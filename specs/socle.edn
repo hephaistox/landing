@@ -158,6 +158,15 @@
     :raison
     "Une fois en production, l'environnement d'essai ne sert plus à personne : la mise en production l'éteint, sauf s'il a reçu un autre commit, et la livraison suivante le rallume"
     :lu "8cff1e33039f"}
+   "REQ-CHD-021"
+   {:titre "Livraison demandée par une commande, faite par la chaîne"
+    :statut :tenue
+    :preuve
+    "`bb prod` lance le workflow Deploy et le suit (auto-build:REQ-SHP-006) ; il n'y a pas d'autre commande qui mette en production ; documentation.yml publie la documentation"
+    :raison
+    "Déployer, publier une version et publier la documentation se font dans la chaîne ; une commande du poste ne fait que le demander et en suivre le résultat"
+    :le "2027-01-01"
+    :lu "878a3d637123"}
    "REQ-CMP-001"
    {:titre "État conservé en base de données"
     :statut :derogation
@@ -2144,30 +2153,39 @@
     :statut :tenue
     :preuve
     "bb gha, lancé par « Commit validation », refuse chaque élément changé sans accord et le nomme (auto-build:REQ-MNT-039) ; la ne reçoit qu'un commit dont cette validation a réussi"
+    :le "2027-01-01"
+    :avis {:verdict :accord
+           :le "2027-01-01"
+           :lu "8413adccce82"}
     :raison
     "Une spec ajoutée, modifiée ou retirée sans l'accord du mainteneur sur ce texte exact n'arrive pas sur la branche d'intégration"
-    :le "2027-01-01"
-    :lu "39741d4340b6" :avis {:verdict :accord, :le "2027-01-01", :lu "8413adccce82"}}
+    :lu "39741d4340b6"}
    "REQ-DPT-021"
    {:titre "Serveurs d'un poste propres à chaque clone"
     :statut :ecart
     :issue 358
     :le "2027-01-01"
+    :lu "391ceae17506"
+    :avis {:verdict :accord
+           :le "2027-01-01"
+           :lu "9db50e4dc41c"}
     :detail
     "Ports fixes : 8080 (`bb local`, réglable par LANDING_PORT), 8089 (`bb audit`), 7051 (`bb repl`), les mêmes que ceux d'agora"
     :raison
-    "Chaque clone a ses propres serveurs et bases de données : données gardées dans le clone et refaites depuis le dépôt, ports qu'aucun autre clone n'occupe"
-    :lu "391ceae17506" :avis {:verdict :accord, :le "2027-01-01", :lu "9db50e4dc41c"}}
+    "Chaque clone a ses propres serveurs et bases de données : données gardées dans le clone et refaites depuis le dépôt, ports qu'aucun autre clone n'occupe"}
    "REQ-DPT-022"
    {:titre "Rien ne tourne après la commande"
     :statut :ecart
     :issue 358
     :le "2027-01-01"
+    :lu "f3875362f693"
+    :avis {:verdict :accord
+           :le "2027-01-01"
+           :lu "3a649cd7b169"}
     :detail
     "tools/audit.mjs n'arrête ses Chrome qu'à l'événement « exit », absent quand node reçoit SIGINT ou SIGTERM, et test/browser/js-error-e2e.mjs et tools/previews_demo.mjs n'arrêtent le leur qu'en fin de script ; après un arrêt brutal, rien n'est repris au lancement suivant, ni le serveur ni Chrome"
     :raison
-    "Une commande finie, interrompue ou en échec ne laisse tourner aucun programme qu'elle a lancé ; après un arrêt brutal, le lancement suivant arrête ce qui reste"
-    :lu "f3875362f693" :avis {:verdict :accord, :le "2027-01-01", :lu "3a649cd7b169"}}
+    "Une commande finie, interrompue ou en échec ne laisse tourner aucun programme qu'elle a lancé ; après un arrêt brutal, le lancement suivant arrête ce qui reste"}
    "REQ-EXP-002"
    {:titre "Licence des ressources livrées"
     :statut :tenue
