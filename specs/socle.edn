@@ -163,10 +163,13 @@
     :statut :tenue
     :preuve
     "`bb prod` lance le workflow Deploy et le suit (auto-build:REQ-SHP-006) ; il n'y a pas d'autre commande qui mette en production ; documentation.yml publie la documentation"
+    :le "2027-01-01"
+    :avis {:verdict :accord
+           :le "2027-01-01"
+           :lu "55fbcb94bf61"}
     :raison
     "Déployer, publier une version et publier la documentation se font dans la chaîne ; une commande du poste ne fait que le demander et en suivre le résultat"
-    :le "2027-01-01"
-    :lu "878a3d637123" :avis {:verdict :accord, :le "2027-01-01", :lu "55fbcb94bf61"}}
+    :lu "878a3d637123"}
    "REQ-CMP-001"
    {:titre "État conservé en base de données"
     :statut :derogation
