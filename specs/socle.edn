@@ -2147,7 +2147,7 @@
     :raison
     "Une spec ajoutée, modifiée ou retirée sans l'accord du mainteneur sur ce texte exact n'arrive pas sur la branche d'intégration"
     :le "2027-01-01"
-    :lu "39741d4340b6"}
+    :lu "39741d4340b6" :avis {:verdict :accord, :le "2027-01-01", :lu "8413adccce82"}}
    "REQ-DPT-021"
    {:titre "Serveurs d'un poste propres à chaque clone"
     :statut :ecart
@@ -2157,7 +2157,7 @@
     "Ports fixes : 8080 (`bb local`, réglable par LANDING_PORT), 8089 (`bb audit`), 7051 (`bb repl`), les mêmes que ceux d'agora"
     :raison
     "Chaque clone a ses propres serveurs et bases de données : données gardées dans le clone et refaites depuis le dépôt, ports qu'aucun autre clone n'occupe"
-    :lu "391ceae17506"}
+    :lu "391ceae17506" :avis {:verdict :accord, :le "2027-01-01", :lu "9db50e4dc41c"}}
    "REQ-DPT-022"
    {:titre "Rien ne tourne après la commande"
     :statut :ecart
@@ -2167,7 +2167,7 @@
     "tools/audit.mjs n'arrête ses Chrome qu'à l'événement « exit », absent quand node reçoit SIGINT ou SIGTERM, et test/browser/js-error-e2e.mjs et tools/previews_demo.mjs n'arrêtent le leur qu'en fin de script ; après un arrêt brutal, rien n'est repris au lancement suivant, ni le serveur ni Chrome"
     :raison
     "Une commande finie, interrompue ou en échec ne laisse tourner aucun programme qu'elle a lancé ; après un arrêt brutal, le lancement suivant arrête ce qui reste"
-    :lu "f3875362f693"}
+    :lu "f3875362f693" :avis {:verdict :accord, :le "2027-01-01", :lu "3a649cd7b169"}}
    "REQ-EXP-002"
    {:titre "Licence des ressources livrées"
     :statut :tenue
