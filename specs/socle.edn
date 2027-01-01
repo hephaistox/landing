@@ -2139,6 +2139,15 @@
     :raison
     "Le commit qui termine une issue la nomme par « Closes », et sa livraison sur la branche d'intégration la ferme"
     :lu "9b9999c12720"}
+   "REQ-DPT-020"
+   {:titre "Specs livrées une fois acceptées"
+    :statut :tenue
+    :preuve
+    "bb gha, lancé par « Commit validation », refuse chaque élément changé sans accord et le nomme (auto-build:REQ-MNT-039) ; la ne reçoit qu'un commit dont cette validation a réussi"
+    :raison
+    "Une spec ajoutée, modifiée ou retirée sans l'accord du mainteneur sur ce texte exact n'arrive pas sur la branche d'intégration"
+    :le "2027-01-01"
+    :lu "39741d4340b6"}
    "REQ-DPT-021"
    {:titre "Serveurs d'un poste propres à chaque clone"
     :statut :ecart
