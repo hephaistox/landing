@@ -180,6 +180,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      alors le site doit refuser de démarrer, en nommant le réglage."
     priority must
 
+  // avis : accord 2027-01-02 86c1ba248589
   REQ-LND-036 "Adresses d'essai hors des moteurs de recherche" : event-driven
     depends-on REQ-LND-001
     source "src/landing/handler.clj:wrap-noindex"
@@ -287,6 +288,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     "Le site doit écrire ses journaux chez son hébergeur, sans en tenir d'autre copie."
     priority must
 
+  // avis : accord 2027-01-02 c94a8645ea91
   REQ-LND-020 "Dérogation à socle:REQ-TST-001, socle:REQ-TST-002 et socle:REQ-TST-003 : la envoie avec le compte de la production, à l'adresse de l'exploitant" : ubiquitous
     depends-on REQ-LND-001
     source "EXPLOITATION.md"
@@ -431,6 +433,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      70 % de code utilisé de socle:REQ-SOB-004."
     priority must
 
+  // avis : accord 2027-01-02 c209079e1669
   REQ-LND-033 "Dérogation à socle:REQ-MAJ-001 : W3.CSS vérifié et Font Awesome réduite à la main" : event-driven
     source "socle:REQ-MAJ-001 ; ASSETS.md ; décision d'Anthony Caumond du 2026-12-29 ; #303 ; test/unit/landing/static_pages_test.clj:a-style-sheet-only-holds-rules-the-site-uses-test"
     :: "Écarte socle:REQ-MAJ-001 (socle_depot.sysreq), la mise à jour par la chaîne, pour deux copies. W3.CSS n'est publié

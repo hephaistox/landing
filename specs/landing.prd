@@ -205,7 +205,7 @@ product "Site vitrine Hephaistox" {
     source organizational
   }
 
-  // avis : accord 2026-12-28 9942dbeb7510
+  // avis : refus 2027-01-02 490c717eeffb — à supprimer
   open-question "Dérogations à déclarer" {
     question "Quelles exigences landing ne tiendra pas, et lesquelles deviennent des dérogations plutôt que des stories ?"
     context "Déclarées dans landing.sysreq : base commune à la et à la production (REQ-LND-034), vue
