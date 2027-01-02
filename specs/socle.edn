@@ -2177,28 +2177,26 @@
     :lu "39741d4340b6"}
    "REQ-DPT-021"
    {:titre "Serveurs d'un poste propres à chaque clone"
-    :statut :ecart
-    :issue 358
-    :le "2027-01-01"
+    :statut :tenue
+    :le "2027-01-02"
     :lu "391ceae17506"
     :avis {:verdict :accord
            :le "2027-01-02"
            :lu "9db50e4dc41c"}
-    :detail
-    "Ports fixes : 8080 (`bb local`, réglable par LANDING_PORT), 8089 (`bb audit`), 7051 (`bb repl`), les mêmes que ceux d'agora"
+    :preuve
+    "Les commandes passent par auto-build.tasks.programs (auto-build:REQ-DEV-019), qui garde le port habituel, ou en prend un libre s'il est pris, et affiche l'adresse : bb.edn (local, audit, previews)"
     :raison
     "Chaque clone a ses propres serveurs et bases de données : données gardées dans le clone et refaites depuis le dépôt, ports qu'aucun autre clone n'occupe"}
    "REQ-DPT-022"
    {:titre "Rien ne tourne après la commande"
-    :statut :ecart
-    :issue 358
-    :le "2027-01-01"
+    :statut :tenue
+    :le "2027-01-02"
     :lu "f3875362f693"
     :avis {:verdict :accord
            :le "2027-01-02"
            :lu "3a649cd7b169"}
-    :detail
-    "tools/audit.mjs n'arrête ses Chrome qu'à l'événement « exit », absent quand node reçoit SIGINT ou SIGTERM, et test/browser/js-error-e2e.mjs et tools/previews_demo.mjs n'arrêtent le leur qu'en fin de script ; après un arrêt brutal, rien n'est repris au lancement suivant, ni le serveur ni Chrome"
+    :preuve
+    "auto-build.tasks.programs (auto-build:REQ-DEV-019) arrête les programmes lancés, commande interrompue comprise, et au lancement suivant ceux qu'un arrêt brutal a laissés : bb.edn, tools/previews_demo.mjs et test/browser/js-error-e2e.mjs ; essai du 2027-01-02 avec SIGINT et SIGTERM ; tools/audit.mjs arrête son Chrome à l'interruption (auto-core, test/javascript/audit-tests.mjs)"
     :raison
     "Une commande finie, interrompue ou en échec ne laisse tourner aucun programme qu'elle a lancé ; après un arrêt brutal, le lancement suivant arrête ce qui reste"}
    "REQ-DPT-023"
