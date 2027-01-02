@@ -701,7 +701,7 @@
     (testing "its other names redirect to it"
       (doseq [host sut/alias-hosts] (is (nil? (robots host "/fr/index.html")) host)))
     (testing "la and the addresses of the host stay out, whatever the answer"
-      (doseq [host ["la.hephaistox.fr" "app-xxxxxxxx.cleverapps.io" "localhost:8080"]
+      (doseq [host ["la.example.org" "app-xxxxxxxx.cleverapps.io" "localhost:8080"]
               uri ["/fr/index.html" "/sitemap.xml" "/fr/nope" "/ping"]]
         (is (= "noindex" (robots host uri)) (str host uri))))))
 
