@@ -398,9 +398,7 @@
     :preuve
     "Base : effacée à trois ans par retention.clj (REQ-CTC-011, retention_test.clj). E-mails de notification : effacés de la boîte de l'exploitant avant trois ans, geste en place, dit par l'exploitant le 2026-12-28 (EXPLOITATION.md, « Durée de conservation »)"
     :le "2026-12-28"
-    :avis {:verdict :accord
-           :le "2026-12-28"
-           :lu "d09120bd9c18"}
+    :avis {:verdict :accord, :le "2027-01-02", :lu "d09120bd9c18"}
     :raison
     "Les données d'une personne sans compte sont effacées, copies comprises, à la date annoncée"
     :lu "291236664a57"}
@@ -1713,9 +1711,7 @@
     :preuve
     "contact-form.js, postWithRetry : 8 s, une reprise après 0,3 s, attente doublée à chaque essai si le réglage en permet plus, saisie gardée, adresse e-mail proposée (REQ-LND-005) ; vérifié à la main par TESTING.org, C4"
     :le "2026-12-26"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "f15580d8a27c"}
+    :avis {:verdict :accord, :le "2027-01-02", :lu "f15580d8a27c"}
     :raison
     "Un envoi qui échoue est retenté, en attendant de plus en plus longtemps, puis la page le dit, garde la saisie et propose une autre solution"
     :lu "f25dd44ac0b8"}
@@ -1901,9 +1897,7 @@
     :preuve
     "`bb prod` lance le workflow Deploy et le suit (auto-build:REQ-SHP-006) ; il n'y a pas d'autre commande qui mette en production ; documentation.yml publie la documentation"
     :le "2027-01-01"
-    :avis {:verdict :accord
-           :le "2027-01-01"
-           :lu "55fbcb94bf61"}
+    :avis {:verdict :accord, :le "2027-01-02", :lu "55fbcb94bf61"}
     :raison
     "Déployer, publier une version et publier la documentation se font dans la chaîne ; une commande du poste ne fait que le demander et en suivre le résultat"
     :lu "878a3d637123"}
@@ -2180,9 +2174,7 @@
     :statut :tenue
     :le "2027-01-02"
     :lu "391ceae17506"
-    :avis {:verdict :accord
-           :le "2027-01-02"
-           :lu "9db50e4dc41c"}
+    :avis {:verdict :accord, :le "2027-01-02", :lu "519ac1ce3e2f"}
     :preuve
     "Les commandes passent par auto-build.tasks.programs (auto-build:REQ-DEV-019), qui garde le port habituel, ou en prend un libre s'il est pris, et affiche l'adresse : bb.edn (local, audit, previews)"
     :raison
@@ -2192,9 +2184,7 @@
     :statut :tenue
     :le "2027-01-02"
     :lu "f3875362f693"
-    :avis {:verdict :accord
-           :le "2027-01-02"
-           :lu "3a649cd7b169"}
+    :avis {:verdict :accord, :le "2027-01-02", :lu "16d8f4864a76"}
     :preuve
     "auto-build.tasks.programs (auto-build:REQ-DEV-019) arrête les programmes lancés, commande interrompue comprise, et au lancement suivant ceux qu'un arrêt brutal a laissés : bb.edn, tools/previews_demo.mjs et test/browser/js-error-e2e.mjs ; essai du 2027-01-02 avec SIGINT et SIGTERM ; tools/audit.mjs arrête son Chrome à l'interruption (auto-core, test/javascript/audit-tests.mjs)"
     :raison
@@ -2594,9 +2584,7 @@
     :preuve
     "contacts.html, #contact-status en role=status ; copy-mail.js annonce « Adresse copiée » de même. Seul le message de page périmée, après un envoi, place aussi le focus sur son bouton Recharger"
     :le "2027-01-02"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "87494b425351"}
+    :avis {:verdict :accord, :le "2027-01-02", :lu "b8a24a723d77"}
     :raison
     "Landing annonce chaque message qui apparaît sans changement de page, sans déplacer le curseur, sauf quand l'envoi du formulaire de contact est refusé : le curseur va alors là où la personne doit agir (le champ à corriger, ou le bouton « Recharger »), pour qu'elle n'ait pas à le chercher"
     :lu "2c90336feb73"}

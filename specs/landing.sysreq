@@ -201,6 +201,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      (rel=canonical)."
     priority must
 
+  // avis : accord 2027-01-02 636d38121330
   REQ-LND-038 "Dérogation à socle:REQ-ACC-006 : curseur placé là où il faut agir" : unwanted
     depends-on REQ-LND-001
     source "resources/public/js/contact-form.js:validate, showRefusal, showStale"
