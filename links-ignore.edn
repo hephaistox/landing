@@ -1,13 +1,8 @@
 ;; Links to sites that refuse automated requests, read by `bb links` (auto-build): url -> why.
 ;; They are still requested and reported, not failed on, and are checked by hand (socle:REQ-CHD-010). Keep an
-;; entry only while the site refuses robots; a dead link is fixed, not declared. HAL, down, is the exception, decided by
-;; the operator on 2026-12-28: to take out once it answers again.
+;; entry only while the site refuses robots; a dead link is fixed, not declared.
 {"https://fr.trustpilot.com/review/rivalis.fr" "Trustpilot's bot protection answers 403"
  "https://independent.academia.edu/AnthonyCAUMOND" "Academia's bot protection answers 403"
- "https://theses.hal.science/tel-00713587"
- "HAL is down since 2026-12-28: every connection times out"
- "https://theses.hal.science/tel-00713587/document"
- "HAL is down since 2026-12-28: every connection times out"
  "https://www.defenseurdesdroits.fr/"
  "Answers from France, but its connection times out from GitHub's runners"
  "https://www.linkedin.com/company/hephaistox" "LinkedIn answers 999 or 429 to robots"
