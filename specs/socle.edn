@@ -1723,7 +1723,7 @@
            :lu "b41390c6a9cc"}
     :raison
     "L'accusé de réception est un texte fixe, sans rien recopier, envoyé une seule fois à une même adresse sur la durée fixée"
-    :lu "8492c2b38c08"}
+    :lu "08fc87815d08"}
    "REQ-SWB-020"
    {:titre "Composant intégré venu d'un autre projet"
     :statut :tenue
@@ -1909,7 +1909,7 @@
            :lu "11788b90b753"}
     :raison
     "Le code et ses commentaires disent ce qui est, jamais ce qui a changé : l'historique est dans git"
-    :lu "bc96822f00fb"}
+    :lu "edd2186c3636"}
    "REQ-COD-002"
    {:titre "Bibliothèques de l'organisation d'abord"
     :statut :tenue
