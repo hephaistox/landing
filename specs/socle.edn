@@ -158,18 +158,6 @@
     :raison
     "Une fois en production, l'environnement d'essai ne sert plus à personne : la mise en production l'éteint, sauf s'il a reçu un autre commit, et la livraison suivante le rallume"
     :lu "8cff1e33039f"}
-   "REQ-CHD-021"
-   {:titre "Livraison demandée par une commande, faite par la chaîne"
-    :statut :tenue
-    :preuve
-    "`bb prod` lance le workflow Deploy et le suit (auto-build:REQ-SHP-006) ; il n'y a pas d'autre commande qui mette en production ; documentation.yml publie la documentation"
-    :le "2027-01-01"
-    :avis {:verdict :accord
-           :le "2027-01-01"
-           :lu "55fbcb94bf61"}
-    :raison
-    "Déployer, publier une version et publier la documentation se font dans la chaîne ; une commande du poste ne fait que le demander et en suivre le résultat"
-    :lu "878a3d637123"}
    "REQ-CMP-001"
    {:titre "État conservé en base de données"
     :statut :derogation
@@ -1908,6 +1896,18 @@
     "Le projet ne tourne sur aucune machine installée par l'organisation ; les versions des outils de sa chaîne relèvent de REQ-CHD-012"
     :le "2026-12-26"
     :lu "c6ee4939764d"}
+   "REQ-CHD-021"
+   {:titre "Livraison demandée par une commande, faite par la chaîne"
+    :statut :tenue
+    :preuve
+    "`bb prod` lance le workflow Deploy et le suit (auto-build:REQ-SHP-006) ; il n'y a pas d'autre commande qui mette en production ; documentation.yml publie la documentation"
+    :le "2027-01-01"
+    :avis {:verdict :accord
+           :le "2027-01-01"
+           :lu "55fbcb94bf61"}
+    :raison
+    "Déployer, publier une version et publier la documentation se font dans la chaîne ; une commande du poste ne fait que le demander et en suivre le résultat"
+    :lu "878a3d637123"}
    "REQ-COD-001"
    {:titre "Code sans historique des modifications"
     :statut :tenue
