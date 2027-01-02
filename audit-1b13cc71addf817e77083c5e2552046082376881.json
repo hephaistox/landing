@@ -1,5 +1,5 @@
 {
-  "date": "2027-01-02T14:16:38.854Z",
+  "date": "2027-01-02T20:36:25.936Z",
   "commit": "1b13cc71addf817e77083c5e2552046082376881",
   "baseUrl": "http://localhost:8089",
   "thresholds": {
@@ -232,10 +232,10 @@
         "kb": 31,
         "jsKb": 6,
         "requests": 10,
-        "dom": 341,
+        "dom": 402,
         "ecoindex": {
-          "score": 82,
-          "grade": "A"
+          "score": 79.4,
+          "grade": "B"
         },
         "usedCode": {
           "css": 78,
@@ -473,13 +473,13 @@
         "rules": []
       },
       "sobriety": {
-        "kb": 30,
+        "kb": 31,
         "jsKb": 6,
         "requests": 10,
-        "dom": 341,
+        "dom": 402,
         "ecoindex": {
-          "score": 82,
-          "grade": "A"
+          "score": 79.4,
+          "grade": "B"
         },
         "usedCode": {
           "css": 78,
@@ -717,13 +717,13 @@
         "rules": []
       },
       "sobriety": {
-        "kb": 31,
+        "kb": 32,
         "jsKb": 6,
         "requests": 10,
-        "dom": 341,
+        "dom": 402,
         "ecoindex": {
-          "score": 82,
-          "grade": "A"
+          "score": 79.4,
+          "grade": "B"
         },
         "usedCode": {
           "css": 78,
@@ -916,10 +916,10 @@
         "kb": 31,
         "jsKb": 6,
         "requests": 10,
-        "dom": 341,
+        "dom": 402,
         "ecoindex": {
-          "score": 82,
-          "grade": "A"
+          "score": 79.4,
+          "grade": "B"
         }
       },
       "pass": {
@@ -1101,13 +1101,13 @@
         "rules": []
       },
       "sobriety": {
-        "kb": 30,
+        "kb": 31,
         "jsKb": 6,
         "requests": 10,
-        "dom": 341,
+        "dom": 402,
         "ecoindex": {
-          "score": 82,
-          "grade": "A"
+          "score": 79.4,
+          "grade": "B"
         }
       },
       "pass": {
@@ -1289,13 +1289,13 @@
         "rules": []
       },
       "sobriety": {
-        "kb": 31,
+        "kb": 32,
         "jsKb": 6,
         "requests": 10,
-        "dom": 341,
+        "dom": 402,
         "ecoindex": {
-          "score": 82,
-          "grade": "A"
+          "score": 79.4,
+          "grade": "B"
         }
       },
       "pass": {
