@@ -26,6 +26,7 @@
   | `LANDING_MESSAGE_MAX_CHARS`        | 2000              | longest message |
   | `LANDING_CONTACT_KEY_LIFETIME_MIN` | 60                | a submission key is remembered this long |
   | `LANDING_ACK_INTERVAL_MIN`         | 1440              | minutes between two acknowledgements to one address |
+  | `LANDING_ACK_PURGE_PERIOD_MIN`     | 60                | how often the hashes of the addresses acknowledged are purged |
   | `LANDING_NOTIFY_REPLAY_AFTER_MIN`  | 10                | an unnotified submission is notified again after it |
   | `LANDING_NOTIFY_REPLAY_PERIOD_MIN` | 60                | how often they are looked for |
   | `LANDING_CONTACT_WAITING_MAX`      | 100               | submissions kept in memory while the database does not answer |

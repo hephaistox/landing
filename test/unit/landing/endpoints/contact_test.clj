@@ -333,6 +333,18 @@
     (is (not-any? #(str/includes? (str %) "example.com") (keys @@#'sut/acknowledged)))
     (is (contains? @@#'sut/acknowledged (sut/address-hash (str/upper-case address))))))
 
+(deftest the-acknowledgment-ceiling-forgets-without-another-request-test
+  ;; socle:REQ-SEC-019
+  (let [address (str "forget-" (random-uuid) "@example.com")
+        now (landing.clock/now-ms)
+        day-ms (* 24 3600 1000)
+        kept? #(contains? @@#'sut/acknowledged (sut/address-hash address))]
+    (sut/claim-acknowledgment! address now)
+    (sut/forget-acknowledged! (+ now day-ms))
+    (is (kept?) "its interval is not over")
+    (sut/forget-acknowledged! (+ now day-ms 1))
+    (is (not (kept?)))))
+
 (deftest a-form-refused-without-javascript-gets-a-page-test
   ;; socle:REQ-SOB-001
   (let [post (fn [accept lang]

@@ -78,17 +78,34 @@
     (.update d (.getBytes (str/lower-case address) "UTF-8"))
     (apply str (map #(format "%02x" %) (take 12 (.digest d))))))
 
+(defn- without-expired
+  "`hashes` without those whose interval is over at `now`."
+  [hashes now]
+  (into {} (remove (fn [[_ t]] (> (- now t) acknowledgment-interval-ms)) hashes)))
+
+(defn forget-acknowledged!
+  "Forget the hashes whose interval is over, even when no other request comes (socle:REQ-SEC-019)."
+  ([] (forget-acknowledged! (clock/now-ms)))
+  ([now] (swap! acknowledged without-expired now)))
+
+(defstate acknowledged-purge
+          :start (doto ^ScheduledExecutorService (Executors/newSingleThreadScheduledExecutor)
+                   (.scheduleAtFixedRate ^Runnable forget-acknowledged!
+                                         (config/env-long "LANDING_ACK_PURGE_PERIOD_MIN" 60)
+                                         (config/env-long "LANDING_ACK_PURGE_PERIOD_MIN" 60)
+                                         TimeUnit/MINUTES))
+          :stop (some-> ^ScheduledExecutorService acknowledged-purge
+                        .shutdownNow))
+
 (defn claim-acknowledgment!
   "Whether `address` may receive an acknowledgment now, remembering it — hashed — if so."
   ([address] (claim-acknowledgment! address (clock/now-ms)))
   ([address now]
    (let [k (address-hash address)
-         [before after]
-         (swap-vals!
-          acknowledged
-          (fn [m]
-            (let [m (into {} (remove (fn [[_ t]] (> (- now t) acknowledgment-interval-ms)) m))]
-              (if (contains? m k) m (assoc m k now)))))]
+         [before after] (swap-vals! acknowledged
+                                    (fn [m]
+                                      (let [m (without-expired m now)]
+                                        (if (contains? m k) m (assoc m k now)))))]
      (and (= now (get after k)) (not= now (get before k))))))
 
 (defn send-acknowledgment
