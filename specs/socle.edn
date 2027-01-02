@@ -163,7 +163,9 @@
     :statut :derogation
     :par "REQ-LND-021"
     :le "2026-12-23"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "afb4f0ec0a17"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "afb4f0ec0a17"}
     :raison
     "État d'exploitation gardé en mémoire ; REQ-LND-027 y ajoute la demande de contact reçue pendant une coupure de la base."
     :lu "2aca96f1c661"}
@@ -238,7 +240,9 @@
     :statut :derogation
     :par "REQ-LND-021"
     :le "2026-12-23"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "c8b36ec97a34"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "c8b36ec97a34"}
     :raison
     "Deux instances pendant un déploiement peuvent envoyer deux fois une alerte, un accusé ou une notification rejouée ; accepté par l'exploitant."
     :lu "e5131e8f6414"}
@@ -765,7 +769,9 @@
     :preuve
     "Seule donnée non publique servie, /stats exige son mot de passe à chaque requête, comparé en temps constant (stats_test.clj:the-view-is-reserved-test) ; aucune route ne lit CONTACTS. Moyen dérogatoire : REQ-LND-018."
     :le "2026-12-23"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "0e289965a3ea"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "0e289965a3ea"}
     :raison "Chaque requête vers une donnée non publique vérifie qui demande et s'il y a droit"
     :lu "f78252314a51"}
    "REQ-SEC-004"
@@ -774,7 +780,9 @@
     :preuve
     "Schémas fermés de /contact, /js-error, /csp-report et /preferences ; entries_test.clj:the-reserved-view-test et the-heartbeat-of-the-vigie-test, properties_test.clj:a-field-the-form-does-not-have-is-refused"
     :le "2026-12-24"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "0c02df8aff37"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "0c02df8aff37"}
     :raison
     "Toute donnée reçue est comparée à ce qui est attendu avant d'être traitée, et refusée sinon"
     :lu "67c1306a0771"}
@@ -784,7 +792,10 @@
     :preuve
     "SQL paramétré (contact_test.clj:contact-sql-is-parameterized-test) ; en-tête Location limité à une forme sûre (handler_test.clj:redirects-stay-on-the-site-test) ; fichiers servis par liste (published.clj, only-published-files-served-test)."
     :le "2026-12-23"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "d338361eb526", :commentaire "idem pas d api pour himalaya"}
+    :avis {:commentaire "idem pas d api pour himalaya"
+           :verdict :accord
+           :le "2027-01-02"
+           :lu "d338361eb526"}
     :raison
     "Une donnée reçue reste une valeur : elle n'est jamais exécutée, ni dans une requête, ni dans une commande, ni dans un chemin"
     :lu "7109b5ad93cf"}
@@ -938,7 +949,11 @@
     "Identifiants de l'hébergeur absents du dépôt et de son historique : public_repository_test.clj, no-host-identifier-in-the-repository-nor-its-history-test, en refuse un avant tout envoi. Adresse de la : fichiers suivis relus le 2027-01-02, aucune. Hors du dépôt, d'anciennes demandes de fusion gardent l'ancien historique chez GitHub, effacement demandé à son support"
     :le "2027-01-02"
     :avis
-    {:verdict :accord, :le "2027-01-02", :lu "fc2f0e63f16a", :commentaire "ajoute le nettoyage de  l'historique, le commentaire est publique!!! Crée cette issue vite fait"}
+    {:commentaire
+     "ajoute le nettoyage de  l'historique, le commentaire est publique!!! Crée cette issue vite fait"
+     :verdict :accord
+     :le "2027-01-02"
+     :lu "fc2f0e63f16a"}
     :raison
     "Aucun fichier du dépôt ne donne une valeur de production : limites, seuils, identifiants chez l'hébergeur, adresse de la"
     :lu "c403c6361d45"}
@@ -1096,7 +1111,9 @@
     :par "REQ-LND-020"
     :le "2027-01-02"
     :lu "6d56b74f6393"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "ad16ffea94c1"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "ad16ffea94c1"}
     :detail
     "Ni copie de la production ni demande réelle sur la (réponse de l'exploitant, 2026-12-24) ; ses essais sous son propre nom effacés de la base de la, dit par l'exploitant le 2026-12-28 ; les suivants se font sous un nom inventé (EXPLOITATION.md)"
     :raison
@@ -1929,11 +1946,14 @@
    "REQ-COD-004"
    {:titre "Domaine métier indépendant de la technique"
     :statut :sans-objet
+    :le "2027-01-02"
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "e013306d1e40"}
     :detail
     "Aucun landing.domain, voulu (en-tête de landing.prd) : la demande de contact est une donnée plate, décrite dans landing.arch et contrainte par REQ-CTC-003"
     :raison "Le site n'a pas de domaine métier : des pages et un formulaire de contact"
-    :le "2027-01-02"
-    :lu "f4f412529a93" :avis {:verdict :accord, :le "2027-01-02", :lu "e013306d1e40"}}
+    :lu "f4f412529a93"}
    "REQ-DPT-001"
    {:titre "Chaque changement vérifié"
     :statut :tenue
@@ -2161,7 +2181,9 @@
     :issue 358
     :le "2027-01-01"
     :lu "391ceae17506"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "9db50e4dc41c"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "9db50e4dc41c"}
     :detail
     "Ports fixes : 8080 (`bb local`, réglable par LANDING_PORT), 8089 (`bb audit`), 7051 (`bb repl`), les mêmes que ceux d'agora"
     :raison
@@ -2172,7 +2194,9 @@
     :issue 358
     :le "2027-01-01"
     :lu "f3875362f693"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "3a649cd7b169"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "3a649cd7b169"}
     :detail
     "tools/audit.mjs n'arrête ses Chrome qu'à l'événement « exit », absent quand node reçoit SIGINT ou SIGTERM, et test/browser/js-error-e2e.mjs et tools/previews_demo.mjs n'arrêtent le leur qu'en fin de script ; après un arrêt brutal, rien n'est repris au lancement suivant, ni le serveur ni Chrome"
     :raison
@@ -2182,10 +2206,13 @@
     :statut :tenue
     :preuve
     "Relecture du 2027-01-02 : les raisons écrites ou modifiées dans specs/socle.edn depuis l'arrivée de la règle ; les autres, déjà acceptées, ne sont pas à réécrire"
+    :le "2027-01-02"
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "cba1de59efae"}
     :raison
     "Chaque raison écrite ou modifiée dans le registre est une phrase complète, avec des exemples concrets, qui dit ce que fait le projet et le relie à l'exigence : le mainteneur peut en juger sans ouvrir le code"
-    :le "2027-01-02"
-    :lu "766ac6f01586" :avis {:verdict :accord, :le "2027-01-02", :lu "cba1de59efae"}}
+    :lu "766ac6f01586"}
    "REQ-EXP-002"
    {:titre "Licence des ressources livrées"
     :statut :tenue
@@ -2333,7 +2360,9 @@
     :statut :derogation
     :par "REQ-LND-033"
     :le "2027-01-02"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "15ce5783771e"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "15ce5783771e"}
     :raison
     "W3.CSS n'est publié dans aucun registre : sa version se vérifie à la main. La chaîne propose les versions de Font Awesome, mais la copie réduite que le site livre se refait à la main (ASSETS.md). Elle lance bb deps pour tout le reste, et bb la recopie les fichiers partagés"
     :lu "5a3e419f741d"}
@@ -2483,7 +2512,9 @@
    "REQ-SEC-025"
    {:titre "Réglages d'un poste gardés hors du clone"
     :statut :sans-objet
-    :avis {:verdict :accord, :le "2027-01-02", :lu "f3f79ea04902"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "f3f79ea04902"}
     :raison
     "Le projet ne lit sur un poste aucun secret, ni aucun réglage gardé dans un fichier ignoré par git"
     :le "2027-01-01"

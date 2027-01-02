@@ -18,7 +18,13 @@
                   :health "/health"}}))
   :requires [[auto-build.os.exiting :refer [exit]] [auto-build.echo :refer [level1-header]]]
   audit {:doc "Accessibility and sobriety of the pages, on the jar built by bb uberjar"
-         :task (shell "bash tools/audit.sh")}
+         :requires [[auto-build.tasks.programs :as programs]]
+         ;; not the port of bb local, that may be running
+         :task (exit (programs/run! level1-header
+                                    "."
+                                    {:name "audit"
+                                     :ports {"LANDING_AUDIT_PORT" 8089}
+                                     :cmd ["bash" "tools/audit.sh"]}))}
   bp {:doc "Fast tests before a push, run by bb la"
       :task (do (shell "bb format") (shell "bb lint") (shell "bb test"))}
   contents
@@ -87,10 +93,22 @@
   lint {:doc "Lint source code: Clojure, JavaScript, style sheets, pages, shell scripts"
         :requires [[auto-build.tasks.lint :as task-lint]]
         :task (exit (task-lint/lint level1-header ["src" "test" "tools"] "." (current-task) web))}
-  local {:doc "Run the jar, built as Clever Cloud does, on http://localhost:8080"
-         :task (do (shell "bash clevercloud/build.sh") (shell "java -jar target/landing.jar"))}
+  local {:doc
+         "Run the jar, built as Clever Cloud does, on http://localhost:8080, or the next free port"
+         :requires [[auto-build.tasks.programs :as programs]]
+         :task (do (shell "bash clevercloud/build.sh")
+                   (exit (programs/run! level1-header
+                                        "."
+                                        {:name "site"
+                                         :ports {"LANDING_PORT" 8080}
+                                         :cmd ["java" "-jar" "target/landing.jar"]})))}
   previews {:doc "Capture the link previews (og:image) of the published pages"
-            :task (apply shell "bash tools/previews.sh" *command-line-args*)}
+            :requires [[auto-build.tasks.programs :as programs]]
+            :task (exit (programs/run! level1-header
+                                       "."
+                                       {:name "previews"
+                                        :cmd (into ["bash" "tools/previews.sh"]
+                                                   *command-line-args*)}))}
   prod {:doc "Deliver to production the commit of la, once tried and agreed"
         :requires [[auto-build.tasks.ship :as ship]
                    [auto-build.echo :refer [level1-header]]
@@ -99,7 +117,7 @@
   repl {:doc "Clojure repl"
         :override-builtin true
         :requires [[auto-build.tasks.repl :as build-repl]]
-        :task (-> (build-repl/repl level1-header "." (current-task) [:env-dev :test-clj] 7051)
+        :task (-> (build-repl/repl level1-header "." (current-task) [:env-dev :test-clj])
                   exit)}
   resources {:doc
              "Fail when an image, a font or a sound is not listed with its licence in ASSETS.md"

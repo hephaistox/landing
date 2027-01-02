@@ -18,8 +18,7 @@ What the site must do and how it is built: [[file:specs/landing.prd][landing.prd
 All through Babashka.
 #+BEGIN_SRC zsh
 # Development
-export LANDING_PORT="8080"
-bb local               # the site as production runs it, on http://localhost:8080
+bb local               # the site as production runs it, on http://localhost:8080, or the next free port, told when it starts
 bb repl                # REPL with the dev environment
 bb update-website      # inject the fragments into the pages
 bb demos latest        # replace the Monte-Carlo demonstrator by auto-sim's last bundle, or by the version named (no token)
