@@ -1095,10 +1095,7 @@
     :par "REQ-LND-020"
     :le "2026-12-26"
     :lu "4239a3bd35f4"
-    :avis {:commentaire "T'es sûr pour les compte d'envoi d'emails de landing,"
-           :verdict :accord
-           :le "2026-12-29"
-           :lu "9a603bd95c5f"}
+    :avis {:verdict :accord, :le "2027-01-02", :lu "8b730ead525a", :commentaire "T'es sûr pour les compte d'envoi d'emails de landing,"}
     :detail
     "Constaté chez Clever Cloud le 2026-12-26 : serveur, adresse et mot de passe d'envoi identiques. Si le mot de passe fuit depuis la, il est à changer des deux côtés. La base aussi est commune, avec son mot de passe, un espace par environnement (REQ-LND-034, 2026-12-31)"
     :raison
