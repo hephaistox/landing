@@ -2591,15 +2591,16 @@
     :lu "b4a694b965fd"}
    "REQ-ACC-006"
    {:titre "Annonce des changements"
-    :statut :tenue
+    :statut :derogation
+    :par "REQ-LND-038"
     :preuve
     "contacts.html, #contact-status en role=status ; copy-mail.js annonce « Adresse copiée » de même. Seul le message de page périmée, après un envoi, place aussi le focus sur son bouton Recharger"
-    :le "2026-12-27"
+    :le "2027-01-02"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "87494b425351"}
     :raison
-    "Un message qui apparaît sans changement de page est annoncé, sans déplacer l'utilisateur"
+    "Landing annonce chaque message qui apparaît sans changement de page, sans déplacer le curseur, sauf quand l'envoi du formulaire de contact est refusé : le curseur va alors là où la personne doit agir (le champ à corriger, ou le bouton « Recharger »), pour qu'elle n'ait pas à le chercher"
     :lu "2c90336feb73"}
    "REQ-ACC-007"
    {:titre "Ordre de lecture et de parcours"

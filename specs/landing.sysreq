@@ -201,6 +201,17 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      (rel=canonical)."
     priority must
 
+  REQ-LND-038 "Dérogation à socle:REQ-ACC-006 : curseur placé là où il faut agir" : unwanted
+    depends-on REQ-LND-001
+    source "resources/public/js/contact-form.js:validate, showRefusal, showStale"
+    :: "Écarte socle:REQ-ACC-006, qui demande d'annoncer un message sans déplacer le curseur, pour le seul formulaire de contact,
+        quand son envoi est refusé. Landing annonce le message, puis place le curseur là où la personne doit agir (le premier
+        champ à corriger, ou le bouton « Recharger » si la page est périmée). Elle vient d'appuyer sur « Envoyer » : sans cela,
+        au clavier ou avec un lecteur d'écran, elle devrait chercher elle-même le champ en cause"
+    "Si l'envoi du formulaire de contact est refusé pour un champ à corriger ou une page périmée, alors le site doit annoncer le
+     refus et placer le curseur sur le premier champ à corriger ou sur le bouton « Recharger »."
+    priority must
+
   REQ-LND-027 "Dérogation à socle:REQ-CMP-009 et socle:REQ-CMP-001 : demande gardée en mémoire quand la base est coupée" : unwanted
     depends-on REQ-LND-001, REQ-LND-014, REQ-CTC-015
     source "src/landing/endpoints/contact.clj:store-or-wait!"
