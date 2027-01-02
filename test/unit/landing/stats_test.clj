@@ -7,6 +7,7 @@
    [landing.db]
    [landing.endpoints.stats :as endpoint]
    [landing.handler         :as handler]
+   [landing.language        :as language]
    [landing.stats           :as sut]
    [next.jdbc]
    [ring.mock.request       :as mock])
@@ -28,6 +29,8 @@
 (deftest counted-name-test
   (is (= "/fr/index.html" (sut/counted-name "/fr/index.html")) "a page is counted under its path")
   (is (= "/contact" (sut/counted-name "/contact")))
+  (doseq [lang language/languages]
+    (is (= (str "/" lang) (sut/counted-name (str "/" lang))) "the bare address of each language"))
   (is (= "(inconnu)" (sut/counted-name "/wp-login.php"))
       "what a scanner asks for never becomes a name")
   (is (= "(inconnu)" (sut/counted-name "/fr/nope.html")))

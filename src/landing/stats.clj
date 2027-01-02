@@ -11,6 +11,7 @@
    [landing.clock               :as clock]
    [landing.config              :as config]
    [landing.db                  :as db]
+   [landing.language            :as language]
    [landing.published           :as published]
    [landing.vigie-id            :as vigie-id]
    [mount.core                  :refer [defstate]]
@@ -19,8 +20,10 @@
 
 (def entry-points
   "The entry points counted under their own name."
-  #{"/" "/contact" "/ping" "/health" "/csp-report" "/js-error" "/version" "/stats" "/vigie" "/api"
-    "/preferences" "/fr" "/en"})
+  (into #{"/" "/contact" "/ping" "/health" "/csp-report" "/js-error" "/version" "/stats" "/vigie"
+          "/api" "/preferences"}
+        (map #(str "/" %))
+        language/languages))
 
 (def bot? counts-rules/bot?)
 (def referrer-domain counts-rules/referrer-domain)
