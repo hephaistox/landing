@@ -1,5 +1,5 @@
 {
-  "date": "2027-01-01T20:25:10.959Z",
+  "date": "2027-01-02T08:05:48.327Z",
   "commit": "16d251b66723a5ff73bc09fc60907b3a5feca50d",
   "baseUrl": "http://localhost:8089",
   "thresholds": {
@@ -232,10 +232,10 @@
         "kb": 31,
         "jsKb": 6,
         "requests": 10,
-        "dom": 335,
+        "dom": 401,
         "ecoindex": {
-          "score": 82.3,
-          "grade": "A"
+          "score": 79.5,
+          "grade": "B"
         },
         "usedCode": {
           "css": 78,
@@ -473,13 +473,13 @@
         "rules": []
       },
       "sobriety": {
-        "kb": 30,
+        "kb": 31,
         "jsKb": 6,
         "requests": 10,
-        "dom": 335,
+        "dom": 401,
         "ecoindex": {
-          "score": 82.3,
-          "grade": "A"
+          "score": 79.5,
+          "grade": "B"
         },
         "usedCode": {
           "css": 78,
@@ -720,10 +720,10 @@
         "kb": 31,
         "jsKb": 6,
         "requests": 10,
-        "dom": 335,
+        "dom": 401,
         "ecoindex": {
-          "score": 82.3,
-          "grade": "A"
+          "score": 79.5,
+          "grade": "B"
         },
         "usedCode": {
           "css": 78,
@@ -916,10 +916,10 @@
         "kb": 31,
         "jsKb": 6,
         "requests": 10,
-        "dom": 335,
+        "dom": 401,
         "ecoindex": {
-          "score": 82.3,
-          "grade": "A"
+          "score": 79.5,
+          "grade": "B"
         }
       },
       "pass": {
@@ -1101,13 +1101,13 @@
         "rules": []
       },
       "sobriety": {
-        "kb": 30,
+        "kb": 31,
         "jsKb": 6,
         "requests": 10,
-        "dom": 335,
+        "dom": 401,
         "ecoindex": {
-          "score": 82.3,
-          "grade": "A"
+          "score": 79.5,
+          "grade": "B"
         }
       },
       "pass": {
@@ -1292,10 +1292,10 @@
         "kb": 31,
         "jsKb": 6,
         "requests": 10,
-        "dom": 335,
+        "dom": 401,
         "ecoindex": {
-          "score": 82.3,
-          "grade": "A"
+          "score": 79.5,
+          "grade": "B"
         }
       },
       "pass": {
