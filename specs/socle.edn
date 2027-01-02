@@ -398,7 +398,9 @@
     :preuve
     "Base : effacée à trois ans par retention.clj (REQ-CTC-011, retention_test.clj). E-mails de notification : effacés de la boîte de l'exploitant avant trois ans, geste en place, dit par l'exploitant le 2026-12-28 (EXPLOITATION.md, « Durée de conservation »)"
     :le "2026-12-28"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "d09120bd9c18"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "d09120bd9c18"}
     :raison
     "Les données d'une personne sans compte sont effacées, copies comprises, à la date annoncée"
     :lu "291236664a57"}
@@ -1095,7 +1097,10 @@
     :par "REQ-LND-020"
     :le "2026-12-26"
     :lu "4239a3bd35f4"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "8b730ead525a", :commentaire "T'es sûr pour les compte d'envoi d'emails de landing,"}
+    :avis {:commentaire "T'es sûr pour les compte d'envoi d'emails de landing,"
+           :verdict :accord
+           :le "2027-01-02"
+           :lu "8b730ead525a"}
     :detail
     "Constaté chez Clever Cloud le 2026-12-26 : serveur, adresse et mot de passe d'envoi identiques. Si le mot de passe fuit depuis la, il est à changer des deux côtés. La base aussi est commune, avec son mot de passe, un espace par environnement (REQ-LND-034, 2026-12-31)"
     :raison
@@ -1708,7 +1713,9 @@
     :preuve
     "contact-form.js, postWithRetry : 8 s, une reprise après 0,3 s, attente doublée à chaque essai si le réglage en permet plus, saisie gardée, adresse e-mail proposée (REQ-LND-005) ; vérifié à la main par TESTING.org, C4"
     :le "2026-12-26"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "f15580d8a27c"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "f15580d8a27c"}
     :raison
     "Un envoi qui échoue est retenté, en attendant de plus en plus longtemps, puis la page le dit, garde la saisie et propose une autre solution"
     :lu "f25dd44ac0b8"}
@@ -1894,7 +1901,9 @@
     :preuve
     "`bb prod` lance le workflow Deploy et le suit (auto-build:REQ-SHP-006) ; il n'y a pas d'autre commande qui mette en production ; documentation.yml publie la documentation"
     :le "2027-01-01"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "55fbcb94bf61"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "55fbcb94bf61"}
     :raison
     "Déployer, publier une version et publier la documentation se font dans la chaîne ; une commande du poste ne fait que le demander et en suivre le résultat"
     :lu "878a3d637123"}
@@ -2169,23 +2178,27 @@
    "REQ-DPT-021"
    {:titre "Serveurs d'un poste propres à chaque clone"
     :statut :tenue
-    :le "2027-01-02"
-    :lu "391ceae17506"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "519ac1ce3e2f"}
     :preuve
     "Les commandes passent par auto-build.tasks.programs (auto-build:REQ-DEV-019), qui garde le port habituel, ou en prend un libre s'il est pris, et affiche l'adresse : bb.edn (local, audit, previews)"
+    :le "2027-01-02"
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "519ac1ce3e2f"}
     :raison
-    "Chaque clone a ses propres serveurs et bases de données : données gardées dans le clone et refaites depuis le dépôt, ports qu'aucun autre clone n'occupe"}
+    "Chaque clone a ses propres serveurs et bases de données : données gardées dans le clone et refaites depuis le dépôt, ports qu'aucun autre clone n'occupe"
+    :lu "391ceae17506"}
    "REQ-DPT-022"
    {:titre "Rien ne tourne après la commande"
     :statut :tenue
-    :le "2027-01-02"
-    :lu "f3875362f693"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "16d8f4864a76"}
     :preuve
     "auto-build.tasks.programs (auto-build:REQ-DEV-019) arrête les programmes lancés, commande interrompue comprise, et au lancement suivant ceux qu'un arrêt brutal a laissés : bb.edn, tools/previews_demo.mjs et test/browser/js-error-e2e.mjs ; essai du 2027-01-02 avec SIGINT et SIGTERM ; tools/audit.mjs arrête son Chrome à l'interruption (auto-core, test/javascript/audit-tests.mjs)"
+    :le "2027-01-02"
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "16d8f4864a76"}
     :raison
-    "Une commande finie, interrompue ou en échec ne laisse tourner aucun programme qu'elle a lancé ; après un arrêt brutal, le lancement suivant arrête ce qui reste"}
+    "Une commande finie, interrompue ou en échec ne laisse tourner aucun programme qu'elle a lancé ; après un arrêt brutal, le lancement suivant arrête ce qui reste"
+    :lu "f3875362f693"}
    "REQ-DPT-023"
    {:titre "Raison compréhensible seule"
     :statut :tenue
@@ -2577,14 +2590,16 @@
    "REQ-ACC-006"
    {:titre "Annonce des changements"
     :statut :derogation
-    :par "REQ-LND-038"
     :preuve
     "contacts.html, #contact-status en role=status ; copy-mail.js annonce « Adresse copiée » de même. Seul le message de page périmée, après un envoi, place aussi le focus sur son bouton Recharger"
+    :par "REQ-LND-038"
     :le "2027-01-02"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "b8a24a723d77"}
+    :lu "2c90336feb73"
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "b8a24a723d77"}
     :raison
-    "Landing annonce chaque message qui apparaît sans changement de page, sans déplacer le curseur, sauf quand l'envoi du formulaire de contact est refusé : le curseur va alors là où la personne doit agir (le champ à corriger, ou le bouton « Recharger »), pour qu'elle n'ait pas à le chercher"
-    :lu "2c90336feb73"}
+    "Landing annonce chaque message qui apparaît sans changement de page, sans déplacer le curseur, sauf quand l'envoi du formulaire de contact est refusé : le curseur va alors là où la personne doit agir (le champ à corriger, ou le bouton « Recharger »), pour qu'elle n'ait pas à le chercher"}
    "REQ-ACC-007"
    {:titre "Ordre de lecture et de parcours"
     :statut :tenue
