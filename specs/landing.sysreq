@@ -183,8 +183,8 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
   REQ-LND-036 "Adresses d'essai hors des moteurs de recherche" : event-driven
     depends-on REQ-LND-001
     source "src/landing/handler.clj:wrap-noindex"
-    :: "La répond à une adresse facile à deviner, la.hephaistox.fr, et chaque application à celle que donne Clever : un
-        moteur de recherche y verrait des copies du site. L'en-tête suit le nom demandé, et non un réglage, qu'on
+    :: "La répond à sa propre adresse, et chaque application à celle que donne Clever : un moteur de recherche y
+        verrait des copies du site. L'en-tête suit le nom demandé, et non un réglage, qu'on
         pourrait oublier sur la ou recopier en production. robots.txt ne les ferme pas : un moteur qui ne lit pas la
         page ne voit pas l'en-tête"
     "Quand une adresse est demandée sous un autre nom que ceux du site, le site doit demander aux moteurs de recherche,
@@ -287,7 +287,7 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
     "Le site doit écrire ses journaux chez son hébergeur, sans en tenir d'autre copie."
     priority must
 
-  REQ-LND-020 "Dérogation à socle:REQ-TST-001 et socle:REQ-TST-003 : la envoie avec le compte de la production" : ubiquitous
+  REQ-LND-020 "Dérogation à socle:REQ-TST-001, socle:REQ-TST-002 et socle:REQ-TST-003 : la envoie avec le compte de la production, à l'adresse de l'exploitant" : ubiquitous
     depends-on REQ-LND-001
     source "EXPLOITATION.md"
     :: "Écarte, pour l'envoi d'e-mails seulement, socle:REQ-TST-001 (aucun secret partagé avec la production) et
@@ -296,9 +296,11 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
         d'une personne ; essayer le formulaire sur la, c'est vérifier que l'e-mail part vraiment. Risque
         assumé par l'exploitant le 2026-12-26 : un mot de passe qui fuit depuis la est celui de la production. La notification
         va à l'exploitant ; l'accusé de réception (REQ-CTC-014) va à l'adresse saisie : sur la, on ne saisit
-        que la sienne. Pour un essai de durée, qui décale l'horloge (LANDING_CLOCK_OFFSET_MS), on retire d'abord le
-        compte d'envoi de la : le serveur refuse de démarrer avec les deux (socle:REQ-TST-008, landing.startup)"
-    "Le site doit envoyer depuis la les mêmes e-mails que depuis la production, avec le même compte d'envoi."
+        que la sienne, seule donnée réelle qu'écarte socle:REQ-TST-002, car une adresse inventée ne reçoit rien ; le nom
+        et le reste de la demande sont inventés. Pour un essai de durée, qui décale l'horloge (LANDING_CLOCK_OFFSET_MS), on
+        retire d'abord le compte d'envoi de la : le serveur refuse de démarrer avec les deux (socle:REQ-TST-008, landing.startup)"
+    "Le site doit envoyer depuis la les mêmes e-mails que depuis la production, avec le même compte d'envoi, et la base de
+     la ne peut contenir, comme donnée d'une personne réelle, que l'adresse e-mail de l'exploitant."
     priority must
 
   REQ-LND-021 "Dérogation à socle:REQ-CMP-001 et socle:REQ-CMP-008 : état d'exploitation gardé en mémoire" : ubiquitous
@@ -429,13 +431,15 @@ requirements "Adoption du socle" scoped-to AdoptionDuSocle {
      70 % de code utilisé de socle:REQ-SOB-004."
     priority must
 
-  REQ-LND-033 "Dérogation à socle:REQ-MAJ-001 : W3.CSS vérifié à la main" : event-driven
+  REQ-LND-033 "Dérogation à socle:REQ-MAJ-001 : W3.CSS vérifié et Font Awesome réduite à la main" : event-driven
     source "socle:REQ-MAJ-001 ; ASSETS.md ; décision d'Anthony Caumond du 2026-12-29 ; #303 ; test/unit/landing/static_pages_test.clj:a-style-sheet-only-holds-rules-the-site-uses-test"
-    :: "Écarte socle:REQ-MAJ-001 (socle_depot.sysreq), la mise à jour par la chaîne, pour un seul fichier : W3.CSS n'est publié
+    :: "Écarte socle:REQ-MAJ-001 (socle_depot.sysreq), la mise à jour par la chaîne, pour deux copies. W3.CSS n'est publié
         dans aucun registre, donc rien ne peut annoncer une version. La copie est réduite aux règles que le site utilise :
-        une feuille de style, sans code exécuté, ne porte pas de faille. Tout le reste suit la chaîne"
-    "Quand Font Awesome est mis à jour, l'exploitant doit vérifier la version de W3.CSS sur le site de son éditeur et noter
-     dans ASSETS.md celle qui est reprise, en lieu et place de la mise à jour par la chaîne de socle:REQ-MAJ-001."
+        une feuille de style, sans code exécuté, ne porte pas de faille. Font Awesome est un paquet npm, dont la chaîne
+        propose chaque version, mais la copie livrée est réduite aux icônes utilisées par tools/fa_subset.py, lancé à la
+        main : un test refuse la proposition tant que la copie n'est pas à cette version. Tout le reste suit la chaîne"
+    "Quand une version de Font Awesome est proposée, l'exploitant doit refaire la copie réduite, vérifier la version de
+     W3.CSS sur le site de son éditeur et noter dans ASSETS.md celle qui est reprise, en lieu et place de la mise à jour par la chaîne de socle:REQ-MAJ-001."
     priority should
 }
 

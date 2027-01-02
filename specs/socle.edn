@@ -712,8 +712,8 @@
    {:titre "Écarts déclarés"
     :statut :tenue
     :preuve
-    "about-site.html, « Écarts connus » : relu le 2026-12-27 face aux dérogations de landing.sysreq"
-    :le "2026-12-27"
+    "about-site.html, « Écarts connus » : relu le 2027-01-02 face aux dérogations de landing.sysreq"
+    :le "2027-01-02"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "9137077c65b0"}
@@ -937,8 +937,8 @@
    {:titre "Données de limitation réservées à la sécurité"
     :statut :tenue
     :preuve
-    "auto-core.web.middleware.rate-limits:source-key (SHA-256 salé, en mémoire) et auto-core.web.domain.limits:sweep, qui oublie un compteur dès sa fenêtre finie ; contact_test.clj:the-acknowledgment-ceiling-keeps-no-address-test."
-    :le "2026-12-23"
+    "auto-core.web.middleware.rate-limits:source-key (SHA-256 salé, en mémoire) et auto-core.web.domain.limits:sweep, qui oublie un compteur dès sa fenêtre finie ; contact.clj:forget-acknowledged!, chaque heure, pour le hachage des adresses qui ont reçu un accusé ; contact_test.clj:the-acknowledgment-ceiling-keeps-no-address-test et the-acknowledgment-ceiling-forgets-without-another-request-test."
+    :le "2027-01-02"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "c155a6678b4e"}
@@ -959,8 +959,8 @@
    {:titre "Valeurs de production hors d'un dépôt public"
     :statut :tenue
     :preuve
-    "Dépôt et historique propres depuis la réécriture du 2026-12-28 ; public_repository_test.clj, no-host-identifier-in-the-repository-nor-its-history-test, refuse un identifiant de l'hébergeur avant tout envoi. Hors du dépôt, d'anciennes demandes de fusion gardent l'ancien historique chez GitHub, effacement demandé à son support"
-    :le "2026-12-28"
+    "Identifiants de l'hébergeur absents du dépôt et de son historique : public_repository_test.clj, no-host-identifier-in-the-repository-nor-its-history-test, en refuse un avant tout envoi. Adresse de la : fichiers suivis relus le 2027-01-02, aucune. Hors du dépôt, d'anciennes demandes de fusion gardent l'ancien historique chez GitHub, effacement demandé à son support"
+    :le "2027-01-02"
     :avis
     {:commentaire
      "ajoute le nettoyage de  l'historique, le commentaire est publique!!! Crée cette issue vite fait"
@@ -968,7 +968,7 @@
      :le "2026-12-28"
      :lu "32cc96400087"}
     :raison
-    "Ni le dépôt ni son historique ne donnent une valeur de production : limites, seuils, identifiants chez l'hébergeur, adresse de la"
+    "Aucun fichier du dépôt ne donne une valeur de production : limites, seuils, identifiants chez l'hébergeur, adresse de la"
     :lu "c403c6361d45"}
    "REQ-SEC-022"
    {:titre "Adresse de la source vue par le relais"
@@ -1120,15 +1120,17 @@
     "Application, réglages et espace de la base propres à la, mais même base et même compte d'envoi d'e-mails que la production : risque assumé pour un site tenu par une seule personne"}
    "REQ-TST-002"
    {:titre "Pas de données personnelles réelles sur la"
-    :statut :tenue
-    :preuve
-    "Ni copie de la production ni demande réelle sur la (réponse de l'exploitant, 2026-12-24) ; ses essais sous son propre nom effacés de la base de la, dit par l'exploitant le 2026-12-28 ; les suivants se font sous un nom inventé (EXPLOITATION.md)"
-    :le "2026-12-28"
+    :statut :derogation
+    :par "REQ-LND-020"
+    :le "2027-01-02"
+    :lu "6d56b74f6393"
     :avis {:verdict :accord
            :le "2026-12-28"
            :lu "8dc35c41e2f3"}
-    :raison "Aucune donnée d'une personne réelle n'est sur la"
-    :lu "6d56b74f6393"}
+    :detail
+    "Ni copie de la production ni demande réelle sur la (réponse de l'exploitant, 2026-12-24) ; ses essais sous son propre nom effacés de la base de la, dit par l'exploitant le 2026-12-28 ; les suivants se font sous un nom inventé (EXPLOITATION.md)"
+    :raison
+    "La seule donnée réelle saisie sur la est l'adresse e-mail de l'exploitant, qui y reçoit les e-mails d'essai ; le reste est inventé, et rien ne vient de la production"}
    "REQ-TST-003"
    {:titre "Aucun envoi réel depuis la"
     :statut :derogation
@@ -1392,7 +1394,7 @@
    {:titre "Page d'erreur pour une méthode ou un format HTTP refusé"
     :statut :tenue
     :preuve
-    "default_handler.clj, inline-error-html en noindex ; handler_test, default-handler-status-codes-test"
+    "default_handler.clj, message-page en noindex ; handler_test, default-handler-status-codes-test"
     :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-28"
@@ -1942,6 +1944,14 @@
     :raison
     "Chaque fonction écrite sur place alors qu'elle relève d'une bibliothèque est suivie par une issue, qui dit pourquoi et vers quelle bibliothèque la porter"
     :lu "638070d39d9a"}
+   "REQ-COD-004"
+   {:titre "Domaine métier indépendant de la technique"
+    :statut :sans-objet
+    :detail
+    "Aucun landing.domain, voulu (en-tête de landing.prd) : la demande de contact est une donnée plate, décrite dans landing.arch et contrainte par REQ-CTC-003"
+    :raison "Le site n'a pas de domaine métier : des pages et un formulaire de contact"
+    :le "2027-01-02"
+    :lu "f4f412529a93"}
    "REQ-DPT-001"
    {:titre "Chaque changement vérifié"
     :statut :tenue
@@ -2335,12 +2345,12 @@
    {:titre "Mise à jour des dépendances"
     :statut :derogation
     :par "REQ-LND-033"
-    :le "2026-12-29"
+    :le "2027-01-02"
     :avis {:verdict :accord
            :le "2026-12-29"
            :lu "f14de4c56e5d"}
     :raison
-    "W3.CSS n'est publié dans aucun registre : sa version se vérifie à la main, avec Font Awesome (ASSETS.md) ; la chaîne lance bb deps pour tout le reste, et bb la recopie les fichiers partagés"
+    "W3.CSS n'est publié dans aucun registre : sa version se vérifie à la main. La chaîne propose les versions de Font Awesome, mais la copie réduite que le site livre se refait à la main (ASSETS.md). Elle lance bb deps pour tout le reste, et bb la recopie les fichiers partagés"
     :lu "5a3e419f741d"}
    "REQ-MAJ-002"
    {:titre "Mises à jour proposées chaque semaine"
