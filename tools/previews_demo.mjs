@@ -8,12 +8,15 @@
 //
 // Needs Node 22+ and Chrome ($CHROME, or the usual places).
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const base = process.argv[2] || "https://hephaistox.fr";
 const dir = process.argv[3] || "resources/public/images/preview";
+// Interrupted, a program of node is over without an "exit" event, and leaves what it started: it is told to exit instead
+for (const [signal, number] of Object.entries({ SIGHUP: 1, SIGINT: 2, SIGTERM: 15 }))
+  process.on(signal, () => process.exit(128 + number));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function chromePath() {
@@ -28,25 +31,28 @@ function chromePath() {
 }
 
 async function capture(lang) {
-  const port = 9400 + Math.floor(Math.random() * 500);
+  // Chrome chooses its port, and writes it in its profile: two of them never share one
+  const profile = mkdtempSync(join(tmpdir(), "preview"));
   const chrome = spawn(
     chromePath(),
     [
       "--headless=new",
-      `--remote-debugging-port=${port}`,
+      "--remote-debugging-port=0",
       "--no-sandbox",
       "--hide-scrollbars",
       "--force-device-scale-factor=1",
-      `--user-data-dir=${mkdtempSync(join(tmpdir(), "preview"))}`,
+      `--user-data-dir=${profile}`,
       "about:blank",
     ],
     { stdio: "ignore" },
   );
+  process.on("exit", () => chrome.kill());
   try {
     let tabs;
     // Chrome answers before its first page is there
     for (let i = 0; i < 100 && !tabs?.some(t => t.type === "page"); i++) {
       try {
+        const port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0];
         tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
       } catch {
         // Not started yet
