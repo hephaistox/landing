@@ -3,6 +3,7 @@
    [clojure.string            :as str]
    [clojure.test              :refer [deftest is testing use-fixtures]]
    [landing.clock]
+   [landing.copyright]
    [landing.db]
    [landing.endpoints.contact :as sut]
    [landing.handler           :as handler]
@@ -350,7 +351,11 @@
         (is (str/includes? body "<li><b>E-mail :</b> Indiquez une adresse e-mail valide"))
         (is (str/includes? body "<li><b>Téléphone :</b> Indiquez 0 et 9 chiffres"))
         (is (str/includes? body "href=\"/fr/articles/contacts.html\""))
-        (is (not (str/includes? body "nope")) "nothing received is echoed"))
+        (is (not (str/includes? body "nope")) "nothing received is echoed")
+        (is (re-find #"<form[^>]*class=\"preferences\"" body) "the display mode can be chosen")
+        (is (str/includes?
+             body
+             (str "<span class=\"copyright-year\">" (landing.copyright/current-year) "</span>"))))
       (is (str/includes? (str (:body (post "text/html" "en")))
                          "<li><b>Phone:</b> Enter 0 and 9 digits"))
       (is (str/includes? (str (:body (post "text/html" "pl")))

@@ -5,8 +5,8 @@
   - 404 and 500 use language-resolved static pages cached in memory via
     `landing.endpoints.cached-response`.
   - 405 (method not allowed) and 406 (not acceptable) are operational
-    states usually seen by tooling/clients, not humans, so they return a
-    small inline bilingual page with the correct status."
+    states usually seen by tooling/clients, not humans: their page is
+    the 404 one with its message replaced (`message-page`)."
   (:require
    [auto-core.log                     :as core-log]
    [auto-core.web.middleware          :refer [exception-trace]]
@@ -91,8 +91,25 @@
   (error-page req 500))
 
 ;; ---------------------------------------------------------------------------
-;; Inline error pages (405 / 406)
+;; Pages of a message written here (405 / 406, a form refused)
 ;; ---------------------------------------------------------------------------
+
+(defn message-page
+  "A page of the site in `page-lang` that says `title` and holds `content`, HTML already escaped: the page « not
+  found » with its title and its main content replaced, so that it has the header, the choice of the display mode
+  (socle:REQ-AFF-001) and the copyright mention (socle:REQ-LEG-008) of every page. A choice of the mode leads back to
+  `path`, to the home page without one."
+  [page-lang title content path year mode]
+  (let [main (str "<div class=\"w3-row-padding w3-auto\">" content "</div>")
+        put (fn [html re text]
+              (str/replace-first html re (fn [[_ open close]] (str open text close))))]
+    (-> (slurp (io/resource (str "public/" page-lang "/404.html")))
+        (put #"(<title>)[^<]*(</title>)" (str title " — Hephaistox"))
+        (put #"(<meta name=\"description\" content=\")[^\"]*(\")" title)
+        (put #"(?s)(<main[^>]*>).*(</main>)" main)
+        page-settings/stamp
+        (copyright/stamp year)
+        (preferences/stamp path page-lang mode))))
 
 (def ^:private inline-messages
   {405 {"fr" {:title "Méthode non autorisée"
@@ -108,40 +125,27 @@
         "pl" {:title "Nieakceptowalny format"
               :detail "Żadna reprezentacja nie odpowiada przesłanym preferencjom."}}})
 
-(defn- inline-error-html
-  [status lang]
-  (let [{:keys [title detail]} (get-in inline-messages [status lang])]
-    (str "<!doctype html>"
-         "<html lang=\""
-         lang
-         "\">"
-         "<head><meta charset=\"utf-8\"><title>"
-         status
-         " — "
-         title
-         "</title>"
-         "<meta name=\"robots\" content=\"noindex\"></head>"
-         "<body><h1>"
-         status
-         " — "
-         title
-         "</h1><p>"
-         detail
-         "</p></body></html>")))
-
 (defn- build-inline-response
-  [status lang]
-  (cr/prepare {:status status
-               :headers {"Content-Type" "text/html; charset=utf-8"}
-               :body (inline-error-html status lang)}))
+  [status page-lang year mode]
+  (let [{:keys [title detail]} (get-in inline-messages [status page-lang])
+        title (str status " — " title)]
+    (cr/prepare
+     {:status status
+      :headers {"Content-Type" "text/html; charset=utf-8"
+                "Vary" "Accept-Language, Cookie"}
+      :body
+      (message-page page-lang title (str "<h1>" title "</h1><p>" detail "</p>") nil year mode)})))
 
 (def ^:private prepared-inline-page
-  "[status lang] → prepared response."
+  "[status lang year mode] → prepared response."
   (cr/cache-fn build-inline-response))
 
 (defn- inline-error-response
   [req status]
-  (-> (prepared-inline-page status (lang/pick-lang req))
+  (-> (prepared-inline-page status
+                            (lang/pick-lang req)
+                            (copyright/current-year)
+                            (preferences/mode req))
       (cr/serve req)))
 
 (defn- method-not-allowed-response [req] (inline-error-response req 405))

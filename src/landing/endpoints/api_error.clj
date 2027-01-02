@@ -8,8 +8,10 @@
    [auto-core.log                     :as core-log]
    [auto-core.web.middleware          :refer [exception-trace]]
    [clojure.string                    :as str]
-   [landing.endpoints.default-handler :refer [error-page wants-page?]]
+   [landing.copyright                 :as copyright]
+   [landing.endpoints.default-handler :refer [error-page message-page wants-page?]]
    [landing.language                  :as language]
+   [landing.preferences               :as preferences]
    [landing.security                  :as security]
    [reitit.coercion                   :as coercion]
    [reitit.ring.middleware.exception  :as exception]))
@@ -54,19 +56,19 @@
 
 (def ^:private refusal-texts
   "The words of `refusal-page` around the fields, by language."
-  {"fr" {:title "Demande non envoyée — Hephaistox"
+  {"fr" {:title "Demande non envoyée"
          :heading "Votre demande n'a pas été envoyée"
          :to-correct "Ces champs sont à corriger :"
          :colon " :"
          :form-changed "Le formulaire a changé depuis l'affichage de la page."
          :back "Revenir au formulaire de contact"}
-   "en" {:title "Request not sent — Hephaistox"
+   "en" {:title "Request not sent"
          :heading "Your request was not sent"
          :to-correct "These fields need correcting:"
          :colon ":"
          :form-changed "The form has changed since the page was displayed."
          :back "Back to the contact form"}
-   "pl" {:title "Zgłoszenie nie zostało wysłane — Hephaistox"
+   "pl" {:title "Zgłoszenie nie zostało wysłane"
          :heading "Twoje zgłoszenie nie zostało wysłane"
          :to-correct "Te pola wymagają poprawienia:"
          :colon ":"
@@ -75,33 +77,34 @@
 
 (defn refusal-page
   "The page a browser without JavaScript gets when its form is refused (socle:REQ-SOB-001): each field to correct,
-  by its label, with what is expected (socle:REQ-ACC-010), and the way back to the form, in `lang`. A field the
-  form does not have is not named: the page it came from is out of date."
-  [lang fields]
-  (let [{:keys [title heading to-correct colon form-changed back]} (get refusal-texts lang)
+  by its label, with what is expected (socle:REQ-ACC-010), and the way back to the form, in the language of `req`. A
+  field the form does not have is not named: the page it came from is out of date."
+  [req fields]
+  (let [lang (language/pick-lang req)
+        form (str "/" lang "/articles/contacts.html")
+        {:keys [title heading to-correct colon form-changed back]} (get refusal-texts lang)
         shown (keep (get fields-shown lang) fields)]
-    (str "<!doctype html><html lang=\""
-         lang
-         "\"><head><meta charset=\"utf-8\">"
-         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-         "<meta name=\"robots\" content=\"noindex\"><title>"
-         title
-         "</title></head><body><main><h1>"
-         heading
-         "</h1>"
-         (if (seq shown)
-           (str "<p>"
-                to-correct
-                "</p><ul>"
-                (str/join (for [[label correction] shown]
-                            (str "<li><b>" label colon "</b> " correction "</li>")))
-                "</ul>")
-           (str "<p>" form-changed "</p>"))
-         "<p><a href=\"/"
-         lang
-         "/articles/contacts.html\">"
-         back
-         "</a></p></main></body></html>")))
+    (message-page lang
+                  title
+                  (str "<h1>"
+                       heading
+                       "</h1>"
+                       (if (seq shown)
+                         (str "<p>"
+                              to-correct
+                              "</p><ul>"
+                              (str/join (for [[label correction] shown]
+                                          (str "<li><b>" label colon "</b> " correction "</li>")))
+                              "</ul>")
+                         (str "<p>" form-changed "</p>"))
+                       "<p><a href=\""
+                       form
+                       "\">"
+                       back
+                       "</a></p>")
+                  form
+                  (copyright/current-year)
+                  (preferences/mode req))))
 
 (defn- invalid-request
   [e req]
@@ -110,7 +113,7 @@
     (if (wants-page? req)
       {:status 400
        :headers {"Content-Type" "text/html; charset=utf-8"}
-       :body (refusal-page (language/pick-lang req) fields)}
+       :body (refusal-page req fields)}
       {:status 400
        :headers {}
        :body {:message "invalid request"

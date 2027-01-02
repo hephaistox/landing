@@ -353,13 +353,22 @@
             body (body-string (:body resp))]
         (is (= 405 (:status resp)))
         (is (str/includes? body "Méthode") "fr default body mentions 'Méthode'")
+        (is (re-find #"<form[^>]*class=\"preferences\"" body) "the display mode can be chosen")
+        (is (str/includes?
+             body
+             (str "<span class=\"copyright-year\">" (landing.copyright/current-year) "</span>")))
         (is (not (str/includes? body "Page introuvable")) "405 must NOT show the 404 page body")))
     (testing "Language selection works for inline 405 too"
       (let [resp (h (-> (mock/request :put "/ping")
                         (mock/header "accept-language" "en-US,en;q=0.9")))
             body (body-string (:body resp))]
         (is (= 405 (:status resp)))
-        (is (str/includes? body "Method not allowed"))))))
+        (is (str/includes? body "Method not allowed"))))
+    (testing "the mode chosen applies to it"
+      (let [resp (h (-> (mock/request :put "/ping")
+                        (mock/header "cookie" "theme=dark")))]
+        (is (str/includes? (body-string (:body resp)) "<html lang=\"fr\" data-theme=\"dark\">"))
+        (is (str/includes? (get-in resp [:headers "Vary"]) "Cookie"))))))
 
 (deftest plain-http-writes-refused-test
   (let [h (sut/handler)]
