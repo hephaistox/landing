@@ -550,6 +550,15 @@
         (is (str/includes? (body-string (:body (h (mock/request :get "/fr/articles/missing.html"))))
                            "<span class=\"copyright-year\">2031</span>"))))))
 
+(deftest the-style-sheet-checked-by-hand-is-told-test
+  ;; socle:REQ-PRF-006, REQ-LND-033
+  (let [h (sut/handler)]
+    (doseq [lang language/languages]
+      (is (str/includes?
+           (body-string (:body (h (mock/request :get (str "/" lang "/articles/about-site.html")))))
+           "W3.CSS")
+          lang))))
+
 (deftest legal-information-reachable-test
   (let [h (sut/handler)]
     (testing "the contact confirmation page links to the legal notice and the privacy policy"

@@ -124,7 +124,7 @@
     try {
       sessionStorage.setItem(DRAFT, JSON.stringify(draft));
     } catch {
-      /* storage refused */
+      // storage refused
     }
   }
   function restoreDraft() {
