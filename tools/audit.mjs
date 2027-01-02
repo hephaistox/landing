@@ -95,29 +95,33 @@ function chromePath() {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const tabs = Math.max(1, Number(process.env.AUDIT_TABS || config.tabs || 4));
-let nextPort = 9400 + Math.floor(Math.random() * 400);
+// Interrupted, a program of node is over without an "exit" event, and leaves what it started: it is told to exit instead
+for (const [signal, number] of Object.entries({ SIGHUP: 1, SIGINT: 2, SIGTERM: 15 }))
+  process.on(signal, () => process.exit(128 + number));
 
 // A headless Chrome of its own, driven by the DevTools protocol through its page: its requests, style sheets and
 // scripts are its own, so several measure several pages at once. One Chrome each, not one tab each in the same
 // Chrome: a tab in the background has its timers slowed down, and axe-core would wait for them.
 async function openTab() {
-  const port = nextPort++;
+  // Chrome chooses its port, and writes it in its profile: two of them never share one
+  const profile = mkdtempSync(join(tmpdir(), "audit-"));
   const chrome = spawn(
     chromePath(),
     [
       "--headless=new",
-      `--remote-debugging-port=${port}`,
+      "--remote-debugging-port=0",
       "--no-sandbox",
       "--hide-scrollbars",
-      `--user-data-dir=${mkdtempSync(join(tmpdir(), "audit-"))}`,
+      `--user-data-dir=${profile}`,
       "about:blank",
     ],
     { stdio: "ignore" },
   );
-  process.on("exit", () => chrome.kill()); // an audit that stops on an error leaves no Chrome behind
+  process.on("exit", () => chrome.kill()); // an audit that stops on an error, or is interrupted, leaves no Chrome behind
   let targets;
   for (let i = 0; i < 100 && !targets; i++) {
     try {
+      const port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0];
       targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
     } catch {
       await sleep(200);

@@ -2,9 +2,12 @@
 # Installs, in a workflow, the tools no setup action provides, each at a fixed version and checked against its
 # SHA-256, both in .github/tool-versions.env (socle:REQ-CHD-012, socle:REQ-CHD-018): `bb deps` upgrades them there, never
 # this script, which is part of the chain (socle:REQ-MAJ-008). A refused or failed download is tried again 10, 20, 40
-# then 80 s later (socle:REQ-CHD-011). Copied into each site by `bb copy` (ext_src.edn): change it in auto-core.
+# then 80 s later (socle:REQ-CHD-011). lftp is only published as a package: it comes from the Ubuntu archive as it was at
+# UBUNTU_SNAPSHOT, where a package has one version, and apt checks its signature. Copied into each site by `bb copy` (ext_src.edn): change it in auto-core.
 #
-#   bash tools/ci-tools.sh fd chrome imagemagick inter shellcheck
+#   bash tools/ci-tools.sh fd chrome imagemagick inter shellcheck lftp
+#
+# CI_TOOLS_APT, a directory, keeps the lists and the packages of that archive, for a workflow that caches it.
 set -euo pipefail
 
 # shellcheck source=/dev/null
@@ -24,6 +27,44 @@ fetch() { # url sha256 file
     sleep "$delay"
   done
   echo "$2  $3" | sha256sum -c --quiet -
+}
+
+# The packages `$@`, and what they lack, from the Ubuntu archive at $UBUNTU_SNAPSHOT: they replace a version already there
+frozen_packages() {
+  local apt="${CI_TOOLS_APT:-$tmp/apt}" delay done=1
+  mkdir -p "$apt/lists/partial" "$apt/archives/partial"
+  cat > "$tmp/ubuntu.sources" << EOF
+Types: deb
+URIs: https://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT
+Suites: noble noble-updates noble-security
+Components: main
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+EOF
+  printf 'Package: %s\nPin: origin snapshot.ubuntu.com\nPin-Priority: 1001\n' "$*" > "$tmp/preferences"
+  # apt reads them as its own user
+  chmod 755 "$tmp"
+  frozen_apt() {
+    sudo apt-get -q -o Dir::Etc::sourcelist="$tmp/ubuntu.sources" -o Dir::Etc::sourceparts=- \
+      -o Dir::Etc::preferences="$tmp/preferences" -o Dir::Etc::preferencesparts=- \
+      -o Dir::State::lists="$apt/lists" -o Dir::Cache::archives="$apt/archives" \
+      -o APT::Keep-Downloaded-Packages=true "$@"
+  }
+  for delay in 10 20 40 80 0; do
+    # At this date the archive does not change any more: lists read whole are not read again
+    if { [ -f "$apt/$UBUNTU_SNAPSHOT" ] || frozen_apt -o APT::Update::Error-Mode=any update; } \
+      && touch "$apt/$UBUNTU_SNAPSHOT" \
+      && frozen_apt install -y --allow-downgrades --no-install-recommends "$@"; then
+      done=0
+      break
+    fi
+    [ "$delay" = 0 ] && break
+    echo "::warning::$* could not be installed from the Ubuntu archive, tried again in $delay s"
+    sleep "$delay"
+  done
+  # apt leaves files of root, some unreadable, that a cache of the workflow could not save
+  sudo rm -rf "$apt"/*/partial "$apt"/*/lock
+  sudo chown -R "$(id -u)" "$apt"
+  [ "$done" = 0 ] && dpkg-query -W "$@"
 }
 
 for tool in "$@"; do
@@ -59,6 +100,9 @@ for tool in "$@"; do
         "$SHELLCHECK_SHA256" "$tmp/shellcheck.tgz"
       tar xzf "$tmp/shellcheck.tgz" -C "$tmp"
       cp "$tmp/shellcheck-v$SHELLCHECK_VERSION/shellcheck" "$bin/shellcheck"
+      ;;
+    lftp)
+      frozen_packages lftp
       ;;
     *)
       echo "Unknown tool: $tool" >&2; exit 2

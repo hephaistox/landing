@@ -10,7 +10,7 @@
 // window's `error` event and sends it to POST /js-error. The counts are then read from GET /stats?format=json.
 // Headless Chrome names itself a robot: the error is counted, and the site sends no mail for it.
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -31,18 +31,17 @@ const chromePath = [
   "/usr/bin/chromium-browser",
 ].find(p => p && existsSync(p));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const port = 9800 + Math.floor(Math.random() * 100);
+// Interrupted, a program of node is over without an "exit" event, and leaves what it started: it is told to exit instead
+for (const [signal, number] of Object.entries({ SIGHUP: 1, SIGINT: 2, SIGTERM: 15 }))
+  process.on(signal, () => process.exit(128 + number));
+// Chrome chooses its port, and writes it in its profile: two of them never share one
+const profile = mkdtempSync(join(tmpdir(), "e2e-"));
 const chrome = spawn(
   chromePath,
-  [
-    "--headless=new",
-    `--remote-debugging-port=${port}`,
-    "--no-sandbox",
-    `--user-data-dir=${mkdtempSync(join(tmpdir(), "e2e-"))}`,
-    "about:blank",
-  ],
+  ["--headless=new", "--remote-debugging-port=0", "--no-sandbox", `--user-data-dir=${profile}`, "about:blank"],
   { stdio: "ignore" },
 );
+process.on("exit", () => chrome.kill());
 
 async function errorCount() {
   const r = await fetch(`${baseUrl}/stats?format=json&days=1`, {
@@ -60,6 +59,7 @@ try {
   let targets;
   for (let i = 0; i < 100 && !targets; i++) {
     try {
+      const port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0];
       targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
     } catch {
       await sleep(200);
@@ -107,7 +107,5 @@ try {
   }
 } catch (e) {
   console.error("End-to-end test of the JavaScript errors failed: " + e.message);
-} finally {
-  chrome.kill();
 }
 process.exit(code);
